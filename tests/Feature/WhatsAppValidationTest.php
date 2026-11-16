@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Reservation;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -47,6 +48,9 @@ class WhatsAppValidationTest extends TestCase
     {
         $first = $this->postJson('/api/reservations', $this->validPayload('081234567890'));
         $first->assertStatus(201);
+
+        // Tandai bukan pending agar guard anti-duplikat 10 menit tidak memblokir request berikutnya.
+        Reservation::findOrFail($first->json('reservation_id'))->update(['status' => 'confirmed']);
 
         // Format berbeda (spasi, dash, +62) tapi nomor yang sama → visitor sama
         $second = $this->postJson('/api/reservations', $this->validPayload('+62 812-3456-7890', 'Budi Santoso II'));

@@ -7,14 +7,23 @@ use App\Models\GlampingPackage;
 use App\Models\Reservation;
 use App\Models\Unit;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class BookingConflictLogicTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        RateLimiter::for('reservations-store', fn () => Limit::perMinute(1000)->by('tests'));
+    }
 
     private function makeGlampingUnits(int $count = 6): void
     {

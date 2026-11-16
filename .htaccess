@@ -1,0 +1,18 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Jika document root tidak diarahkan ke /public, teruskan ke /public.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Tolak akses ke file sensitif bila document root salah konfigurasi.
+<FilesMatch "(^\.env|^\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes

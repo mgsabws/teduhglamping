@@ -336,11 +336,11 @@ npm run dev
 | Variabel | Keterangan |
 |---|---|
 | `APP_NAME` | Nama aplikasi (contoh: `SIRESTEDUH`) |
-| `APP_ENV` | `local` (dev) / `production` (hosting) |
-| `APP_KEY` | Kunci enkripsi (`php artisan key:generate`) |
-| `APP_DEBUG` | `true` (dev) / **`false`** (production) |
-| `APP_URL` | URL publik, contoh `https://domainanda.com` |
-| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi database |
+| `APP_ENV` | `local` (dev) / **`production`** (hosting) |
+| `APP_KEY` | Kunci enkripsi (`php artisan key:generate --force`) |
+| `APP_DEBUG` | `true` (dev) / **`false`** (production, wajib) |
+| `APP_URL` | URL publik kanonik + HTTPS, contoh `https://domainanda.com` |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi database (produksi: MySQL/MariaDB) |
 | `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` | Default `database` (pastikan migrasi dijalankan) |
 | `PAYMENT_BANK`, `PAYMENT_ACCOUNT_NUMBER`, `PAYMENT_ACCOUNT_NAME`, `PAYMENT_WHATSAPP` | Informasi transfer manual |
 | `MIDTRANS_ENABLED`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`, `MIDTRANS_ENABLED_PAYMENTS` | Integrasi Midtrans |
@@ -370,14 +370,13 @@ Dokumen pengujian tambahan:
 ### 1. Checklist Sebelum Deploy
 
 - [ ] Gunakan **PHP 8.3+** di server.
-- [ ] Set `APP_ENV=production` dan `APP_DEBUG=false`.
-- [ ] Set `APP_URL` ke domain HTTPS produksi (contoh `https://wisatateduh.id`).
-- [ ] Siapkan database produksi (MySQL/MariaDB disarankan) dan kredensialnya.
-- [ ] Pastikan `APP_KEY` terisi (jangan pakai key development).
-- [ ] Build aset frontend (`npm run build`) sehingga folder `public/build` tersedia.
-- [ ] Konfigurasikan `PAYMENT_*`, `MIDTRANS_*`, `FONNTE_*`, `TELEGRAM_*`, `GEMINI_*` sesuai kebutuhan (kosongkan jika tidak dipakai).
-- [ ] **Jangan upload** `.env`, `node_modules`, `tests`, `.git`, atau file sensitif lokal.
-- [ ] Siapkan cron/scheduler & queue worker jika memakai fitur terjadwal/notifikasi antrian.
+- [ ] Salin `.env.example` → `.env`, jalankan `php artisan key:generate --force`, lalu set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain`, dan kredensial `DB_*` (MySQL/MariaDB).
+- [ ] Build aset frontend (`npm ci && npm run build`) sehingga `public/build` tersedia (Blade memakai `@vite(...)`, tanpa `npm run dev`); pastikan tidak ada `public/hot` di server.
+- [ ] Konfigurasikan `PAYMENT_*`, `MIDTRANS_*`, `FONNTE_*`, `TELEGRAM_*`, `GEMINI_*`, `SANCTUM_STATEFUL_DOMAINS` sesuai kebutuhan.
+- [ ] **Jangan upload/commit** `.env`, `.git`, `node_modules`, `tests`, dump sesi/kredensial.
+- [ ] Pastikan document root web server ke `public/`, lalu siapkan permission tulis `storage/` & `bootstrap/cache/`, cron `schedule:run`, dan queue worker bila perlu.
+
+> Panduan rinci: [`docs/DEPLOYMENT_PRODUCTION.md`](docs/DEPLOYMENT_PRODUCTION.md). Deploy di server (VPS): `bash scripts/deploy_production.sh` (baca & sesuaikan dulu).
 
 ### 2. Siapkan Paket Deploy (Disarankan)
 
@@ -396,11 +395,20 @@ Hasil arsip: `deploy/siresteduh-deploy-YYYYMMDD-HHMMSS.zip`
 
 > Catatan: script menjalankan `composer install --no-dev` sehingga dependency dev (PHPUnit/Pint/dll) dihapus dari `vendor/`. Untuk lanjut development lokal setelahnya jalankan `composer install`.
 
+**Deploy langsung di server (kode sudah ada di server):**
+```bash
+bash scripts/deploy_production.sh
+```
+Script ini: `composer install --no-dev`, build Vite, `storage:link` (dengan fallback bila `symlink()` dinonaktifkan), `migrate --force`, set permission `storage`/`bootstrap/cache`, lalu `optimize:clear` + `config/route/view/event:cache`. **Tidak** menjalankan seeder default (akun bawaan password lemah); buat admin manual.
+
 **Manual (tanpa script):**
 ```bash
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
+php artisan storage:link
+php artisan migrate --force
 php artisan optimize:clear
+php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan event:cache
 ```
 
 ---
@@ -463,21 +471,23 @@ Melalui **Terminal/SSH** cPanel (`cd` ke folder project):
 php artisan key:generate --force   # jika APP_KEY kosong
 php artisan migrate --force
 php artisan storage:link
+php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan event:cache
 ```
 > Jika tidak ada akses terminal, proses migrasi/setup akan lebih sulit; akses terminal/SSH sangat dianjurkan.
 
-#### A6. Permission Folder
+#### A6. Permission & Storage
 ```bash
 chmod -R 775 storage bootstrap/cache
 ```
-Pastikan folder `storage/` dan `bootstrap/cache/` writable oleh web server.
+Pastikan `storage/` dan `bootstrap/cache/` writable oleh web server. `php artisan storage:link` membuat `public/storage → storage/app/public`; **jika hosting menonaktifkan `symlink()`**, aplikasi memiliki fallback route `/storage/{path}` untuk melayani file disk publik (atau buat/salin manual isi `storage/app/public` ke `public/storage`).
 
 #### A7. SSL (HTTPS)
 - Aktifkan SSL (AutoSSL/Let's Encrypt) di cPanel.
-- Pastikan `APP_URL` memakai `https://`.
+- Pastikan `APP_URL` memakai `https://` dan `SESSION_SECURE_COOKIE=true`.
 
 ---
 
