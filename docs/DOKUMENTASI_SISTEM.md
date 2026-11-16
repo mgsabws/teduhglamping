@@ -8,6 +8,7 @@ Dokumen indeks untuk artefak analisis dan perancangan sistem **SIRESTEDUH**.
 |---|---|---|
 | Kamus Data | Definisi tabel, kolom, tipe, relasi, dan catatan domain | [KAMUS_DATA.md](KAMUS_DATA.md) |
 | DFD | **DFD lengkap**: Level 0 (Konteks), Level 1, dan Level 2 untuk proses 1.0–6.0 | [DFD.md](DFD.md) |
+| Diagram Konteks & Berjenjang | **Diagram Konteks** (batas sistem & entitas eksternal) dan **Diagram Berjenjang** (hierarki dekomposisi proses 0–2) | [DIAGRAM_KONTEKS_DAN_BERJENJANG.md](DIAGRAM_KONTEKS_DAN_BERJENJANG.md) |
 | Flowchart | **Flowchart sistem lengkap (end-to-end)** + alur detail reservasi, pembayaran, verifikasi, check-in, POS, maintenance, autentikasi | [FLOWCHART.md](FLOWCHART.md) |
 | ERD | **ERD lengkap**: entitas, atribut kunci, relasi & kardinalitas (Mermaid) | [ERD.md](ERD.md) |
 | UAT | User Acceptance Testing (skenario, pertanyaan & jawaban/hasil diharapkan per fitur) | [UAT.md](UAT.md) |
