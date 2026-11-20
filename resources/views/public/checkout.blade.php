@@ -185,6 +185,14 @@
                                                 </template>
                                             </select>
                                         </div>
+                                        <template x-if="selectedPackage && selectedUnit?.type === 'glamping' && ((selectedPackage.includes||[]).length || (selectedPackage.facilities||[]).length || selectedPackage.requirements || selectedPackage.notes)">
+                                            <div class="bg-white/80 border border-green-100 rounded-xl p-3 space-y-1.5 text-[11px] text-gray-700">
+                                                <p x-show="(selectedPackage.includes||[]).length"><span class="font-semibold text-green-900">Include:</span> <span x-text="(selectedPackage.includes||[]).join(', ')"></span></p>
+                                                <p x-show="(selectedPackage.facilities||[]).length"><span class="font-semibold text-green-900">Fasilitas:</span> <span x-text="(selectedPackage.facilities||[]).join(', ')"></span></p>
+                                                <p x-show="selectedPackage.requirements"><span class="font-semibold text-green-900">Syarat:</span> <span x-text="selectedPackage.requirements"></span></p>
+                                                <p x-show="selectedPackage.notes"><span class="font-semibold text-green-900">NB:</span> <span x-text="selectedPackage.notes"></span></p>
+                                            </div>
+                                        </template>
                                         <p class="text-[11px] text-green-800 leading-relaxed">Jam mulai/selesai otomatis mengikuti waktu check-in (scan tiket) dan durasi paket.</p>
                                     </div>
                                 </template>

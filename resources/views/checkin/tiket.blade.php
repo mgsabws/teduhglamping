@@ -9,16 +9,21 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         @media print {
-            @page { margin: 8mm; }
+            @page { size: 58mm auto; margin: 0; }
+            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
             body * { visibility: hidden !important; }
             #struk-print, #struk-print * { visibility: visible !important; }
             #struk-print {
-                position: fixed !important;
+                position: absolute !important;
+                left: 0 !important;
                 top: 0 !important;
-                left: 50% !important;
-                transform: translateX(-50%) !important;
-                width: 72mm !important;
-                max-width: 100% !important;
+                width: 58mm !important;
+                max-width: 58mm !important;
+                padding: 2mm !important;
+                font-size: 10px !important;
+                line-height: 1.3 !important;
+                max-height: none !important;
+                overflow: visible !important;
                 margin: 0 !important;
                 border-radius: 0 !important;
                 box-shadow: none !important;
@@ -192,7 +197,7 @@
     {{-- Struk sukses (modal overlay) --}}
     <div x-show="receipt" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="absolute inset-0 bg-teal-950/70 backdrop-blur-sm" @click="closeReceipt()"></div>
-        <div class="relative w-full max-w-sm rounded-2xl overflow-hidden border border-green-700/40 shadow-2xl">
+        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-2xl overflow-hidden border border-green-700/40 shadow-2xl print:max-h-none print:overflow-visible">
             <div class="bg-green-700 text-white text-center px-6 pt-4 pb-3">
                 <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl mx-auto mb-1.5">✅</div>
                 <h2 class="text-lg font-extrabold">Transaksi Berhasil</h2>
@@ -243,13 +248,20 @@
                 </div>
             </div>
 
-            <div class="bg-white px-5 pb-4 pt-1 grid grid-cols-2 gap-2">
-                <button type="button" @click="printReceipt()"
-                        class="border-2 border-teal-600 text-teal-800 font-extrabold py-3 rounded-xl hover:bg-teal-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
-                    🖨️ Cetak Struk
-                </button>
+            <div class="bg-white px-5 pb-4 pt-1 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" @click="printReceipt()"
+                            class="border-2 border-teal-600 text-teal-800 font-extrabold py-3 rounded-xl hover:bg-teal-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
+                        🖨️ Cetak
+                    </button>
+                    <button type="button" @click="shareReceipt()"
+                            class="border-2 border-blue-600 text-blue-800 font-extrabold py-3 rounded-xl hover:bg-blue-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
+                        📤 Bagikan
+                    </button>
+                </div>
+                <p class="text-[10px] text-gray-500 text-center leading-snug">Cetak: pilih printer WiFi/Bluetooth di dialog. Bagikan: kirim teks struk ke aplikasi printer Bluetooth.</p>
                 <button type="button" @click="closeReceipt()"
-                        class="bg-teal-600 text-white font-extrabold py-3 rounded-xl hover:bg-teal-500 active:scale-95 transition text-sm">
+                        class="w-full bg-teal-600 text-white font-extrabold py-3 rounded-xl hover:bg-teal-500 active:scale-95 transition text-sm">
                     Selesai
                 </button>
             </div>
@@ -380,7 +392,58 @@ function tiketPos() {
         closeReceipt() { this.receipt = null; },
 
         printReceipt() {
-            window.print();
+            this.$nextTick(() => {
+                setTimeout(() => window.print(), 50);
+            });
+        },
+
+        receiptText() {
+            const r = this.receipt;
+            if (!r) return '';
+            const petugas = {{ Js::from(auth()->user()->name) }};
+            const line = '------------------------';
+            const method = r.payment_method === 'cash' ? 'TUNAI' : 'QRIS';
+            const lines = [
+                'SIRESTEDUH',
+                'BUMDes Wisata Teduh',
+                '--- STRUK TIKET MASUK ---',
+                'No. #' + r.id,
+                'Tanggal: ' + this.formatDate(r.created_at),
+                'Petugas: ' + petugas,
+                line,
+            ];
+            (r.details || []).forEach(d => {
+                const qty = Number(d.quantity || 0);
+                const sub = Number(d.subtotal || 0);
+                lines.push(qty + 'x ' + d.name);
+                lines.push('  @ ' + this.formatIDR(sub / Math.max(1, qty)) + ' = ' + this.formatIDR(sub));
+            });
+            lines.push(line);
+            lines.push('TOTAL: ' + this.formatIDR(r.total_amount));
+            lines.push('BAYAR: ' + this.formatIDR(r.total_amount));
+            lines.push('METODE: ' + method);
+            lines.push(line);
+            lines.push('Terima kasih atas kunjungan Anda!');
+            return lines.join('\n');
+        },
+
+        async shareReceipt() {
+            const text = this.receiptText();
+            if (!text) return;
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: 'Struk Tiket SIRESTEDUH #' + (this.receipt?.id ?? ''), text });
+                    return;
+                }
+            } catch (e) {}
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    alert('Teks struk disalin. Tempelkan ke aplikasi printer Bluetooth Anda.');
+                    return;
+                }
+            } catch (e) {}
+            window.prompt('Salin teks struk ini:', text);
         },
 
         formatDate(iso) {

@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UnitSeeder::class,
+            GlampingPackageSeeder::class,
             VisitorSeeder::class,
             ProductSeeder::class,
             UserSeeder::class,

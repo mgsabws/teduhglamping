@@ -11,16 +11,19 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @media print {
-            @page { margin: 8mm; }
+            @page { size: 58mm auto; margin: 0; }
+            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
             body * { visibility: hidden !important; }
             #struk-print, #struk-print * { visibility: visible !important; }
             #struk-print {
-                position: fixed !important;
+                position: absolute !important;
+                left: 0 !important;
                 top: 0 !important;
-                left: 50% !important;
-                transform: translateX(-50%) !important;
-                width: 72mm !important;
-                max-width: 100% !important;
+                width: 58mm !important;
+                max-width: 58mm !important;
+                padding: 2mm !important;
+                font-size: 10px !important;
+                line-height: 1.3 !important;
                 max-height: none !important;
                 overflow: visible !important;
                 margin: 0 !important;
@@ -160,7 +163,7 @@
             {{-- ============ Checkout modal ============ --}}
             <div x-show="checkoutOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
                 <div class="absolute inset-0 bg-black/50" @click="closeCheckout()"></div>
-                <div class="relative bg-white w-full max-w-[100vw] sm:w-[92%] sm:max-w-2xl lg:max-w-4xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+                <div class="relative bg-white w-full max-w-[100vw] sm:w-[92%] sm:max-w-2xl lg:max-w-4xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] print:max-h-none print:overflow-visible sm:max-h-[90vh] overflow-hidden flex flex-col">
                     {{-- Handle bar (mobile) --}}
                     <div class="flex justify-center pt-1 sm:hidden shrink-0"><div class="w-10 h-1 bg-gray-200 rounded-full"></div></div>
                     <div class="flex items-center justify-between px-3 sm:px-5 py-2 sm:py-4 border-b border-gray-100 sticky top-0 bg-white sm:rounded-t-3xl z-10 shrink-0">
@@ -370,6 +373,14 @@
                             <p class="mt-1 text-[11px] text-green-700">Selesai mengikuti durasi paket sistem; cek slot memperhitungkan tenda/glamping yang masih aktif terisi.</p>
                         </div>
                     </div>
+                    <template x-if="selectedGlampingPackage() && scheduleItem?.category === 'glamping' && ((selectedGlampingPackage().includes||[]).length || (selectedGlampingPackage().facilities||[]).length || selectedGlampingPackage().requirements || selectedGlampingPackage().notes)">
+                        <div class="text-[11px] bg-green-50 border border-green-100 rounded-lg px-3 py-2 space-y-1 text-gray-700">
+                            <p x-show="(selectedGlampingPackage().includes||[]).length"><span class="font-semibold text-green-900">Include:</span> <span x-text="(selectedGlampingPackage().includes||[]).join(', ')"></span></p>
+                            <p x-show="(selectedGlampingPackage().facilities||[]).length"><span class="font-semibold text-green-900">Fasilitas:</span> <span x-text="(selectedGlampingPackage().facilities||[]).join(', ')"></span></p>
+                            <p x-show="selectedGlampingPackage().requirements"><span class="font-semibold text-green-900">Syarat:</span> <span x-text="selectedGlampingPackage().requirements"></span></p>
+                            <p x-show="selectedGlampingPackage().notes"><span class="font-semibold text-green-900">NB:</span> <span x-text="selectedGlampingPackage().notes"></span></p>
+                        </div>
+                    </template>
                     <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">Glamping/aula dipesan per paket & tanggal. Jam mulai otomatis (hari ini = sekarang), durasi sesuai paket, dan hanya bisa jika ada slot/tenda kosong (glamping dicek dari 6 tenda, yang masih aktif/dipakai terhitung terisi).</p>
                     <div x-show="scheduleError" x-cloak class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2" x-text="scheduleError"></div>
                     <div class="flex gap-2">
@@ -436,13 +447,20 @@
                         </div>
                     </div>
 
-                    <div class="bg-white px-5 pb-5 pt-1 grid grid-cols-2 gap-2">
-                        <button type="button" @click="printReceipt()"
-                                class="border-2 border-green-700 text-green-800 font-extrabold py-3 rounded-xl hover:bg-green-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
-                            🖨️ Cetak Struk
-                        </button>
+                    <div class="bg-white px-5 pb-5 pt-1 space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" @click="printReceipt()"
+                                    class="border-2 border-green-700 text-green-800 font-extrabold py-3 rounded-xl hover:bg-green-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
+                                🖨️ Cetak
+                            </button>
+                            <button type="button" @click="shareReceipt()"
+                                    class="border-2 border-blue-700 text-blue-800 font-extrabold py-3 rounded-xl hover:bg-blue-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
+                                📤 Bagikan
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-gray-500 text-center leading-snug">Cetak: pilih printer WiFi/Bluetooth di dialog. Bagikan: kirim teks struk ke aplikasi printer Bluetooth.</p>
                         <button type="button" @click="closeReceipt()"
-                                class="bg-green-700 text-white font-extrabold py-3 rounded-xl hover:bg-green-800 active:scale-95 transition text-sm">
+                                class="w-full bg-green-700 text-white font-extrabold py-3 rounded-xl hover:bg-green-800 active:scale-95 transition text-sm">
                             Selesai
                         </button>
                     </div>
@@ -866,7 +884,58 @@ function posKasir() {
         },
 
         printReceipt() {
-            window.print();
+            this.$nextTick(() => {
+                setTimeout(() => window.print(), 50);
+            });
+        },
+
+        receiptText() {
+            const r = this.receipt;
+            if (!r) return '';
+            const kasir = {{ Js::from(auth()->user()->name) }};
+            const line = '------------------------';
+            const lines = [
+                'SIRESTEDUH',
+                'BUMDes Wisata Teduh',
+                '--- STRUK PENJUALAN ---',
+                'No. #' + r.id,
+                'Tanggal: ' + this.formatDate(r.created_at),
+                'Kasir: ' + kasir,
+                line,
+            ];
+            (r.details || []).forEach(d => {
+                const qty = Number(d.quantity || 0);
+                const sub = Number(d.subtotal || 0);
+                lines.push(qty + 'x ' + d.name);
+                lines.push('  @ ' + this.formatIDR(sub / Math.max(1, qty)) + ' = ' + this.formatIDR(sub));
+            });
+            lines.push(line);
+            lines.push('TOTAL: ' + this.formatIDR(r.total_amount));
+            if (r.cash_received != null) lines.push('TUNAI: ' + this.formatIDR(r.cash_received));
+            if (r.change_amount != null) lines.push('KEMBALIAN: ' + this.formatIDR(r.change_amount));
+            lines.push('METODE: ' + this.methodLabel(r.payment_method));
+            lines.push(line);
+            lines.push('Terima kasih atas kunjungan Anda!');
+            return lines.join('\n');
+        },
+
+        async shareReceipt() {
+            const text = this.receiptText();
+            if (!text) return;
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: 'Struk SIRESTEDUH #' + (this.receipt?.id ?? ''), text });
+                    return;
+                }
+            } catch (e) {}
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    alert('Teks struk disalin. Tempelkan ke aplikasi printer Bluetooth Anda.');
+                    return;
+                }
+            } catch (e) {}
+            window.prompt('Salin teks struk ini:', text);
         },
     };
 }

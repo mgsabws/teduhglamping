@@ -117,7 +117,7 @@
             <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Nama Produk</label>
-                    <input type="text" x-model="form.name" required maxlength="255" placeholder="Kopi Ijen Gayo"
+                    <input type="text" x-model="form.name" required maxlength="255" placeholder="Nasi Goreng / Americano"
                            class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
                 </div>
                 <div class="grid grid-cols-2 gap-3">

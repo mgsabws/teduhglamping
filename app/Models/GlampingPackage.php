@@ -14,6 +14,10 @@ class GlampingPackage extends Model
         'name',
         'duration_hours',
         'price',
+        'includes',
+        'facilities',
+        'requirements',
+        'notes',
         'is_active',
         'sort_order',
     ];
@@ -23,6 +27,8 @@ class GlampingPackage extends Model
         return [
             'duration_hours' => 'integer',
             'price' => 'decimal:2',
+            'includes' => 'array',
+            'facilities' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

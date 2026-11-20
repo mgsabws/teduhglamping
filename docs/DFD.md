@@ -143,7 +143,7 @@ flowchart TB
     P5 -->|"Sesi dan pengalihan peran"| E4
     E4 -->|"Hash/QR tiket"| P3
     P3 -->|"Hasil validasi, detail reservasi,<br/>statistik dan riwayat check-in"| E4
-    E4 -->|"Penjualan tiket masuk<br/>(tunai/QRIS)"| P4
+    E4 -->|"Penjualan tiket masuk<br/>tunai/QRIS"| P4
     P4 -->|"Struk dan ringkasan transaksi"| E4
 
     %% Integrasi eksternal
@@ -266,7 +266,7 @@ flowchart TB
     D2 -->|"Status, metode, bukti pembayaran"| P21
     P21 -->|"Tagihan, metode bayar,<br/>status, info gateway"| E1
 
-    E1 -->|"Bukti transfer (gambar)"| P22
+    E1 -->|"Bukti transfer berupa gambar"| P22
     P22 -->|"Simpan bukti private,<br/>payment pending"| D2
     P22 -->|"Reservasi waiting_verification"| D1
     P22 -->|"Kirim foto bukti dan<br/>tombol verifikasi/tolak"| E6

@@ -95,6 +95,11 @@
                 </div>
             </div>
 
+            <div x-show="cameraState === 'error'" x-cloak class="mx-5 mb-4 rounded-2xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-100">
+                <p class="font-semibold text-red-200">Kamera tidak bisa digunakan</p>
+                <p class="mt-1 text-xs leading-relaxed text-red-100/90" x-text="cameraError"></p>
+            </div>
+
             <div class="px-5 pb-5 flex items-center gap-2">
                 <button x-show="cameras.length > 1" @click="switchCamera()"
                         class="bg-teal-800 text-teal-100 text-sm font-semibold rounded-xl px-4 py-2.5 hover:bg-teal-700 transition">
@@ -257,6 +262,12 @@ function scannerPage() {
             this.cameraState = 'starting';
             this.cameraError = '';
 
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                this.cameraState = 'error';
+                this.cameraError = 'Browser Android memblokir kamera pada alamat HTTP (tidak aman). Gunakan HTTPS/tunnel (mis. cloudflared/ngrok) ke server ini, atau di Chrome Android buka chrome://flags → aktifkan "Insecure origins treated as secure" lalu tambahkan http://192.168.0.8:8000 dan restart Chrome. Sementara itu gunakan input kode manual di bawah.';
+                return;
+            }
+
             try {
                 this.cameras = await Html5Qrcode.getCameras();
             } catch (e) {
@@ -281,6 +292,11 @@ function scannerPage() {
                 this.cameraState = 'running';
             } catch (e) {
                 this.cameraState = 'error';
+                const msg = (e && (e.name || e.message)) ? String(e.name || e.message) : '';
+                if (/NotAllowed|Permission/i.test(msg)) {
+                    this.cameraError = 'Izin kamera ditolak. Izinkan akses kamera untuk situs ini di pengaturan browser, lalu muat ulang halaman.';
+                    return;
+                }
                 this.cameraError = 'Tidak bisa mengakses kamera. Periksa izin browser (atau gunakan input manual).';
                 setTimeout(() => { if (this.cameraState === 'error') this.startCamera(); }, 4000);
             }

@@ -6,7 +6,18 @@ use App\Models\GlampingPackage;
 
 class GlampingPackageService
 {
-    /** @return array<int, array{id:string,name:string,duration_hours:int,price:float}> */
+    /**
+     * @return array<int, array{
+     *     id:string,
+     *     name:string,
+     *     duration_hours:int,
+     *     price:float,
+     *     includes:array<int, string>,
+     *     facilities:array<int, string>,
+     *     requirements:?string,
+     *     notes:?string
+     * }>
+     */
     public static function all(): array
     {
         try {
@@ -15,12 +26,7 @@ class GlampingPackageService
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get()
-                ->map(fn (GlampingPackage $p): array => [
-                    'id' => (string) $p->code,
-                    'name' => (string) $p->name,
-                    'duration_hours' => (int) $p->duration_hours,
-                    'price' => (float) $p->price,
-                ])
+                ->map(fn (GlampingPackage $p): array => self::toArray($p))
                 ->values()
                 ->all();
         } catch (\Throwable) {
@@ -29,11 +35,26 @@ class GlampingPackageService
                 'name' => (string) $p['name'],
                 'duration_hours' => (int) $p['duration_hours'],
                 'price' => (float) $p['price'],
+                'includes' => array_values($p['includes'] ?? []),
+                'facilities' => array_values($p['facilities'] ?? []),
+                'requirements' => $p['requirements'] ?? null,
+                'notes' => $p['notes'] ?? null,
             ], config('glamping_packages', []));
         }
     }
 
-    /** @return array{id:string,name:string,duration_hours:int,price:float}|null */
+    /**
+     * @return array{
+     *     id:string,
+     *     name:string,
+     *     duration_hours:int,
+     *     price:float,
+     *     includes:array<int, string>,
+     *     facilities:array<int, string>,
+     *     requirements:?string,
+     *     notes:?string
+     * }|null
+     */
     public static function find(?string $id): ?array
     {
         if ($id === null || $id === '') {
@@ -47,5 +68,31 @@ class GlampingPackageService
         }
 
         return null;
+    }
+
+    /**
+     * @return array{
+     *     id:string,
+     *     name:string,
+     *     duration_hours:int,
+     *     price:float,
+     *     includes:array<int, string>,
+     *     facilities:array<int, string>,
+     *     requirements:?string,
+     *     notes:?string
+     * }
+     */
+    public static function toArray(GlampingPackage $p): array
+    {
+        return [
+            'id' => (string) $p->code,
+            'name' => (string) $p->name,
+            'duration_hours' => (int) $p->duration_hours,
+            'price' => (float) $p->price,
+            'includes' => array_values($p->includes ?? []),
+            'facilities' => array_values($p->facilities ?? []),
+            'requirements' => $p->requirements,
+            'notes' => $p->notes,
+        ];
     }
 }

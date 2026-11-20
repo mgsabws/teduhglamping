@@ -39,8 +39,14 @@
                         <tr><td colspan="6" class="py-10 text-center text-gray-400">Belum ada paket glamping.</td></tr>
                     </template>
                     <template x-for="pkg in glampingPackages" :key="pkg.id">
-                        <tr class="hover:bg-gray-50 align-middle">
-                            <td class="py-3 pr-4 pl-4 sm:pl-6 font-semibold text-gray-800" x-text="pkg.name"></td>
+                        <tr class="hover:bg-gray-50 align-top">
+                            <td class="py-3 pr-4 pl-4 sm:pl-6">
+                                <div class="font-semibold text-gray-800" x-text="pkg.name"></div>
+                                <div class="text-[11px] text-green-700 mt-0.5" x-show="(pkg.includes||[]).length" x-text="'Include: ' + (pkg.includes||[]).join(', ')"></div>
+                                <div class="text-[11px] text-gray-500 mt-0.5 line-clamp-2" x-show="(pkg.facilities||[]).length" x-text="'Fasilitas: ' + (pkg.facilities||[]).join(', ')"></div>
+                                <div class="text-[11px] text-amber-700 mt-0.5" x-show="pkg.requirements" x-text="'Syarat: ' + pkg.requirements"></div>
+                                <div class="text-[11px] text-gray-500 mt-0.5" x-show="pkg.notes" x-text="'NB: ' + pkg.notes"></div>
+                            </td>
                             <td class="py-3 pr-4 text-xs text-gray-500 font-mono" x-text="pkg.code"></td>
                             <td class="py-3 pr-4 text-center text-gray-700" x-text="pkg.duration_hours + ' jam'"></td>
                             <td class="py-3 pr-4 text-right font-semibold text-green-800" x-text="formatIDR(pkg.price)"></td>
@@ -71,15 +77,15 @@
                 <h3 class="font-bold text-gray-800" x-text="packageForm.id ? '✏️ Edit Paket Glamping' : '💰 Tambah Paket Glamping'"></h3>
                 <button type="button" @click="closePackageModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
             </div>
-            <div class="p-6 space-y-3">
+            <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
                 <div x-show="!packageForm.id">
                     <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
-                    <input type="text" x-model="packageForm.code" :required="!packageForm.id" maxlength="50" placeholder="glamping_6jam"
+                    <input type="text" x-model="packageForm.code" :required="!packageForm.id" maxlength="50" placeholder="glamping_harian_6jam"
                            class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Nama Paket</label>
-                    <input type="text" x-model="packageForm.name" required maxlength="255" placeholder="Paket 6 Jam"
+                    <input type="text" x-model="packageForm.name" required maxlength="255" placeholder="Harian / 6 Jam"
                            class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -93,6 +99,26 @@
                         <input type="number" min="0" x-model.number="packageForm.price" required
                                class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
                     </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Include <span class="text-gray-400 font-normal">(satu item per baris)</span></label>
+                    <textarea x-model="packageForm.includes_text" rows="2" placeholder="Welcome Drink&#10;Breakfast 2 orang"
+                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Fasilitas <span class="text-gray-400 font-normal">(satu item per baris)</span></label>
+                    <textarea x-model="packageForm.facilities_text" rows="4" placeholder="Tenda&#10;Stop charger&#10;Double bed"
+                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Syarat</label>
+                    <input type="text" x-model="packageForm.requirements" maxlength="1000" placeholder="KTP / Surat Nikah / Passport"
+                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Catatan (NB)</label>
+                    <textarea x-model="packageForm.notes" rows="2" maxlength="1000" placeholder="Hanya untuk pasangan resmi, untuk keluarga, liburan."
+                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-3 items-end">
                     <div>
@@ -397,7 +423,7 @@ function unitsPage() {
         packageSaving: false,
         aulaPackageSaving: false,
         form: { id: null, name: '', type: 'glamping', price: 0, capacity: 1, stock: 1, description: '' },
-        packageForm: { id: null, code: '', name: '', duration_hours: 6, price: 0, is_active: true, sort_order: 0 },
+        packageForm: { id: null, code: '', name: '', duration_hours: 6, price: 0, includes_text: '', facilities_text: '', requirements: '', notes: '', is_active: true, sort_order: 0 },
         aulaPackageForm: { id: null, code: '', name: '', duration_hours: 4, price: 0, is_active: true, sort_order: 0 },
         stockSavedId: null,
         toast: { message: '', isError: false },
@@ -633,8 +659,20 @@ function unitsPage() {
 
         openPackageModal(pkg = null) {
             this.packageForm = pkg
-                ? { id: pkg.id, code: pkg.code, name: pkg.name, duration_hours: pkg.duration_hours, price: Number(pkg.price), is_active: !!pkg.is_active, sort_order: pkg.sort_order || 0 }
-                : { id: null, code: '', name: '', duration_hours: 6, price: 0, is_active: true, sort_order: 0 };
+                ? {
+                    id: pkg.id,
+                    code: pkg.code,
+                    name: pkg.name,
+                    duration_hours: pkg.duration_hours,
+                    price: Number(pkg.price),
+                    includes_text: (pkg.includes || []).join('\n'),
+                    facilities_text: (pkg.facilities || []).join('\n'),
+                    requirements: pkg.requirements || '',
+                    notes: pkg.notes || '',
+                    is_active: !!pkg.is_active,
+                    sort_order: pkg.sort_order || 0,
+                }
+                : { id: null, code: '', name: '', duration_hours: 6, price: 0, includes_text: '', facilities_text: '', requirements: '', notes: '', is_active: true, sort_order: 0 };
             this.isPackageModalOpen = true;
         },
 
@@ -648,6 +686,10 @@ function unitsPage() {
             const url = isEdit ? '/api/admin/glamping-packages/' + this.packageForm.id : '/api/admin/glamping-packages';
             const method = isEdit ? 'PUT' : 'POST';
             const payload = { ...this.packageForm };
+            payload.includes = (payload.includes_text || '').split('\n').map(s => s.trim()).filter(Boolean);
+            payload.facilities = (payload.facilities_text || '').split('\n').map(s => s.trim()).filter(Boolean);
+            delete payload.includes_text;
+            delete payload.facilities_text;
             try {
                 const res = await fetch(url, {
                     method,
