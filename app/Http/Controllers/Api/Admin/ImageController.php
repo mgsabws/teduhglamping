@@ -9,6 +9,7 @@ use App\Models\Unit;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -71,44 +72,55 @@ class ImageController extends Controller
         ]);
 
         $created = [];
+        $storedPaths = [];
 
         try {
-            foreach ($request->file('images') as $file) {
-                $path = $file->store('uploads/images/'.$folder.'/'.$model->id, 'public');
+            DB::transaction(function () use ($request, $model, $folder, &$created, &$storedPaths): void {
+                foreach ($request->file('images') as $file) {
+                    $path = $file->store('uploads/images/'.$folder.'/'.$model->id, 'public');
 
-                $image = $model->images()->create([
-                    'path' => $path,
-                    'alt' => $file->getClientOriginalName(),
-                    'order' => ((int) $model->images()->max('order')) + 1,
-                ]);
+                    if ($path === false) {
+                        throw new \RuntimeException('Penyimpanan gambar gagal.');
+                    }
 
-                AuditLogger::log(
-                    'image.uploaded',
-                    'Foto diunggah untuk '.class_basename($model).' #'.$model->id,
-                    $model,
-                    [
-                        'image_id' => $image->id,
-                        'owner_type' => $model::class,
-                        'owner_id' => $model->id,
+                    $storedPaths[] = $path;
+                    $image = $model->images()->create([
+                        'path' => $path,
+                        'alt' => $file->getClientOriginalName(),
+                        'order' => ((int) $model->images()->max('order')) + 1,
+                    ]);
+
+                    AuditLogger::log(
+                        'image.uploaded',
+                        'Foto diunggah untuk '.class_basename($model).' #'.$model->id,
+                        $model,
+                        [
+                            'image_id' => $image->id,
+                            'owner_type' => $model::class,
+                            'owner_id' => $model->id,
+                            'alt' => $image->alt,
+                        ],
+                        $request,
+                        array_merge(AuditLogger::fileMeta($file), ['file_path' => $path]),
+                        AuditLogger::subjectLabel($model)
+                    );
+
+                    $created[] = [
+                        'id' => $image->id,
+                        'url' => Storage::disk('public')->url($image->path),
                         'alt' => $image->alt,
-                    ],
-                    $request,
-                    array_merge(AuditLogger::fileMeta($file), ['file_path' => $path]),
-                    AuditLogger::subjectLabel($model)
-                );
-
-                $created[] = [
-                    'id' => $image->id,
-                    'url' => Storage::disk('public')->url($image->path),
-                    'alt' => $image->alt,
-                    'order' => $image->order,
-                ];
-            }
+                        'order' => $image->order,
+                    ];
+                }
+            });
         } catch (Throwable $e) {
+            Storage::disk('public')->delete($storedPaths);
+            report($e);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengunggah gambar: '.$e->getMessage(),
-            ], 422);
+                'message' => 'Gagal mengunggah gambar. Silakan coba lagi.',
+            ], 500);
         }
 
         return response()->json([

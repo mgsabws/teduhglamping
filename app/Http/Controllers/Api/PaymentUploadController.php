@@ -10,6 +10,8 @@ use App\Services\AuditLogger;
 use App\Services\MidtransService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PaymentUploadController extends Controller
 {
@@ -86,47 +88,92 @@ class PaymentUploadController extends Controller
             'proof_image' => ['required', 'image', 'max:2048'],
         ]);
 
-        $reservation = Reservation::query()
-            ->where('order_code', $validated['order_code'])
-            ->first();
+        $file = $request->file('proof_image');
+        $path = $file->store(
+            'reservations/proofs/'.$validated['order_code'],
+            'private'
+        );
 
-        if ($reservation === null) {
+        $outcome = DB::transaction(function () use ($validated, $path): array {
+            $reservation = Reservation::query()
+                ->where('order_code', $validated['order_code'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($reservation === null) {
+                return ['code' => 404];
+            }
+
+            if (! in_array($reservation->status, ['pending', 'waiting_verification'], true)) {
+                return ['code' => 409];
+            }
+
+            $existing = Payment::query()
+                ->where('reservation_id', $reservation->id)
+                ->lockForUpdate()
+                ->first();
+
+            $oldProofPath = $existing?->proof_image;
+            $oldStatus = $reservation->status;
+
+            $payment = Payment::updateOrCreate(
+                ['reservation_id' => $reservation->id],
+                [
+                    'method' => 'manual_transfer',
+                    'provider' => null,
+                    'provider_order_id' => null,
+                    'provider_transaction_id' => null,
+                    'payment_type' => null,
+                    'snap_token' => null,
+                    'snap_redirect_url' => null,
+                    'va_number' => null,
+                    'qr_string' => null,
+                    'expires_at' => null,
+                    'gateway_payload' => null,
+                    'proof_image' => $path,
+                    'status' => 'pending',
+                    'verified_at' => null,
+                    'paid_at' => null,
+                ]
+            );
+
+            $reservation->update(['status' => 'waiting_verification']);
+
+            return [
+                'code' => 201,
+                'reservation' => $reservation,
+                'payment' => $payment,
+                'old_status' => $oldStatus,
+                'old_proof_path' => $oldProofPath,
+            ];
+        });
+
+        if ($outcome['code'] === 404) {
+            Storage::disk('private')->delete($path);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Order tidak ditemukan.',
             ], 404);
         }
 
-        if (! in_array($reservation->status, ['pending', 'waiting_verification'], true)) {
+        if ($outcome['code'] === 409) {
+            Storage::disk('private')->delete($path);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Reservasi tidak dapat menerima bukti pembayaran pada status saat ini.',
             ], 409);
         }
 
-        $file = $request->file('proof_image');
-        $path = $file->store(
-            'reservations/proofs/'.$reservation->id,
-            'private'
-        );
+        /** @var Reservation $reservation */
+        $reservation = $outcome['reservation'];
+        /** @var Payment $payment */
+        $payment = $outcome['payment'];
 
-        $oldStatus = $reservation->status;
-        $payment = Payment::updateOrCreate(
-            ['reservation_id' => $reservation->id],
-            [
-                'method' => 'manual_transfer',
-                'provider' => null,
-                'provider_order_id' => null,
-                'snap_token' => null,
-                'snap_redirect_url' => null,
-                'proof_image' => $path,
-                'status' => 'pending',
-                'verified_at' => null,
-                'paid_at' => null,
-            ]
-        );
-
-        $reservation->update(['status' => 'waiting_verification']);
+        if (! empty($outcome['old_proof_path']) && $outcome['old_proof_path'] !== $path) {
+            Storage::disk('private')->delete($outcome['old_proof_path']);
+        }
 
         NotifyTelegramVerificationJob::dispatchSync($reservation->id);
 
@@ -146,7 +193,7 @@ class PaymentUploadController extends Controller
                 'reservation_id' => $reservation->id,
                 'payment_id' => $payment->id,
                 'payment_status' => $payment->status,
-                'reservation_status_from' => $oldStatus,
+                'reservation_status_from' => $outcome['old_status'],
                 'reservation_status_to' => 'waiting_verification',
             ],
             $request,

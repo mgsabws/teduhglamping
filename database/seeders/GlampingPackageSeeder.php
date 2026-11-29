@@ -53,14 +53,10 @@ class GlampingPackageSeeder extends Seeder
         ];
 
         foreach ($packages as $package) {
-            GlampingPackage::updateOrCreate(
+            GlampingPackage::firstOrCreate(
                 ['code' => $package['code']],
                 $package,
             );
         }
-
-        GlampingPackage::query()
-            ->whereNotIn('code', array_column($packages, 'code'))
-            ->update(['is_active' => false]);
     }
 }

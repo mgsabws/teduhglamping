@@ -240,7 +240,7 @@ function scannerPage() {
         get failCount() { return this.history.filter((h) => !h.success).length; },
 
         async loadStats() {
-            const d = new Date().toISOString().split('T')[0];
+            const d = todayJakarta();
             try {
                 const [sRes, rRes] = await Promise.all([
                     fetch('/api/checkin/stats', { headers: { 'Accept': 'application/json' } }),
@@ -264,7 +264,7 @@ function scannerPage() {
 
             if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
                 this.cameraState = 'error';
-                this.cameraError = 'Browser Android memblokir kamera pada alamat HTTP (tidak aman). Gunakan HTTPS/tunnel (mis. cloudflared/ngrok) ke server ini, atau di Chrome Android buka chrome://flags → aktifkan "Insecure origins treated as secure" lalu tambahkan http://192.168.0.8:8000 dan restart Chrome. Sementara itu gunakan input kode manual di bawah.';
+                this.cameraError = 'Browser Android memblokir kamera pada alamat HTTP (tidak aman). Gunakan HTTPS/tunnel (mis. cloudflared/ngrok) ke server ini, atau di Chrome Android buka chrome://flags → aktifkan "Insecure origins treated as secure" lalu tambahkan ' + window.location.origin + ' dan restart Chrome. Sementara itu gunakan input kode manual di bawah.';
                 return;
             }
 

@@ -194,8 +194,8 @@
 <script>
 function reportsPage() {
     return {
-        from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-        to: new Date().toISOString().split('T')[0],
+        from: todayJakarta().slice(0, 8) + '01',
+        to: todayJakarta(),
         summary: {},
         transactions: [],
         daily: { labels: [], online_revenue: [], offline_revenue: [] },
@@ -277,9 +277,8 @@ function reportsPage() {
                 from.setDate(1);
                 to.setMonth(today.getMonth() + 1, 0);
             }
-            const iso = (d) => d.toISOString().split('T')[0];
-            this.from = iso(from);
-            this.to = iso(to);
+            this.from = jakartaDate(from);
+            this.to = jakartaDate(to);
             this.load();
         },
 

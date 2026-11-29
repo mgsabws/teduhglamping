@@ -33,13 +33,21 @@ class ExpirePendingReservations extends Command
         $expiredIds = Reservation::query()
             ->where('status', 'pending')
             ->where('created_at', '<', $cutoff)
+            ->whereDoesntHave('payment', function ($query): void {
+                $query->where('provider', 'midtrans')
+                    ->where('status', 'pending')
+                    ->where(function ($sub): void {
+                        $sub->whereNull('expires_at')
+                            ->orWhere('expires_at', '>', now());
+                    });
+            })
             ->pluck('id');
 
         $cancelled = 0;
         foreach ($expiredIds as $id) {
             $reservation = Reservation::query()->find($id);
 
-            if ($reservation !== null && $cancellations->cancel($reservation, ['pending'])) {
+            if ($reservation !== null && $cancellations->cancel($reservation, ['pending'], 'expired')) {
                 $cancelled++;
             }
         }

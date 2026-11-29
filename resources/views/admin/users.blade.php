@@ -104,7 +104,7 @@
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Email</label>
-                    <input type="email" x-model="form.email" required maxlength="255" placeholder="nama@simateduh.com"
+                    <input type="email" x-model="form.email" required maxlength="255" placeholder="nama@siresteduh.com"
                            class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
                 </div>
                 <div x-show="!form.id">
@@ -256,7 +256,7 @@ function usersPage(currentUserId) {
             const method = isEdit ? 'PUT' : 'POST';
             const payload = isEdit
                 ? { name: this.form.name, email: this.form.email, role: this.form.role }
-                : this.form;
+                : { name: this.form.name, email: this.form.email, password: this.form.password, role: this.form.role };
 
             try {
                 const res = await fetch(url, {

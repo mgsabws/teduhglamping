@@ -5,16 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         return view('admin.dashboard');
     }
 
-    public function analytics(Request $request)
+    public function analytics(Request $request): JsonResponse
     {
         $days = (int) $request->input('days', 30);
         if ($days < 7) {
@@ -24,11 +26,12 @@ class DashboardController extends Controller
             $days = 90;
         }
 
-        $start = now()->subDays($days - 1)->startOfDay();
+        $startJakarta = now('Asia/Jakarta')->subDays($days - 1)->startOfDay();
+        $startUtc = $startJakarta->copy()->utc();
 
-        $reservations = Reservation::where('created_at', '>=', $start)->get(['created_at', 'total_price', 'status']);
+        $reservations = Reservation::where('created_at', '>=', $startUtc)->get(['created_at', 'total_price', 'status']);
         $posTransactions = PosTransaction::with('user:id,name,role')
-            ->where('created_at', '>=', $start)
+            ->where('created_at', '>=', $startUtc)
             ->get(['id', 'created_at', 'total_amount', 'user_id', 'payment_method']);
 
         $labels = [];
@@ -38,17 +41,23 @@ class DashboardController extends Controller
         $sales = array_fill(0, $days, 0);
 
         for ($i = 0; $i < $days; $i++) {
-            $labels[] = $start->copy()->addDays($i)->format('d M');
+            $labels[] = $startJakarta->copy()->addDays($i)->format('d M');
         }
 
         foreach ($reservations as $reservation) {
-            $index = $start->diffInDays($reservation->created_at->copy()->startOfDay());
+            $createdJakarta = $reservation->created_at?->copy()->timezone('Asia/Jakarta')->startOfDay();
+            if ($createdJakarta === null) {
+                continue;
+            }
+
+            $index = (int) $startJakarta->diffInDays($createdJakarta, false);
             if ($index < 0 || $index >= $days) {
                 continue;
             }
+
             $visitors[$index]++;
-            $sales[$index]++;
-            if ($reservation->status !== 'cancelled') {
+            if (in_array($reservation->status, ['paid', 'confirmed'], true)) {
+                $sales[$index]++;
                 $onlineRevenue[$index] += (float) $reservation->total_price;
             }
         }
@@ -61,10 +70,16 @@ class DashboardController extends Controller
         ];
 
         foreach ($posTransactions as $transaction) {
-            $index = $start->diffInDays($transaction->created_at->copy()->startOfDay());
+            $createdJakarta = $transaction->created_at?->copy()->timezone('Asia/Jakarta')->startOfDay();
+            if ($createdJakarta === null) {
+                continue;
+            }
+
+            $index = (int) $startJakarta->diffInDays($createdJakarta, false);
             if ($index < 0 || $index >= $days) {
                 continue;
             }
+
             $amount = (float) $transaction->total_amount;
             $offlineRevenue[$index] += $amount;
             $sales[$index]++;

@@ -294,7 +294,7 @@ function tiketPos() {
 
         async loadTodaySummary() {
             try {
-                const d = new Date().toISOString().split('T')[0];
+                const d = todayJakarta();
                 const res = await fetch(`/api/pos/riwayat?from=${d}&to=${d}`, { headers: { 'Accept': 'application/json' } });
                 if (!res.ok) return;
                 const data = await res.json();

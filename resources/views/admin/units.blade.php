@@ -1,323 +1,226 @@
 @extends('layouts.admin')
 @section('page-title', 'Unit Sewa')
 
+@push('head')
+<style>
+    @keyframes unitFadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .unit-anim { opacity: 0; animation: unitFadeUp .5s ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+        .unit-anim { animation: none; opacity: 1; }
+    }
+</style>
+@endpush
+
 @section('content')
-<div x-data="unitsPage()" x-init="load()">
+<div x-data="unitsPage()" x-init="load()" class="space-y-4 sm:space-y-5">
 
     {{-- Toast --}}
     <div x-show="toast.message" x-cloak x-transition
-         :class="toast.isError ? 'bg-[var(--color-error)]' : 'bg-[var(--color-brand-primary)]'"
-         class="fixed bottom-6 right-6 z-50 text-white text-sm font-semibold rounded-xl shadow-xl px-5 py-3.5 flex items-center gap-3">
+         :class="toast.isError ? 'bg-rose-700' : 'bg-emerald-700'"
+         class="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-xl sm:bottom-6 sm:right-6">
         <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
     </div>
 
-    {{-- Glamping package pricing --}}
-    <div class="bg-white dark:bg-gray-900 dark:text-gray-100 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 overflow-hidden mb-4">
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-gray-800">💰 Harga Paket Glamping</h2>
-                <p class="text-xs text-gray-400">Atur paket & harga sewa glamping per jam/jadwal (dipakai online & kasir/POS).</p>
+    {{-- Hero --}}
+    <section class="unit-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+        <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
+        <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-300/60 to-transparent"></div>
+
+        <div class="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+            <div class="flex min-w-0 items-center gap-3.5">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14">🏕️</span>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Manajemen Aset Wisata</p>
+                    <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Unit Sewa &amp; Paket</h1>
+                    <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">Kelola glamping, aula, alat wisata, serta harga paket untuk pemesanan online dan POS.</p>
+                </div>
             </div>
-            <button @click="openPackageModal()" class="bg-amber-600 text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-amber-700 transition shadow">
-                + Tambah Paket
+
+            <div class="flex flex-wrap items-stretch gap-2">
+                <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">📦</span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Total Unit</span>
+                        <span class="block text-sm font-extrabold tabular-nums" x-text="units.length">0</span>
+                    </span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-3 py-2 ring-1 ring-emerald-300/30 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/80">Glamping</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-emerald-100" x-text="glampingUnitsCount">0</span>
+                    </span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-sky-400/10 px-3 py-2 ring-1 ring-sky-300/25 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-sky-100/80">Aula</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-sky-100" x-text="aulaUnitsCount">0</span>
+                    </span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-300/30 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-amber-100/80">Alat Wisata</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-amber-100" x-text="alatUnitsCount">0</span>
+                    </span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    {{-- Tabs --}}
+    <div class="unit-anim rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm" style="animation-delay: 80ms;">
+        <div class="grid grid-cols-1 gap-1 sm:grid-cols-3">
+            <button type="button" @click="activeTab = 'units'"
+                    :class="activeTab === 'units' ? 'bg-emerald-700 text-white shadow-sm' : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-700'"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200">
+                <span class="text-base">🏕️</span>
+                <span>Unit Sewa</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+                      :class="activeTab === 'units' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
+                      x-text="units.length">0</span>
+            </button>
+            <button type="button" @click="activeTab = 'glamping'"
+                    :class="activeTab === 'glamping' ? 'bg-amber-600 text-white shadow-sm' : 'text-gray-600 hover:bg-amber-50 hover:text-amber-700'"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200">
+                <span class="text-base">💰</span>
+                <span>Paket Glamping</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+                      :class="activeTab === 'glamping' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
+                      x-text="glampingPackages.length">0</span>
+            </button>
+            <button type="button" @click="activeTab = 'aula'"
+                    :class="activeTab === 'aula' ? 'bg-blue-700 text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200">
+                <span class="text-base">🏛️</span>
+                <span>Paket Aula</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+                      :class="activeTab === 'aula' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
+                      x-text="aulaPackages.length">0</span>
             </button>
         </div>
-        <div class="overflow-x-auto -mx-0">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="text-left text-gray-400 text-xs uppercase tracking-wide border-b">
-                        <th class="pb-3 pr-4 pl-4 sm:pl-6">Paket</th>
-                        <th class="pb-3 pr-4">Kode</th>
-                        <th class="pb-3 pr-4 text-center">Durasi</th>
-                        <th class="pb-3 pr-4 text-right">Harga</th>
-                        <th class="pb-3 pr-4 text-center">Aktif</th>
-                        <th class="pb-3 pr-4 sm:pr-6 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <template x-if="glampingPackages.length === 0">
-                        <tr><td colspan="6" class="py-10 text-center text-gray-400">Belum ada paket glamping.</td></tr>
-                    </template>
-                    <template x-for="pkg in glampingPackages" :key="pkg.id">
-                        <tr class="hover:bg-gray-50 align-top">
-                            <td class="py-3 pr-4 pl-4 sm:pl-6">
-                                <div class="font-semibold text-gray-800" x-text="pkg.name"></div>
-                                <div class="text-[11px] text-green-700 mt-0.5" x-show="(pkg.includes||[]).length" x-text="'Include: ' + (pkg.includes||[]).join(', ')"></div>
-                                <div class="text-[11px] text-gray-500 mt-0.5 line-clamp-2" x-show="(pkg.facilities||[]).length" x-text="'Fasilitas: ' + (pkg.facilities||[]).join(', ')"></div>
-                                <div class="text-[11px] text-amber-700 mt-0.5" x-show="pkg.requirements" x-text="'Syarat: ' + pkg.requirements"></div>
-                                <div class="text-[11px] text-gray-500 mt-0.5" x-show="pkg.notes" x-text="'NB: ' + pkg.notes"></div>
-                            </td>
-                            <td class="py-3 pr-4 text-xs text-gray-500 font-mono" x-text="pkg.code"></td>
-                            <td class="py-3 pr-4 text-center text-gray-700" x-text="pkg.duration_hours + ' jam'"></td>
-                            <td class="py-3 pr-4 text-right font-semibold text-green-800" x-text="formatIDR(pkg.price)"></td>
-                            <td class="py-3 pr-4 text-center">
-                                <span class="text-[11px] font-bold rounded-full px-2.5 py-0.5" :class="pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'" x-text="pkg.is_active ? 'Aktif' : 'Nonaktif'"></span>
-                            </td>
-                            <td class="py-3 pr-4 sm:pr-6">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <button @click="openPackageModal(pkg)" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">✏️ Edit</button>
-                                    <button @click="destroyPackage(pkg)" class="text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg px-3 py-1.5 transition">🗑️</button>
-                                </div>
-                            </td>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
-        </div>
-        <div class="px-6 py-3 border-t border-gray-100 text-[11px] text-gray-500 bg-amber-50/40">
-            Harga paket glamping di sini dipakai untuk pemesanan online dan kasir (POS). Stok/kapasitas slot glamping mengikuti unit glamping di tabel unit (total 6 slot).
-        </div>
     </div>
 
-    {{-- Glamping package modal --}}
-    <div x-show="isPackageModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" @click="closePackageModal()"></div>
-        <form @submit.prevent="savePackage()" class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h3 class="font-bold text-gray-800" x-text="packageForm.id ? '✏️ Edit Paket Glamping' : '💰 Tambah Paket Glamping'"></h3>
-                <button type="button" @click="closePackageModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
-            </div>
-            <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
-                <div x-show="!packageForm.id">
-                    <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
-                    <input type="text" x-model="packageForm.code" :required="!packageForm.id" maxlength="50" placeholder="glamping_harian_6jam"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-500">Nama Paket</label>
-                    <input type="text" x-model="packageForm.name" required maxlength="255" placeholder="Harian / 6 Jam"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500">Durasi (jam)</label>
-                        <input type="number" min="1" max="168" x-model.number="packageForm.duration_hours" required
-                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500">Harga (Rp)</label>
-                        <input type="number" min="0" x-model.number="packageForm.price" required
-                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    </div>
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-500">Include <span class="text-gray-400 font-normal">(satu item per baris)</span></label>
-                    <textarea x-model="packageForm.includes_text" rows="2" placeholder="Welcome Drink&#10;Breakfast 2 orang"
-                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-500">Fasilitas <span class="text-gray-400 font-normal">(satu item per baris)</span></label>
-                    <textarea x-model="packageForm.facilities_text" rows="4" placeholder="Tenda&#10;Stop charger&#10;Double bed"
-                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-500">Syarat</label>
-                    <input type="text" x-model="packageForm.requirements" maxlength="1000" placeholder="KTP / Surat Nikah / Passport"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-500">Catatan (NB)</label>
-                    <textarea x-model="packageForm.notes" rows="2" maxlength="1000" placeholder="Hanya untuk pasangan resmi, untuk keluarga, liburan."
-                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
-                </div>
-                <div class="grid grid-cols-2 gap-3 items-end">
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500">Urutan</label>
-                        <input type="number" min="0" x-model.number="packageForm.sort_order"
-                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    </div>
-                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 pb-2">
-                        <input type="checkbox" x-model="packageForm.is_active" class="rounded border-gray-300 text-green-700 focus:ring-green-600">
-                        Aktif (tampil di pemesanan)
-                    </label>
-                </div>
-            </div>
-            <div class="px-6 pb-6 flex items-center gap-2 justify-end border-t border-gray-100 pt-4">
-                <button type="button" @click="closePackageModal()" class="text-sm font-semibold text-gray-500 border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 transition">Batal</button>
-                <button type="submit" :disabled="packageSaving"
-                        :class="packageSaving ? 'bg-gray-300 cursor-wait' : 'bg-amber-600 hover:bg-amber-700'"
-                        class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition"
-                        x-text="packageSaving ? 'Menyimpan...' : '💾 Simpan Paket'"></button>
-            </div>
-        </form>
-    </div>
-
-    {{-- Aula package pricing --}}
-    <div class="bg-white dark:bg-gray-900 dark:text-gray-100 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 overflow-hidden mb-4">
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-gray-800">💰 Harga Paket Aula</h2>
-                <p class="text-xs text-gray-400">Atur paket & harga sewa aula per jam/jadwal (dipakai online & kasir/POS).</p>
-            </div>
-            <button @click="openAulaPackageModal()" class="bg-blue-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-blue-800 transition shadow">
-                + Tambah Paket Aula
-            </button>
-        </div>
-        <div class="overflow-x-auto -mx-0">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="text-left text-gray-400 text-xs uppercase tracking-wide border-b">
-                        <th class="pb-3 pr-4 pl-4 sm:pl-6">Paket</th>
-                        <th class="pb-3 pr-4">Kode</th>
-                        <th class="pb-3 pr-4 text-center">Durasi</th>
-                        <th class="pb-3 pr-4 text-right">Harga</th>
-                        <th class="pb-3 pr-4 text-center">Aktif</th>
-                        <th class="pb-3 pr-4 sm:pr-6 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <template x-if="aulaPackages.length === 0">
-                        <tr><td colspan="6" class="py-10 text-center text-gray-400">Belum ada paket aula.</td></tr>
-                    </template>
-                    <template x-for="pkg in aulaPackages" :key="pkg.id">
-                        <tr class="hover:bg-gray-50 align-middle">
-                            <td class="py-3 pr-4 pl-4 sm:pl-6 font-semibold text-gray-800" x-text="pkg.name"></td>
-                            <td class="py-3 pr-4 text-xs text-gray-500 font-mono" x-text="pkg.code"></td>
-                            <td class="py-3 pr-4 text-center text-gray-700" x-text="pkg.duration_hours + ' jam'"></td>
-                            <td class="py-3 pr-4 text-right font-semibold text-green-800" x-text="formatIDR(pkg.price)"></td>
-                            <td class="py-3 pr-4 text-center">
-                                <span class="text-[11px] font-bold rounded-full px-2.5 py-0.5" :class="pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'" x-text="pkg.is_active ? 'Aktif' : 'Nonaktif'"></span>
-                            </td>
-                            <td class="py-3 pr-4 sm:pr-6">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <button @click="openAulaPackageModal(pkg)" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">✏️ Edit</button>
-                                    <button @click="destroyAulaPackage(pkg)" class="text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg px-3 py-1.5 transition">🗑️</button>
-                                </div>
-                            </td>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
-        </div>
-        <div class="px-6 py-3 border-t border-gray-100 text-[11px] text-gray-500 bg-blue-50/40">
-            Harga paket aula di sini dipakai untuk pemesanan online dan kasir (POS). Ketersediaan mengikuti kapasitas/slot unit aula per jadwal.
-        </div>
-    </div>
-
-    {{-- Aula package modal --}}
-    <div x-show="isAulaPackageModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" @click="closeAulaPackageModal()"></div>
-        <form @submit.prevent="saveAulaPackage()" class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h3 class="font-bold text-gray-800" x-text="aulaPackageForm.id ? '✏️ Edit Paket Aula' : '💰 Tambah Paket Aula'"></h3>
-                <button type="button" @click="closeAulaPackageModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
-            </div>
-            <div class="p-6 space-y-3">
-                <div x-show="!aulaPackageForm.id">
-                    <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
-                    <input type="text" x-model="aulaPackageForm.code" :required="!aulaPackageForm.id" maxlength="50" placeholder="aula_seharian"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-500">Nama Paket</label>
-                    <input type="text" x-model="aulaPackageForm.name" required maxlength="255" placeholder="Paket Seharian (8 Jam)"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500">Durasi (jam)</label>
-                        <input type="number" min="1" max="168" x-model.number="aulaPackageForm.duration_hours" required
-                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500">Harga (Rp)</label>
-                        <input type="number" min="0" x-model.number="aulaPackageForm.price" required
-                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3 items-end">
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500">Urutan</label>
-                        <input type="number" min="0" x-model.number="aulaPackageForm.sort_order"
-                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    </div>
-                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 pb-2">
-                        <input type="checkbox" x-model="aulaPackageForm.is_active" class="rounded border-gray-300 text-green-700 focus:ring-green-600">
-                        Aktif (tampil di pemesanan)
-                    </label>
-                </div>
-            </div>
-            <div class="px-6 pb-6 flex items-center gap-2 justify-end border-t border-gray-100 pt-4">
-                <button type="button" @click="closeAulaPackageModal()" class="text-sm font-semibold text-gray-500 border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 transition">Batal</button>
-                <button type="submit" :disabled="aulaPackageSaving"
-                        :class="aulaPackageSaving ? 'bg-gray-300 cursor-wait' : 'bg-blue-700 hover:bg-blue-800'"
-                        class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition"
-                        x-text="aulaPackageSaving ? 'Menyimpan...' : '💾 Simpan Paket'"></button>
-            </div>
-        </form>
-    </div>
-
-    <div class="bg-white dark:bg-gray-900 dark:text-gray-100 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 overflow-hidden">
-        {{-- Header --}}
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-gray-800">🏕️ Unit Sewa</h2>
-                <p class="text-xs text-gray-400">Glamping, Aula, dan Alat Wisata — kelola harga &amp; stok.</p>
-            </div>
+    {{-- Units tab --}}
+    <div x-show="activeTab === 'units'" x-cloak class="unit-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+        <div class="flex flex-col gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
-                <select x-model="filterType" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-base ring-1 ring-emerald-100">🏕️</span>
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Daftar Unit</p>
+                    <p class="text-[10px] text-gray-400">Glamping, aula, dan alat wisata — kelola harga &amp; stok.</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </span>
+                    <input type="text" x-model="unitQuery" placeholder="Cari unit..."
+                           class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2 pl-9 pr-3 text-sm font-medium text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30 sm:w-48">
+                </div>
+                <select x-model="filterType" class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30">
                     <option value="">Semua Tipe</option>
                     <option value="glamping">Glamping</option>
                     <option value="aula">Aula</option>
                     <option value="alat_wisata">Alat Wisata</option>
                 </select>
-                <button @click="openModal()" class="bg-[var(--color-brand-primary)] text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-[var(--color-brand-secondary)] transition shadow">
-                    + Tambah Unit
+                <button type="button" @click="openModal()"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">
+                    <span class="text-base">＋</span> Tambah Unit
                 </button>
             </div>
         </div>
 
+        {{-- Loading --}}
+        <div x-show="loading" x-cloak class="space-y-2 p-4">
+            <template x-for="i in 4" :key="i">
+                <div class="flex animate-pulse items-center gap-3 rounded-xl border border-gray-100 p-3">
+                    <div class="h-11 w-11 shrink-0 rounded-xl bg-gray-100"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="h-3 w-1/3 rounded bg-gray-100"></div>
+                        <div class="h-3 w-1/2 rounded bg-gray-50"></div>
+                    </div>
+                    <div class="hidden h-8 w-24 rounded-lg bg-gray-100 sm:block"></div>
+                </div>
+            </template>
+        </div>
+
+        {{-- Empty --}}
+        <div x-show="!loading && filteredUnits.length === 0" x-cloak class="px-4 py-16 text-center">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl ring-1 ring-emerald-100">🏕️</span>
+            <p class="mt-3 font-bold text-gray-800" x-text="units.length === 0 ? 'Belum ada unit' : 'Unit tidak ditemukan'"></p>
+            <p class="mt-1 text-sm text-gray-400" x-text="units.length === 0 ? 'Tambahkan unit pertama untuk mulai mengelola aset wisata.' : 'Coba ubah kata kunci atau filter tipe unit.'"></p>
+        </div>
+
         {{-- Table --}}
-        <div class="overflow-x-auto -mx-0">
+        <div x-show="!loading && filteredUnits.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm">
                 <thead>
-                    <tr class="text-left text-gray-400 dark:text-gray-300 text-xs uppercase tracking-wide border-b">
-                        <th class="pb-3 pr-4 pl-4 sm:pl-6">Nama</th>
-                        <th class="pb-3 pr-4">Tipe</th>
-                        <th class="pb-3 pr-4 text-right">Harga</th>
-                        <th class="pb-3 pr-4 text-center">Kapasitas</th>
-                        <th class="pb-3 pr-4">Stok</th>
-                        <th class="pb-3 pr-4">Deskripsi</th>
-                        <th class="pb-3 pr-4 sm:pr-6 text-right">Aksi</th>
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                        <th class="px-4 py-3 pl-5">Nama</th>
+                        <th class="px-4 py-3">Tipe</th>
+                        <th class="px-4 py-3 text-right">Harga</th>
+                        <th class="px-4 py-3 text-center">Kapasitas</th>
+                        <th class="px-4 py-3">Stok</th>
+                        <th class="px-4 py-3">Deskripsi</th>
+                        <th class="px-4 py-3 pr-5 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    <template x-if="loading">
-                        <tr><td colspan="7" class="py-16 text-center text-gray-400">Memuat unit...</td></tr>
-                    </template>
-                    <template x-if="!loading && filteredUnits.length === 0">
-                        <tr><td colspan="7" class="py-16 text-center text-gray-400">Belum ada unit.</td></tr>
-                    </template>
                     <template x-for="unit in filteredUnits" :key="unit.id">
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-middle">
-                            <td data-label="Nama" class="py-3 pr-4 pl-4 sm:pl-6 dark:text-gray-200">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <img x-show="unit.images?.length" :src="unit.images?.[0]?.url" :alt="unit.name" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover border border-gray-100 dark:border-gray-200 shrink-0" x-cloak>
-                                    <span class="font-semibold text-gray-800 dark:text-gray-200 leading-snug break-words" x-text="unit.name"></span>
+                        <tr class="align-middle transition-colors hover:bg-emerald-50/40">
+                            <td data-label="Nama" class="px-4 py-3 pl-5">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <template x-if="unit.images?.length">
+                                        <img :src="unit.images?.[0]?.url" :alt="unit.name" class="h-11 w-11 shrink-0 rounded-xl border border-gray-100 object-cover shadow-sm">
+                                    </template>
+                                    <template x-if="!unit.images?.length">
+                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-text="typeIcon(unit.type)"></span>
+                                    </template>
+                                    <div class="min-w-0">
+                                        <p class="break-words font-semibold leading-snug text-gray-800" x-text="unit.name"></p>
+                                        <p class="text-[10px] font-mono text-gray-400" x-text="'#' + unit.id"></p>
+                                    </div>
                                 </div>
                             </td>
-                            <td data-label="Tipe" class="py-3 pr-4">
-                                <span class="text-[11px] font-bold rounded-full px-2.5 py-0.5" :class="typeBadge(unit.type)" x-text="typeLabel(unit.type)"></span>
+                            <td data-label="Tipe" class="px-4 py-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1" :class="typeBadge(unit.type)">
+                                    <span class="h-1.5 w-1.5 rounded-full" :class="typeDot(unit.type)"></span>
+                                    <span x-text="typeLabel(unit.type)"></span>
+                                </span>
                             </td>
-                            <td data-label="Harga / Malam" class="py-3 pr-4 text-right font-semibold text-green-800 dark:text-green-300" x-text="formatIDR(unit.price)"></td>
-                            <td data-label="Kapasitas" class="py-3 pr-4 text-center text-gray-600 dark:text-gray-300" x-text="unit.capacity + ' org'"></td>
-                            <td data-label="Stok" class="py-3 pr-4">
+                            <td data-label="Harga" class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-800" x-text="formatIDR(unit.price)"></td>
+                            <td data-label="Kapasitas" class="px-4 py-3 text-center text-gray-600" x-text="unit.capacity + ' org'"></td>
+                            <td data-label="Stok" class="px-4 py-3">
                                 <div class="flex items-center gap-1.5">
                                     <input type="number" min="0" :value="unit.stock"
                                            @keydown.enter="$event.target.blur()"
                                            @change="updateStock(unit, $event.target.value)"
-                                           class="w-16 border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 dark:focus:ring-green-500">
-                                    <span class="text-xs text-green-600 font-bold" x-show="stockSavedId === unit.id" x-cloak>✓</span>
+                                           class="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm font-semibold text-gray-800 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30">
+                                    <span class="text-xs font-bold text-emerald-600" x-show="stockSavedId === unit.id" x-cloak>✓</span>
                                 </div>
                             </td>
-                            <td data-label="Deskripsi" class="py-3 pr-4 text-xs text-gray-500 max-w-56 truncate" :title="unit.description" x-text="unit.description ?? '—'"></td>
-                            <td class="py-3 pr-4 sm:pr-6">
+                            <td data-label="Deskripsi" class="max-w-56 truncate px-4 py-3 text-xs text-gray-500" :title="unit.description" x-text="unit.description ?? '—'"></td>
+                            <td class="px-4 py-3 pr-5">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <button @click="openModal(unit)" class="focus-visible:ring-2 focus-visible:ring-lime-300 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">✏️ Edit</button>
-                                    <button @click="destroy(unit)"
+                                    <button type="button" @click="openModal(unit)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        Edit
+                                    </button>
+                                    <button type="button" @click="destroy(unit)"
                                             :disabled="unitHasHistory(unit)"
                                             :title="unitHasHistory(unit) ? 'Punya riwayat sewa/transaksi — tidak bisa dihapus' : 'Hapus unit'"
-                                            class="focus-visible:ring-2 focus-visible:ring-lime-300 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg px-3 py-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-50">🗑️</button>
+                                            class="inline-flex items-center justify-center rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1.5 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -327,24 +230,194 @@
         </div>
     </div>
 
-    {{-- Add/Edit modal --}}
-    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" @click="closeModal()"></div>
-        <form @submit.prevent="save()" class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h3 class="font-bold text-gray-800" x-text="form.id ? '✏️ Edit Unit' : '🏕️ Tambah Unit'"></h3>
-                <button type="button" @click="closeModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none" aria-label="Tutup modal">×</button>
+    {{-- Glamping packages tab --}}
+    <div x-show="activeTab === 'glamping'" x-cloak class="unit-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+        <div class="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-amber-50/80 to-white px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-base ring-1 ring-amber-200/60">💰</span>
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Harga Paket Glamping</p>
+                    <p class="text-[10px] text-gray-400">Atur paket &amp; harga sewa glamping per jam/jadwal.</p>
+                </div>
             </div>
-            <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
+            <button type="button" @click="openPackageModal()"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700">
+                <span class="text-base">＋</span> Tambah Paket
+            </button>
+        </div>
+
+        <div x-show="loading" x-cloak class="space-y-2 p-4">
+            <template x-for="i in 3" :key="i">
+                <div class="h-14 animate-pulse rounded-xl border border-gray-100 bg-gray-50/60"></div>
+            </template>
+        </div>
+
+        <div x-show="!loading && glampingPackages.length === 0" x-cloak class="px-4 py-16 text-center">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-3xl ring-1 ring-amber-100">💰</span>
+            <p class="mt-3 font-bold text-gray-800">Belum ada paket glamping</p>
+            <p class="mt-1 text-sm text-gray-400">Tambahkan paket untuk menentukan harga sewa glamping.</p>
+        </div>
+
+        <div x-show="!loading && glampingPackages.length > 0" x-cloak class="overflow-x-auto">
+            <table class="rtable w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                        <th class="px-4 py-3 pl-5">Paket</th>
+                        <th class="px-4 py-3">Kode</th>
+                        <th class="px-4 py-3 text-center">Durasi</th>
+                        <th class="px-4 py-3 text-right">Harga</th>
+                        <th class="px-4 py-3 text-center">Status</th>
+                        <th class="px-4 py-3 pr-5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <template x-for="pkg in glampingPackages" :key="pkg.id">
+                        <tr class="align-top transition-colors hover:bg-amber-50/30">
+                            <td data-label="Paket" class="px-4 py-3.5 pl-5">
+                                <p class="font-semibold text-gray-800" x-text="pkg.name"></p>
+                                <div class="mt-1 space-y-0.5 text-[11px]">
+                                    <p class="text-emerald-700" x-show="(pkg.includes||[]).length" x-text="'✅ ' + (pkg.includes||[]).join(' · ')"></p>
+                                    <p class="text-gray-500" x-show="(pkg.facilities||[]).length" x-text="'🏕️ ' + (pkg.facilities||[]).join(' · ')"></p>
+                                    <p class="text-amber-700" x-show="pkg.requirements" x-text="'📄 ' + pkg.requirements"></p>
+                                    <p class="text-gray-400" x-show="pkg.notes" x-text="'📝 ' + pkg.notes"></p>
+                                </div>
+                            </td>
+                            <td data-label="Kode" class="px-4 py-3.5 font-mono text-xs text-gray-500" x-text="pkg.code"></td>
+                            <td data-label="Durasi" class="px-4 py-3.5 text-center text-gray-700" x-text="pkg.duration_hours + ' jam'"></td>
+                            <td data-label="Harga" class="whitespace-nowrap px-4 py-3.5 text-right font-bold tabular-nums text-emerald-800" x-text="formatIDR(pkg.price)"></td>
+                            <td data-label="Status" class="px-4 py-3.5 text-center">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1"
+                                      :class="pkg.is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-gray-50 text-gray-500 ring-gray-100'">
+                                    <span class="h-1.5 w-1.5 rounded-full" :class="pkg.is_active ? 'bg-emerald-500' : 'bg-gray-400'"></span>
+                                    <span x-text="pkg.is_active ? 'Aktif' : 'Nonaktif'"></span>
+                                </span>
+                            </td>
+                            <td class="px-4 py-3.5 pr-5">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" @click="openPackageModal(pkg)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        Edit
+                                    </button>
+                                    <button type="button" @click="destroyPackage(pkg)"
+                                            class="inline-flex items-center justify-center rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1.5 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+        <div class="border-t border-amber-100/60 bg-amber-50/40 px-4 py-3 text-[11px] text-gray-500 sm:px-5">
+            Harga paket glamping dipakai untuk pemesanan online dan kasir (POS). Stok/kapasitas slot mengikuti unit glamping di tab Unit Sewa.
+        </div>
+    </div>
+
+    {{-- Aula packages tab --}}
+    <div x-show="activeTab === 'aula'" x-cloak class="unit-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+        <div class="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-base ring-1 ring-blue-200/60">🏛️</span>
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Harga Paket Aula</p>
+                    <p class="text-[10px] text-gray-400">Atur paket &amp; harga sewa aula per jam/jadwal.</p>
+                </div>
+            </div>
+            <button type="button" @click="openAulaPackageModal()"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800">
+                <span class="text-base">＋</span> Tambah Paket Aula
+            </button>
+        </div>
+
+        <div x-show="loading" x-cloak class="space-y-2 p-4">
+            <template x-for="i in 3" :key="i">
+                <div class="h-14 animate-pulse rounded-xl border border-gray-100 bg-gray-50/60"></div>
+            </template>
+        </div>
+
+        <div x-show="!loading && aulaPackages.length === 0" x-cloak class="px-4 py-16 text-center">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-3xl ring-1 ring-blue-100">🏛️</span>
+            <p class="mt-3 font-bold text-gray-800">Belum ada paket aula</p>
+            <p class="mt-1 text-sm text-gray-400">Tambahkan paket untuk menentukan harga sewa aula.</p>
+        </div>
+
+        <div x-show="!loading && aulaPackages.length > 0" x-cloak class="overflow-x-auto">
+            <table class="rtable w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                        <th class="px-4 py-3 pl-5">Paket</th>
+                        <th class="px-4 py-3">Kode</th>
+                        <th class="px-4 py-3 text-center">Durasi</th>
+                        <th class="px-4 py-3 text-right">Harga</th>
+                        <th class="px-4 py-3 text-center">Status</th>
+                        <th class="px-4 py-3 pr-5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <template x-for="pkg in aulaPackages" :key="pkg.id">
+                        <tr class="align-middle transition-colors hover:bg-blue-50/30">
+                            <td data-label="Paket" class="px-4 py-3.5 pl-5 font-semibold text-gray-800" x-text="pkg.name"></td>
+                            <td data-label="Kode" class="px-4 py-3.5 font-mono text-xs text-gray-500" x-text="pkg.code"></td>
+                            <td data-label="Durasi" class="px-4 py-3.5 text-center text-gray-700" x-text="pkg.duration_hours + ' jam'"></td>
+                            <td data-label="Harga" class="whitespace-nowrap px-4 py-3.5 text-right font-bold tabular-nums text-emerald-800" x-text="formatIDR(pkg.price)"></td>
+                            <td data-label="Status" class="px-4 py-3.5 text-center">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1"
+                                      :class="pkg.is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-gray-50 text-gray-500 ring-gray-100'">
+                                    <span class="h-1.5 w-1.5 rounded-full" :class="pkg.is_active ? 'bg-emerald-500' : 'bg-gray-400'"></span>
+                                    <span x-text="pkg.is_active ? 'Aktif' : 'Nonaktif'"></span>
+                                </span>
+                            </td>
+                            <td class="px-4 py-3.5 pr-5">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" @click="openAulaPackageModal(pkg)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        Edit
+                                    </button>
+                                    <button type="button" @click="destroyAulaPackage(pkg)"
+                                            class="inline-flex items-center justify-center rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1.5 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+        <div class="border-t border-blue-100/60 bg-blue-50/40 px-4 py-3 text-[11px] text-gray-500 sm:px-5">
+            Harga paket aula dipakai untuk pemesanan online dan kasir (POS). Ketersediaan mengikuti kapasitas/slot unit aula per jadwal.
+        </div>
+    </div>
+
+    {{-- Unit modal --}}
+    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeModal()"></div>
+        <form @submit.prevent="save()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+            <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
+                <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
+                <div class="relative flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🏕️</span>
+                        <h3 class="font-bold" x-text="form.id ? 'Edit Unit' : 'Tambah Unit'"></h3>
+                    </div>
+                    <button type="button" @click="closeModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Nama Unit</label>
                     <input type="text" x-model="form.name" required maxlength="255" placeholder="Tenda Premium Glamping"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Tipe</label>
-                        <select x-model="form.type" required class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <select x-model="form.type" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                             <option value="glamping">Glamping</option>
                             <option value="aula">Aula</option>
                             <option value="alat_wisata">Alat Wisata</option>
@@ -352,56 +425,198 @@
                     </div>
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Kapasitas</label>
-                        <input type="number" min="1" x-model.number="form.capacity" required class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <input type="number" min="1" x-model.number="form.capacity" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="text-xs font-semibold text-gray-500" x-text="form.type === 'aula' ? 'Harga Sewa Aula (Rp)' : (form.type === 'glamping' ? 'Harga Referensi Glamping (Rp)' : 'Harga / Malam (Rp)')"></label>
-                        <input type="number" min="0" x-model.number="form.price" required class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <label class="text-xs font-semibold text-gray-500" x-text="form.type === 'aula' ? 'Harga Sewa Aula (Rp)' : (form.type === 'glamping' ? 'Harga Referensi Glamping (Rp)' : 'Harga Sewa Alat (Rp)')"></label>
+                        <input type="number" min="0" x-model.number="form.price" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                     </div>
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Stok</label>
-                        <input type="number" min="0" x-model.number="form.stock" required class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <input type="number" min="0" x-model.number="form.stock" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                     </div>
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Deskripsi</label>
                     <textarea x-model="form.description" rows="2" placeholder="Fasilitas, ketentuan sewa..."
-                              class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 text-sm"></textarea>
+                              class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30"></textarea>
                 </div>
 
                 {{-- Image gallery --}}
                 <div x-show="form.id">
-                    <label class="text-xs font-semibold text-gray-500">Foto Unit <span class="text-gray-400">(klien bisa lihat galeri ini)</span></label>
+                    <label class="text-xs font-semibold text-gray-500">Foto Unit <span class="font-normal text-gray-400">(tampil di galeri publik)</span></label>
                     <div class="mt-2 grid grid-cols-3 gap-2">
                         <template x-for="(img, i) in form.images" :key="img.id">
-                            <div class="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group">
-                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto unit'" class="w-full h-full object-cover">
+                            <div class="group relative aspect-square overflow-hidden rounded-xl border border-gray-200">
+                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto unit'" class="h-full w-full object-cover">
                                 <button type="button" @click="removeImage(img)"
-                                        class="absolute top-1 right-1 bg-black/60 hover:bg-red-600 text-white rounded-full w-6 h-6 text-[11px] leading-none transition">✕</button>
-                                <span class="absolute bottom-1 left-1 bg-black/55 text-white text-[10px] rounded px-1.5 py-0.5" x-text="'#' + (i + 1)"></span>
+                                        class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[11px] leading-none text-white transition hover:bg-rose-600">✕</button>
+                                <span class="absolute bottom-1 left-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-white" x-text="'#' + (i + 1)"></span>
                             </div>
                         </template>
-                        <label class="aspect-square rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 hover:border-green-400 hover:text-green-700 cursor-pointer transition text-[11px] font-semibold gap-1">
+                        <label class="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200 text-[11px] font-semibold text-gray-400 transition hover:border-emerald-400 hover:text-emerald-700">
                             <span class="text-2xl">📷</span>
                             <span>Tambah Foto</span>
                             <input type="file" accept="image/*" multiple class="hidden" @change="uploadImages($event)">
                         </label>
                     </div>
-                    <p x-show="uploading" x-cloak class="text-xs text-blue-600 mt-2">Mengunggah...</p>
-                    <p x-show="uploadError" x-cloak class="text-xs text-red-600 mt-2" x-text="uploadError"></p>
+                    <p x-show="uploading" x-cloak class="mt-2 text-xs text-sky-600">Mengunggah...</p>
+                    <p x-show="uploadError" x-cloak class="mt-2 text-xs text-rose-600" x-text="uploadError"></p>
                 </div>
-                <div x-show="!form.id" x-cloak class="text-[11px] text-gray-400 bg-gray-50 rounded-xl px-3 py-2">
+                <div x-show="!form.id" x-cloak class="rounded-xl bg-gray-50 px-3 py-2 text-[11px] text-gray-400">
                     💾 Simpan unit dulu untuk menambahkan foto.
                 </div>
             </div>
-            <div class="px-6 pb-6 flex items-center gap-2 justify-end border-t border-gray-100 pt-4">
-                <button type="button" @click="closeModal()" class="text-sm font-semibold text-gray-500 border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 transition">Batal</button>
+            <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
+                <button type="button" @click="closeModal()" class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100">Batal</button>
                 <button type="submit" :disabled="saving"
-                        :class="saving ? 'bg-gray-300 cursor-wait' : 'bg-[var(--color-brand-primary)] hover:bg-[var(--color-brand-secondary)]'"
-                        class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition"
+                        :class="saving ? 'cursor-wait bg-gray-300' : 'bg-emerald-700 hover:bg-emerald-800'"
+                        class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
                         x-text="saving ? 'Menyimpan...' : '💾 Simpan'"></button>
+            </div>
+        </form>
+    </div>
+
+    {{-- Glamping package modal --}}
+    <div x-show="isPackageModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closePackageModal()"></div>
+        <form @submit.prevent="savePackage()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+            <div class="relative overflow-hidden bg-gradient-to-br from-amber-600 via-amber-700 to-amber-900 px-5 py-4 text-white">
+                <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
+                <div class="relative flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">💰</span>
+                        <h3 class="font-bold" x-text="packageForm.id ? 'Edit Paket Glamping' : 'Tambah Paket Glamping'"></h3>
+                    </div>
+                    <button type="button" @click="closePackageModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+                <div x-show="!packageForm.id">
+                    <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
+                    <input type="text" x-model="packageForm.code" :required="!packageForm.id" maxlength="50" placeholder="glamping_harian_6jam"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Nama Paket</label>
+                    <input type="text" x-model="packageForm.name" required maxlength="255" placeholder="Harian / 6 Jam"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500">Durasi (jam)</label>
+                        <input type="number" min="1" max="168" x-model.number="packageForm.duration_hours" required
+                               class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500">Harga (Rp)</label>
+                        <input type="number" min="0" x-model.number="packageForm.price" required
+                               class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Include <span class="font-normal text-gray-400">(satu item per baris)</span></label>
+                    <textarea x-model="packageForm.includes_text" rows="2" placeholder="Welcome Drink&#10;Breakfast 2 orang"
+                              class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Fasilitas <span class="font-normal text-gray-400">(satu item per baris)</span></label>
+                    <textarea x-model="packageForm.facilities_text" rows="4" placeholder="Tenda&#10;Stop charger&#10;Double bed"
+                              class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Syarat</label>
+                    <input type="text" x-model="packageForm.requirements" maxlength="1000" placeholder="KTP / Surat Nikah / Passport"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Catatan (NB)</label>
+                    <textarea x-model="packageForm.notes" rows="2" maxlength="1000" placeholder="Hanya untuk pasangan resmi, untuk keluarga, liburan."
+                              class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30"></textarea>
+                </div>
+                <div class="grid grid-cols-2 items-end gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500">Urutan</label>
+                        <input type="number" min="0" x-model.number="packageForm.sort_order"
+                               class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/30">
+                    </div>
+                    <label class="inline-flex items-center gap-2 pb-2 text-sm text-gray-700">
+                        <input type="checkbox" x-model="packageForm.is_active" class="rounded border-gray-300 text-amber-600 focus:ring-amber-500">
+                        Aktif (tampil di pemesanan)
+                    </label>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
+                <button type="button" @click="closePackageModal()" class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100">Batal</button>
+                <button type="submit" :disabled="packageSaving"
+                        :class="packageSaving ? 'cursor-wait bg-gray-300' : 'bg-amber-600 hover:bg-amber-700'"
+                        class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
+                        x-text="packageSaving ? 'Menyimpan...' : '💾 Simpan Paket'"></button>
+            </div>
+        </form>
+    </div>
+
+    {{-- Aula package modal --}}
+    <div x-show="isAulaPackageModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeAulaPackageModal()"></div>
+        <form @submit.prevent="saveAulaPackage()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+            <div class="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-800 to-blue-950 px-5 py-4 text-white">
+                <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-sky-300/20 blur-2xl"></div>
+                <div class="relative flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🏛️</span>
+                        <h3 class="font-bold" x-text="aulaPackageForm.id ? 'Edit Paket Aula' : 'Tambah Paket Aula'"></h3>
+                    </div>
+                    <button type="button" @click="closeAulaPackageModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+                <div x-show="!aulaPackageForm.id">
+                    <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
+                    <input type="text" x-model="aulaPackageForm.code" :required="!aulaPackageForm.id" maxlength="50" placeholder="aula_seharian"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-400/30">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Nama Paket</label>
+                    <input type="text" x-model="aulaPackageForm.name" required maxlength="255" placeholder="Paket Seharian (8 Jam)"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-400/30">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500">Durasi (jam)</label>
+                        <input type="number" min="1" max="168" x-model.number="aulaPackageForm.duration_hours" required
+                               class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-400/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500">Harga (Rp)</label>
+                        <input type="number" min="0" x-model.number="aulaPackageForm.price" required
+                               class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-400/30">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 items-end gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500">Urutan</label>
+                        <input type="number" min="0" x-model.number="aulaPackageForm.sort_order"
+                               class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-400/30">
+                    </div>
+                    <label class="inline-flex items-center gap-2 pb-2 text-sm text-gray-700">
+                        <input type="checkbox" x-model="aulaPackageForm.is_active" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        Aktif (tampil di pemesanan)
+                    </label>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
+                <button type="button" @click="closeAulaPackageModal()" class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100">Batal</button>
+                <button type="submit" :disabled="aulaPackageSaving"
+                        :class="aulaPackageSaving ? 'cursor-wait bg-gray-300' : 'bg-blue-700 hover:bg-blue-800'"
+                        class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
+                        x-text="aulaPackageSaving ? 'Menyimpan...' : '💾 Simpan Paket'"></button>
             </div>
         </form>
     </div>
@@ -416,6 +631,8 @@ function unitsPage() {
         aulaPackages: [],
         loading: true,
         filterType: '',
+        unitQuery: '',
+        activeTab: 'units',
         isModalOpen: false,
         isPackageModalOpen: false,
         isAulaPackageModalOpen: false,
@@ -431,8 +648,33 @@ function unitsPage() {
         uploadError: '',
 
         get filteredUnits() {
-            if (!this.filterType) return this.units;
-            return this.units.filter(u => u.type === this.filterType);
+            let list = this.units;
+
+            if (this.filterType) {
+                list = list.filter(u => u.type === this.filterType);
+            }
+
+            const q = (this.unitQuery || '').toLowerCase().trim();
+            if (q) {
+                list = list.filter(u =>
+                    (u.name || '').toLowerCase().includes(q)
+                    || (u.description || '').toLowerCase().includes(q)
+                );
+            }
+
+            return list;
+        },
+
+        get glampingUnitsCount() {
+            return this.units.filter(u => u.type === 'glamping').length;
+        },
+
+        get aulaUnitsCount() {
+            return this.units.filter(u => u.type === 'aula').length;
+        },
+
+        get alatUnitsCount() {
+            return this.units.filter(u => u.type === 'alat_wisata').length;
         },
 
         async load() {
@@ -453,10 +695,6 @@ function unitsPage() {
                     const aulaData = await aulaPkgRes.json();
                     this.aulaPackages = (aulaData.data || []).map(p => ({ ...p, price: Number(p.price) }));
                 } catch (e) { this.aulaPackages = []; }
-                const checkboxes = document.querySelectorAll('.checkbox-item');
-                checkboxes.forEach((cb, index) => {
-                    if (this.units[index]) cb.value = this.units[index].id;
-                });
             } catch (e) {
                 this.showToast('Gagal memuat data unit/paket.', true);
             } finally {
@@ -468,12 +706,24 @@ function unitsPage() {
             return { glamping: 'Glamping', aula: 'Aula', alat_wisata: 'Alat Wisata' }[type] ?? type;
         },
 
+        typeIcon(type) {
+            return { glamping: '⛺', aula: '🏛️', alat_wisata: '🛶' }[type] ?? '📦';
+        },
+
+        typeDot(type) {
+            return {
+                glamping: 'bg-emerald-500',
+                aula: 'bg-blue-500',
+                alat_wisata: 'bg-amber-500',
+            }[type] ?? 'bg-gray-400';
+        },
+
         typeBadge(type) {
             return {
-                glamping: 'bg-green-100 text-green-800',
-                aula: 'bg-blue-100 text-blue-800',
-                alat_wisata: 'bg-amber-100 text-amber-800',
-            }[type] ?? 'bg-gray-100 text-gray-600';
+                glamping: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+                aula: 'bg-blue-50 text-blue-700 ring-blue-100',
+                alat_wisata: 'bg-amber-50 text-amber-700 ring-amber-100',
+            }[type] ?? 'bg-gray-50 text-gray-600 ring-gray-100';
         },
 
         formatIDR(value) {
@@ -500,7 +750,14 @@ function unitsPage() {
             const isEdit = !!this.form.id;
             const url = isEdit ? '/api/admin/units/' + this.form.id : '/api/admin/units';
             const method = isEdit ? 'PUT' : 'POST';
-            const { images, ...payload } = this.form; // gambar dikelola terpisah via upload endpoint
+            const payload = {
+                name: this.form.name,
+                type: this.form.type,
+                price: this.form.price,
+                capacity: this.form.capacity,
+                stock: this.form.stock,
+                description: this.form.description || null,
+            };
 
             try {
                 const res = await fetch(url, {
@@ -517,7 +774,7 @@ function unitsPage() {
                 if (res.ok) {
                     const unit = { ...data.data, price: Number(data.data.price) };
                     this.units = isEdit
-                        ? this.units.map(u => (u.id === unit.id ? unit : u))
+                        ? this.units.map(u => (u.id === unit.id ? { ...u, ...unit } : u))
                         : [unit, ...this.units];
                     this.closeModal();
                     this.showToast('Unit tersimpan.');
@@ -800,13 +1057,6 @@ function unitsPage() {
             }
         },
 
-        selectAllUnits() {
-            const checkboxes = document.querySelectorAll('.checkbox-item');
-            const selectAll = document.getElementById('select-all-units');
-            checkboxes.forEach(cb => {
-                cb.checked = selectAll.checked;
-            });
-        },
     };
 }
 </script>

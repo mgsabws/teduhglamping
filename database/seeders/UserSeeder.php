@@ -14,6 +14,12 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->isLocal()) {
+            logger()->warning('UserSeeder dilewati di luar environment local.');
+
+            return;
+        }
+
         $users = [
             [
                 'name' => 'Super Admin',
@@ -38,10 +44,11 @@ class UserSeeder extends Seeder
                 'email' => 'makan@simateduh.com',
                 'password' => Hash::make('makan123'),
                 'role' => User::ROLE_KASIR_MAKANAN,
-            ],        ];
+            ],
+        ];
 
         foreach ($users as $user) {
-            User::updateOrCreate(
+            User::firstOrCreate(
                 ['email' => $user['email']],
                 [
                     'name' => $user['name'],

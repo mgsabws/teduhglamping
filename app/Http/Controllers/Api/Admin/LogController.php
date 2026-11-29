@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Services\LogPruneService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -259,9 +260,7 @@ class LogController extends Controller
     {
         $widgetOrder = $request->input('widgetOrder', ['today-activity', 'summary-stats', 'pending-reservations', 'low-stock-alert']);
         $value = json_encode($widgetOrder);
-        DB::table('settings')->insertOrUpdate(
-            ['key' => 'dashboard_widgets', 'value' => $value]
-        );
+        Setting::set('dashboard_widgets', is_string($value) ? $value : '[]');
 
         return response()->json(['success' => true, 'widgetOrder' => $widgetOrder]);
     }

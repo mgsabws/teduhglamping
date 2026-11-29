@@ -93,15 +93,3 @@ Route::post('/logout', function (Request $request) {
 
     return redirect('/');
 })->name('logout');
-
-Route::get('/logout', function (Request $request) {
-    $user = $request->user();
-    AuditLogger::log('auth.logout', 'Logout.', $user, ['email' => $user?->email], $request);
-
-    Auth::logout();
-
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    return redirect('/');
-});

@@ -3,41 +3,48 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\SendETicketJob;
 use App\Models\Reservation;
+use App\Services\PaymentService;
 use App\Services\ReservationCancellationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ReservationController extends Controller
 {
-    public function index()
+    public function __construct(protected PaymentService $payments)
+    {
+        //
+    }
+
+    public function index(): View
     {
         $reservations = Reservation::with(['visitor', 'unit', 'ticket'])
             ->latest()
             ->paginate(20);
 
-        return view('admin.reservations.index', compact('reservations'));
+        $stats = Reservation::query()->selectRaw("
+            COUNT(*) as total_count,
+            SUM(CASE WHEN status IN ('pending', 'waiting_verification') THEN 1 ELSE 0 END) as waiting_count,
+            SUM(CASE WHEN status IN ('paid', 'confirmed') THEN 1 ELSE 0 END) as confirmed_count,
+            SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled_count
+        ")->first();
+
+        return view('admin.reservations.index', compact('reservations', 'stats'));
     }
 
-    public function verify(Reservation $reservation)
+    public function verify(Request $request, Reservation $reservation): RedirectResponse
     {
-        // If already paid/confirmed, just return
-        if (in_array($reservation->status, ['paid', 'confirmed'])) {
+        $result = $this->payments->verify($reservation->id, false, $request, 'admin_reservations');
+
+        if ($result['already_processed']) {
             return back()->with('info', 'Reservasi sudah diverifikasi.');
         }
-
-        // Use atomic transaction for verification
-        $reservation = Reservation::lockForUpdate()->find($reservation->id);
-
-        $reservation->status = 'paid';
-        $reservation->save();
-
-        // Trigger WhatsApp E-Ticket queue job
-        SendETicketJob::dispatchSync($reservation->id);
 
         return back()->with('success', 'Reservasi diverifikasi dan E-ticket WhatsApp terkirim.');
     }
 
-    public function cancel(Reservation $reservation, ReservationCancellationService $cancellations)
+    public function cancel(Reservation $reservation, ReservationCancellationService $cancellations): RedirectResponse
     {
         // Stok unit tidak dikembalikan ke kolom stock: ketersediaan unit dihitung
         // dari reservasi aktif. Stok produk tambahan yang dipotong saat pesanan

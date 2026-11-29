@@ -1,102 +1,225 @@
 @extends('layouts.admin')
 @section('page-title', 'Produk')
 
+@push('head')
+<style>
+    @keyframes prodFadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .prod-anim { opacity: 0; animation: prodFadeUp .5s ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+        .prod-anim { animation: none; opacity: 1; }
+    }
+</style>
+@endpush
+
 @section('content')
-<div x-data="productsPage()" x-init="load()">
+<div x-data="productsPage()" x-init="load()" class="space-y-4 sm:space-y-5">
 
     {{-- Toast --}}
     <div x-show="toast.message" x-cloak x-transition
-         :class="toast.isError ? 'bg-[var(--color-error)]' : 'bg-[var(--color-brand-primary)]'"
-         class="fixed bottom-6 right-6 z-50 text-white text-sm font-semibold rounded-xl shadow-xl px-5 py-3.5 flex items-center gap-3">
+         :class="toast.isError ? 'bg-rose-700' : 'bg-emerald-700'"
+         class="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-xl sm:bottom-6 sm:right-6">
         <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
     </div>
 
-    <div class="bg-white dark:bg-gray-900 dark:text-gray-100 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 overflow-hidden">
-        {{-- Header --}}
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-gray-800">🛍️ Produk</h2>
-                <p class="text-xs text-gray-400">F&amp;B, Souvenir, Merchandise, UMKM &amp; Tiket Masuk.</p>
+    {{-- Hero --}}
+    <section class="prod-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+        <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
+        <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-300/60 to-transparent"></div>
+
+        <div class="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+            <div class="flex min-w-0 items-center gap-3.5">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14">🛍️</span>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Katalog &amp; Stok</p>
+                    <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Produk</h1>
+                    <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">F&amp;B, souvenir, merchandise, UMKM, dan tiket masuk dalam satu katalog.</p>
+                </div>
             </div>
-            <button @click="openModal()" class="bg-[var(--color-brand-primary)] text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-[var(--color-brand-secondary)] transition shadow">
-                + Tambah Produk
+
+            <div class="flex flex-wrap items-stretch gap-2">
+                <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">📦</span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Total Produk</span>
+                        <span class="block text-sm font-extrabold tabular-nums" x-text="products.length">0</span>
+                    </span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-300/30 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-amber-100/80">F&amp;B</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-amber-100" x-text="fnbCount">0</span>
+                    </span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-fuchsia-400/10 px-3 py-2 ring-1 ring-fuchsia-300/25 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-fuchsia-300"></span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-fuchsia-100/80">Merchandise</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-fuchsia-100" x-text="merchCount">0</span>
+                    </span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-lime-400/10 px-3 py-2 ring-1 ring-lime-300/25 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-lime-300"></span>
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold uppercase tracking-widest text-lime-100/80">UMKM</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-lime-100" x-text="umkmCount">0</span>
+                    </span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    {{-- Toolbar --}}
+    <div class="prod-anim rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="animation-delay: 80ms;">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="relative w-full lg:max-w-md">
+                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </span>
+                <input type="text" x-model="query" placeholder="Cari nama produk..."
+                       class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-10 text-sm font-medium text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                <button type="button" x-show="query.length > 0" x-cloak @click="query = ''"
+                        class="absolute inset-y-0 right-2.5 my-auto flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                        aria-label="Hapus pencarian">×</button>
+            </div>
+            <button type="button" @click="openModal()"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">
+                <span class="text-base">＋</span> Tambah Produk
             </button>
         </div>
 
-        {{-- Filter tabs --}}
-        <div class="px-4 sm:px-6 pt-4 flex gap-1.5 overflow-x-auto text-xs sm:text-sm border-b border-gray-100 pb-4">
+        <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1">
             <template x-for="tab in tabs" :key="tab.value">
                 <button type="button" @click="activeTab = tab.value"
-                        :class="activeTab === tab.value ? 'bg-[var(--color-brand-primary)] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
-                        class="shrink-0 px-3.5 py-2 rounded-full font-semibold transition">
-                    <span x-text="tab.icon + ' ' + tab.label"></span>
-                    <span class="text-[10px] opacity-80" x-text="' (' + countByTab(tab.value) + ')'"></span>
+                        :class="activeTab === tab.value ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-700'"
+                        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all duration-200">
+                    <span x-text="tab.icon"></span>
+                    <span x-text="tab.label"></span>
+                    <span class="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold"
+                          :class="activeTab === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
+                          x-text="countByTab(tab.value)"></span>
                 </button>
             </template>
         </div>
+    </div>
+
+    {{-- Data card --}}
+    <div class="prod-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-sm ring-1 ring-emerald-100">🗂️</span>
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Daftar Produk</p>
+                    <p class="text-[10px] text-gray-400">Kelola harga, stok, dan akses kasir makanan.</p>
+                </div>
+            </div>
+            <span class="rounded-full bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-500 ring-1 ring-gray-100">
+                <span x-text="filteredProducts.length">0</span> dari <span x-text="products.length">0</span> produk
+            </span>
+        </div>
+
+        {{-- Loading --}}
+        <div x-show="loading" x-cloak class="space-y-2 p-4">
+            <template x-for="i in 4" :key="i">
+                <div class="flex animate-pulse items-center gap-3 rounded-xl border border-gray-100 p-3">
+                    <div class="h-11 w-11 shrink-0 rounded-xl bg-gray-100"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="h-3 w-1/3 rounded bg-gray-100"></div>
+                        <div class="h-3 w-1/2 rounded bg-gray-50"></div>
+                    </div>
+                    <div class="hidden h-8 w-24 rounded-lg bg-gray-100 sm:block"></div>
+                </div>
+            </template>
+        </div>
+
+        {{-- Empty --}}
+        <div x-show="!loading && filteredProducts.length === 0" x-cloak class="px-4 py-16 text-center">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl ring-1 ring-emerald-100">🛍️</span>
+            <p class="mt-3 font-bold text-gray-800" x-text="products.length === 0 ? 'Belum ada produk' : 'Produk tidak ditemukan'"></p>
+            <p class="mt-1 text-sm text-gray-400" x-text="products.length === 0 ? 'Tambahkan produk pertama untuk mulai berjualan.' : 'Coba ubah kata kunci atau kategori produk.'"></p>
+        </div>
 
         {{-- Table --}}
-        <div class="overflow-x-auto">
+        <div x-show="!loading && filteredProducts.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm">
                 <thead>
-<tr class="text-left text-gray-400 dark:text-gray-300 text-xs uppercase tracking-wide border-b">
-                        <th class="pb-3 pr-4 pl-4 sm:pl-6">Nama</th>
-                        <th class="pb-3 pr-4">Kategori</th>
-                        <th class="pb-3 pr-4 text-right">Harga</th>
-                        <th class="pb-3 pr-4 text-center">Tipe</th>
-                        <th class="pb-3 pr-4 text-center">F&B</th>
-                        <th class="pb-3 pr-4">Stok</th>
-                        <th class="pb-3 pr-4 sm:pr-6 text-right">Aksi</th>
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                        <th class="px-4 py-3 pl-5">Nama</th>
+                        <th class="px-4 py-3">Kategori</th>
+                        <th class="px-4 py-3 text-right">Harga</th>
+                        <th class="px-4 py-3 text-center">Tipe</th>
+                        <th class="px-4 py-3 text-center">F&amp;B</th>
+                        <th class="px-4 py-3">Stok</th>
+                        <th class="px-4 py-3 pr-5 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    <template x-if="loading">
-                        <tr><td colspan="7" class="py-16 text-center text-gray-400">Memuat produk...</td></tr>
-                    </template>
-                    <template x-if="!loading && filteredProducts.length === 0">
-                        <tr><td colspan="7" class="py-16 text-center text-gray-400">Tidak ada produk pada kategori ini.</td></tr>
-                    </template>
                     <template x-for="product in filteredProducts" :key="product.id">
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-middle">
-                            <td data-label="Nama" class="py-3 pr-4 pl-4 sm:pl-6 dark:text-gray-200">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <img x-show="product.images?.length" :src="product.images?.[0]?.url" :alt="product.name" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover border border-gray-100 dark:border-gray-200 shrink-0" x-cloak>
-                                    <span class="font-semibold text-gray-800 dark:text-gray-200 leading-snug break-words" x-text="product.name"></span>
+                        <tr class="align-middle transition-colors hover:bg-emerald-50/40">
+                            <td data-label="Nama" class="px-4 py-3 pl-5">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <template x-if="product.images?.length">
+                                        <img :src="product.images?.[0]?.url" :alt="product.name" class="h-11 w-11 shrink-0 rounded-xl border border-gray-100 object-cover shadow-sm">
+                                    </template>
+                                    <template x-if="!product.images?.length">
+                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-text="categoryEmoji(product.category)"></span>
+                                    </template>
+                                    <div class="min-w-0">
+                                        <p class="break-words font-semibold leading-snug text-gray-800" x-text="product.name"></p>
+                                        <p class="text-[10px] font-mono text-gray-400" x-text="'#' + product.id"></p>
+                                    </div>
                                 </div>
                             </td>
-                            <td data-label="Kategori" class="py-3 pr-4">
-                                <span class="text-[11px] font-bold rounded-full px-2.5 py-0.5 bg-gray-100/50 text-gray-600 dark:bg-gray-800/30 dark:text-gray-300" x-text="categoryLabel(product.category)"></span>
+                            <td data-label="Kategori" class="px-4 py-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1" :class="categoryBadge(product.category)">
+                                    <span x-text="categoryEmoji(product.category)"></span>
+                                    <span x-text="categoryLabel(product.category)"></span>
+                                </span>
                             </td>
-                            <td data-label="Harga" class="py-3 pr-4 text-right font-semibold text-green-800 dark:text-green-300" x-text="formatIDR(product.price)"></td>
-                            <td data-label="Tipe" class="py-3 pr-4 text-center">
-                                <span class="text-[11px] font-bold rounded-full px-2.5 py-0.5"
-                                      :class="product.type === 'addon' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30' : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30'"
-                                      x-text="product.type?.toUpperCase()"></span>
+                            <td data-label="Harga" class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-800" x-text="formatIDR(product.price)"></td>
+                            <td data-label="Tipe" class="px-4 py-3 text-center">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1"
+                                      :class="product.type === 'addon' ? 'bg-violet-50 text-violet-700 ring-violet-100' : 'bg-sky-50 text-sky-700 ring-sky-100'">
+                                    <span class="h-1.5 w-1.5 rounded-full" :class="product.type === 'addon' ? 'bg-violet-500' : 'bg-sky-500'"></span>
+                                    <span x-text="product.type === 'addon' ? 'Addon' : 'POS'"></span>
+                                </span>
                             </td>
-                            <td data-label="F&B" class="py-3 pr-4 text-center">
+                            <td data-label="F&B" class="px-4 py-3 text-center">
                                 <button type="button" @click="toggleForKasirMakanan(product)"
                                         :title="product.for_kasir_makanan ? 'Tampil di kasir makanan — klik untuk sembunyikan' : 'Klik untuk tampilkan di kasir makanan'"
-                                        :class="product.for_kasir_makanan ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'"
-                                        class="text-[10px] font-extrabold rounded-full px-2.5 py-1 border transition">
-                                    <span x-text="product.for_kasir_makanan ? 'YA' : '—'"></span>
+                                        :class="product.for_kasir_makanan ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-gray-200 bg-gray-50 text-gray-400 hover:bg-gray-100'"
+                                        class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-extrabold transition">
+                                    <span class="h-1.5 w-1.5 rounded-full" :class="product.for_kasir_makanan ? 'bg-amber-500' : 'bg-gray-300'"></span>
+                                    <span x-text="product.for_kasir_makanan ? 'YA' : 'TIDAK'"></span>
                                 </button>
                             </td>
-                            <td data-label="Stok" class="py-3 pr-4">
+                            <td data-label="Stok" class="px-4 py-3">
                                 <div class="flex items-center gap-1.5">
                                     <input type="number" min="0" :value="product.stock"
                                            @keydown.enter="$event.target.blur()"
                                            @change="updateStock(product, $event.target.value)"
-                                           class="w-16 border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 dark:focus:ring-green-500">
-                                    <span class="text-xs text-green-600 font-bold" x-show="stockSavedId === product.id" x-cloak>✓</span>
+                                           class="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm font-semibold text-gray-800 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30">
+                                    <span class="text-xs font-bold text-emerald-600" x-show="stockSavedId === product.id" x-cloak>✓</span>
                                 </div>
                             </td>
-                            <td class="py-3 pr-4 sm:pr-6">
-                                <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                                    <button @click="openModal(product)" class="focus-visible:ring-2 focus-visible:ring-lime-300 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">✏️ Edit</button>
-                                    <button @click="destroy(product)"
+                            <td class="px-4 py-3 pr-5">
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    <button type="button" @click="openModal(product)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        Edit
+                                    </button>
+                                    <button type="button" @click="destroy(product)"
                                             :disabled="productHasHistory(product)"
                                             :title="productHasHistory(product) ? 'Punya riwayat transaksi — tidak bisa dihapus' : 'Hapus produk'"
-                                            class="focus-visible:ring-2 focus-visible:ring-lime-300 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg px-3 py-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-50">🗑️</button>
+                                            class="inline-flex items-center justify-center rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1.5 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -107,24 +230,32 @@
     </div>
 
     {{-- Add/Edit modal --}}
-    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" @click="closeModal()"></div>
-        <form @submit.prevent="save()" class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h3 class="font-bold text-gray-800" x-text="form.id ? '✏️ Edit Produk' : '🛍️ Tambah Produk'"></h3>
-                <button type="button" @click="closeModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none" aria-label="Tutup modal">×</button>
+    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeModal()"></div>
+        <form @submit.prevent="save()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+            <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
+                <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
+                <div class="relative flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🛍️</span>
+                        <h3 class="font-bold" x-text="form.id ? 'Edit Produk' : 'Tambah Produk'"></h3>
+                    </div>
+                    <button type="button" @click="closeModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
             </div>
-            <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Nama Produk</label>
                     <input type="text" x-model="form.name" required maxlength="255" placeholder="Nasi Goreng / Americano"
-                           class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Kategori</label>
                         <select x-model="form.category" required @change="onCategoryChange()"
-                                class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                                class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                             <option value="tiket_masuk">Tiket Masuk</option>
                             <option value="makanan">Makanan</option>
                             <option value="minuman">Minuman</option>
@@ -135,61 +266,61 @@
                     </div>
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Tipe</label>
-                        <select x-model="form.type" class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <select x-model="form.type" class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                             <option value="addon">Addon (Online)</option>
                             <option value="pos">POS (Kasir)</option>
                         </select>
                     </div>
                 </div>
-                <p x-show="form.category === 'tiket_masuk'" x-cloak class="text-[11px] text-gray-500 bg-gray-50 rounded-xl px-3 py-2">
+                <p x-show="form.category === 'tiket_masuk'" x-cloak class="rounded-xl bg-sky-50 px-3 py-2 text-[11px] text-sky-800 ring-1 ring-sky-100">
                     🎫 <span class="font-semibold">Addon (Online)</span> = dijual di checkout web &middot; <span class="font-semibold">POS (Kasir)</span> = dijual petugas loket/check-in.
                 </p>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Harga (Rp)</label>
-                        <input type="number" min="0" x-model.number="form.price" required class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <input type="number" min="0" x-model.number="form.price" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                     </div>
                     <div>
                         <label class="text-xs font-semibold text-gray-500">Stok</label>
-                        <input type="number" min="0" x-model.number="form.stock" required class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600">
+                        <input type="number" min="0" x-model.number="form.stock" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                     </div>
                 </div>
 
-                <label class="flex items-start gap-2 border border-amber-200 bg-amber-50 rounded-xl px-3 py-2 cursor-pointer">
+                <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
                     <input type="checkbox" x-model="form.for_kasir_makanan" class="mt-0.5 accent-amber-600">
                     <span class="text-xs text-amber-900">Tampilkan ke <span class="font-bold">Kasir Makanan (F&amp;B)</span> — kasir makanan hanya menjual produk yang dicentang.</span>
                 </label>
 
                 {{-- Image gallery --}}
                 <div x-show="form.id">
-                    <label class="text-xs font-semibold text-gray-500">Foto Produk <span class="text-gray-400">(klien bisa lihat galeri ini)</span></label>
+                    <label class="text-xs font-semibold text-gray-500">Foto Produk <span class="font-normal text-gray-400">(tampil di galeri publik)</span></label>
                     <div class="mt-2 grid grid-cols-3 gap-2">
                         <template x-for="(img, i) in form.images" :key="img.id">
-                            <div class="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group">
-                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto produk'" class="w-full h-full object-cover">
+                            <div class="group relative aspect-square overflow-hidden rounded-xl border border-gray-200">
+                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto produk'" class="h-full w-full object-cover">
                                 <button type="button" @click="removeImage(img)"
-                                        class="absolute top-1 right-1 bg-black/60 hover:bg-red-600 text-white rounded-full w-6 h-6 text-[11px] leading-none transition">✕</button>
-                                <span class="absolute bottom-1 left-1 bg-black/55 text-white text-[10px] rounded px-1.5 py-0.5" x-text="'#' + (i + 1)"></span>
+                                        class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[11px] leading-none text-white transition hover:bg-rose-600">✕</button>
+                                <span class="absolute bottom-1 left-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-white" x-text="'#' + (i + 1)"></span>
                             </div>
                         </template>
-                        <label class="aspect-square rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 hover:border-green-400 hover:text-green-700 cursor-pointer transition text-[11px] font-semibold gap-1">
+                        <label class="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200 text-[11px] font-semibold text-gray-400 transition hover:border-emerald-400 hover:text-emerald-700">
                             <span class="text-2xl">📷</span>
                             <span>Tambah Foto</span>
                             <input type="file" accept="image/*" multiple class="hidden" @change="uploadImages($event)">
                         </label>
                     </div>
-                    <p x-show="uploading" x-cloak class="text-xs text-blue-600 mt-2">Mengunggah...</p>
-                    <p x-show="uploadError" x-cloak class="text-xs text-red-600 mt-2" x-text="uploadError"></p>
+                    <p x-show="uploading" x-cloak class="mt-2 text-xs text-sky-600">Mengunggah...</p>
+                    <p x-show="uploadError" x-cloak class="mt-2 text-xs text-rose-600" x-text="uploadError"></p>
                 </div>
-                <div x-show="!form.id" x-cloak class="text-[11px] text-gray-400 bg-gray-50 rounded-xl px-3 py-2">
+                <div x-show="!form.id" x-cloak class="rounded-xl bg-gray-50 px-3 py-2 text-[11px] text-gray-400">
                     💾 Simpan produk dulu untuk menambahkan foto.
                 </div>
             </div>
-            <div class="px-6 pb-6 flex items-center gap-2 justify-end border-t border-gray-100 pt-4">
-                <button type="button" @click="closeModal()" class="text-sm font-semibold text-gray-500 border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 transition">Batal</button>
+            <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
+                <button type="button" @click="closeModal()" class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100">Batal</button>
                 <button type="submit" :disabled="saving"
-                        :class="saving ? 'bg-gray-300 cursor-wait' : 'bg-[var(--color-brand-primary)] hover:bg-[var(--color-brand-secondary)]'"
-                        class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition"
+                        :class="saving ? 'cursor-wait bg-gray-300' : 'bg-emerald-700 hover:bg-emerald-800'"
+                        class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
                         x-text="saving ? 'Menyimpan...' : '💾 Simpan'"></button>
             </div>
         </form>
@@ -203,6 +334,7 @@ function productsPage() {
         products: [],
         loading: true,
         activeTab: 'all',
+        query: '',
         isModalOpen: false,
         saving: false,
         form: { id: null, name: '', category: 'makanan', price: 0, type: 'pos', stock: 0 },
@@ -231,8 +363,32 @@ function productsPage() {
         ],
 
         get filteredProducts() {
-            if (this.activeTab === 'all') return this.products;
-            return this.products.filter(p => p.category === this.activeTab);
+            let list = this.activeTab === 'all'
+                ? this.products
+                : this.products.filter(p => p.category === this.activeTab);
+
+            const q = (this.query || '').toLowerCase().trim();
+            if (q) {
+                list = list.filter(p =>
+                    (p.name || '').toLowerCase().includes(q)
+                    || (this.categoryLabel(p.category) || '').toLowerCase().includes(q)
+                    || (p.type || '').toLowerCase().includes(q)
+                );
+            }
+
+            return list;
+        },
+
+        get fnbCount() {
+            return this.products.filter(p => ['makanan', 'minuman'].includes(p.category)).length;
+        },
+
+        get merchCount() {
+            return this.products.filter(p => ['souvenir', 'baju_merchandise'].includes(p.category)).length;
+        },
+
+        get umkmCount() {
+            return this.products.filter(p => p.category === 'produk_umkm').length;
         },
 
         countByTab(tab) {
@@ -246,13 +402,6 @@ function productsPage() {
                 const res = await fetch('/api/admin/products', { headers: { 'Accept': 'application/json' } });
                 const data = await res.json();
                 this.products = (data.data || []).map(p => ({ ...p, price: Number(p.price) }));
-                // Set checkbox values for product selection
-                const checkboxes = document.querySelectorAll('.checkbox-item');
-                checkboxes.forEach((cb, index) => {
-                    if (this.products[index]) {
-                        cb.value = this.products[index].id;
-                    }
-                });
             } catch (e) {
                 this.showToast('Gagal memuat produk.', true);
             } finally {
@@ -269,6 +418,17 @@ function productsPage() {
 
         categoryLabel(category) {
             return this.categoryOptions.find(c => c.value === category)?.label ?? category;
+        },
+
+        categoryBadge(category) {
+            return {
+                tiket_masuk: 'bg-sky-50 text-sky-700 ring-sky-100',
+                makanan: 'bg-amber-50 text-amber-700 ring-amber-100',
+                minuman: 'bg-cyan-50 text-cyan-700 ring-cyan-100',
+                souvenir: 'bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-100',
+                baju_merchandise: 'bg-violet-50 text-violet-700 ring-violet-100',
+                produk_umkm: 'bg-lime-50 text-lime-700 ring-lime-100',
+            }[category] ?? 'bg-gray-50 text-gray-600 ring-gray-100';
         },
 
         productHasHistory(product) {
@@ -305,7 +465,14 @@ function productsPage() {
             const isEdit = !!this.form.id;
             const url = isEdit ? '/api/admin/products/' + this.form.id : '/api/admin/products';
             const method = isEdit ? 'PUT' : 'POST';
-            const { images, ...payload } = this.form; // gambar dikelola terpisah via upload endpoint
+            const payload = {
+                name: this.form.name,
+                category: this.form.category,
+                price: this.form.price,
+                type: this.form.type,
+                stock: this.form.stock,
+                for_kasir_makanan: !!this.form.for_kasir_makanan,
+            };
 
             try {
                 const res = await fetch(url, {
@@ -322,7 +489,7 @@ function productsPage() {
                 if (res.ok) {
                     const product = { ...data.data, price: Number(data.data.price) };
                     this.products = isEdit
-                        ? this.products.map(p => (p.id === product.id ? product : p))
+                        ? this.products.map(p => (p.id === product.id ? { ...p, ...product } : p))
                         : [product, ...this.products];
                     this.closeModal();
                     this.showToast('Produk tersimpan.');
@@ -436,7 +603,7 @@ function productsPage() {
 
             if (res.ok) {
                 const updated = { ...data.data, price: Number(data.data.price) };
-                this.products = this.products.map(p => (p.id === updated.id ? updated : p));
+                this.products = this.products.map(p => (p.id === updated.id ? { ...p, ...updated } : p));
             } else {
                 this.showToast(data.message ?? 'Gagal mengubah akses kasir makanan.', true);
             }
@@ -476,14 +643,6 @@ function productsPage() {
         showToast(message, isError = false) {
             this.toast = { message, isError };
             setTimeout(() => { this.toast = { message: '', isError: false }; }, 4000);
-        },
-
-        selectAllProducts() {
-            const checkboxes = document.querySelectorAll('.checkbox-item');
-            const selectAll = document.getElementById('select-all-products');
-            checkboxes.forEach(cb => {
-                cb.checked = selectAll.checked;
-            });
         },
     };
 }

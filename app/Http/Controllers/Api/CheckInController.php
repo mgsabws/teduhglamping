@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use App\Services\AuditLogger;
 use App\Services\AvailabilityService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,22 +25,25 @@ class CheckInController extends Controller
         $today = now('Asia/Jakarta')->toDateString();
         $from = $validated['from'] ?? $today;
         $to = $validated['to'] ?? $today;
+        $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
+        $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
+        $todayStart = Carbon::parse($today.' 00:00:00', 'Asia/Jakarta')->utc();
+        $todayEnd = Carbon::parse($today.' 23:59:59', 'Asia/Jakarta')->utc();
 
         $checkedInToday = Ticket::query()
-            ->whereDate('used_at', $today)
+            ->whereBetween('used_at', [$todayStart, $todayEnd])
             ->count();
 
         $daily = Ticket::query()
             ->whereNotNull('used_at')
-            ->whereBetween(DB::raw('DATE(used_at)'), [$from, $to])
-            ->selectRaw('DATE(used_at) as date, COUNT(*) as total')
-            ->groupBy(DB::raw('DATE(used_at)'))
-            ->orderBy('date')
-            ->get()
-            ->map(fn ($row): array => [
-                'date' => (string) $row->date,
-                'total' => (int) $row->total,
+            ->whereBetween('used_at', [$startAt, $endAt])
+            ->pluck('used_at')
+            ->groupBy(fn (Carbon $usedAt): string => $usedAt->copy()->timezone('Asia/Jakarta')->toDateString())
+            ->map(fn ($group, string $date): array => [
+                'date' => $date,
+                'total' => $group->count(),
             ])
+            ->sortBy('date')
             ->values();
 
         $totalScanned = (int) $daily->sum('total');

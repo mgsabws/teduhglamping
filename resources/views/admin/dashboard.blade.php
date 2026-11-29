@@ -11,147 +11,264 @@
     @media (max-width: 1279.98px) {
         main { min-height: 0; }
     }
+    @keyframes dashFadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .dash-anim { opacity: 0; animation: dashFadeUp .5s ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+        .dash-anim { animation: none; opacity: 1; }
+    }
 </style>
 @endpush
 
 @section('content')
-<style>
-    @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .anim-fade-up { opacity: 0; animation: fadeUp .55s ease-out forwards; }
-</style>
-<div class="flex h-full min-h-0 flex-col gap-3 sm:gap-4 overflow-y-auto overflow-x-hidden xl:overflow-hidden">
-    <div class="anim-fade-up flex shrink-0 flex-wrap items-end justify-between gap-3" style="animation-delay: 0ms;">
-        <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-green-700">Ringkasan Operasional</p>
-            <h1 class="mt-0.5 text-xl font-bold text-gray-900 sm:text-2xl">Dashboard</h1>
-            <p class="mt-0.5 text-xs text-gray-500 sm:text-sm">SIRESTEDUH · BUMDes Wisata Teduh · analitik 30 hari terakhir</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-green-800"><span class="h-1.5 w-1.5 rounded-full bg-green-500"></span> Sistem aktif</span>
-            <span class="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-gray-600">{{ now()->translatedFormat('d M Y') }}</span>
-        </div>
-    </div>
+@php
+    $pendingVerification = \App\Models\Reservation::where('status', 'waiting_verification')->count();
+    $todayStartUtc = now('Asia/Jakarta')->startOfDay()->utc();
+    $todayEndUtc = now('Asia/Jakarta')->endOfDay()->utc();
+    $todayReservations = \App\Models\Reservation::whereBetween('created_at', [$todayStartUtc, $todayEndUtc])->count();
 
-    <div class="grid shrink-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:gap-4">
-        @php
-            $stats = [
-                ['label' => 'Total Reservasi', 'value' => \App\Models\Reservation::count(), 'icon' => '📋', 'accent' => 'text-green-800', 'ring' => 'ring-green-100', 'bg' => 'bg-green-50'],
-                ['label' => 'Menunggu Verifikasi', 'value' => \App\Models\Reservation::where('status', 'waiting_verification')->count(), 'icon' => '⏳', 'accent' => 'text-amber-700', 'ring' => 'ring-amber-100', 'bg' => 'bg-amber-50'],
-                ['label' => 'Unit Sewa', 'value' => \App\Models\Unit::count(), 'icon' => '🏕️', 'accent' => 'text-teal-700', 'ring' => 'ring-teal-100', 'bg' => 'bg-teal-50'],
-                ['label' => 'Pengguna Terdaftar', 'value' => \App\Models\User::count(), 'icon' => '👥', 'accent' => 'text-indigo-700', 'ring' => 'ring-indigo-100', 'bg' => 'bg-indigo-50'],
-            ];
-        @endphp
+    $stats = [
+        [
+            'label' => 'Total Reservasi',
+            'value' => \App\Models\Reservation::count(),
+            'icon' => '📋',
+            'gradient' => 'from-emerald-100 to-emerald-50',
+            'ring' => 'ring-emerald-200/60',
+            'bar' => 'from-emerald-400 to-teal-400',
+            'note' => $todayReservations > 0 ? $todayReservations.' reservasi baru hari ini' : 'Belum ada reservasi hari ini',
+            'noteColor' => $todayReservations > 0 ? 'text-emerald-600' : 'text-gray-400',
+        ],
+        [
+            'label' => 'Menunggu Verifikasi',
+            'value' => $pendingVerification,
+            'icon' => '⏳',
+            'gradient' => 'from-amber-100 to-amber-50',
+            'ring' => 'ring-amber-200/60',
+            'bar' => 'from-amber-400 to-orange-400',
+            'note' => $pendingVerification > 0 ? 'Perlu tindakan segera' : 'Semua sudah diverifikasi',
+            'noteColor' => $pendingVerification > 0 ? 'text-amber-600' : 'text-emerald-600',
+        ],
+        [
+            'label' => 'Unit Sewa',
+            'value' => \App\Models\Unit::count(),
+            'icon' => '🏕️',
+            'gradient' => 'from-teal-100 to-cyan-50',
+            'ring' => 'ring-teal-200/60',
+            'bar' => 'from-teal-400 to-cyan-400',
+            'note' => 'Unit terdaftar & siap dikelola',
+            'noteColor' => 'text-teal-600',
+        ],
+        [
+            'label' => 'Pengguna Terdaftar',
+            'value' => \App\Models\User::count(),
+            'icon' => '👥',
+            'gradient' => 'from-indigo-100 to-violet-50',
+            'ring' => 'ring-indigo-200/60',
+            'bar' => 'from-indigo-400 to-violet-400',
+            'note' => 'Akun pengguna aktif di sistem',
+            'noteColor' => 'text-indigo-500',
+        ],
+    ];
+
+    $offlineMethods = [
+        ['key' => 'cash', 'label' => 'Tunai', 'icon' => '💵', 'text' => 'text-emerald-700', 'bar' => 'bg-emerald-500'],
+        ['key' => 'qris', 'label' => 'QRIS', 'icon' => '📱', 'text' => 'text-blue-700', 'bar' => 'bg-blue-500'],
+        ['key' => 'transfer', 'label' => 'Transfer', 'icon' => '🏦', 'text' => 'text-indigo-700', 'bar' => 'bg-indigo-500'],
+    ];
+@endphp
+
+<div class="flex h-full min-h-0 flex-col gap-4 overflow-y-auto overflow-x-hidden sm:gap-5 xl:overflow-hidden">
+
+    {{-- Hero --}}
+    <section class="dash-anim relative shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+        <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
+        <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-300/60 to-transparent"></div>
+
+        <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-lime-200 ring-1 ring-lime-300/30 backdrop-blur">
+                        <span class="relative flex h-1.5 w-1.5">
+                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-300 opacity-75"></span>
+                            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-300"></span>
+                        </span>
+                        Sistem aktif
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-50/90 ring-1 ring-white/10 backdrop-blur">
+                        📅 {{ now()->translatedFormat('d F Y') }}
+                    </span>
+                </div>
+                <h2 class="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl lg:text-[1.7rem]">
+                    Selamat datang, {{ explode(' ', auth()->user()->name)[0] }} 👋
+                </h2>
+                <p class="mt-1 max-w-xl text-sm leading-relaxed text-emerald-100/80">
+                    Pantau performa BUMDes Wisata Teduh dalam 30 hari terakhir — reservasi, penjualan, dan pendapatan dalam satu tampilan.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.verification') }}"
+                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20">
+                    <span class="text-base">💳</span>
+                    <span>Verifikasi</span>
+                    @if($pendingVerification > 0)
+                        <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950">{{ $pendingVerification }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('admin.reservations.index') }}"
+                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20">
+                    <span class="text-base">📋</span>
+                    <span>Reservasi</span>
+                </a>
+                <a href="{{ route('admin.reports.index') }}"
+                   class="group inline-flex items-center gap-2 rounded-xl bg-lime-400 px-3.5 py-2.5 text-xs font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-lime-300">
+                    <span class="text-base">📈</span>
+                    <span>Laporan</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- Stat cards --}}
+    <section class="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach($stats as $i => $s)
-            <div class="anim-fade-up rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-4" style="animation-delay: {{ 80 + ($i * 70) }}ms;">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="truncate text-[11px] font-medium text-gray-500 sm:text-xs">{{ $s['label'] }}</p>
-                        <p class="mt-1 text-lg font-bold tabular-nums {{ $s['accent'] }} sm:mt-1.5 sm:text-2xl">{{ number_format($s['value']) }}</p>
+            <div class="dash-anim h-full" style="animation-delay: {{ 80 + ($i * 60) }}ms;">
+                <div class="group relative h-full overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-100/60">
+                    <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r {{ $s['bar'] }} opacity-80"></span>
+                    <div class="flex items-start justify-between gap-2 sm:gap-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-[10px] font-bold uppercase tracking-wide text-gray-500 sm:text-[11px]">{{ $s['label'] }}</p>
+                            <p class="mt-1.5 text-2xl font-extrabold tabular-nums text-gray-900 sm:text-3xl">{{ number_format($s['value']) }}</p>
+                            <p class="mt-1 truncate text-[10px] font-semibold sm:text-[11px] {{ $s['noteColor'] }}">{{ $s['note'] }}</p>
+                        </div>
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-lg ring-1 transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12 sm:text-xl {{ $s['gradient'] }} {{ $s['ring'] }}">{{ $s['icon'] }}</span>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $s['bg'] }} text-base ring-1 {{ $s['ring'] }} sm:h-10 sm:w-10">{{ $s['icon'] }}</span>
                 </div>
             </div>
         @endforeach
-    </div>
+    </section>
 
-    <div class="grid min-h-0 flex-1 grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-3 xl:overflow-hidden">
-        <div class="anim-fade-up flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-4 xl:col-span-2 xl:overflow-hidden" style="animation-delay: 380ms;">
-            <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2.5 sm:pb-3">
-                <div class="min-w-0">
-                    <h2 class="text-sm font-bold text-gray-800 sm:text-base">Tren Analitik</h2>
-                    <p class="text-[11px] text-gray-500 sm:text-xs">Pengunjung, penjualan, dan pendapatan (30 hari)</p>
+    {{-- Analytics + revenue --}}
+    <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3 xl:overflow-hidden">
+
+        {{-- Chart card --}}
+        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md xl:col-span-2" style="animation-delay: 320ms;">
+            <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-emerald-50 text-lg ring-1 ring-sky-100">📈</span>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-bold text-gray-800 sm:text-base">Tren Analitik</h2>
+                        <p class="truncate text-[11px] text-gray-500">Pengunjung, penjualan &amp; pendapatan · 30 hari terakhir</p>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-gray-600 sm:text-[11px]">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-500"></span>Pengunjung</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Penjualan</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Online</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-fuchsia-500"></span>Offline</span>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2 py-1 text-sky-700 ring-1 ring-sky-100"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Pengunjung</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-emerald-700 ring-1 ring-emerald-100"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Penjualan</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-1 text-amber-700 ring-1 ring-amber-100"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Online</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-fuchsia-50 px-2 py-1 text-fuchsia-700 ring-1 ring-fuchsia-100"><span class="h-1.5 w-1.5 rounded-full bg-fuchsia-500"></span>Offline</span>
                 </div>
             </div>
 
-            <div class="mt-2 grid shrink-0 grid-cols-2 gap-2 text-[11px] sm:mt-3 sm:grid-cols-4 sm:gap-3 sm:text-xs">
-                <div class="rounded-lg border border-gray-100 bg-gray-50/70 p-2 sm:p-2.5 min-w-0">
-                    <p class="text-gray-500">Pengunjung</p>
-                    <p class="mt-0.5 text-base font-bold tabular-nums text-gray-900 sm:text-lg" id="tot-visitors">0</p>
+            <div class="grid shrink-0 grid-cols-2 gap-2 px-4 pt-3 sm:grid-cols-4 sm:gap-2.5 sm:px-5">
+                <div class="rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white p-2.5">
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Pengunjung</p>
+                    <p id="tot-visitors" class="mt-1 text-lg font-extrabold tabular-nums text-gray-900">0</p>
                 </div>
-                <div class="rounded-lg border border-gray-100 bg-gray-50/70 p-2 sm:p-2.5 min-w-0">
-                    <p class="text-gray-500">Penjualan</p>
-                    <p class="mt-0.5 text-base font-bold tabular-nums text-gray-900 sm:text-lg" id="tot-sales">0</p>
+                <div class="rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white p-2.5">
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Penjualan</p>
+                    <p id="tot-sales" class="mt-1 text-lg font-extrabold tabular-nums text-gray-900">0</p>
                 </div>
-                <div class="rounded-lg border border-amber-100 bg-amber-50/60 p-2 sm:p-2.5 min-w-0">
-                    <p class="truncate text-amber-700">Pendapatan Online</p>
-                    <p class="mt-0.5 truncate text-xs sm:text-base font-bold tabular-nums text-amber-800" id="tot-online" title="Rp 0">Rp 0</p>
+                <div class="rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-2.5">
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-amber-700"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Online</p>
+                    <p id="tot-online" class="mt-1 truncate text-sm font-extrabold tabular-nums text-amber-800" title="Rp 0">Rp 0</p>
                 </div>
-                <div class="rounded-lg border border-fuchsia-100 bg-fuchsia-50/60 p-2 sm:p-2.5 min-w-0">
-                    <p class="truncate text-fuchsia-700">Pendapatan Offline</p>
-                    <p class="mt-0.5 truncate text-xs sm:text-base font-bold tabular-nums text-fuchsia-800" id="tot-offline" title="Rp 0">Rp 0</p>
+                <div class="rounded-xl border border-fuchsia-100 bg-gradient-to-br from-fuchsia-50 to-white p-2.5">
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-fuchsia-700"><span class="h-1.5 w-1.5 rounded-full bg-fuchsia-500"></span>Offline</p>
+                    <p id="tot-offline" class="mt-1 truncate text-sm font-extrabold tabular-nums text-fuchsia-800" title="Rp 0">Rp 0</p>
                 </div>
             </div>
 
-            <div class="relative mt-2 flex-1 min-h-[240px] sm:min-h-[300px] lg:min-h-[320px] xl:min-h-0 sm:mt-3">
-                <canvas id="analyticsChart" class="w-full h-full block"></canvas>
+            <div class="relative mt-2 min-h-[260px] flex-1 px-1 pb-2 sm:min-h-[300px] sm:px-2 xl:min-h-0">
+                <canvas id="analyticsChart" class="absolute inset-0 h-full w-full"></canvas>
             </div>
         </div>
 
-        <div class="anim-fade-up flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-4 xl:overflow-hidden" style="animation-delay: 460ms;">
-            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-gray-100 pb-2.5 sm:pb-3">
-                <div class="min-w-0">
-                    <h2 class="text-sm font-bold text-gray-800 sm:text-base">Rincian Pendapatan</h2>
-                    <p class="text-[11px] text-gray-500 sm:text-xs">Online & offline per kasir (30 hari)</p>
-                </div>
-            </div>
-
-            <div class="mt-2 shrink-0 rounded-lg border border-green-100 bg-green-50/70 p-2.5 sm:mt-3 sm:p-3">
-                <p class="text-[11px] font-medium uppercase tracking-wide text-green-700">Total Pendapatan</p>
-                <p id="tot-all-revenue" class="mt-0.5 text-lg font-extrabold tabular-nums text-green-900 sm:text-xl truncate" title="Rp 0">Rp 0</p>
-            </div>
-
-            <div class="mt-2 shrink-0 rounded-lg border border-amber-100 bg-amber-50/60 p-2.5 sm:mt-3 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="text-xs font-semibold text-amber-800 sm:text-sm">Online (Reservasi)</p>
-                    <p id="rev-online-total" class="text-sm font-bold tabular-nums text-amber-900 sm:text-base truncate" title="Rp 0">Rp 0</p>
-                </div>
-                <p class="mt-0.5 text-[11px] text-amber-700/80">Akumulasi reservasi online non-batal.</p>
-            </div>
-
-            <div class="mt-2 flex min-h-0 flex-1 flex-col rounded-lg border border-gray-100 bg-gray-50/50 p-2.5 sm:mt-3">
-                <div class="flex shrink-0 items-center justify-between gap-2 min-w-0">
-                    <p class="text-xs font-semibold text-gray-800 sm:text-sm">Offline (POS/Kasir)</p>
-                    <p id="rev-offline-total" class="text-sm font-bold tabular-nums text-fuchsia-700 sm:text-base truncate" title="Rp 0">Rp 0</p>
-                </div>
-                <div class="mt-2 grid shrink-0 grid-cols-3 gap-1.5 text-[10px] sm:gap-2 sm:text-[11px]">
-                    <div class="rounded-md border border-green-100 bg-white p-1.5 sm:p-2 min-w-0">
-                        <p class="font-medium text-green-700 truncate">Tunai</p>
-                        <p id="rev-offline-cash" class="mt-0.5 text-[10px] sm:text-sm font-bold tabular-nums text-gray-900 truncate" title="Rp 0">Rp 0</p>
-                        <p class="text-[10px] text-gray-400"><span id="rev-offline-cash-count">0</span> trx</p>
-                    </div>
-                    <div class="rounded-md border border-blue-100 bg-white p-1.5 sm:p-2 min-w-0">
-                        <p class="font-medium text-blue-700 truncate">QRIS</p>
-                        <p id="rev-offline-qris" class="mt-0.5 text-[10px] sm:text-sm font-bold tabular-nums text-gray-900 truncate" title="Rp 0">Rp 0</p>
-                        <p class="text-[10px] text-gray-400"><span id="rev-offline-qris-count">0</span> trx</p>
-                    </div>
-                    <div class="rounded-md border border-indigo-100 bg-white p-1.5 sm:p-2 min-w-0">
-                        <p class="font-medium text-indigo-700 truncate">Transfer</p>
-                        <p id="rev-offline-transfer" class="mt-0.5 text-[10px] sm:text-sm font-bold tabular-nums text-gray-900 truncate" title="Rp 0">Rp 0</p>
-                        <p class="text-[10px] text-gray-400"><span id="rev-offline-transfer-count">0</span> trx</p>
+        {{-- Revenue card --}}
+        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md" style="animation-delay: 400ms;">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-gray-100 px-4 py-3.5 sm:px-5">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-lime-50 text-lg ring-1 ring-emerald-100">💰</span>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-bold text-gray-800 sm:text-base">Rincian Pendapatan</h2>
+                        <p class="truncate text-[11px] text-gray-500">Online &amp; offline per kasir · 30 hari</p>
                     </div>
                 </div>
-                <div class="mt-2 min-h-0 flex-1 overflow-auto xl:overflow-y-auto">
-                    <table class="w-full min-w-[240px] text-left text-[11px] sm:text-xs">
-                        <thead class="sticky top-0 bg-gray-50 text-gray-500">
-                            <tr class="border-b border-gray-200">
-                                <th class="py-1.5 pr-2 font-semibold whitespace-nowrap">Kasir</th>
-                                <th class="py-1.5 pr-2 text-right font-semibold whitespace-nowrap">Trx</th>
-                                <th class="py-1.5 text-right font-semibold whitespace-nowrap">Pendapatan</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cashier-revenue-body" class="divide-y divide-gray-100 text-gray-700">
-                            <tr><td colspan="3" class="py-2 text-gray-400">Memuat...</td></tr>
-                        </tbody>
-                    </table>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-100">
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>Live
+                </span>
+            </div>
+
+            <div class="flex min-h-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+                {{-- Total revenue --}}
+                <div class="relative shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-4 text-white shadow-md shadow-emerald-700/20">
+                    <div class="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-lime-300/20 blur-2xl"></div>
+                    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-200/60 to-transparent"></div>
+                    <div class="relative">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-100/90">Total Pendapatan · 30 Hari</p>
+                        <p id="tot-all-revenue" class="mt-1 truncate text-2xl font-extrabold tabular-nums" title="Rp 0">Rp 0</p>
+
+                        <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-white/20">
+                            <div id="rev-share-online" class="h-full bg-amber-300 transition-all duration-500" style="width: 0%"></div>
+                            <div id="rev-share-offline" class="h-full bg-fuchsia-300 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold text-emerald-50/90">
+                            <span class="inline-flex min-w-0 items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300"></span><span class="shrink-0">Online</span><span id="rev-online-total" class="truncate tabular-nums" title="Rp 0">Rp 0</span></span>
+                            <span class="inline-flex min-w-0 items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-fuchsia-300"></span><span class="shrink-0">Offline</span><span id="rev-offline-total" class="truncate tabular-nums" title="Rp 0">Rp 0</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Offline methods --}}
+                <div class="grid shrink-0 grid-cols-3 gap-2">
+                    @foreach($offlineMethods as $method)
+                        <div class="min-w-0 rounded-xl border border-gray-100 bg-gray-50/60 p-2.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <p class="truncate text-[10px] font-bold {{ $method['text'] }}"><span class="mr-0.5">{{ $method['icon'] }}</span>{{ $method['label'] }}</p>
+                                <span class="shrink-0 text-[9px] font-semibold text-gray-400"><span id="rev-offline-{{ $method['key'] }}-count">0</span> trx</span>
+                            </div>
+                            <p id="rev-offline-{{ $method['key'] }}" class="mt-1 truncate text-xs font-extrabold tabular-nums text-gray-800" title="Rp 0">Rp 0</p>
+                            <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-200/70">
+                                <div id="rev-offline-{{ $method['key'] }}-bar" class="h-full rounded-full transition-all duration-500 {{ $method['bar'] }}" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                {{-- Cashier leaderboard --}}
+                <div class="flex min-h-0 flex-1 flex-col">
+                    <div class="flex shrink-0 items-center justify-between gap-2 pb-1.5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Pendapatan per Kasir</p>
+                        <span class="text-[10px] font-medium text-gray-400">30 hari</span>
+                    </div>
+                    <div class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-100">
+                        <table class="w-full text-left text-xs">
+                            <thead class="sticky top-0 z-10 bg-white/95 text-[10px] uppercase tracking-wide text-gray-400 backdrop-blur">
+                                <tr>
+                                    <th class="px-3 py-2 font-bold">#</th>
+                                    <th class="px-2 py-2 font-bold">Kasir</th>
+                                    <th class="px-2 py-2 text-right font-bold">Trx</th>
+                                    <th class="px-3 py-2 text-right font-bold">Pendapatan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cashier-revenue-body" class="divide-y divide-gray-50">
+                                <tr><td colspan="4" class="px-3 py-3 text-gray-400">Memuat...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -160,7 +277,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
-(async function () {
+(function () {
+    let chart = null;
+
     const fmtFull = (v) => 'Rp ' + Math.round(v || 0).toLocaleString('id-ID');
     const fmtShort = (v) => {
         const n = Math.round(v || 0);
@@ -170,6 +289,9 @@
         if (abs >= 1000) return 'Rp ' + (n / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' rb';
         return 'Rp ' + n.toLocaleString('id-ID');
     };
+    const escapeHtml = (value) => String(value ?? '-').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
+    }[c]));
     const isMobile = () => window.innerWidth < 640;
 
     function setMoneyText(id, value) {
@@ -180,56 +302,34 @@
         el.title = full;
     }
 
-    function chartOptions() {
-        const mobile = isMobile();
-        return {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: '#111827',
-                    titleColor: '#f9fafb',
-                    bodyColor: '#e5e7eb',
-                    padding: 10,
-                    cornerRadius: 8,
-                },
-            },
-            scales: {
-                x: {
-                    ticks: { color: '#6b7280', font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: mobile ? 5 : 10 },
-                    grid: { color: 'rgba(17,24,39,0.06)' },
-                },
-                yCount: {
-                    type: 'linear',
-                    position: 'left',
-                    beginAtZero: true,
-                    title: { display: true, text: 'Jumlah', color: '#6b7280', font: { size: 10 } },
-                    ticks: { color: '#6b7280', font: { size: 10 }, maxTicksLimit: mobile ? 5 : 8 },
-                    grid: { color: 'rgba(17,24,39,0.06)' },
-                },
-                yMoney: {
-                    type: 'linear',
-                    position: 'right',
-                    beginAtZero: true,
-                    title: { display: true, text: 'Rupiah', color: '#6b7280', font: { size: 10 } },
-                    grid: { drawOnChartArea: false },
-                    ticks: {
-                        color: '#6b7280',
-                        font: { size: 10 },
-                        maxTicksLimit: mobile ? 5 : 8,
-                        callback: (v) => (isMobile() ? fmtShort(v) : fmtFull(v)),
-                    },
-                },
-            },
+    function setBarWidth(id, percent) {
+        const el = document.getElementById(id);
+        if (el) el.style.width = Math.max(0, Math.min(100, percent)) + '%';
+    }
+
+    function areaGradient(ctx, chartArea, rgb) {
+        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+        gradient.addColorStop(0, 'rgba(' + rgb + ',0.22)');
+        gradient.addColorStop(0.65, 'rgba(' + rgb + ',0.05)');
+        gradient.addColorStop(1, 'rgba(' + rgb + ',0)');
+        return gradient;
+    }
+
+    function fillColor(rgb) {
+        return (context) => {
+            const { ctx, chartArea } = context.chart;
+            if (!chartArea) return 'rgba(' + rgb + ',0.08)';
+            return areaGradient(ctx, chartArea, rgb);
         };
     }
 
-    let chart = null;
+    async function fetchAnalytics() {
+        const res = await fetch('/api/admin/dashboard-analytics', { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('fetch failed');
+        return await res.json();
+    }
 
-    function updateDashboardDOM(data, initChart) {
+    async function updateDashboardDOM(data, initChart = true) {
         if (!data || !data.labels) return;
 
         const visitors = data.totals?.visitors ?? 0;
@@ -246,26 +346,45 @@
         setMoneyText('rev-online-total', online);
         setMoneyText('rev-offline-total', offline);
 
+        const onlineShare = total > 0 ? Math.round((online / total) * 100) : 0;
+        setBarWidth('rev-share-online', onlineShare);
+        setBarWidth('rev-share-offline', total > 0 ? 100 - onlineShare : 0);
+
         const methods = Array.isArray(data.offline_by_method) ? data.offline_by_method : [];
         const byMethod = Object.fromEntries(methods.map((m) => [m.method, m]));
+        const maxMethodAmount = Math.max(1, ...methods.map((m) => Number(m.total_amount ?? 0)));
+
         ['cash', 'qris', 'transfer'].forEach((key) => {
             const row = byMethod[key] || { total_amount: 0, transactions: 0 };
             setMoneyText(`rev-offline-${key}`, row.total_amount ?? 0);
-            const c = document.getElementById(`rev-offline-${key}-count`);
-            if (c) c.textContent = Number(row.transactions ?? 0).toLocaleString('id-ID');
+            const count = document.getElementById(`rev-offline-${key}-count`);
+            if (count) count.textContent = Number(row.transactions ?? 0).toLocaleString('id-ID');
+            setBarWidth(`rev-offline-${key}-bar`, (Number(row.total_amount ?? 0) / maxMethodAmount) * 100);
         });
 
         const cashierBody = document.getElementById('cashier-revenue-body');
         const cashiers = Array.isArray(data.offline_by_cashier) ? data.offline_by_cashier : [];
         if (!cashiers.length) {
-            cashierBody.innerHTML = '<tr><td colspan="3" class="py-2 text-gray-400">Belum ada transaksi offline pada periode ini.</td></tr>';
+            cashierBody.innerHTML = '<tr><td colspan="4" class="px-3 py-3 text-gray-400">Belum ada transaksi offline pada periode ini.</td></tr>';
         } else {
-            cashierBody.innerHTML = cashiers.map((c) => {
-                const name = String(c.name ?? '-').replace(/</g, '&lt;');
-                const role = String(c.role ?? '').replace(/</g, '&lt;');
-                const label = role ? `${name} <span class="text-gray-400">(${role})</span>` : name;
+            cashierBody.innerHTML = cashiers.map((c, i) => {
+                const rank = i + 1;
+                const rankClass = rank === 1
+                    ? 'bg-amber-100 text-amber-800 ring-amber-200'
+                    : rank === 2
+                        ? 'bg-slate-100 text-slate-600 ring-slate-200'
+                        : rank === 3
+                            ? 'bg-orange-100 text-orange-700 ring-orange-200'
+                            : 'bg-gray-50 text-gray-400 ring-gray-100';
+                const role = escapeHtml(c.role ?? '');
                 const amt = fmtFull(c.total_amount ?? 0);
-                return `<tr><td class="py-1.5 pr-2 font-medium text-gray-800 break-words">${label}</td><td class="py-1.5 pr-2 text-right tabular-nums whitespace-nowrap">${Number(c.transactions ?? 0).toLocaleString('id-ID')}</td><td class="py-1.5 text-right font-semibold tabular-nums text-fuchsia-700 whitespace-nowrap" title="${amt}">${amt}</td></tr>`;
+
+                return `<tr class="transition-colors hover:bg-emerald-50/40">
+                    <td class="px-3 py-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold ring-1 ${rankClass}">${rank}</span></td>
+                    <td class="px-2 py-2"><p class="font-semibold text-gray-800 break-words">${escapeHtml(c.name)}</p>${role ? `<p class="text-[10px] uppercase tracking-wide text-gray-400">${role}</p>` : ''}</td>
+                    <td class="px-2 py-2 text-right font-semibold tabular-nums text-gray-500">${Number(c.transactions ?? 0).toLocaleString('id-ID')}</td>
+                    <td class="px-3 py-2 text-right font-bold tabular-nums text-fuchsia-700 whitespace-nowrap" title="${amt}">${amt}</td>
+                </tr>`;
             }).join('');
         }
 
@@ -279,13 +398,86 @@
                 data: {
                     labels: data.labels,
                     datasets: [
-                        { label: 'Pengunjung', data: data.visitors, borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,0.08)', yAxisID: 'yCount', tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 4 },
-                        { label: 'Penjualan', data: data.sales, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)', yAxisID: 'yCount', tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 4 },
-                        { label: 'Online', data: data.online_revenue, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', yAxisID: 'yMoney', tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 4 },
-                        { label: 'Offline', data: data.offline_revenue, borderColor: '#d946ef', backgroundColor: 'rgba(217,70,239,0.08)', yAxisID: 'yMoney', tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 4 },
+                        {
+                            label: 'Pengunjung', data: data.visitors, yAxisID: 'yCount',
+                            borderColor: '#0ea5e9', backgroundColor: fillColor('14,165,233'),
+                            borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2,
+                        },
+                        {
+                            label: 'Penjualan', data: data.sales, yAxisID: 'yCount',
+                            borderColor: '#10b981', backgroundColor: fillColor('16,185,129'),
+                            borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2,
+                        },
+                        {
+                            label: 'Online', data: data.online_revenue, yAxisID: 'yMoney',
+                            borderColor: '#f59e0b', backgroundColor: fillColor('245,158,11'),
+                            borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2,
+                        },
+                        {
+                            label: 'Offline', data: data.offline_revenue, yAxisID: 'yMoney',
+                            borderColor: '#d946ef', backgroundColor: fillColor('217,70,239'),
+                            borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2,
+                        },
                     ],
                 },
-                options: chartOptions(),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 0 },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            padding: 10,
+                            cornerRadius: 8,
+                            displayColors: true,
+                            boxPadding: 4,
+                            callbacks: {
+                                label: (item) => {
+                                    const isMoney = item.dataset.label === 'Online' || item.dataset.label === 'Offline';
+                                    const value = isMoney
+                                        ? fmtFull(item.parsed.y)
+                                        : Number(item.parsed.y).toLocaleString('id-ID');
+                                    return ` ${item.dataset.label}: ${value}`;
+                                },
+                            },
+                        },
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 0, autoSkip: true, maxTicksLimit: isMobile() ? 4 : 7, padding: 4 },
+                            grid: { color: 'rgba(15,23,42,0.04)' },
+                            border: { display: false },
+                        },
+                        yCount: {
+                            type: 'linear',
+                            position: 'left',
+                            beginAtZero: true,
+                            title: { display: true, text: 'Jumlah', color: '#94a3b8', font: { size: 9 } },
+                            ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: isMobile() ? 4 : 6, padding: 4 },
+                            grid: { color: 'rgba(15,23,42,0.04)' },
+                            border: { display: false },
+                        },
+                        yMoney: {
+                            type: 'linear',
+                            position: 'right',
+                            beginAtZero: true,
+                            title: { display: true, text: 'Rupiah', color: '#94a3b8', font: { size: 9 } },
+                            grid: { drawOnChartArea: false },
+                            border: { display: false },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 9 },
+                                maxTicksLimit: isMobile() ? 4 : 6,
+                                padding: 4,
+                                callback: (v) => (isMobile() ? fmtShort(v) : fmtFull(v)),
+                            },
+                        },
+                    },
+                },
             });
         } else if (chart) {
             chart.data.labels = data.labels;
@@ -293,63 +485,50 @@
             chart.data.datasets[1].data = data.sales;
             chart.data.datasets[2].data = data.online_revenue;
             chart.data.datasets[3].data = data.offline_revenue;
-            chart.options = chartOptions();
             chart.update('none');
         }
     }
 
-    async function fetchAnalytics() {
-        const res = await fetch('/api/admin/dashboard-analytics', { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) throw new Error('fetch failed');
-        return await res.json();
-    }
+    (async function () {
+        try {
+            const initial = await fetchAnalytics();
+            updateDashboardDOM(initial, true);
 
-    try {
-        const initial = await fetchAnalytics();
-        updateDashboardDOM(initial, true);
+            const intervalMs = 15000;
+            let timer = null;
 
-        let timer = null;
-        const intervalMs = 15000;
-
-        async function refreshAnalytics() {
-            if (document.hidden) return;
-            try {
-                const data = await fetchAnalytics();
-                updateDashboardDOM(data, false);
-            } catch (e) {}
-        }
-
-        function startTimer() {
-            if (timer) return;
-            timer = setInterval(refreshAnalytics, intervalMs);
-        }
-        function stopTimer() {
-            if (!timer) return;
-            clearInterval(timer);
-            timer = null;
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                stopTimer();
-            } else {
-                refreshAnalytics();
-                startTimer();
+            async function refreshAnalytics() {
+                try {
+                    const data = await fetchAnalytics();
+                    updateDashboardDOM(data, false);
+                } catch (e) {}
             }
-        });
 
-        window.addEventListener('resize', () => {
-            if (chart) {
-                chart.options = chartOptions();
-                chart.resize();
-                chart.update('none');
+            function startTimer() {
+                if (timer) return;
+                timer = setInterval(refreshAnalytics, intervalMs);
             }
-        });
 
-        startTimer();
-    } catch (e) {
-        console.error('analytics load failed', e);
-    }
+            function stopTimer() {
+                if (!timer) return;
+                clearInterval(timer);
+                timer = null;
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopTimer();
+                } else {
+                    refreshAnalytics();
+                    startTimer();
+                }
+            });
+
+            startTimer();
+        } catch (e) {
+            console.error('analytics load failed', e);
+        }
+    })();
 })();
 </script>
 @endsection

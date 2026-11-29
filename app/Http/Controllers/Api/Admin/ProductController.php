@@ -63,12 +63,12 @@ class ProductController extends Controller
 
     public function update(ProductUpdateRequest $request, Product $product): JsonResponse
     {
-        $before = $product->only(['id', 'name', 'category', 'price', 'type', 'stock', 'description', 'for_kasir_makanan']);
+        $before = $product->only(['id', 'name', 'category', 'price', 'type', 'stock', 'for_kasir_makanan']);
         $product->update($request->validated());
 
         AuditLogger::log('product.updated', 'Produk diperbarui: '.$product->name, $product, [
             'before' => $before,
-            'after' => $product->fresh()->only(['id', 'name', 'category', 'price', 'type', 'stock', 'description', 'for_kasir_makanan']),
+            'after' => $product->fresh()->only(['id', 'name', 'category', 'price', 'type', 'stock', 'for_kasir_makanan']),
         ], $request, null, $product->name);
 
         return response()->json([
@@ -121,35 +121,47 @@ class ProductController extends Controller
 
     public function exportCsv()
     {
-        $products = Product::with(['addons.product', 'posDetails.product'])->get();
+        $products = Product::query()->orderBy('name')->get(['name', 'category', 'price', 'type', 'stock']);
         $rows = [];
 
         foreach ($products as $product) {
             $rows[] = [
-                $product->name,
-                $product->category,
+                $this->sanitizeCsvCell((string) $product->name),
+                $this->sanitizeCsvCell((string) $product->category),
                 $product->price,
-                $product->type ?? 'pos',
+                $this->sanitizeCsvCell((string) ($product->type ?? 'pos')),
                 $product->stock ?? 0,
             ];
         }
 
         $callback = function () use ($rows) {
-            $file = fopen('php://memory', 'w');
+            $file = fopen('php://output', 'w');
+
+            if ($file === false) {
+                return;
+            }
+
             fputcsv($file, ['Nama', 'Kategori', 'Harga', 'Tipe', 'Stok']);
             foreach ($rows as $row) {
                 fputcsv($file, $row);
             }
-            rewind($file);
-
-            return $file;
+            fclose($file);
         };
 
-        $filename = 'products-'.now()->format('Ymd').'.csv';
+        $filename = 'products-'.now('Asia/Jakarta')->format('Ymd').'.csv';
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
+    }
+
+    private function sanitizeCsvCell(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

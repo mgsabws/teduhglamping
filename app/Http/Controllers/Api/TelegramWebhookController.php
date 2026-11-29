@@ -3,29 +3,35 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\SendETicketJob;
 use App\Models\Reservation;
-use App\Services\ReservationCancellationService;
+use App\Services\PaymentService;
 use App\Services\TelegramBotService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class TelegramWebhookController extends Controller
 {
-    public function __construct(protected TelegramBotService $telegram) {}
+    public function __construct(
+        protected TelegramBotService $telegram,
+        protected PaymentService $payments,
+    ) {}
 
     public function handle(Request $request): JsonResponse
     {
-        // Verify secret token if configured
         $secret = config('services.telegram.webhook_secret');
 
-        if (filled($secret)) {
-            $provided = $request->header('X-Telegram-Bot-Api-Secret-Token');
+        if (! filled($secret)) {
+            Log::critical('Telegram webhook rejected because its secret token is not configured.');
 
-            if (! hash_equals($secret, (string) $provided)) {
-                return response()->json(['ok' => false], 403);
-            }
+            return response()->json(['ok' => false], 503);
+        }
+
+        $provided = $request->header('X-Telegram-Bot-Api-Secret-Token');
+
+        if (! hash_equals($secret, (string) $provided)) {
+            return response()->json(['ok' => false], 403);
         }
 
         $update = $request->all();
@@ -74,23 +80,13 @@ class TelegramWebhookController extends Controller
     protected function verify(Reservation $reservation, string $callbackId, int $chatId, int $messageId): void
     {
         try {
-            $payment = $reservation->payment;
+            $result = $this->payments->verify($reservation->id, true, request(), 'telegram');
 
-            if ($payment === null || ! in_array($payment->status, ['pending', 'waiting_verification'], true)) {
+            if ($result['already_processed']) {
                 $this->telegram->answerCallbackQuery($callbackId, 'Pembayaran sudah diproses.');
 
                 return;
             }
-
-            $payment->update([
-                'status' => 'verified',
-                'verified_at' => now(),
-            ]);
-
-            $reservation->update(['status' => 'paid']);
-            $reservation->ensureTicket();
-
-            SendETicketJob::dispatchSync($reservation->id);
 
             $this->telegram->answerCallbackQuery($callbackId, 'Pembayaran diverifikasi ✅');
 
@@ -99,6 +95,8 @@ class TelegramWebhookController extends Controller
             if ($messageId > 0 && $chatId > 0) {
                 $this->telegram->editMessageCaption($chatId, $messageId, $text, ['inline_keyboard' => []]);
             }
+        } catch (ModelNotFoundException) {
+            $this->telegram->answerCallbackQuery($callbackId, 'Pembayaran sudah diproses.');
         } catch (\Throwable $e) {
             Log::error('Telegram verify failed', ['reservation_id' => $reservation->id, 'error' => $e->getMessage()]);
             $this->telegram->answerCallbackQuery($callbackId, 'Gagal verifikasi. Cek log.');
@@ -107,9 +105,7 @@ class TelegramWebhookController extends Controller
 
     protected function reject(Reservation $reservation, string $callbackId, int $chatId, int $messageId): void
     {
-        $cancellations = app(ReservationCancellationService::class);
-
-        $cancelled = $cancellations->cancel($reservation);
+        $cancelled = $this->payments->reject($reservation, request(), 'telegram');
 
         if ($cancelled) {
             $this->telegram->answerCallbackQuery($callbackId, 'Pesanan ditolak ❌');

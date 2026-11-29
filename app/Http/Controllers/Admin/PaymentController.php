@@ -3,15 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\SendETicketJob;
 use App\Models\Payment;
 use App\Models\Reservation;
-use App\Services\ReservationCancellationService;
-use Illuminate\Support\Facades\DB;
+use App\Services\PaymentService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function index()
+    public function __construct(protected PaymentService $payments)
+    {
+        //
+    }
+
+    public function index(): View
     {
         $payments = Payment::with([
             'reservation.visitor',
@@ -24,17 +30,9 @@ class PaymentController extends Controller
         return view('admin.payments.index', compact('payments'));
     }
 
-    public function rejectByReservation(Reservation $reservation, ReservationCancellationService $cancellations)
+    public function rejectByReservation(Request $request, Reservation $reservation): RedirectResponse
     {
-        $cancelled = $cancellations->cancel($reservation);
-
-        if ($cancelled) {
-            $payment = Payment::where('reservation_id', $reservation->id)->first();
-
-            if ($payment !== null && $payment->status !== 'verified') {
-                $payment->update(['status' => 'rejected']);
-            }
-        }
+        $cancelled = $this->payments->reject($reservation, $request, 'admin_web');
 
         return back()->with(
             $cancelled ? 'success' : 'info',
@@ -44,34 +42,13 @@ class PaymentController extends Controller
         );
     }
 
-    public function verifyByReservation(Reservation $reservation)
+    public function verifyByReservation(Request $request, Reservation $reservation): RedirectResponse
     {
-        DB::transaction(function () use ($reservation) {
-            $payment = Payment::where('reservation_id', $reservation->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        $result = $this->payments->verify($reservation->id, true, $request, 'admin_web');
 
-            if ($payment->status === 'verified') {
-                return;
-            }
-
-            $payment->update([
-                'status' => 'verified',
-                'verified_at' => now(),
-            ]);
-
-            $reservation->update(['status' => 'paid']);
-
-            // Buat tiket jika belum ada
-            if (! $reservation->ticket) {
-                $reservation->ticket()->create([
-                    'unique_hash_sha256' => hash('sha256', $reservation->order_code.now()->timestamp),
-                    'is_used' => false,
-                ]);
-            }
-
-            SendETicketJob::dispatch($reservation->id);
-        });
+        if ($result['already_processed']) {
+            return back()->with('info', 'Pembayaran sudah diverifikasi sebelumnya.');
+        }
 
         return back()->with('success', 'Pembayaran diverifikasi. E-ticket dikirim ke WhatsApp tamu.');
     }

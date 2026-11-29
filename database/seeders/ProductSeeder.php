@@ -10,6 +10,9 @@ class ProductSeeder extends Seeder
     public function run(): void
     {
         $products = [
+            // Tiket masuk untuk pembelian kunjungan harian.
+            ['name' => 'Tiket Masuk', 'category' => 'tiket_masuk', 'price' => 15000, 'type' => 'addon', 'stock' => 500],
+
             // WARUNG TEDUH - KASIR MAKANAN (Makanan)
             ['name' => 'Nasi Tegalan', 'category' => 'makanan', 'price' => 20000, 'type' => 'pos', 'stock' => 100, 'for_kasir_makanan' => true],
             ['name' => 'Nasi Ayam Geprek', 'category' => 'makanan', 'price' => 15000, 'type' => 'pos', 'stock' => 100, 'for_kasir_makanan' => true],
@@ -72,10 +75,14 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
-            Product::updateOrCreate(
-                ['name' => $product['name']],
-                $product,
-            );
+            $seededProduct = Product::firstOrNew(['name' => $product['name']]);
+
+            if ($seededProduct->exists) {
+                $product['stock'] = $seededProduct->stock;
+                $product['price'] = $seededProduct->price;
+            }
+
+            $seededProduct->fill($product)->save();
         }
     }
 }

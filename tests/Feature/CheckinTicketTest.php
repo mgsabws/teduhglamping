@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Ticket;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +29,7 @@ class CheckinTicketTest extends TestCase
             'name' => $name,
             'category' => 'tiket_masuk',
             'price' => 15000,
-            'type' => 'pos',
+            'type' => 'addon',
             'stock' => $stock,
         ]);
     }
@@ -68,6 +69,26 @@ class CheckinTicketTest extends TestCase
         $categories = collect($response->json('data'))->pluck('category')->all();
         $this->assertNotEmpty($categories);
         $this->assertSame(array_fill(0, count($categories), 'tiket_masuk'), $categories);
+    }
+
+    public function test_checkin_sale_of_tickets_creates_auto_scanned_tickets(): void
+    {
+        $checkin = $this->checkin();
+        $product = $this->ticketProduct('Tiket Dewasa');
+
+        $this->actingAs($checkin)->postJson('/api/pos/checkout', [
+            'payment_method' => 'cash',
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+        ])->assertStatus(201)->assertJsonPath('success', true);
+
+        // Tiket otomatis di-scan — tidak ada reservasi (sudah terjual di area check-in).
+        $tickets = Ticket::query()->whereNull('reservation_id')->get();
+        $this->assertCount(3, $tickets);
+        $tickets->each(function ($ticket) {
+            $this->assertTrue($ticket->is_used);
+            $this->assertNotNull($ticket->used_at);
+        });
+        $this->assertCount(3, $tickets->pluck('unique_hash_sha256')->unique());
     }
 
     public function test_checkin_checkout_rejects_non_ticket_and_unit_and_transfer(): void

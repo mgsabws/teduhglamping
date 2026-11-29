@@ -37,10 +37,14 @@ class UnitSeeder extends Seeder
         ];
 
         foreach ($units as $unit) {
-            Unit::updateOrCreate(
-                ['name' => $unit['name']],
-                $unit,
-            );
+            $seededUnit = Unit::firstOrNew(['name' => $unit['name']]);
+
+            if ($seededUnit->exists) {
+                $unit['stock'] = $seededUnit->stock;
+                $unit['price'] = $seededUnit->price;
+            }
+
+            $seededUnit->fill($unit)->save();
         }
     }
 }

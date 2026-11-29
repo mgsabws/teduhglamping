@@ -67,16 +67,22 @@ class ApiSecurityTest extends TestCase
             'addons' => [
                 ['product_id' => $product->id, 'quantity' => 2],
             ],
-            // Penyerang mencoba memalsukan total: paket 200.000 + 2 tiket = 230.000
+            // Penyerang mencoba membeli dua tiket dalam satu pesanan; bisnis hanya mengizinkan satu.
             'total_price' => 1,
         ];
 
+        $this->postJson('/api/reservations', $payload)
+            ->assertStatus(409)
+            ->assertJsonPath('success', false);
+
+        $payload['addons'][0]['quantity'] = 1;
+        // Harga yang dikirim klien tetap diabaikan: paket 200.000 + satu tiket 15.000.
         $response = $this->postJson('/api/reservations', $payload);
 
-        $response->assertStatus(201)->assertJsonPath('total_price', 230000);
+        $response->assertStatus(201)->assertJsonPath('total_price', 215000);
 
         $reservation = Reservation::latest('id')->first();
-        $this->assertEquals(230000.0, (float) $reservation->total_price);
+        $this->assertEquals(215000.0, (float) $reservation->total_price);
 
         Carbon::setTestNow();
     }

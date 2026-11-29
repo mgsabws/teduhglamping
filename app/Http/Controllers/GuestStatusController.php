@@ -41,8 +41,29 @@ class GuestStatusController extends Controller
             : null;
 
         return response()->json([
-            'reservation' => $reservation,
-            'payment' => $payment,
+            'reservation' => [
+                'order_code' => $reservation->order_code,
+                'status' => $reservation->status,
+                'check_in_date' => $reservation->check_in_date?->toDateString(),
+                'check_in_time' => $reservation->check_in_time,
+                'check_out_date' => $reservation->check_out_date?->toDateString(),
+                'check_out_time' => $reservation->check_out_time,
+                'total_price' => $reservation->total_price,
+                'updated_at' => $reservation->updated_at?->toIso8601String(),
+                'visitor' => $reservation->visitor ? [
+                    'name' => $reservation->visitor->name,
+                ] : null,
+                'unit' => $reservation->unit ? [
+                    'name' => $reservation->unit->name,
+                ] : null,
+            ],
+            'payment' => $payment ? [
+                'status' => $payment->status,
+                'method' => $payment->method,
+                'payment_type' => $payment->payment_type,
+                'paid_at' => $payment->paid_at?->toIso8601String(),
+                'verified_at' => $payment->verified_at?->toIso8601String(),
+            ] : null,
             'proof_url' => $proofUrl,
             'ticket' => $reservation->ticket ? [
                 'unique_hash_sha256' => $reservation->ticket->unique_hash_sha256,

@@ -234,8 +234,8 @@
 <script>
 function riwayatPage() {
     return {
-        from: new Date().toISOString().split('T')[0],
-        to: new Date().toISOString().split('T')[0],
+        from: todayJakarta(),
+        to: todayJakarta(),
         summary: {},
         transactions: [],
         itemsSold: [],
@@ -313,21 +313,19 @@ function riwayatPage() {
         },
 
         setPeriod(daysBack) {
-            const iso = (d) => d.toISOString().split('T')[0];
             const now = new Date();
             const past = new Date();
             past.setDate(past.getDate() - daysBack);
-            this.from = iso(past);
-            this.to = iso(now);
+            this.from = jakartaDate(past);
+            this.to = jakartaDate(now);
             this.load();
         },
 
         isPeriod(daysBack) {
-            const iso = (d) => d.toISOString().split('T')[0];
             const now = new Date();
             const past = new Date();
             past.setDate(past.getDate() - daysBack);
-            return this.from === iso(past) && this.to === iso(now);
+            return this.from === jakartaDate(past) && this.to === jakartaDate(now);
         },
 
         periodLabel() {
@@ -346,7 +344,8 @@ function riwayatPage() {
         get dailyChart() {
             const map = {};
             for (const t of this.transactions) {
-                const d = (t.created_at || '').slice(0, 10);
+                if (!t.created_at) continue;
+                const d = jakartaDate(new Date(t.created_at));
                 if (!d) continue;
                 map[d] = (map[d] || 0) + Number(t.total_amount || 0);
             }

@@ -65,12 +65,13 @@ class ChatbotMessageService
                     $pendingUser = (string) $m->content;
                     $pendingScore = $this->score($tokens, $pendingUser);
                 } elseif ($m->role === 'bot' && $pendingUser !== null) {
-                    if ($pendingScore > 0) {
+                    $botAnswer = (string) $m->content;
+                    if ($pendingScore > 0 && ! $this->containsSensitiveData($pendingUser) && ! $this->containsSensitiveData($botAnswer)) {
                         $scored[] = [
                             'score' => $pendingScore,
                             'id' => $m->id,
                             'q' => $pendingUser,
-                            'a' => (string) $m->content,
+                            'a' => $botAnswer,
                         ];
                     }
                     $pendingUser = null;
@@ -130,15 +131,24 @@ class ChatbotMessageService
                 $pendingUser = trim(preg_replace('/\s+/', ' ', (string) $m->content));
             } elseif ($m->role === 'bot' && $pendingUser !== null) {
                 $bot = trim(preg_replace('/\s+/', ' ', (string) $m->content));
-                $lines[] = 'Tamu: '.mb_substr($pendingUser, 0, 140)."\nBot: ".mb_substr($bot, 0, 180);
-                $pendingUser = null;
-                if (count($lines) >= $pairs) {
-                    break;
+                if (! $this->containsSensitiveData($pendingUser) && ! $this->containsSensitiveData($bot)) {
+                    $lines[] = 'Tamu: '.mb_substr($pendingUser, 0, 140)."\nBot: ".mb_substr($bot, 0, 180);
+                    if (count($lines) >= $pairs) {
+                        break;
+                    }
                 }
+                $pendingUser = null;
             }
         }
 
         return $lines ? implode("\n---\n", $lines) : '';
+    }
+
+    protected function containsSensitiveData(string $text): bool
+    {
+        return preg_match('/\b(?:SIRES|POS)-[A-Za-z0-9]{4,}\b/i', $text) === 1
+            || preg_match('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', $text) === 1
+            || preg_match('/(?:\+62|628|08)\d[\d\s\-]{6,}|\b\d{8,}\b/', $text) === 1;
     }
 
     /**

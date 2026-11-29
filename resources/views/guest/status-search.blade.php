@@ -362,6 +362,20 @@ function statusSearch() {
         formatIDR(value) {
             return 'Rp ' + Math.round(Number(value) || 0).toLocaleString('id-ID');
         },
+
+        formatDateTime(date, time) {
+            return [date, time].filter(Boolean).join(' ');
+        },
+
+        get statusAtHuman() {
+            const iso = this.reservation?.updated_at;
+            if (!iso) return '';
+            try {
+                return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+            } catch (_) {
+                return '';
+            }
+        },
     };
 }
 </script>

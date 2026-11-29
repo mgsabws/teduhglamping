@@ -8,6 +8,7 @@ use App\Models\PosTransaction;
 use App\Models\PosTransactionDetail;
 use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\Ticket;
 use App\Models\Unit;
 use App\Models\Visitor;
 use App\Services\AuditLogger;
@@ -50,9 +51,12 @@ class PosController extends Controller
     public function products(): JsonResponse
     {
         $query = Product::query()
-            ->where('type', 'pos')
+            ->when(
+                $this->checkin(),
+                fn ($query) => $query->where('category', 'tiket_masuk'),
+                fn ($query) => $query->where('type', 'pos'),
+            )
             ->when($this->foodOnly(), fn ($q) => $q->where('for_kasir_makanan', true))
-            ->when($this->checkin(), fn ($q) => $q->where('category', 'tiket_masuk'))
             ->orderBy('name')
             ->with('images');
 
@@ -84,13 +88,15 @@ class PosController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $from = $validated['from'] ?? now()->toDateString();
-        $to = $validated['to'] ?? now()->toDateString();
+        $from = $validated['from'] ?? now('Asia/Jakarta')->toDateString();
+        $to = $validated['to'] ?? now('Asia/Jakarta')->toDateString();
+        $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
+        $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
 
         $transactions = PosTransaction::query()
             ->with(['user:id,name', 'details.product:id,name', 'details.unit:id,name'])
             ->where('user_id', $user->id)
-            ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
+            ->whereBetween('created_at', [$startAt, $endAt])
             ->latest()
             ->limit(200)
             ->get();
@@ -280,7 +286,7 @@ class PosController extends Controller
                         $detail = $this->checkoutProduct($transaction, $productId, $qty);
                         $total += $detail['subtotal'];
                     } else {
-                        $detail = $this->checkoutUnit($transaction, $unitId, $qty, $item, $validated['payment_method'], $user->id);
+                        $detail = $this->checkoutUnit($transaction, $unitId, $qty, $item, $validated['payment_method']);
                         $total += $detail['subtotal'];
                     }
                 }
@@ -337,11 +343,18 @@ class PosController extends Controller
                 ],
                 'message' => 'Transaksi POS berhasil diproses.',
             ], 201);
-        } catch (Throwable $e) {
+        } catch (RuntimeException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat memproses transaksi. Silakan coba lagi.',
+            ], 500);
         }
     }
 
@@ -353,9 +366,12 @@ class PosController extends Controller
         /** @var Product|null $product */
         $product = Product::query()
             ->whereKey($productId)
-            ->where('type', 'pos')
+            ->when(
+                $this->checkin(),
+                fn ($query) => $query->where('category', 'tiket_masuk'),
+                fn ($query) => $query->where('type', 'pos'),
+            )
             ->when($this->foodOnly(), fn ($q) => $q->where('for_kasir_makanan', true))
-            ->when($this->checkin(), fn ($q) => $q->where('category', 'tiket_masuk'))
             ->lockForUpdate()
             ->first();
 
@@ -384,13 +400,25 @@ class PosController extends Controller
 
         $product->decrement('stock', $qty);
 
+        // Petugas cek-in: tiket masuk di area check-in otomatis di-scan saat pembelian
+        // (cukup membeli + bayar, tamu tidak perlu scan e-tiket lagi).
+        if ($this->checkin() && $product->category === 'tiket_masuk') {
+            for ($i = 0; $i < $qty; $i++) {
+                Ticket::create([
+                    'unique_hash_sha256' => hash('sha256', Str::random(32).'-'.$transaction->id.'-'.$i),
+                    'is_used' => true,
+                    'used_at' => now(),
+                ]);
+            }
+        }
+
         return ['subtotal' => $subtotal];
     }
 
     /**
      * @return array{subtotal: float}
      */
-    protected function checkoutUnit(PosTransaction $transaction, int $unitId, int $qty, array $item, string $paymentMethod, int $cashierUserId): array
+    protected function checkoutUnit(PosTransaction $transaction, int $unitId, int $qty, array $item, string $paymentMethod): array
     {
         if ($this->checkin()) {
             throw new RuntimeException('Area check-in hanya boleh menjual tiket masuk.');
@@ -475,12 +503,11 @@ class PosController extends Controller
                 ]);
 
                 $reservation->payment()->create([
-                    'amount' => $price,
                     'method' => $paymentMethod,
                     'status' => 'verified',
                     'proof_image' => '',
-                    'verified_by' => $cashierUserId,
                     'verified_at' => now(),
+                    'paid_at' => now(),
                 ]);
             }
 

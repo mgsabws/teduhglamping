@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\MidtransController;
 use App\Http\Controllers\Api\PaymentUploadController;
 use App\Http\Controllers\Api\PosController;
+use App\Http\Controllers\Api\PosNotificationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\TelegramWebhookController;
@@ -74,7 +75,7 @@ Route::post('/payments/midtrans/notification', [MidtransController::class, 'noti
     ->middleware('throttle:60,1');
 
 // Module 7 — Admin API
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function (): void {
+Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(function (): void {
     // Dashboard & stats
     Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('api.admin.notifications');
     Route::get('/dashboard-analytics', [DashboardController::class, 'analytics'])->name('api.admin.dashboard.analytics');
@@ -131,11 +132,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function (): v
     // Master data — products
     Route::get('/products', [AdminProductController::class, 'index'])->name('api.admin.products.index');
     Route::post('/products', [AdminProductController::class, 'store'])->name('api.admin.products.store');
+    Route::get('/products/export', [AdminProductController::class, 'exportCsv'])->name('api.admin.products.export');
     Route::get('/products/{product}', [AdminProductController::class, 'show'])->name('api.admin.products.show');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('api.admin.products.update');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('api.admin.products.destroy');
     Route::patch('/products/{product}/stock', [AdminProductController::class, 'stock'])->name('api.admin.products.stock');
-    Route::get('/products/export', [AdminProductController::class, 'exportCsv'])->name('api.admin.products.export');
     Route::post('/products/{product}/images', [ImageController::class, 'storeProduct'])->name('api.admin.products.images.store');
     Route::delete('/products/{product}/images/{image}', [ImageController::class, 'destroyProductImage'])->name('api.admin.products.images.destroy');
 
@@ -151,7 +152,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function (): v
 // be substituted here when API tokens are enabled for the deployment.
 
 // POS Officer (kasir & kasir makanan & kasir tiket) — termasuk riwayat pribadi
-Route::middleware(['auth', 'role:kasir,kasir_makanan,checkin'])->prefix('pos')->group(function (): void {
+Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan,checkin'])->prefix('pos')->group(function (): void {
     Route::get('/products', [PosController::class, 'products'])->name('api.pos.products');
     Route::get('/units', [PosController::class, 'units'])->name('api.pos.units');
     Route::get('/glamping-availability', [PosController::class, 'glampingAvailability'])->name('api.pos.glamping.availability');
@@ -160,8 +161,15 @@ Route::middleware(['auth', 'role:kasir,kasir_makanan,checkin'])->prefix('pos')->
     Route::post('/checkout', [PosController::class, 'checkout'])->name('api.pos.checkout');
 });
 
+// Notifikasi persiapan pesanan online — khusus kasir utama & kasir makanan
+Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan'])->prefix('pos')->group(function (): void {
+    Route::get('/notifications', [PosNotificationController::class, 'index'])->name('api.pos.notifications');
+    Route::post('/notifications/{reservation}/done', [PosNotificationController::class, 'done'])->name('api.pos.notifications.done');
+    Route::post('/notifications/{reservation}/taken', [PosNotificationController::class, 'taken'])->name('api.pos.notifications.taken');
+});
+
 // Module 6 — QR check-in (rate limited: brute-force protection)
-Route::middleware(['auth', 'role:checkin'])->prefix('checkin')->group(function (): void {
+Route::middleware(['auth:sanctum', 'role:checkin'])->prefix('checkin')->group(function (): void {
     Route::get('/stats', [CheckInController::class, 'stats'])->name('api.checkin.stats');
     Route::post('/validate', [CheckInController::class, 'validateHash'])
         ->name('api.checkin.validate')

@@ -17,7 +17,7 @@ class Reservation extends Model
     protected $fillable = [
         'order_code', 'visitor_id', 'unit_id', 'package_id', 'package_name', 'package_duration_hours',
         'check_in_date', 'check_in_time', 'check_out_date', 'check_out_time',
-        'total_price', 'status',
+        'total_price', 'status', 'pos_prepared_at', 'pos_taken_at',
     ];
 
     protected function casts(): array

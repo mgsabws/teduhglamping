@@ -24,9 +24,11 @@ class ReportController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $from = $validated['from'] ?? now()->startOfMonth()->toDateString();
-        $to = $validated['to'] ?? now()->toDateString();
+        $from = $validated['from'] ?? now('Asia/Jakarta')->startOfMonth()->toDateString();
+        $to = $validated['to'] ?? now('Asia/Jakarta')->toDateString();
         $paidStatuses = ['paid', 'confirmed'];
+        $posStartAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
+        $posEndAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
 
         $reservations = Reservation::query()
             ->with(['visitor', 'unit', 'payment'])
@@ -37,7 +39,7 @@ class ReportController extends Controller
 
         $posTransactions = PosTransaction::query()
             ->with(['user', 'details.product', 'details.unit'])
-            ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
+            ->whereBetween('created_at', [$posStartAt, $posEndAt])
             ->latest()
             ->get();
 
@@ -69,7 +71,7 @@ class ReportController extends Controller
                 'description' => $transaction->details->map(fn ($detail) => $detail->quantity.'× '.($detail->product?->name ?? $detail->unit?->name))->implode(', '),
                 'method' => $transaction->payment_method,
                 'amount' => (float) $transaction->total_amount,
-                'date' => $transaction->created_at?->toDateString(),
+                'date' => $transaction->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
             ]))
             ->sortByDesc('date')
             ->values()
@@ -105,9 +107,9 @@ class ReportController extends Controller
         $offlineByCashier = [];
 
         foreach ($posTransactions as $transaction) {
-            $date = $transaction->created_at?->copy()->startOfDay();
+            $date = $transaction->created_at?->copy()->timezone('Asia/Jakarta')->toDateString();
             if ($date) {
-                $index = $start->diffInDays($date);
+                $index = (int) $start->diffInDays(Carbon::parse($date));
                 if ($index >= 0 && $index < $days) {
                     $dailyOffline[$index] += (float) $transaction->total_amount;
                 }

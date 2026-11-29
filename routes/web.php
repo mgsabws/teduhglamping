@@ -18,9 +18,9 @@ use Illuminate\Support\Facades\Route;
 // Public
 // -------------------------------------------------------------------------
 Route::view('/', 'home')->name('home');
-Route::view('/checkout', 'public.checkout')->name('checkout');
+Route::get('/checkout', [PageController::class, 'checkout'])->name('checkout');
 Route::get('/pembayaran/{orderCode}', [PageController::class, 'payment'])->name('payments.show');
-Route::redirect('/tiket', '/checkout')->name('ticket.index');
+Route::redirect('/tiket', '/checkout?tab=tiket')->name('ticket.index');
 
 // Authentication
 require __DIR__.'/auth.php';
@@ -39,6 +39,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Verifikasi pembayaran — route by reservation_id agar konsisten dengan API
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::put('/payments/{reservation}', [PaymentController::class, 'verifyByReservation'])->name('payments.verify');
+    Route::put('/payments/{reservation}/reject', [PaymentController::class, 'rejectByReservation'])->name('payments.reject');
 
     // Halaman admin
     Route::view('/verification', 'admin.verification')->name('verification');
@@ -87,7 +88,9 @@ Route::middleware(['auth', 'role:checkin'])->name('checkin.officer.')->group(fun
 // Guest — Order Status
 // -------------------------------------------------------------------------
 Route::view('/status', 'guest.status-search')->name('status.search');
-Route::post('/status', GuestStatusController::class)->name('status.show');
+Route::post('/status', GuestStatusController::class)
+    ->middleware('throttle:30,1')
+    ->name('status.show');
 Route::get('/e-ticket/{hash}/qr.png', GuestETicketController::class)
     ->name('e-ticket.qr')
     ->where('hash', '[a-f0-9]{64}');

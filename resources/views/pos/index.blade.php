@@ -56,6 +56,18 @@
                         {{ auth()->user()->name }}
                     </span>
                     <a href="{{ ($foodOnly ?? false) ? route('kasir.makanan.riwayat') : route('pos.officer.riwayat') }}" class="text-[11px] sm:text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-gray-50 hover:-translate-y-0.5 hover:border-green-500 active:scale-95 transition-all duration-200" aria-label="Riwayat"><span class="sm:hidden">📋</span><span class="hidden sm:inline">📋 Riwayat</span></a>
+                    {{-- Notifikasi pesanan yang perlu disiapkan (dari verifikasi pembayaran) --}}
+                    <button type="button" @click="notifOpen = !notifOpen" @click.outside="notifOpen = false"
+                            class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl text-green-700 hover:bg-green-50 active:scale-95 transition"
+                            aria-label="Notifikasi pesanan">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span x-show="notifCount > 0" x-cloak class="absolute -top-0.5 -right-0.5 flex items-center justify-center">
+                            <span class="absolute inline-flex h-5 w-5 animate-ping rounded-full bg-green-400 opacity-75"></span>
+                            <span class="relative bg-green-600 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center ring-2 ring-white" x-text="notifCount > 99 ? '99+' : notifCount"></span>
+                        </span>
+                    </button>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="text-[11px] sm:text-xs font-semibold text-red-500 border border-red-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-red-50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200" aria-label="Keluar"><span class="sm:hidden">🚪</span><span class="hidden sm:inline">🚪 Keluar</span></button>
@@ -157,6 +169,54 @@
                             </div>
                         </button>
                     </template>
+                </div>
+            </div>
+
+            {{-- ============ Notifikasi pesanan yang perlu disiapkan (modal) ============ --}}
+            <div x-show="notifOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" @keydown.escape.window="notifOpen = false">
+                <div class="absolute inset-0 bg-black/40" @click="notifOpen = false"></div>
+                <div x-show="notifOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0" x-transition:enter-end="opacity-100 translate-y-0"
+                     class="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[85vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+                    <div class="flex justify-center pt-1 sm:hidden shrink-0"><div class="w-10 h-1 bg-gray-200 rounded-full"></div></div>
+                    <div class="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100 shrink-0">
+                        <div>
+                            <h2 class="font-extrabold text-gray-800 text-sm sm:text-base">🛎️ Notifikasi Pesanan</h2>
+                            <p class="text-[10px] text-gray-400">Produk &amp; produk sewa yang perlu disiapkan</p>
+                        </div>
+                        <button type="button" @click="notifOpen = false" class="p-1 rounded-full hover:bg-gray-100 text-gray-400 text-xl leading-none" aria-label="Tutup">×</button>
+                    </div>
+
+                    <div x-show="notifItems.length === 0 && !notifLoading" x-cloak class="px-4 py-10 text-center text-sm text-gray-400">
+                        Tidak ada pesanan yang perlu disiapkan.
+                    </div>
+                    <div x-show="notifItems.length > 0" x-cloak class="flex-1 overflow-y-auto divide-y divide-gray-100">
+                        <template x-for="item in notifItems" :key="item.order_code">
+                            <div class="px-4 py-3 hover:bg-green-50/50 transition">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-sm font-bold text-gray-800" x-text="item.order_code"></p>
+                                    <p class="text-[11px] text-gray-400" x-text="item.created_at_human"></p>
+                                </div>
+                                <div class="mt-1 flex flex-col gap-1">
+                                    <template x-for="p in item.products" :key="p.name">
+                                        <p class="text-sm font-semibold text-emerald-800" x-text="(p.quantity ? p.quantity + '× ' : '') + p.name"></p>
+                                    </template>
+                                    <template x-if="item.unit_name">
+                                        <p class="text-sm font-semibold text-emerald-800" x-text="item.unit_name"></p>
+                                    </template>
+                                    <p class="text-[11px] text-gray-500">
+                                        Siapkan pada <span class="font-bold text-gray-700" x-text="item.date"></span>
+                                        <span x-show="item.time" class="mx-0.5">pukul</span><span class="font-bold text-gray-700" x-show="item.time" x-text="item.time"></span>
+                                    </p>
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        <button type="button" @click="markDone(item)"
+                                                class="rounded-full bg-green-700 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-green-800 active:scale-95">✅ Selesai</button>
+                                        <button type="button" @click="markTaken(item)"
+                                                class="rounded-full border border-green-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-green-700 transition hover:bg-green-50 active:scale-95">🛒 Pesanan sudah diambil</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </div>
 
@@ -511,6 +571,11 @@ function posKasir() {
         scheduleItem: null,
         scheduleForm: { package_id: '', date: '', time: '08:00', name: 'Walk-in (POS)' },
         modalSearch: '',
+        notifOpen: false,
+        notifCount: 0,
+        notifItems: [],
+        notifLoading: false,
+        notifTimer: null,
 
         todayJakarta() {
             return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
@@ -559,7 +624,7 @@ function posKasir() {
 
         async loadTodaySummary() {
             try {
-                const d = new Date().toISOString().split('T')[0];
+                const d = this.todayJakarta();
                 const res = await fetch(`/api/pos/riwayat?from=${d}&to=${d}`, { headers: { 'Accept': 'application/json' } });
                 if (!res.ok) return;
                 const data = await res.json();
@@ -594,6 +659,61 @@ function posKasir() {
                 this.loadError = 'Gagal memuat data. Periksa koneksi Anda.';
             } finally {
                 this.loading = false;
+            }
+            this.startNotifPolling();
+        },
+
+        async loadNotifications() {
+            this.notifLoading = true;
+            try {
+                const res = await fetch('/api/pos/notifications', { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                this.notifItems = data.latest || [];
+                this.notifCount = this.notifItems.length;
+            } catch (e) {}
+            finally {
+                this.notifLoading = false;
+            }
+        },
+
+        async markDone(item) {
+            try {
+                const res = await fetch(`/api/pos/notifications/${item.id}/done`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    this.notifItems = this.notifItems.filter((n) => n.id !== item.id);
+                    this.notifCount = this.notifItems.length;
+                }
+            } catch (e) {}
+        },
+
+        async markTaken(item) {
+            try {
+                const res = await fetch(`/api/pos/notifications/${item.id}/taken`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    this.notifItems = this.notifItems.filter((n) => n.id !== item.id);
+                    this.notifCount = this.notifItems.length;
+                }
+            } catch (e) {}
+        },
+
+        startNotifPolling() {
+            this.stopNotifPolling();
+            this.loadNotifications();
+            this.notifTimer = setInterval(() => this.loadNotifications(), 10000);
+        },
+
+        stopNotifPolling() {
+            if (this.notifTimer) {
+                clearInterval(this.notifTimer);
+                this.notifTimer = null;
             }
         },
 

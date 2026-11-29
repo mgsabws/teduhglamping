@@ -20,11 +20,11 @@ class ReservationCancellationService
      * ketersediaan unit dihitung dari reservasi berstatus aktif
      * (lihat AvailabilityService::BLOCKING_STATUSES), bukan dari kolom stock.
      */
-    public function cancel(Reservation $reservation, ?array $allowedStatuses = null): bool
+    public function cancel(Reservation $reservation, ?array $allowedStatuses = null, string $reason = 'manual'): bool
     {
         $allowed = $allowedStatuses ?? self::CANCELLABLE_STATUSES;
 
-        return DB::transaction(function () use ($reservation, $allowed): bool {
+        return DB::transaction(function () use ($reservation, $allowed, $reason): bool {
             $locked = Reservation::query()
                 ->whereKey($reservation->id)
                 ->lockForUpdate()
@@ -38,7 +38,14 @@ class ReservationCancellationService
 
             // Tandai pembayaran terkait sebagai ditolak agar tidak lagi muncul
             // di antrean verifikasi (bell badge & halaman verifikasi).
-            $locked->payment()->update(['status' => 'rejected']);
+            $payment = $locked->payment()->first();
+            $locked->payment()->update([
+                'status' => 'rejected',
+                'gateway_payload' => array_merge(
+                    (array) ($payment?->gateway_payload ?? []),
+                    ['cancellation_reason' => $reason],
+                ),
+            ]);
 
             foreach ($locked->addons()->with('product')->get() as $addon) {
                 if ($addon->product !== null) {

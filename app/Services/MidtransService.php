@@ -5,9 +5,12 @@ namespace App\Services;
 use App\Jobs\SendETicketJob;
 use App\Models\Payment;
 use App\Models\Reservation;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class MidtransService
@@ -47,6 +50,20 @@ class MidtransService
 
     public function createSnapTransaction(Reservation $reservation): Payment
     {
+        try {
+            return Cache::lock('midtrans-snap-reservation-'.$reservation->getKey(), 60)
+                ->block(20, function () use ($reservation): Payment {
+                    $freshReservation = Reservation::query()->findOrFail($reservation->getKey());
+
+                    return $this->createSnapTransactionWithLock($freshReservation);
+                });
+        } catch (LockTimeoutException $exception) {
+            throw new RuntimeException('Permintaan pembayaran sedang diproses. Silakan coba lagi.', previous: $exception);
+        }
+    }
+
+    private function createSnapTransactionWithLock(Reservation $reservation): Payment
+    {
         if (! $this->enabled()) {
             throw new RuntimeException('Payment gateway belum dikonfigurasi.');
         }
@@ -58,7 +75,7 @@ class MidtransService
             return $existing;
         }
 
-        $orderId = $reservation->order_code.'-'.now()->format('His');
+        $orderId = $reservation->order_code.'-'.Str::ulid();
         $grossAmount = (int) round((float) $reservation->total_price);
 
         $payload = [
@@ -83,7 +100,9 @@ class MidtransService
             ],
         ];
 
-        $response = Http::withBasicAuth((string) config('services.midtrans.server_key'), '')
+        $response = Http::connectTimeout(5)
+            ->timeout(15)
+            ->withBasicAuth((string) config('services.midtrans.server_key'), '')
             ->acceptJson()
             ->asJson()
             ->post($this->snapApiUrl(), $payload);
@@ -94,6 +113,15 @@ class MidtransService
         }
 
         $data = $response->json();
+
+        if (! is_array($data) || ! filled($data['token'] ?? null) || ! filled($data['redirect_url'] ?? null)) {
+            Log::warning('Respons Midtrans Snap tidak lengkap', [
+                'reservation_id' => $reservation->id,
+                'status' => $response->status(),
+            ]);
+
+            throw new RuntimeException('Respons pembayaran otomatis tidak valid. Silakan coba lagi.');
+        }
 
         $payment = DB::transaction(function () use ($reservation, $orderId, $data): Payment {
             return Payment::updateOrCreate(
@@ -146,7 +174,13 @@ class MidtransService
         $serverKey = (string) config('services.midtrans.server_key');
         $signature = (string) ($payload['signature_key'] ?? '');
 
-        return hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey) === $signature;
+        if (trim($serverKey) === '' || $orderId === '' || $statusCode === '' || $grossAmount === '' || $signature === '') {
+            return false;
+        }
+
+        $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
+
+        return hash_equals($expectedSignature, $signature);
     }
 
     public function handleNotification(array $payload): ?Payment
@@ -160,21 +194,31 @@ class MidtransService
         ]);
 
         if (! $this->verifySignature($payload)) {
-            Log::warning('Midtrans signature tidak valid', ['order_id' => $providerOrderId, 'signature_key' => $payload['signature_key'] ?? null]);
+            Log::warning('Midtrans signature tidak valid', ['order_id' => $providerOrderId]);
 
             return null;
         }
 
-        $payment = Payment::query()->where('provider_order_id', $providerOrderId)->with('reservation')->first();
-
-        if (! $payment) {
-            $orderCode = preg_replace('/-\d{6}$/', '', $providerOrderId);
-            $reservation = Reservation::query()->where('order_code', $orderCode)->first();
-            $payment = $reservation?->payment;
-        }
+        $payment = Payment::query()
+            ->where('provider', 'midtrans')
+            ->where('provider_order_id', $providerOrderId)
+            ->with('reservation')
+            ->first();
 
         if (! $payment) {
             Log::warning('Midtrans payment tidak ditemukan', ['order_id' => $providerOrderId]);
+
+            return null;
+        }
+
+        $receivedGrossAmount = (string) ($payload['gross_amount'] ?? '');
+        $expectedGrossAmount = (int) round((float) $payment->reservation->total_price);
+
+        if (! preg_match('/^\d+(?:\.\d{1,2})?$/D', $receivedGrossAmount) || (float) $receivedGrossAmount !== (float) $expectedGrossAmount) {
+            Log::warning('Nominal notifikasi Midtrans tidak cocok', [
+                'order_id' => $providerOrderId,
+                'payment_id' => $payment->id,
+            ]);
 
             return null;
         }
@@ -188,14 +232,16 @@ class MidtransService
         $failed = in_array($transactionStatus, ['deny', 'cancel', 'failure'], true);
         $expired = $transactionStatus === 'expire';
 
-        return DB::transaction(function () use ($payment, $payload, $providerOrderId, $transactionStatus, $paid, $pending, $failed, $expired): Payment {
+        $shouldDispatchTicket = false;
+
+        $result = DB::transaction(function () use ($payment, $payload, $providerOrderId, $transactionStatus, $paid, $pending, $failed, $expired, &$shouldDispatchTicket): Payment {
             $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->with('reservation')->firstOrFail();
             $reservation = Reservation::query()->whereKey($payment->reservation_id)->lockForUpdate()->firstOrFail();
 
             $updates = [
                 'provider_transaction_id' => $payload['transaction_id'] ?? $payment->provider_transaction_id,
                 'payment_type' => $payload['payment_type'] ?? $payment->payment_type,
-                'gateway_payload' => $payload,
+                'gateway_payload' => array_merge((array) $payment->gateway_payload, $payload),
             ];
 
             $va = data_get($payload, 'va_numbers.0.va_number') ?? data_get($payload, 'permata_va_number');
@@ -210,7 +256,16 @@ class MidtransService
             $auditEvent = null;
             $auditDesc = null;
 
-            if ($paid) {
+            if (! $paid && $payment->status === 'verified') {
+                $payment->update($updates);
+                Log::warning('Notifikasi Midtrans non-paid diabaikan untuk pembayaran terverifikasi', [
+                    'order_id' => $providerOrderId,
+                    'payment_id' => $payment->id,
+                    'transaction_status' => $transactionStatus,
+                ]);
+                $auditEvent = 'payment.gateway_notification_ignored';
+                $auditDesc = 'Notifikasi Midtrans non-paid diabaikan untuk pembayaran terverifikasi: '.$reservation->order_code;
+            } elseif ($paid) {
                 if ($payment->status === 'verified' && $reservation->status === 'paid') {
                     $payment->update($updates);
                     Log::info('Midtrans notifikasi duplikat/idempotent diabaikan', [
@@ -229,19 +284,52 @@ class MidtransService
 
                 if (in_array($reservation->status, ['pending', 'waiting_verification'], true)) {
                     $reservation->update(['status' => 'paid']);
-                }
-                $reservation->ensureTicket();
-                SendETicketJob::dispatchSync($reservation->id);
+                    $reservation->ensureTicket();
+                    $shouldDispatchTicket = true;
 
-                Log::info('Pembayaran Midtrans terkonfirmasi otomatis', [
-                    'order_id' => $providerOrderId,
-                    'payment_id' => $payment->id,
-                    'reservation_id' => $reservation->id,
-                    'transaction_status' => $transactionStatus,
-                    'payment_type' => $payment->payment_type,
-                ]);
-                $auditEvent = 'payment.gateway_paid';
-                $auditDesc = 'Pembayaran Midtrans terkonfirmasi otomatis: '.$reservation->order_code;
+                    Log::info('Pembayaran Midtrans terkonfirmasi otomatis', [
+                        'order_id' => $providerOrderId,
+                        'payment_id' => $payment->id,
+                        'reservation_id' => $reservation->id,
+                        'transaction_status' => $transactionStatus,
+                        'payment_type' => $payment->payment_type,
+                    ]);
+                    $auditEvent = 'payment.gateway_paid';
+                    $auditDesc = 'Pembayaran Midtrans terkonfirmasi otomatis: '.$reservation->order_code;
+                } elseif (
+                    $reservation->status === 'cancelled'
+                    && $payment->provider === 'midtrans'
+                    && data_get($payment->gateway_payload, 'cancellation_reason') === 'expired'
+                ) {
+                    $reservation->update(['status' => 'paid']);
+                    $reservation->ensureTicket();
+                    $shouldDispatchTicket = true;
+
+                    foreach ($reservation->addons()->with('product')->get() as $addon) {
+                        if ($addon->product !== null) {
+                            $addon->product->decrement('stock', $addon->quantity);
+                        }
+                    }
+
+                    Log::info('Pembayaran terlambat Midtrans dipulihkan untuk reservasi kedaluwarsa', [
+                        'order_id' => $providerOrderId,
+                        'payment_id' => $payment->id,
+                        'reservation_id' => $reservation->id,
+                        'transaction_status' => $transactionStatus,
+                        'payment_type' => $payment->payment_type,
+                    ]);
+                    $auditEvent = 'payment.gateway_paid_late';
+                    $auditDesc = 'Pembayaran terlambat Midtrans dipulihkan: '.$reservation->order_code;
+                } else {
+                    Log::error('Pembayaran Midtrans diterima untuk reservasi berstatus non-pending', [
+                        'order_id' => $providerOrderId,
+                        'payment_id' => $payment->id,
+                        'reservation_id' => $reservation->id,
+                        'reservation_status' => $reservation->status,
+                    ]);
+                    $auditEvent = 'payment.gateway_paid_unexpected_status';
+                    $auditDesc = 'Pembayaran Midtrans diterima saat reservasi berstatus '.$reservation->status.': '.$reservation->order_code;
+                }
             } elseif ($expired) {
                 $payment->update(array_merge($updates, ['status' => 'expired']));
                 Log::warning('Pembayaran Midtrans kedaluwarsa', ['order_id' => $providerOrderId, 'payment_id' => $payment->id, 'reservation_id' => $reservation->id]);
@@ -288,5 +376,11 @@ class MidtransService
 
             return $payment->fresh(['reservation']);
         });
+
+        if ($shouldDispatchTicket) {
+            SendETicketJob::dispatchSync($result->reservation_id);
+        }
+
+        return $result;
     }
 }

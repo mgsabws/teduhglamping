@@ -235,6 +235,8 @@ class ReservationController extends Controller
                     'status' => 'pending',
                 ]);
 
+                $ticketQuantity = 0;
+
                 foreach ($addonItems as $addon) {
                     $product = Product::query()
                         ->whereKey($addon['product_id'])
@@ -245,6 +247,13 @@ class ReservationController extends Controller
                     if ($product === null) {
                         // Dilempar agar tidak ada item yang hilang diam-diam dari pesanan
                         throw new RuntimeException('Produk tambahan tidak ditemukan atau sudah dihapus.');
+                    }
+
+                    if ($product->category === 'tiket_masuk') {
+                        $ticketQuantity += $addon['quantity'];
+                        if ($ticketQuantity > 1) {
+                            throw new RuntimeException('Setiap pesanan hanya dapat berisi satu Tiket Masuk Teduh.');
+                        }
                     }
 
                     if ($product->stock < $addon['quantity']) {

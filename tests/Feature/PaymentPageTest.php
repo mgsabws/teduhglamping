@@ -50,13 +50,26 @@ class PaymentPageTest extends TestCase
         ]);
     }
 
-    public function test_payment_page_and_api_show_order_details(): void
+    public function test_payment_page_redirects_to_merged_checkout(): void
     {
         $reservation = $this->seedPendingReservation();
 
         $this->get('/pembayaran/'.$reservation->order_code)
+            ->assertRedirect('/checkout?order_code='.$reservation->order_code);
+    }
+
+    public function test_checkout_page_shows_payment_panel_for_existing_order(): void
+    {
+        $reservation = $this->seedPendingReservation();
+
+        $this->get('/checkout?order_code='.$reservation->order_code)
             ->assertOk()
-            ->assertSee($reservation->order_code, false);
+            ->assertSee('Langkah 3 · Pembayaran', false);
+    }
+
+    public function test_api_payment_show_order_details(): void
+    {
+        $reservation = $this->seedPendingReservation();
 
         $this->getJson('/api/reservations/'.$reservation->order_code.'/payment')
             ->assertOk()

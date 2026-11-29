@@ -10,6 +10,7 @@
     <title>@yield('title', 'SIRESTEDUH') &mdash; BUMDes Wisata Teduh</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @stack('head')
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased" data-layout="public" x-data="{ open: false, scrolled: false }">
 

@@ -19,19 +19,20 @@ class RoleAccessAndLayoutTest extends TestCase
 
     public function test_each_staff_role_is_redirected_to_its_own_workspace_after_login(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $kasir = User::factory()->create(['role' => User::ROLE_KASIR]);
-        $checkin = User::factory()->create(['role' => User::ROLE_CHECKIN]);
+        $password = 'password';
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'password' => $password]);
+        $kasir = User::factory()->create(['role' => User::ROLE_KASIR, 'password' => $password]);
+        $checkin = User::factory()->create(['role' => User::ROLE_CHECKIN, 'password' => $password]);
 
-        $this->withSession(['_token' => 'test-token'])->post('/login', ['_token' => 'test-token', 'email' => $admin->email, 'password' => 'password'])
+        $this->withSession(['_token' => 'test-token'])->post('/login', ['_token' => 'test-token', 'email' => $admin->email, 'password' => $password])
             ->assertRedirect('/admin');
-        $this->post('/logout');
+        $this->withSession(['_token' => 'test-token'])->post('/logout', ['_token' => 'test-token']);
 
-        $this->withSession(['_token' => 'test-token'])->post('/login', ['_token' => 'test-token', 'email' => $kasir->email, 'password' => 'password'])
+        $this->withSession(['_token' => 'test-token'])->post('/login', ['_token' => 'test-token', 'email' => $kasir->email, 'password' => $password])
             ->assertRedirect('/pos');
-        $this->post('/logout');
+        $this->withSession(['_token' => 'test-token'])->post('/logout', ['_token' => 'test-token']);
 
-        $this->withSession(['_token' => 'test-token'])->post('/login', ['_token' => 'test-token', 'email' => $checkin->email, 'password' => 'password'])
+        $this->withSession(['_token' => 'test-token'])->post('/login', ['_token' => 'test-token', 'email' => $checkin->email, 'password' => $password])
             ->assertRedirect('/checkin');
     }
 

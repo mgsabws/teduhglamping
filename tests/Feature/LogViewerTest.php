@@ -10,7 +10,7 @@ class LogViewerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const TEST_LOG = 'sireteduh-test.log';
+    private string $testLog;
 
     private function admin(): User
     {
@@ -36,7 +36,9 @@ class LogViewerTest extends TestCase
     {
         parent::setUp();
 
-        file_put_contents(storage_path('logs/'.self::TEST_LOG), implode("\n", [
+        $this->testLog = 'sireteduh-test-'.bin2hex(random_bytes(8)).'.log';
+
+        file_put_contents(storage_path('logs/'.$this->testLog), implode("\n", [
             '[2026-11-12 10:00:00] local.INFO: Reservasi dibuat SIRES-TEST1',
             '[2026-11-12 10:01:00] local.ERROR: Fonnte gagal mengirim',
             '[2026-11-12 10:02:00] local.DEBUG: query 1ms',
@@ -46,7 +48,7 @@ class LogViewerTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink(storage_path('logs/'.self::TEST_LOG));
+        @unlink(storage_path('logs/'.$this->testLog));
 
         parent::tearDown();
     }
@@ -62,13 +64,13 @@ class LogViewerTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $all = $this->getJson('/api/admin/logs/view?file='.self::TEST_LOG.'&lines=100&level=all');
+        $all = $this->getJson('/api/admin/logs/view?file='.$this->testLog.'&lines=100&level=all');
         $all->assertOk()->assertJsonPath('success', true)->assertJsonCount(4, 'lines');
 
-        $errors = $this->getJson('/api/admin/logs/view?file='.self::TEST_LOG.'&lines=100&level=error');
+        $errors = $this->getJson('/api/admin/logs/view?file='.$this->testLog.'&lines=100&level=error');
         $errors->assertOk()->assertJsonCount(1, 'lines');
 
-        $search = $this->getJson('/api/admin/logs/view?file='.self::TEST_LOG.'&lines=100&level=all&search=Fonnte');
+        $search = $this->getJson('/api/admin/logs/view?file='.$this->testLog.'&lines=100&level=all&search=Fonnte');
         $search->assertOk()->assertJsonCount(1, 'lines');
     }
 
@@ -84,9 +86,9 @@ class LogViewerTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        file_put_contents(storage_path('logs/'.self::TEST_LOG), '');
+        file_put_contents(storage_path('logs/'.$this->testLog), '');
 
-        $this->getJson('/api/admin/logs/view?file='.self::TEST_LOG.'&lines=10&level=all')
+        $this->getJson('/api/admin/logs/view?file='.$this->testLog.'&lines=10&level=all')
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonCount(0, 'lines');
@@ -96,10 +98,10 @@ class LogViewerTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $this->postJson('/api/admin/logs/clear', ['file' => self::TEST_LOG])
+        $this->postJson('/api/admin/logs/clear', ['file' => $this->testLog])
             ->assertOk()
             ->assertJsonPath('success', true);
 
-        $this->assertSame('', file_get_contents(storage_path('logs/'.self::TEST_LOG)));
+        $this->assertSame('', file_get_contents(storage_path('logs/'.$this->testLog)));
     }
 }
