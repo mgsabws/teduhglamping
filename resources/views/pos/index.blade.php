@@ -592,6 +592,7 @@ function posKasir() {
         scheduleError: '',
         today: new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         todaySummary: { cash: { count: 0, total: 0 }, qris: { count: 0, total: 0 }, transfer: { count: 0, total: 0 }, total_transactions: 0, total_amount: 0 },
+        summaryTimer: null,
 
         foodOnly: @json($foodOnly ?? false),
 
@@ -635,6 +636,11 @@ function posKasir() {
         async init() {
             this.authExpired = false;
             await this.loadTodaySummary();
+            if (!this.summaryTimer) {
+                this.summaryTimer = setInterval(() => {
+                    if (!document.hidden) this.loadTodaySummary();
+                }, 15000);
+            }
             try {
                 const [productsRes, unitsRes] = await Promise.all([
                     fetch('/api/pos/products', { headers: { 'Accept': 'application/json' } }),

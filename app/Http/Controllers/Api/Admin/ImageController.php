@@ -48,6 +48,22 @@ class ImageController extends Controller
     }
 
     /**
+     * Replace a single image owned by a unit.
+     */
+    public function replaceUnitImage(Request $request, Unit $unit, Image $image): JsonResponse
+    {
+        return $this->replaceOne($request, $image, $unit, 'units');
+    }
+
+    /**
+     * Replace a single image owned by a product.
+     */
+    public function replaceProductImage(Request $request, Product $product, Image $image): JsonResponse
+    {
+        return $this->replaceOne($request, $image, $product, 'products');
+    }
+
+    /**
      * @return array<int, array{id:int, url:string, alt:string|null, order:int}>
      */
     protected function presentImages($model): array
@@ -56,7 +72,7 @@ class ImageController extends Controller
             ->get()
             ->map(fn (Image $image): array => [
                 'id' => $image->id,
-                'url' => Storage::disk('public')->url($image->path),
+                'url' => $image->url(),
                 'alt' => $image->alt,
                 'order' => $image->order,
             ])
@@ -107,7 +123,7 @@ class ImageController extends Controller
 
                     $created[] = [
                         'id' => $image->id,
-                        'url' => Storage::disk('public')->url($image->path),
+                        'url' => $image->url(),
                         'alt' => $image->alt,
                         'order' => $image->order,
                     ];
@@ -167,6 +183,65 @@ class ImageController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Gambar dihapus.',
+            'data' => $this->presentImages($owner),
+        ]);
+    }
+
+    protected function replaceOne(Request $request, Image $image, Unit|Product $owner, string $folder): JsonResponse
+    {
+        if ($image->imageable_type !== $owner::class || (int) $image->imageable_id !== (int) $owner->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gambar tidak ditemukan pada resource ini.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+        ]);
+
+        $oldPath = $image->path;
+        $newPath = $validated['image']->store('uploads/images/'.$folder.'/'.$owner->id, 'public');
+
+        if ($newPath === false) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan gambar pengganti.',
+            ], 500);
+        }
+
+        try {
+            DB::transaction(function () use ($image, $validated, $newPath): void {
+                $image->update([
+                    'path' => $newPath,
+                    'alt' => $validated['image']->getClientOriginalName(),
+                ]);
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($newPath);
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memperbarui gambar. Silakan coba lagi.',
+            ], 500);
+        }
+
+        Storage::disk('public')->delete($oldPath);
+
+        AuditLogger::log(
+            'image.replaced',
+            'Foto diganti pada '.class_basename($owner).' #'.$owner->id,
+            $owner,
+            ['image_id' => $image->id, 'owner_type' => $owner::class, 'owner_id' => $owner->id, 'alt' => $image->alt],
+            $request,
+            array_merge(AuditLogger::fileMeta($validated['image']), ['file_path' => $newPath, 'previous_file_path' => $oldPath]),
+            AuditLogger::subjectLabel($owner)
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Gambar berhasil diganti.',
             'data' => $this->presentImages($owner),
         ]);
     }

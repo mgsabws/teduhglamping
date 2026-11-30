@@ -18,10 +18,11 @@ class GuestETicketController extends Controller
     public function __invoke(Request $request, string $hash): Response
     {
         $ticket = Ticket::query()
+            ->with('reservation')
             ->where('unique_hash_sha256', $hash)
             ->first();
 
-        if ($ticket === null) {
+        if ($ticket === null || $ticket->reservation?->status === 'cancelled') {
             abort(404);
         }
 

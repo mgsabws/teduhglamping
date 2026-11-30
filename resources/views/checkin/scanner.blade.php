@@ -229,11 +229,17 @@ function scannerPage() {
         ticketsSoldToday: 0,
         toast: { show: false, type: 'success', title: '', message: '' },
         resetTimer: null,
+        statsTimer: null,
         audioCtx: null,
 
         init() {
             this.$nextTick(() => this.startCamera());
             this.loadStats();
+            if (!this.statsTimer) {
+                this.statsTimer = setInterval(() => {
+                    if (!document.hidden) this.loadStats();
+                }, 15000);
+            }
         },
 
         get successCount() { return this.history.filter((h) => h.success).length; },

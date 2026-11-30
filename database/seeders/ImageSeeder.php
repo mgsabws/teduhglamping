@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Unit;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ImageSeeder extends Seeder
 {
@@ -33,6 +34,22 @@ class ImageSeeder extends Seeder
             }
 
             foreach ($files as $i => $path) {
+                $disk = Storage::disk('public');
+
+                if (! $disk->exists($path)) {
+                    $sourcePath = database_path('seeders/images/'.basename($path));
+                    $contents = is_file($sourcePath) ? file_get_contents($sourcePath) : false;
+
+                    if ($contents === false || ! $disk->put($path, $contents)) {
+                        Log::warning('ImageSeeder: file gambar tidak dapat disiapkan', [
+                            'name' => $name,
+                            'path' => $path,
+                        ]);
+
+                        continue;
+                    }
+                }
+
                 Image::updateOrCreate(
                     [
                         'imageable_type' => $model::class,

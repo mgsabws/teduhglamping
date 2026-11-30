@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 trait PresentsImages
 {
@@ -15,7 +14,7 @@ trait PresentsImages
         return $model->images
             ->map(fn ($image): array => [
                 'id' => $image->id,
-                'url' => Storage::disk('public')->url($image->path),
+                'url' => $image->url(),
                 'alt' => $image->alt,
                 'order' => $image->order,
             ])

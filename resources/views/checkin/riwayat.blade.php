@@ -10,7 +10,7 @@
 </head>
 <body class="bg-gray-100 text-gray-800 antialiased">
 
-<div class="min-h-screen flex flex-col" x-data="riwayatPage()" x-init="load()">
+<div class="min-h-screen flex flex-col" x-data="riwayatPage()" x-init="init()">
 
     <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
         <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -266,9 +266,17 @@ function riwayatPage() {
         error: '',
         methodFilter: 'all',
         chart: null,
+        refreshTimer: null,
 
-        async load() {
-            this.loading = true;
+        init() {
+            this.load();
+            this.refreshTimer = setInterval(() => {
+                if (!document.hidden) this.load(false);
+            }, 15000);
+        },
+
+        async load(showLoading = true) {
+            if (showLoading) this.loading = true;
             this.error = '';
             try {
                 const [res, scanRes] = await Promise.all([

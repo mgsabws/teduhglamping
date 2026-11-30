@@ -8,7 +8,6 @@ use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -24,22 +23,22 @@ class ReportController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $from = $validated['from'] ?? now('Asia/Jakarta')->startOfMonth()->toDateString();
+        $from = $validated['from'] ?? now('Asia/Jakarta')->subDays(29)->toDateString();
         $to = $validated['to'] ?? now('Asia/Jakarta')->toDateString();
         $paidStatuses = ['paid', 'confirmed'];
-        $posStartAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
-        $posEndAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
+        $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
+        $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
 
         $reservations = Reservation::query()
             ->with(['visitor', 'unit', 'payment'])
             ->whereIn('status', $paidStatuses)
-            ->whereBetween(DB::raw('DATE(check_in_date)'), [$from, $to])
-            ->latest('check_in_date')
+            ->whereBetween('created_at', [$startAt, $endAt])
+            ->latest('created_at')
             ->get();
 
         $posTransactions = PosTransaction::query()
             ->with(['user', 'details.product', 'details.unit'])
-            ->whereBetween('created_at', [$posStartAt, $posEndAt])
+            ->whereBetween('created_at', [$startAt, $endAt])
             ->latest()
             ->get();
 
@@ -54,31 +53,42 @@ class ReportController extends Controller
                 return [
                     'source' => 'online',
                     'reference' => $reservation->order_code,
+                    'transaction_number' => $payment?->transaction_number,
+                    'gateway_transaction_number' => $payment?->provider_transaction_id,
                     'customer' => $reservation->visitor?->name,
                     'description' => $reservation->unit?->name ?? 'Tiket Masuk',
                     'method' => $method,
+                    'payment_type' => $payment?->payment_type,
                     'provider' => $payment?->provider,
                     'provider_ref' => $payment?->provider_order_id,
                     'payment_status' => $payment?->status,
                     'amount' => (float) $reservation->total_price,
-                    'date' => $reservation->check_in_date?->toDateString(),
+                    'date' => $reservation->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
+                    'can_void' => $payment?->provider === null && $payment?->method !== 'gateway',
                 ];
             }))
             ->merge($posTransactions->map(fn (PosTransaction $transaction): array => [
                 'source' => 'pos',
                 'reference' => 'POS-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT),
+                'transaction_number' => 'POS-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT),
+                'gateway_transaction_number' => null,
                 'customer' => $transaction->user?->name ?? 'Kasir',
                 'description' => $transaction->details->map(fn ($detail) => $detail->quantity.'× '.($detail->product?->name ?? $detail->unit?->name))->implode(', '),
                 'method' => $transaction->payment_method,
+                'payment_type' => null,
+                'provider' => null,
+                'provider_ref' => null,
+                'payment_status' => 'paid',
                 'amount' => (float) $transaction->total_amount,
                 'date' => $transaction->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
+                'can_void' => true,
             ]))
             ->sortByDesc('date')
             ->values()
             ->all();
 
-        $start = Carbon::parse($from)->startOfDay();
-        $end = Carbon::parse($to)->startOfDay();
+        $start = Carbon::parse($from, 'Asia/Jakarta')->startOfDay();
+        $end = Carbon::parse($to, 'Asia/Jakarta')->startOfDay();
         $days = max(1, $start->diffInDays($end) + 1);
         $labels = [];
         $dailyOnline = array_fill(0, $days, 0.0);
@@ -89,7 +99,7 @@ class ReportController extends Controller
         }
 
         foreach ($reservations as $reservation) {
-            $date = $reservation->check_in_date?->copy()->startOfDay();
+            $date = $reservation->created_at?->copy()->timezone('Asia/Jakarta')->startOfDay();
             if (! $date) {
                 continue;
             }
@@ -109,7 +119,7 @@ class ReportController extends Controller
         foreach ($posTransactions as $transaction) {
             $date = $transaction->created_at?->copy()->timezone('Asia/Jakarta')->toDateString();
             if ($date) {
-                $index = (int) $start->diffInDays(Carbon::parse($date));
+                $index = (int) $start->diffInDays(Carbon::parse($date, 'Asia/Jakarta'));
                 if ($index >= 0 && $index < $days) {
                     $dailyOffline[$index] += (float) $transaction->total_amount;
                 }

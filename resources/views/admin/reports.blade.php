@@ -1,21 +1,15 @@
 @extends('layouts.admin')
 @section('page-title', 'Laporan Terpadu')
 
-@push('head')
-<style>
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .anim-fade-up { opacity: 0; animation: fadeUp .5s ease-out forwards; }
-</style>
-@endpush
 
 @section('content')
-<div x-data="reportsPage()" x-init="load()" class="space-y-4 sm:space-y-5">
+<div x-data="reportsPage()" x-init="init()" class="space-y-4 sm:space-y-5">
     {{-- Header + filter --}}
-    <div class="anim-fade-up flex flex-wrap items-end justify-between gap-3" style="animation-delay:0ms;">
+    <div data-scroll-reveal class="flex flex-wrap items-end justify-between gap-3" style="--scroll-reveal-delay:0ms;">
         <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-green-700">Laporan Keuangan</p>
             <h1 class="mt-0.5 text-xl font-bold text-gray-900 sm:text-2xl">Laporan Terpadu</h1>
-            <p class="text-xs text-gray-500 sm:text-sm">Online (reservasi) & POS/offline per periode</p>
+            <p class="text-xs text-gray-500 sm:text-sm">Pendapatan online dan POS mengikuti tanggal transaksi dibuat, seperti dasbor admin.</p>
         </div>
         <div class="flex items-center gap-2 print:hidden">
             <button @click="exportCsv()" :disabled="transactions.length === 0" class="rounded-xl border border-green-200 bg-green-50 px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-100 disabled:opacity-50">⬇️ Export CSV</button>
@@ -23,7 +17,7 @@
         </div>
     </div>
 
-    <div class="anim-fade-up rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4 print:hidden" style="animation-delay:60ms;">
+    <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4 print:hidden" style="--scroll-reveal-delay:60ms;">
         <div class="flex flex-wrap items-end gap-2 sm:gap-3">
             <div>
                 <label for="from" class="text-xs font-semibold text-gray-500">Dari Tanggal</label>
@@ -34,8 +28,10 @@
                 <input id="to" type="date" x-model="to" class="mt-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
             </div>
             <div class="flex flex-wrap gap-1.5">
+                <button type="button" @click="setDate('all')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">Semua Data</button>
                 <button type="button" @click="setDate('today')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">Hari Ini</button>
                 <button type="button" @click="setDate('week')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">Minggu Ini</button>
+                <button type="button" @click="setDate('30days')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">30 Hari</button>
                 <button type="button" @click="setDate('month')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">Bulan Ini</button>
             </div>
             <button @click="load()" :disabled="loading" class="rounded-xl bg-green-700 px-5 py-2 text-sm font-bold text-white transition hover:bg-green-800 disabled:opacity-60">🔍 Tampilkan</button>
@@ -43,24 +39,34 @@
         </div>
     </div>
 
+    <div class="card-hover-lift flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4 print:hidden">
+        <div class="flex-1">
+            <label for="transaction-search" class="text-xs font-semibold text-gray-600">Cari transaksi</label>
+            <input id="transaction-search" type="search" x-model="searchQuery"
+                   placeholder="No. transaksi TRX/POS, ID gateway, kode order, pelanggan..."
+                   class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 sm:max-w-xl">
+        </div>
+        <p class="text-xs text-gray-500" x-text="`${filteredTransactions.length} transaksi ditemukan dalam periode terpilih`"></p>
+    </div>
+
     {{-- Summary cards --}}
     <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        <div class="anim-fade-up rounded-xl border border-green-200 bg-green-50/70 p-3 shadow-sm sm:p-4" style="animation-delay:120ms;">
+        <div data-scroll-reveal class="card-hover-lift rounded-xl border border-green-200 bg-green-50/70 p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:120ms;">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-green-700">Total Pendapatan</p>
             <p class="mt-1 text-lg font-extrabold tabular-nums text-green-900 sm:text-2xl" x-text="formatIDR(summary.total_revenue)"></p>
             <p class="text-[11px] text-green-700/80"><span x-text="summary.total_transactions ?? 0"></span> transaksi</p>
         </div>
-        <div class="anim-fade-up rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="animation-delay:170ms;">
+        <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:170ms;">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Online (Reservasi)</p>
             <p class="mt-1 text-lg font-bold tabular-nums text-amber-800 sm:text-xl" x-text="formatIDR(summary.online_revenue)"></p>
             <p class="text-[11px] text-gray-400"><span x-text="summary.online_transactions ?? 0"></span> transaksi</p>
         </div>
-        <div class="anim-fade-up rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="animation-delay:220ms;">
+        <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:220ms;">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-fuchsia-700">POS / Offline</p>
             <p class="mt-1 text-lg font-bold tabular-nums text-fuchsia-800 sm:text-xl" x-text="formatIDR(summary.offline_revenue)"></p>
             <p class="text-[11px] text-gray-400"><span x-text="summary.pos_transactions ?? 0"></span> transaksi</p>
         </div>
-        <div class="anim-fade-up rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="animation-delay:270ms;">
+        <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:270ms;">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Jumlah Transaksi</p>
             <p class="mt-1 text-lg font-bold tabular-nums text-gray-900 sm:text-xl" x-text="(summary.total_transactions ?? 0).toLocaleString('id-ID')"></p>
             <p class="text-[11px] text-gray-400">dalam periode</p>
@@ -69,7 +75,7 @@
 
     {{-- Trend + breakdown --}}
     <div class="grid grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-3">
-        <div class="anim-fade-up flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4 xl:col-span-2" style="animation-delay:320ms;">
+        <div data-scroll-reveal class="card-hover-lift flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4 xl:col-span-2" style="--scroll-reveal-delay:320ms;">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2.5 sm:pb-3">
                 <div>
                     <h2 class="text-sm font-bold text-gray-800 sm:text-base">Tren Pendapatan</h2>
@@ -86,7 +92,7 @@
             </div>
         </div>
 
-        <div class="anim-fade-up flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="animation-delay:380ms;">
+        <div data-scroll-reveal class="card-hover-lift flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:380ms;">
             <div class="border-b border-gray-100 pb-2.5 sm:pb-3">
                 <h2 class="text-sm font-bold text-gray-800 sm:text-base">Rincian Pendapatan</h2>
                 <p class="text-[11px] text-gray-500 sm:text-xs">Offline per metode & kasir</p>
@@ -125,54 +131,72 @@
     </div>
 
     {{-- Transactions table --}}
-    <div id="printable" class="anim-fade-up overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm" style="animation-delay:440ms;">
+    <div id="printable" data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm" style="--scroll-reveal-delay:440ms;">
         <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 sm:px-5">
             <div>
                 <h2 class="text-sm font-bold text-gray-800 sm:text-base">Transaksi Terpadu</h2>
                 <p class="text-[11px] text-gray-500 sm:text-xs">Periode <span x-text="from"></span> s/d <span x-text="to"></span> · Online + POS</p>
             </div>
-            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600" x-text="transactions.length + ' baris'"></span>
+            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600" x-text="filteredTransactions.length + ' baris'"></span>
         </div>
 
         <div x-show="loading" x-cloak class="flex items-center justify-center gap-3 py-14 text-gray-400">
             <svg class="h-6 w-6 animate-spin text-green-700" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
             Memuat laporan...
         </div>
-        <div x-show="!loading && transactions.length === 0" x-cloak class="py-14 text-center text-gray-400"><div class="mb-2 text-4xl">📭</div>Tidak ada transaksi pada periode ini.</div>
+        <div x-show="!loading && filteredTransactions.length === 0" x-cloak class="py-14 text-center text-gray-400"><div class="mb-2 text-4xl">📭</div>Tidak ada transaksi yang cocok dengan pencarian dalam periode ini.</div>
 
-        <div x-show="!loading && transactions.length > 0" x-cloak class="overflow-x-auto">
-            <table class="rtable w-full text-sm min-w-[860px]">
+        <div x-show="!loading && filteredTransactions.length > 0" x-cloak class="overflow-x-auto">
+            <table class="rtable w-full text-sm min-w-270">
                 <thead>
                     <tr class="border-b bg-gray-50/60 text-left text-xs uppercase tracking-wide text-gray-400">
                         <th class="py-2.5 pl-4 sm:pl-5 pr-4 font-semibold">Tanggal</th>
                         <th class="py-2.5 pr-4 font-semibold">Sumber</th>
-                        <th class="py-2.5 pr-4 font-semibold">Referensi</th>
+                        <th class="py-2.5 pr-4 font-semibold">ID Transaksi / Referensi</th>
                         <th class="py-2.5 pr-4 font-semibold">Pelanggan/Kasir</th>
                         <th class="py-2.5 pr-4 font-semibold">Deskripsi</th>
-                        <th class="py-2.5 pr-4 font-semibold">Metode</th>
+                        <th class="py-2.5 pr-4 font-semibold">Jenis / Metode</th>
+                        <th class="py-2.5 pr-4 font-semibold">Status</th>
                         <th class="py-2.5 pr-4 sm:pr-5 text-right font-semibold">Jumlah</th>
+                        <th class="py-2.5 pr-4 font-semibold print:hidden">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    <template x-for="(t, i) in transactions" :key="i">
+                    <template x-for="(t, i) in filteredTransactions" :key="i">
                         <tr class="hover:bg-gray-50">
                             <td data-label="Tanggal" class="whitespace-nowrap py-2.5 pl-4 sm:pl-5 pr-4 text-gray-600" x-text="formatDate(t.date)"></td>
                             <td data-label="Sumber" class="py-2.5 pr-4"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold" :class="t.source === 'online' ? 'bg-amber-100 text-amber-800' : 'bg-fuchsia-100 text-fuchsia-800'" x-text="t.source === 'online' ? 'ONLINE' : 'POS'"></span></td>
-                            <td data-label="Referensi" class="py-2.5 pr-4 font-mono text-xs font-semibold text-gray-700" x-text="t.reference"></td>
+                            <td data-label="ID Transaksi / Referensi" class="py-2.5 pr-4 font-mono text-xs font-semibold text-gray-700">
+                                <div x-text="t.transaction_number || t.reference"></div>
+                                <div class="mt-0.5 break-all text-[10px] font-normal text-gray-400" x-show="t.source === 'online'" x-text="'Order: ' + t.reference"></div>
+                                <div class="mt-0.5 break-all text-[10px] font-normal text-gray-400" x-show="t.gateway_transaction_number" x-text="'Gateway: ' + t.gateway_transaction_number"></div>
+                                <div class="mt-0.5 break-all text-[10px] font-normal text-gray-400" x-show="t.provider_ref" x-text="'Ref: ' + t.provider_ref"></div>
+                            </td>
                             <td data-label="Pelanggan/Kasir" class="py-2.5 pr-4 text-gray-700" x-text="t.customer ?? '-'"></td>
                             <td data-label="Deskripsi" class="max-w-56 truncate py-2.5 pr-4 text-gray-500" :title="t.description" x-text="t.description ?? '-'"></td>
-                            <td data-label="Metode" class="py-2.5 pr-4">
+                            <td data-label="Jenis / Metode" class="py-2.5 pr-4">
+                                <div class="mb-1 text-[10px] font-semibold uppercase text-gray-500" x-text="t.source === 'online' ? 'Reservasi Online' : 'Kasir POS'"></div>
                                 <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase" :class="methodBadge(t.method)" x-text="methodLabel(t.method)"></span>
-                                <div class="text-[10px] text-gray-400 mt-0.5" x-show="t.provider_ref" x-text="t.provider_ref"></div>
+                                <div class="mt-0.5 text-[10px] text-gray-400" x-show="t.payment_type" x-text="'Tipe: ' + t.payment_type"></div>
+                            </td>
+                            <td data-label="Status" class="py-2.5 pr-4">
+                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase text-green-800" x-text="t.payment_status || 'paid'"></span>
                             </td>
                             <td data-label="Jumlah" class="whitespace-nowrap py-2.5 pr-4 sm:pr-5 text-right font-semibold text-gray-800" x-text="formatIDR(t.amount)"></td>
+                            <td data-label="Aksi" class="py-2.5 pr-4 print:hidden">
+                                <button type="button" x-show="t.can_void" @click="voidTransaction(t)" :disabled="voidingReference === (t.transaction_number || t.reference)"
+                                        class="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                                        title="Batalkan transaksi dan pulihkan dampaknya">Batalkan</button>
+                                <span x-show="!t.can_void && t.source === 'online'" class="text-[10px] text-gray-400">Refund via gateway</span>
+                            </td>
                         </tr>
                     </template>
                 </tbody>
                 <tfoot>
                     <tr class="border-t-2 border-gray-200 bg-gray-50 font-extrabold">
-                        <td colspan="6" class="py-3 pl-4 sm:pl-5 pr-4 text-right text-xs uppercase tracking-wide text-gray-500">Total Periode</td>
+                        <td colspan="7" class="py-3 pl-4 sm:pl-5 pr-4 text-right text-xs uppercase tracking-wide text-gray-500">Total Periode</td>
                         <td class="py-3 pr-4 sm:pr-5 text-right text-base text-green-800" x-text="formatIDR(summary.total_revenue)"></td>
+                        <td class="print:hidden"></td>
                     </tr>
                 </tfoot>
             </table>
@@ -192,20 +216,54 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
+function thirtyDaysAgoJakarta() {
+    const date = new Date(`${todayJakarta()}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - 29);
+    return jakartaDate(date);
+}
+
 function reportsPage() {
     return {
-        from: todayJakarta().slice(0, 8) + '01',
+        from: thirtyDaysAgoJakarta(),
         to: todayJakarta(),
         summary: {},
         transactions: [],
+        searchQuery: '',
         daily: { labels: [], online_revenue: [], offline_revenue: [] },
         methodMap: { cash: { total_amount: 0, transactions: 0 }, qris: { total_amount: 0, transactions: 0 }, transfer: { total_amount: 0, transactions: 0 } },
         cashiers: [],
         loading: true,
         chart: null,
+        voidingReference: '',
+        refreshTimer: null,
 
-        async load() {
-            this.loading = true;
+        init() {
+            this.load();
+            this.refreshTimer = setInterval(() => {
+                if (!document.hidden) this.load(false);
+            }, 15000);
+        },
+
+        get filteredTransactions() {
+            const query = this.searchQuery.trim().toLocaleLowerCase('id-ID');
+            if (!query) return this.transactions;
+
+            return this.transactions.filter((transaction) => [
+                transaction.transaction_number,
+                transaction.gateway_transaction_number,
+                transaction.provider_ref,
+                transaction.reference,
+                transaction.customer,
+                transaction.description,
+                transaction.method,
+                transaction.payment_type,
+                transaction.payment_status,
+                transaction.source,
+            ].filter(Boolean).join(' ').toLocaleLowerCase('id-ID').includes(query));
+        },
+
+        async load(showLoading = true) {
+            if (showLoading) this.loading = true;
             try {
                 const res = await fetch(`/api/admin/reports?from=${this.from}&to=${this.to}`, { headers: { 'Accept': 'application/json' } });
                 const data = await res.json();
@@ -264,6 +322,19 @@ function reportsPage() {
         },
 
         setDate(period) {
+            if (period === 'all') {
+                this.from = '2000-01-01';
+                this.to = todayJakarta();
+                this.load();
+                return;
+            }
+            if (period === '30days') {
+                this.from = thirtyDaysAgoJakarta();
+                this.to = todayJakarta();
+                this.load();
+                return;
+            }
+
             const today = new Date();
             const from = new Date(today);
             const to = new Date(today);
@@ -287,9 +358,44 @@ function reportsPage() {
         methodLabel(m) { const map = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer', manual_transfer: 'Transfer', gopay: 'GoPay', shopeepay: 'ShopeePay', bank_transfer: 'VA', echannel: 'VA', bca_va: 'BCA VA', bni_va: 'BNI VA', bri_va: 'BRI VA', permata_va: 'Permata VA', other_qris: 'QRIS' }; return map[m] ?? (m ? String(m).replace(/_/g,' ').toUpperCase() : '-'); },
         methodBadge(m) { return { cash: 'bg-green-100 text-green-800', qris: 'bg-blue-100 text-blue-800', transfer: 'bg-indigo-100 text-indigo-800' }[m] ?? 'bg-gray-100 text-gray-600'; },
 
+        async voidTransaction(transaction) {
+            const transactionNumber = transaction.transaction_number || transaction.reference;
+            const reason = window.prompt(`Alasan membatalkan transaksi ${transactionNumber}:`);
+            if (reason === null) return;
+            if (!reason.trim()) {
+                window.alert('Alasan pembatalan wajib diisi.');
+                return;
+            }
+            if (!window.confirm(`Batalkan ${transactionNumber}? Nilai transaksi akan dikeluarkan dari laporan pendapatan, data audit tetap tersimpan, dan stok/reservasi terkait dipulihkan. Pengembalian uang tunai/QRIS/transfer ke pembeli tetap perlu dilakukan secara terpisah.`)) return;
+
+            this.voidingReference = transactionNumber;
+            try {
+                const response = await fetch(`/api/admin/transactions/${transaction.source}/${encodeURIComponent(transactionNumber)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                    },
+                    body: JSON.stringify({ reason: reason.trim() }),
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    window.alert(data.message || 'Transaksi tidak dapat dibatalkan.');
+                    return;
+                }
+                window.alert(data.message || 'Transaksi berhasil dibatalkan.');
+                await this.load();
+            } catch (error) {
+                window.alert('Gagal menghubungi server. Periksa koneksi lalu coba lagi.');
+            } finally {
+                this.voidingReference = '';
+            }
+        },
+
         exportCsv() {
-            const header = ['Tanggal', 'Sumber', 'Referensi', 'Pelanggan/Kasir', 'Deskripsi', 'Metode', 'Jumlah'];
-            const rows = this.transactions.map(t => [t.date, t.source === 'online' ? 'ONLINE' : 'POS', t.reference, (t.customer ?? '').replace(/;/g, ','), (t.description ?? '').replace(/;/g, ','), t.method, t.amount]);
+            const header = ['Tanggal', 'Sumber', 'ID Transaksi', 'Referensi', 'Pelanggan/Kasir', 'Deskripsi', 'Jenis', 'Metode', 'Status', 'Jumlah'];
+            const rows = this.filteredTransactions.map(t => [t.date, t.source === 'online' ? 'ONLINE' : 'POS', t.transaction_number ?? '', t.reference, (t.customer ?? '').replace(/;/g, ','), (t.description ?? '').replace(/;/g, ','), t.payment_type ?? t.source, t.method, t.payment_status ?? 'paid', t.amount]);
             const csv = [header, ...rows].map(row => row.join(';')).join('\n');
             const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);

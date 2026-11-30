@@ -12,7 +12,7 @@
     </div>
 
     {{-- Status banner --}}
-    <div class="rounded-2xl border p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
+    <div data-scroll-reveal class="card-hover-lift rounded-2xl border p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
          :class="enabled ? 'bg-yellow-50 border-yellow-300' : 'bg-green-50 border-green-200'">
         <div class="text-5xl sm:text-6xl" x-text="enabled ? '🛠️' : '✅'"></div>
         <div>
@@ -23,7 +23,7 @@
     </div>
 
     {{-- Toggle --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 class="font-bold text-gray-800">Aktifkan / Nonaktifkan</h2>
         <p class="text-xs text-gray-400 mt-1">Saat AKTIF, publik &amp; staf non-admin akan melihat halaman "Sedang dalam Perbaikan". Admin tetap bisa login dan bekerja penuh.</p>
         <button @click="toggle()" :disabled="saving"
@@ -35,7 +35,7 @@
     </div>
 
     {{-- Message --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 class="font-bold text-gray-800">Pesan yang Ditampilkan</h2>
         <p class="text-xs text-gray-400 mt-1">Pesan ini yang tampil di halaman "Sedang dalam Perbaikan".</p>
         <textarea x-model="message" rows="3" maxlength="500"
@@ -49,7 +49,7 @@
     </div>
 
     {{-- Help --}}
-    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-sm text-blue-900">
+    <div data-scroll-reveal class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-sm text-blue-900">
         <p class="font-bold">ℹ️ Yang terjadi saat maintenance AKTIF:</p>
         <ul class="list-disc list-inside mt-2 space-y-1 text-blue-800">
             <li>Publik (home, checkout, pembayaran) melihat halaman "Sedang dalam Perbaikan"</li>

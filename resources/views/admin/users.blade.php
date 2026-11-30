@@ -11,14 +11,14 @@
         <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div data-scroll-reveal class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {{-- Header --}}
         <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="font-bold text-gray-800">👥 Manajemen Pengguna</h2>
                 <p class="text-xs text-gray-400">Akun staf SIRESTEDUH: Admin, Kasir, Kasir Makanan, dan Petugas Check-in.</p>
             </div>
-            <button @click="openModal()" class="bg-green-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-green-800 transition shadow">
+            <button @click="openModal()" class="button-hover-grow bg-green-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-green-800 transition shadow">
                 + Tambah Pengguna
             </button>
         </div>

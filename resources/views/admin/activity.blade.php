@@ -10,32 +10,32 @@
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
             <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Aktivitas Hari Ini</p>
             <p class="text-xl sm:text-2xl font-extrabold text-green-800 mt-1" x-text="meta.today ?? 0"></p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
             <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Akun Aktif (Hari Ini)</p>
             <p class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1" x-text="meta.accounts_today ?? 0"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">user login unik</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
             <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Tamu/Guest (Hari Ini)</p>
             <p class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1" x-text="meta.guests_today ?? 0"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">request tanpa akun</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
             <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">IP Unik (Hari Ini)</p>
             <p class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-1" x-text="meta.unique_ips_today ?? 0"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">akun & pengunjung</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 col-span-2 sm:col-span-1 xl:col-span-1">
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4 col-span-2 sm:col-span-1 xl:col-span-1">
             <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Total Tercatat</p>
             <p class="text-xl sm:text-2xl font-extrabold text-gray-800 mt-1" x-text="meta.total ?? 0"></p>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
+    <div data-scroll-reveal class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
             <div class="lg:col-span-7 xl:col-span-6">
                 <label class="text-[10px] uppercase font-bold text-gray-500">Cari (akun, IP, path, event, order/subjek, deskripsi)</label>
@@ -120,7 +120,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div data-scroll-reveal class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="hidden xl:block overflow-x-auto">
             <table class="w-full text-sm min-w-0">
                 <thead class="bg-gray-50/70">

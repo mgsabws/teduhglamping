@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Admin\MaintenanceController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Admin\ReportController;
 use App\Http\Controllers\Api\Admin\ReservationController as AdminReservationController;
+use App\Http\Controllers\Api\Admin\TransactionVoidController;
 use App\Http\Controllers\Api\Admin\UnitController as AdminUnitController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AdminNotificationController;
@@ -89,6 +90,9 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
 
     // Reports (unified)
     Route::get('/reports', [ReportController::class, 'index'])->name('api.admin.reports.index');
+    Route::delete('/transactions/{source}/{transactionId}', TransactionVoidController::class)
+        ->whereIn('source', ['online', 'pos'])
+        ->name('api.admin.transactions.void');
 
     // E-ticket (manual send / re-send)
     Route::post('/eticket/send/{reservation}', [ETicketSendController::class, 'send'])->name('api.admin.eticket.send');
@@ -116,6 +120,7 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::delete('/units/{unit}', [AdminUnitController::class, 'destroy'])->name('api.admin.units.destroy');
     Route::patch('/units/{unit}/stock', [AdminUnitController::class, 'stock'])->name('api.admin.units.stock');
     Route::post('/units/{unit}/images', [ImageController::class, 'storeUnit'])->name('api.admin.units.images.store');
+    Route::post('/units/{unit}/images/{image}/replace', [ImageController::class, 'replaceUnitImage'])->name('api.admin.units.images.replace');
     Route::delete('/units/{unit}/images/{image}', [ImageController::class, 'destroyUnitImage'])->name('api.admin.units.images.destroy');
 
     // Glamping & Aula packages (harga per paket/jam)
@@ -138,6 +143,7 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('api.admin.products.destroy');
     Route::patch('/products/{product}/stock', [AdminProductController::class, 'stock'])->name('api.admin.products.stock');
     Route::post('/products/{product}/images', [ImageController::class, 'storeProduct'])->name('api.admin.products.images.store');
+    Route::post('/products/{product}/images/{image}/replace', [ImageController::class, 'replaceProductImage'])->name('api.admin.products.images.replace');
     Route::delete('/products/{product}/images/{image}', [ImageController::class, 'destroyProductImage'])->name('api.admin.products.images.destroy');
 
     // Staff user management

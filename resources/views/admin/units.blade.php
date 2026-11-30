@@ -1,18 +1,6 @@
 @extends('layouts.admin')
 @section('page-title', 'Unit Sewa')
 
-@push('head')
-<style>
-    @keyframes unitFadeUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .unit-anim { opacity: 0; animation: unitFadeUp .5s ease-out forwards; }
-    @media (prefers-reduced-motion: reduce) {
-        .unit-anim { animation: none; opacity: 1; }
-    }
-</style>
-@endpush
 
 @section('content')
 <div x-data="unitsPage()" x-init="load()" class="space-y-4 sm:space-y-5">
@@ -25,7 +13,7 @@
     </div>
 
     {{-- Hero --}}
-    <section class="unit-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -75,7 +63,7 @@
     </section>
 
     {{-- Tabs --}}
-    <div class="unit-anim rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm" style="animation-delay: 80ms;">
+    <div data-scroll-reveal class="rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="grid grid-cols-1 gap-1 sm:grid-cols-3">
             <button type="button" @click="activeTab = 'units'"
                     :class="activeTab === 'units' ? 'bg-emerald-700 text-white shadow-sm' : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-700'"
@@ -108,7 +96,7 @@
     </div>
 
     {{-- Units tab --}}
-    <div x-show="activeTab === 'units'" x-cloak class="unit-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+    <div x-show="activeTab === 'units'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-col gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-base ring-1 ring-emerald-100">🏕️</span>
@@ -231,7 +219,7 @@
     </div>
 
     {{-- Glamping packages tab --}}
-    <div x-show="activeTab === 'glamping'" x-cloak class="unit-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+    <div x-show="activeTab === 'glamping'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-amber-50/80 to-white px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-base ring-1 ring-amber-200/60">💰</span>
@@ -316,7 +304,7 @@
     </div>
 
     {{-- Aula packages tab --}}
-    <div x-show="activeTab === 'aula'" x-cloak class="unit-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+    <div x-show="activeTab === 'aula'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-base ring-1 ring-blue-200/60">🏛️</span>
@@ -454,6 +442,10 @@
                                 <button type="button" @click="removeImage(img)"
                                         class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[11px] leading-none text-white transition hover:bg-rose-600">✕</button>
                                 <span class="absolute bottom-1 left-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-white" x-text="'#' + (i + 1)"></span>
+                                <label class="absolute bottom-1 right-1 cursor-pointer rounded bg-emerald-700/90 px-2 py-1 text-[10px] font-semibold text-white shadow transition hover:bg-emerald-800" title="Ganti foto">
+                                    Ganti
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="replaceImage($event, img)">
+                                </label>
                             </div>
                         </template>
                         <label class="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200 text-[11px] font-semibold text-gray-400 transition hover:border-emerald-400 hover:text-emerald-700">
@@ -871,6 +863,37 @@ function unitsPage() {
                 }
             } catch (e) {
                 this.showToast('Koneksi gagal.', true);
+            }
+        },
+
+        async replaceImage(event, img) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file || !this.form.id) return;
+
+            this.uploading = true;
+            this.uploadError = '';
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const res = await fetch('/api/admin/units/' + this.form.id + '/images/' + img.id + '/replace', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: formData,
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    this.form.images = data.data || [];
+                    this.units = this.units.map(u => u.id === this.form.id ? { ...u, images: this.form.images } : u);
+                    this.showToast('Foto berhasil diganti.');
+                } else {
+                    this.uploadError = data.message ?? 'Gagal mengganti foto.';
+                }
+            } catch (e) {
+                this.uploadError = 'Koneksi gagal.';
+            } finally {
+                this.uploading = false;
             }
         },
 

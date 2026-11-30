@@ -11,7 +11,7 @@ class Ticket extends Model
     use HasFactory;
 
     protected $fillable = [
-        'reservation_id', 'unique_hash_sha256', 'is_used', 'used_at',
+        'reservation_id', 'pos_transaction_id', 'unique_hash_sha256', 'is_used', 'used_at',
     ];
 
     protected function casts(): array

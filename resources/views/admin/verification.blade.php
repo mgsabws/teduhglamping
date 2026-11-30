@@ -1,18 +1,6 @@
 @extends('layouts.admin')
 @section('page-title', 'Verifikasi Pembayaran')
 
-@push('head')
-<style>
-    @keyframes verifFadeUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .verif-anim { opacity: 0; animation: verifFadeUp .5s ease-out forwards; }
-    @media (prefers-reduced-motion: reduce) {
-        .verif-anim { animation: none; opacity: 1; }
-    }
-</style>
-@endpush
 
 @section('content')
 <div x-data="verificationPage()" x-init="load(); setInterval(() => silentRefresh(), 10000)" class="space-y-4 sm:space-y-5">
@@ -25,7 +13,7 @@
     </div>
 
     {{-- Hero --}}
-    <section class="verif-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -89,7 +77,7 @@
     </section>
 
     {{-- Toolbar --}}
-    <div class="verif-anim rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="animation-delay: 80ms;">
+    <div data-scroll-reveal class="card-hover-lift rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="relative w-full lg:max-w-md">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
@@ -117,7 +105,7 @@
     </div>
 
     {{-- Data card --}}
-    <div class="verif-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
             <div class="flex items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-sm ring-1 ring-amber-100">🔍</span>

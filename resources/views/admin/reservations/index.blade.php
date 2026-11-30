@@ -1,18 +1,6 @@
 @extends('layouts.admin')
 @section('page-title', 'Daftar Reservasi')
 
-@push('head')
-<style>
-    @keyframes resvFadeUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .resv-anim { opacity: 0; animation: resvFadeUp .5s ease-out forwards; }
-    @media (prefers-reduced-motion: reduce) {
-        .resv-anim { animation: none; opacity: 1; }
-    }
-</style>
-@endpush
 
 @section('content')
 @php
@@ -33,7 +21,7 @@
 <div x-data="reservationPage()" class="space-y-4 sm:space-y-5">
 
     {{-- Hero --}}
-    <section class="resv-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -89,7 +77,7 @@
     </section>
 
     {{-- Toolbar --}}
-    <div class="resv-anim rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="animation-delay: 80ms;">
+    <div data-scroll-reveal class="card-hover-lift rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="relative w-full lg:max-w-md">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
@@ -143,7 +131,7 @@
     @endif
 
     {{-- Data card --}}
-    <div class="resv-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="animation-delay: 160ms;">
+    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
             <div class="flex items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-sm ring-1 ring-emerald-100">🗂️</span>
@@ -157,15 +145,10 @@
 
         <div class="hidden md:block">
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[980px] text-sm" id="reservationTable">
+                <table class="w-full min-w-[560px] text-sm" id="reservationTable">
                     <thead class="sticky top-0 z-[1] bg-gray-50/90 backdrop-blur">
                         <tr class="border-b border-gray-100 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
-                            <th class="px-4 py-3">Kode</th>
-                            <th class="px-4 py-3">Tamu</th>
-                            <th class="px-4 py-3">Unit / Paket</th>
-                            <th class="px-4 py-3">Check-in</th>
-                            <th class="px-4 py-3">Check-out</th>
-                            <th class="px-4 py-3 text-right">Total</th>
+                            <th class="px-4 py-3">Kode Booking</th>
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-center">Aksi</th>
                         </tr>
@@ -212,34 +195,6 @@
                                     <p class="font-mono text-xs font-bold text-gray-800">{{ $r->order_code }}</p>
                                     <p class="mt-0.5 text-[10px] text-gray-400">{{ optional($r->created_at)->translatedFormat('d M Y') }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-teal-50 text-[11px] font-extrabold text-emerald-700 ring-1 ring-emerald-100">{{ strtoupper(substr($r->visitor->name ?? '?', 0, 1)) }}</span>
-                                        <div class="min-w-0">
-                                            <p class="max-w-[180px] truncate font-semibold text-gray-800">{{ $r->visitor->name ?? '-' }}</p>
-                                            <p class="text-[11px] text-gray-500">{{ $r->visitor->whatsapp_number ?? '-' }}</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    <p class="max-w-[190px] truncate text-gray-700">{{ $r->unit->name ?? '-' }}</p>
-                                    @if($r->package_name)
-                                        <p class="max-w-[190px] truncate text-[10px] text-gray-400">{{ $r->package_name }}</p>
-                                    @endif
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3.5">
-                                    <p class="text-gray-700">{{ $checkInDate }}</p>
-                                    @if($checkInTime)
-                                        <p class="text-[10px] font-medium text-gray-400">{{ $checkInTime }} WIB</p>
-                                    @endif
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3.5">
-                                    <p class="text-gray-700">{{ $checkOutDate }}</p>
-                                    @if($checkOutTime)
-                                        <p class="text-[10px] font-medium text-gray-400">{{ $checkOutTime }} WIB</p>
-                                    @endif
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3.5 text-right font-bold tabular-nums text-gray-900">Rp {{ number_format((float) $r->total_price, 0, ',', '.') }}</td>
                                 <td class="px-4 py-3.5 text-center">
                                     <span class="inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold {{ $meta['class'] }}">
                                         <span class="h-1.5 w-1.5 rounded-full {{ $meta['dot'] }}"></span>{{ $meta['label'] }}
@@ -264,7 +219,7 @@
                             </tr>
                         @empty
                             <tr class="empty-row">
-                                <td colspan="8" class="px-4 py-16">
+                                <td colspan="3" class="px-4 py-16">
                                     <div class="flex flex-col items-center gap-2 text-center">
                                         <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl ring-1 ring-emerald-100">📋</span>
                                         <p class="font-bold text-gray-700">Belum ada reservasi</p>
@@ -319,55 +274,19 @@
                     @endphp
                     <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md" data-reservation-item data-status="{{ $r->status }}" data-search="{{ e($searchText) }}">
                         <span class="absolute inset-y-0 left-0 w-1 {{ $meta['dot'] }}"></span>
-                        <div class="space-y-3 p-4 pl-5">
+                        <div class="space-y-2.5 p-3 pl-4 sm:p-4 sm:pl-5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Kode Booking</p>
                                     <p class="break-all font-mono text-sm font-bold text-gray-900">{{ $r->order_code }}</p>
+                                    <p class="mt-0.5 text-[10px] text-gray-400">Dibuat {{ optional($r->created_at)->translatedFormat('d M Y') }}</p>
                                 </div>
                                 <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold {{ $meta['class'] }}">
                                     <span class="h-1.5 w-1.5 rounded-full {{ $meta['dot'] }}"></span>{{ $meta['label'] }}
                                 </span>
                             </div>
 
-                            <div class="flex items-center gap-2.5 rounded-xl bg-gray-50/70 p-2.5 ring-1 ring-gray-100">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-teal-50 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-100">{{ strtoupper(substr($r->visitor->name ?? '?', 0, 1)) }}</span>
-                                <div class="min-w-0">
-                                    <p class="break-words font-semibold text-gray-800">{{ $r->visitor->name ?? '-' }}</p>
-                                    <p class="break-all text-[11px] text-gray-500">WA: {{ $r->visitor->whatsapp_number ?? '-' }}</p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2 text-sm">
-                                <div class="col-span-2 min-w-0">
-                                    <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Unit / Paket</p>
-                                    <p class="break-words font-medium text-gray-800">{{ $r->unit->name ?? '-' }}</p>
-                                    @if($r->package_name)
-                                        <p class="break-words text-[11px] text-gray-400">{{ $r->package_name }}</p>
-                                    @endif
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-in</p>
-                                    <p class="text-gray-700">{{ $checkInDate }}</p>
-                                    @if($checkInTime)
-                                        <p class="text-[10px] text-gray-400">{{ $checkInTime }} WIB</p>
-                                    @endif
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-out</p>
-                                    <p class="text-gray-700">{{ $checkOutDate }}</p>
-                                    @if($checkOutTime)
-                                        <p class="text-[10px] text-gray-400">{{ $checkOutTime }} WIB</p>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col gap-3 border-t border-gray-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Total Harga</p>
-                                    <p class="text-base font-extrabold tabular-nums text-gray-900">Rp {{ number_format((float) $r->total_price, 0, ',', '.') }}</p>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2.5">
                                     <button type="button" @click='openDetail(@json($detail))'
                                             class="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -380,7 +299,6 @@
                                             Kirim WA
                                         </button>
                                     @endif
-                                </div>
                             </div>
                         </div>
                     </div>

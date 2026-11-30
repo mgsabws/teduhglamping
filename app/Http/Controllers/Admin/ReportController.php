@@ -7,7 +7,6 @@ use App\Models\PosTransaction;
 use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -16,34 +15,34 @@ class ReportController extends Controller
      */
     public function data(Request $request)
     {
-        $from = $request->input('from', now('Asia/Jakarta')->startOfMonth()->toDateString());
+        $from = $request->input('from', now('Asia/Jakarta')->subDays(29)->toDateString());
         $to = $request->input('to', now('Asia/Jakarta')->toDateString());
-        $posStartAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
-        $posEndAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
+        $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
+        $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
 
         $reservations = Reservation::whereIn('status', ['paid', 'confirmed'])
-            ->whereBetween(DB::raw('DATE(check_in_date)'), [$from, $to]);
+            ->whereBetween('created_at', [$startAt, $endAt]);
 
-        $posTotal = PosTransaction::whereBetween('created_at', [$posStartAt, $posEndAt])
+        $posTotal = PosTransaction::whereBetween('created_at', [$startAt, $endAt])
             ->sum('total_amount');
 
-        // Per-hari
-        $daily = Reservation::whereIn('status', ['paid', 'confirmed'])
-            ->whereBetween(DB::raw('DATE(check_in_date)'), [$from, $to])
-            ->selectRaw('DATE(check_in_date) as date, COUNT(*) as count, SUM(total_price) as revenue')
-            ->groupBy('date')
-            ->orderBy('date')
-            ->get()
-            ->map(fn ($r) => [
-                'date' => $r->date,
-                'count' => $r->count,
-                'revenue' => $r->revenue,
-            ]);
+        $daily = Reservation::query()
+            ->whereIn('status', ['paid', 'confirmed'])
+            ->whereBetween('created_at', [$startAt, $endAt])
+            ->get(['created_at', 'total_price'])
+            ->groupBy(fn (Reservation $reservation): string => $reservation->created_at->copy()->timezone('Asia/Jakarta')->toDateString())
+            ->map(fn ($group, string $date): array => [
+                'date' => $date,
+                'count' => $group->count(),
+                'revenue' => (float) $group->sum('total_price'),
+            ])
+            ->sortBy('date')
+            ->values();
 
         return response()->json([
             'total_reservations' => $reservations->count(),
             'confirmed' => $reservations->clone()->whereIn('status', ['confirmed'])->count(),
-            'pos_transactions' => PosTransaction::whereBetween('created_at', [$posStartAt, $posEndAt])->count(),
+            'pos_transactions' => PosTransaction::whereBetween('created_at', [$startAt, $endAt])->count(),
             'total_revenue' => (float) $reservations->sum('total_price') + (float) $posTotal,
             'daily' => $daily,
         ]);

@@ -34,7 +34,7 @@ class ETicketWhatsappService
      */
     public function send(Reservation $reservation): void
     {
-        $reservation->loadMissing(['visitor', 'unit', 'addons.product', 'ticket']);
+        $reservation->loadMissing(['visitor', 'unit', 'addons.product', 'payment', 'ticket']);
 
         $ticket = $reservation->ticket;
 
@@ -57,7 +57,9 @@ class ETicketWhatsappService
         $message = $this->buildMessage($reservation);
         $png = $this->generateQrPng($ticket->unique_hash_sha256);
 
-        $response = Http::withHeaders(['token' => $token])
+        $response = Http::withHeaders(['Authorization' => $token])
+            ->connectTimeout(5)
+            ->timeout(20)
             ->attach('file', $png, 'e-ticket.png')
             ->post(config('services.fonnte.api_url', 'https://api.fonnte.com/send'), [
                 'target' => $phone,
@@ -118,7 +120,35 @@ class ETicketWhatsappService
             $message .= "📦 Add-ons: {$addons}\n";
         }
 
+        $payment = $reservation->payment;
+        $paymentStatus = $payment?->status === 'verified' || $reservation->status === 'paid'
+            ? 'Lunas / terverifikasi'
+            : ($payment?->status ?? 'Tidak tersedia');
+        $transactionNumber = $payment?->transaction_number ?? 'Belum tersedia';
+        $paidAt = $payment?->paid_at ?? $payment?->verified_at;
+
+        $message .= "\n🧾 *NOTA PEMBAYARAN*\n"
+            ."📋 Order ID: {$reservation->order_code}\n"
+            ."🔢 No. Transaksi: {$transactionNumber}\n"
+            .'💰 Jumlah: Rp '.number_format((float) $reservation->total_price, 0, ',', '.')."\n"
+            ."✅ Status: {$paymentStatus}\n"
+            .'💳 Metode: '.($payment?->method ? ucfirst($payment->method) : 'Tercatat pada halaman status')."\n";
+
+        if ($payment?->provider_transaction_id) {
+            $message .= '🔗 No. Transaksi Gateway: '.$payment->provider_transaction_id."\n";
+        }
+
+        if ($payment?->provider_order_id) {
+            $message .= '🔖 Referensi pembayaran: '.$payment->provider_order_id."\n";
+        }
+
+        if ($paidAt !== null) {
+            $message .= '🕒 Waktu pembayaran: '.$paidAt->format('d-m-Y H:i')."\n";
+        }
+
         $message .= "\n🎫 Tunjukkan QR code pada tiket ini saat check-in di pintu masuk.\nSelamat menikmati wisata di BUMDes Wisata Teduh! 🙏";
+        $message .= "\n\n📲 Jika gambar QR tidak muncul di WhatsApp, buka halaman Status Reservasi: ".route('status.search');
+        $message .= "\nMasukkan Order ID di atas untuk melihat nota pembayaran dan menekan tombol Unduh QR.";
 
         return $message;
     }

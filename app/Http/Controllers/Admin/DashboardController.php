@@ -28,10 +28,11 @@ class DashboardController extends Controller
 
         $startJakarta = now('Asia/Jakarta')->subDays($days - 1)->startOfDay();
         $startUtc = $startJakarta->copy()->utc();
+        $endUtc = now('Asia/Jakarta')->endOfDay()->utc();
 
-        $reservations = Reservation::where('created_at', '>=', $startUtc)->get(['created_at', 'total_price', 'status']);
+        $reservations = Reservation::whereBetween('created_at', [$startUtc, $endUtc])->get(['created_at', 'total_price', 'status']);
         $posTransactions = PosTransaction::with('user:id,name,role')
-            ->where('created_at', '>=', $startUtc)
+            ->whereBetween('created_at', [$startUtc, $endUtc])
             ->get(['id', 'created_at', 'total_amount', 'user_id', 'payment_method']);
 
         $labels = [];

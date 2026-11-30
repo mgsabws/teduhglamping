@@ -405,6 +405,7 @@ class PosController extends Controller
         if ($this->checkin() && $product->category === 'tiket_masuk') {
             for ($i = 0; $i < $qty; $i++) {
                 Ticket::create([
+                    'pos_transaction_id' => $transaction->id,
                     'unique_hash_sha256' => hash('sha256', Str::random(32).'-'.$transaction->id.'-'.$i),
                     'is_used' => true,
                     'used_at' => now(),
@@ -490,6 +491,7 @@ class PosController extends Controller
                 $reservation = Reservation::create([
                     'order_code' => $orderCode,
                     'visitor_id' => $visitor->id,
+                    'pos_transaction_id' => $transaction->id,
                     'unit_id' => $bookedUnit->id,
                     'package_id' => $package['id'],
                     'package_name' => $package['name'],

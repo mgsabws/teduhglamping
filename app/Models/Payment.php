@@ -10,6 +10,15 @@ class Payment extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::created(function (Payment $payment): void {
+            $payment->forceFill([
+                'transaction_number' => 'TRX-'.str_pad((string) $payment->id, 10, '0', STR_PAD_LEFT),
+            ])->saveQuietly();
+        });
+    }
+
     protected $fillable = [
         'reservation_id', 'method', 'provider', 'provider_order_id', 'provider_transaction_id', 'payment_type',
         'snap_token', 'snap_redirect_url', 'va_number', 'qr_string',

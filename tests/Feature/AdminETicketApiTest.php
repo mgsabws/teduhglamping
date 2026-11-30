@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Visitor;
+use App\Services\ETicketWhatsappService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -69,14 +70,20 @@ class AdminETicketApiTest extends TestCase
         $this->actingAs($this->admin());
 
         $reservation = $this->paidReservation();
+        $service = \Mockery::mock(ETicketWhatsappService::class)->makePartial();
+        $service->shouldReceive('generateQrPng')->once()->with(str_repeat('ab', 32))->andReturn('png-uji');
+        $this->app->instance(ETicketWhatsappService::class, $service);
 
         $response = $this->postJson("/api/admin/eticket/send/{$reservation->id}");
 
         $response->assertOk()->assertJsonPath('success', true);
 
         Http::assertSent(fn ($request) => $request->url() === 'https://api.fonnte.com/send'
+            && $request->hasHeader('Authorization', 'token-uji-coba')
             && str_contains($request->body(), '6281234567890')
             && str_contains($request->body(), 'SIRES-ETICKET1')
+            && str_contains($request->body(), route('status.search'))
+            && str_contains($request->body(), 'Unduh QR')
             && str_contains($request->body(), 'name="file"'));
     }
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14532d"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <radialGradient id="r" cx="0.5" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <rect width="800" height="600" fill="url(#r)"/>
+  <text x="400" y="300" text-anchor="middle" dominant-baseline="middle" font-size="180">🌄</text>
+  <text x="400" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#ffffff" font-weight="700">Glamping Pagi</text>
+  <text x="400" y="490" text-anchor="middle" font-family="Helvetica, Arial" font-size="22" fill="#ffffff" opacity="0.92">Sunrise view dari dalam tenda</text>
+</svg>

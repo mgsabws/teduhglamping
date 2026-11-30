@@ -2,7 +2,7 @@
 @section('page-title', 'Verifikasi Pembayaran')
 
 @section('content')
-<div class="bg-white rounded-xl shadow p-5">
+<div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow p-5">
     <h2 class="font-bold text-gray-700 mb-5">💳 Pembayaran Menunggu Verifikasi</h2>
 
     <div class="overflow-x-auto">

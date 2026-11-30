@@ -270,7 +270,7 @@ Respons batasan memberi kode/umpan balik yang jelas (mis. `429`) agar klien tahu
 
 | Layer | Teknologi |
 |---|---|
-| Backend | PHP 8.3+, Laravel 13, Laravel Sanctum |
+| Backend | PHP 8.5+, Laravel 13, Laravel Sanctum |
 | Frontend | Blade, Tailwind CSS 4, Vite 8, Alpine.js |
 | Database | SQLite / MySQL / PostgreSQL |
 | Queue/Cache/Session | Database driver (default, dapat disesuaikan) |
@@ -282,7 +282,7 @@ Respons batasan memberi kode/umpan balik yang jelas (mis. `429`) agar klien tahu
 ## 📦 Prasyarat
 
 **Lokal / Server:**
-- PHP **8.3+** dengan ekstensi: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `json`, `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `zip` (+ driver DB: `pdo_mysql` / `pdo_pgsql` / `pdo_sqlite`)
+- PHP **8.5+** dengan ekstensi: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `json`, `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `zip` (+ driver DB: `pdo_mysql` / `pdo_pgsql` / `pdo_sqlite`)
 - Composer 2
 - Node.js & npm (untuk build aset; tidak wajib di server produksi jika upload hasil build)
 - Web server Nginx/Apache (`mod_rewrite` untuk Apache)
@@ -369,7 +369,7 @@ Dokumen pengujian tambahan:
 
 ### 1. Checklist Sebelum Deploy
 
-- [ ] Gunakan **PHP 8.3+** di server.
+- [ ] Gunakan **PHP 8.5+** di server.
 - [ ] Salin `.env.example` → `.env`, jalankan `php artisan key:generate --force`, lalu set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain`, dan kredensial `DB_*` (MySQL/MariaDB).
 - [ ] Build aset frontend (`npm ci && npm run build`) sehingga `public/build` tersedia (Blade memakai `@vite(...)`, tanpa `npm run dev`); pastikan tidak ada `public/hot` di server.
 - [ ] Konfigurasikan `PAYMENT_*`, `MIDTRANS_*`, `FONNTE_*`, `TELEGRAM_*`, `GEMINI_*`, `SANCTUM_STATEFUL_DOMAINS` sesuai kebutuhan.
@@ -418,7 +418,7 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache &&
 Cocok untuk hosting yang menyediakan PHP & MySQL (tanpa akses root penuh).
 
 #### A1. Persiapan di cPanel
-1. **PHP Version**: pilih PHP **8.3+** (*Select PHP Version* / *MultiPHP Manager*).
+1. **PHP Version**: pilih PHP **8.5+** (*Select PHP Version* / *MultiPHP Manager*).
 2. **Aktifkan ekstensi**: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo_mysql` (atau driver DB lain), `tokenizer`, `xml`, `zip`.
 3. **Buat Database**: *MySQL Database Wizard* → buat database, user, password, lalu beri **ALL PRIVILEGES**.
 4. (Opsional) Pastikan fungsi PHP yang dibutuhkan tidak diblokir oleh hosting.
@@ -497,10 +497,10 @@ Pastikan `storage/` dan `bootstrap/cache/` writable oleh web server. `php artisa
 ```bash
 sudo apt update
 sudo apt install -y nginx mysql-server unzip git curl \
-  php8.3 php8.3-fpm php8.3-cli php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-zip php8.3-bcmath php8.3-mysql php8.3-sqlite3
+  php8.5 php8.5-fpm php8.5-cli php8.5-mbstring php8.5-xml php8.5-curl \
+  php8.5-zip php8.5-bcmath php8.5-mysql php8.5-sqlite3
 ```
-> Sesuaikan versi PHP (8.3+). Install Composer & Node.js (jika build di server).
+> Sesuaikan versi PHP (8.5+). Install Composer & Node.js (jika build di server).
 
 #### B2. Siapkan Database
 ```bash
@@ -557,7 +557,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/var/run/php/php8.5-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
     }

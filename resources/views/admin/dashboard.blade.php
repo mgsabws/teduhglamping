@@ -3,21 +3,15 @@
 
 @push('head')
 <style>
-    @media (min-width: 1280px) {
-        html, body { height: 100%; overflow: hidden; }
-        body > div.min-h-screen { height: 100vh !important; overflow: hidden; }
-        main { overflow: hidden !important; min-height: 0; }
-    }
-    @media (max-width: 1279.98px) {
-        main { min-height: 0; }
-    }
     @keyframes dashFadeUp {
         from { opacity: 0; transform: translateY(12px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    .dash-anim { opacity: 0; animation: dashFadeUp .5s ease-out forwards; }
+    .dash-anim { opacity: 1; }
+    .dash-anim.scroll-reveal-pending { opacity: 0; transform: translateY(12px); }
+    .dash-anim.is-visible { animation: dashFadeUp .5s ease-out both; }
     @media (prefers-reduced-motion: reduce) {
-        .dash-anim { animation: none; opacity: 1; }
+        .dash-anim { animation: none; opacity: 1; transform: none; }
     }
 </style>
 @endpush
@@ -79,7 +73,7 @@
     ];
 @endphp
 
-<div class="flex h-full min-h-0 flex-col gap-4 overflow-y-auto overflow-x-hidden sm:gap-5 xl:overflow-hidden">
+<div class="flex min-h-screen flex-col gap-4 overflow-x-hidden sm:gap-5">
 
     {{-- Hero --}}
     <section class="dash-anim relative shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
@@ -112,7 +106,7 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('admin.verification') }}"
-                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20">
+                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white/20">
                     <span class="text-base">💳</span>
                     <span>Verifikasi</span>
                     @if($pendingVerification > 0)
@@ -120,12 +114,12 @@
                     @endif
                 </a>
                 <a href="{{ route('admin.reservations.index') }}"
-                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20">
+                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white/20">
                     <span class="text-base">📋</span>
                     <span>Reservasi</span>
                 </a>
                 <a href="{{ route('admin.reports.index') }}"
-                   class="group inline-flex items-center gap-2 rounded-xl bg-lime-400 px-3.5 py-2.5 text-xs font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-lime-300">
+                   class="group inline-flex items-center gap-2 rounded-xl bg-lime-400 px-3.5 py-2.5 text-xs font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-lime-300">
                     <span class="text-base">📈</span>
                     <span>Laporan</span>
                 </a>
@@ -153,10 +147,10 @@
     </section>
 
     {{-- Analytics + revenue --}}
-    <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3 xl:overflow-hidden">
+    <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3">
 
         {{-- Chart card --}}
-        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md xl:col-span-2" style="animation-delay: 320ms;">
+        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md xl:col-span-2" style="animation-delay: 320ms;">
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                 <div class="flex min-w-0 items-center gap-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-emerald-50 text-lg ring-1 ring-sky-100">📈</span>
@@ -198,7 +192,7 @@
         </div>
 
         {{-- Revenue card --}}
-        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md" style="animation-delay: 400ms;">
+        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md" style="animation-delay: 400ms;">
             <div class="flex shrink-0 items-center justify-between gap-2 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                 <div class="flex min-w-0 items-center gap-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-lime-50 text-lg ring-1 ring-emerald-100">💰</span>
@@ -279,6 +273,29 @@
 <script>
 (function () {
     let chart = null;
+
+    const revealTargets = document.querySelectorAll('.dash-anim');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                entry.target.classList.remove('scroll-reveal-pending');
+                entry.target.classList.add('is-visible');
+                entry.target.addEventListener('animationend', () => {
+                    entry.target.classList.remove('is-visible');
+                }, { once: true });
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+
+        revealTargets.forEach((target) => {
+            target.classList.add('scroll-reveal-pending');
+            revealObserver.observe(target);
+        });
+    }
 
     const fmtFull = (v) => 'Rp ' + Math.round(v || 0).toLocaleString('id-ID');
     const fmtShort = (v) => {

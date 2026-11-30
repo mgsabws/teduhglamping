@@ -2,24 +2,6 @@
 
 @section('title', 'Checkout')
 
-@push('head')
-<style>
-    @keyframes coFadeUp {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes coFade {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-    .co-anim { opacity: 0; animation: coFadeUp .55s ease-out forwards; }
-    .co-fade { animation: coFade .4s ease-out both; }
-    @media (prefers-reduced-motion: reduce) {
-        .co-anim, .co-fade { animation: none; opacity: 1; }
-    }
-</style>
-@endpush
-
 @section('content')
 @php
     $payment = config('services.payment');
@@ -28,7 +10,7 @@
 <div x-data="checkoutPage(@js($orderCode ?? ''), @js(request()->query('unit_id')), @js(request()->query('tab')))" x-init="init()" class="mx-auto max-w-6xl">
 
     {{-- ============ SUCCESS STATE ============ --}}
-    <div x-show="success" x-cloak class="co-anim mx-auto max-w-3xl">
+    <div x-show="success" x-cloak data-scroll-reveal class="mx-auto max-w-3xl">
         <div class="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/5">
             <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-8 text-center text-white sm:px-8 sm:py-10">
                 <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.15]"></div>
@@ -103,7 +85,7 @@
     <div x-show="!success && !showPayment" x-cloak class="space-y-5 sm:space-y-6">
 
         {{-- Header --}}
-        <section class="co-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6">
+        <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6">
             <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
             <div class="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-lime-400/20 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -171,7 +153,7 @@
 
                 {{-- ============ TAB: UNIT / SEWA ============ --}}
                 <div x-show="tab === 'unit'" x-cloak class="space-y-5">
-                    <section class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+                    <section data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
                         <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg ring-1 ring-emerald-100">🗓️</span>
                             <div class="min-w-0 flex-1">
@@ -329,7 +311,7 @@
 
                 {{-- ============ TAB: TIKET MASUK ============ --}}
                 <div x-show="tab === 'tiket'" x-cloak class="space-y-5">
-                    <section class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+                    <section data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
                         <div class="flex flex-col gap-3 border-b border-gray-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                             <div class="flex items-center gap-3">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg ring-1 ring-amber-100">🎫</span>
@@ -372,7 +354,7 @@
 
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" x-show="!loadingTickets">
                                 <template x-for="ticket in tickets" :key="ticket.id">
-                                    <div class="co-fade flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition hover:border-emerald-300 hover:shadow-md">
+                                    <div data-scroll-reveal class="card-hover-lift flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition hover:border-emerald-300 hover:shadow-md">
                                         <div class="relative h-32 cursor-pointer overflow-hidden bg-gradient-to-br from-amber-100 via-amber-50 to-emerald-50" @click="openDetail(ticket, 'tiket')" title="Lihat detail tiket">
                                             <template x-if="ticket.images?.length">
                                                 <img :src="ticket.images?.[0]?.url" :alt="ticket.name" class="h-full w-full object-cover transition duration-500 hover:scale-105">
@@ -410,7 +392,7 @@
                 </div>
 
                 {{-- UMKM / Add-on --}}
-                <section x-show="tab === 'unit'" x-cloak class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+                <section x-show="tab === 'unit'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
                     <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                         <div class="flex items-center gap-3">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lg ring-1 ring-lime-100">🛒</span>
@@ -437,7 +419,7 @@
                         </div>
                         <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
                             <template x-for="addon in addons" :key="addon.id">
-                                <div class="co-fade flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition hover:border-emerald-300 hover:shadow-md sm:w-44">
+                                <div data-scroll-reveal class="card-hover-lift flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition hover:border-emerald-300 hover:shadow-md sm:w-44">
                                     <div class="relative h-20 cursor-pointer overflow-hidden bg-gradient-to-br from-amber-100 via-amber-50 to-emerald-50" @click="openDetail(addon, 'addon')" title="Lihat detail produk">
                                         <template x-if="addon.images?.length">
                                             <img :src="addon.images?.[0]?.url" :alt="addon.name" class="h-full w-full object-cover">
@@ -581,7 +563,7 @@
     <div x-show="showPayment" x-cloak class="space-y-5 sm:space-y-6">
 
         {{-- Hero Langkah 3 --}}
-        <section class="co-anim relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6">
+        <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6">
             <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.15]"></div>
             <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -604,7 +586,7 @@
         </section>
 
         {{-- Ringkasan pesanan --}}
-        <section class="co-anim overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+        <section data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
             <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg ring-1 ring-emerald-100">🧾</span>
                 <div>
@@ -641,19 +623,19 @@
         </section>
 
         {{-- Status: waiting_verification --}}
-        <section x-show="status === 'waiting_verification'" x-cloak class="co-anim rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+        <section x-show="status === 'waiting_verification'" x-cloak data-scroll-reveal class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
             <p class="font-bold">Bukti pembayaran sudah dikirim</p>
             <p class="mt-0.5">Admin sedang memverifikasi. E-tiket dikirim ke WhatsApp setelah disetujui.</p>
         </section>
 
         {{-- Status: paid/confirmed --}}
-        <section x-show="status === 'paid' || status === 'confirmed'" x-cloak class="co-anim rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
+        <section x-show="status === 'paid' || status === 'confirmed'" x-cloak data-scroll-reveal class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
             <p class="font-bold">Pembayaran Terverifikasi!</p>
             <p class="mt-0.5">E-tiket akan dikirim ke WhatsApp. Simpan kode pesanan ini untuk check-in.</p>
         </section>
 
         {{-- Status: expired/failed --}}
-        <section x-show="status === 'expired' || status === 'failed'" x-cloak class="co-anim rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
+        <section x-show="status === 'expired' || status === 'failed'" x-cloak data-scroll-reveal class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
             <p class="font-bold">Pembayaran Belum Berhasil / Kedaluwarsa</p>
             <p class="mt-0.5">Anda tetap dapat melanjutkan dengan Transfer Manual (unggah bukti) sebagai fallback.</p>
             <div class="mt-3 flex flex-wrap gap-2">
@@ -663,18 +645,18 @@
         </section>
 
         {{-- Status: cancelled --}}
-        <section x-show="status === 'cancelled'" x-cloak class="co-anim rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
+        <section x-show="status === 'cancelled'" x-cloak data-scroll-reveal class="rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
             <p class="font-bold">Reservasi Dibatalkan</p>
             <p class="mt-0.5">Silakan buat pesanan baru dari halaman utama.</p>
         </section>
 
         {{-- Pay error --}}
-        <div x-show="payError" x-cloak class="co-anim flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div x-show="payError" x-cloak data-scroll-reveal class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             <span class="shrink-0">⚠️</span><span x-text="payError"></span>
         </div>
 
         {{-- Metode: Transfer Manual + Upload Bukti --}}
-        <section x-show="!isPaid() && status !== 'cancelled' && status !== 'expired' && status !== 'failed'" x-cloak class="co-anim space-y-4">
+        <section x-show="!isPaid() && status !== 'cancelled' && status !== 'expired' && status !== 'failed'" x-cloak data-scroll-reveal class="space-y-4">
             <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-bold uppercase tracking-widest text-emerald-600">Pilih Metode Pembayaran</p>
@@ -738,7 +720,7 @@
         </section>
 
         {{-- Instan (Midtrans) --}}
-        <section x-show="payMode === 'instant' && gateway.enabled && status === 'pending'" x-cloak class="co-anim space-y-3">
+        <section x-show="payMode === 'instant' && gateway.enabled && status === 'pending'" x-cloak data-scroll-reveal class="space-y-3">
             <div class="rounded-2xl border border-gray-200/80 bg-white p-4">
                 <p class="text-sm font-bold text-gray-900">Bayar Otomatis</p>
                 <p class="text-xs text-gray-500 mt-1">QRIS, GoPay, ShopeePay, atau Virtual Account. Konfirmasi instan.</p>

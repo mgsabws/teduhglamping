@@ -287,9 +287,15 @@ function tiketPos() {
         receipt: null,
         todaySummary: { cash: { count: 0, total: 0 }, qris: { count: 0, total: 0 }, transfer: { count: 0, total: 0 }, total_transactions: 0, total_amount: 0 },
         ticketsSoldToday: 0,
+        summaryTimer: null,
 
         async init() {
             await Promise.all([this.loadTickets(), this.loadTodaySummary()]);
+            if (!this.summaryTimer) {
+                this.summaryTimer = setInterval(() => {
+                    if (!document.hidden) this.loadTodaySummary();
+                }, 15000);
+            }
         },
 
         async loadTodaySummary() {

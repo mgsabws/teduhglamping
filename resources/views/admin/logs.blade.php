@@ -12,7 +12,7 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 p-4 mb-4 flex flex-wrap items-end gap-3">
+    <div data-scroll-reveal class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 p-4 mb-4 flex flex-wrap items-end gap-3">
         <div>
             <label class="text-[10px] uppercase font-bold text-gray-500">File Log</label>
             <select x-model="file" @change="load()" class="mt-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 max-w-full sm:max-w-56">
@@ -77,7 +77,7 @@
     </div>
 
     {{-- Viewer --}}
-    <div class="bg-gray-950 dark:bg-gray-900 rounded-2xl border border-gray-800 dark:border-gray-600 shadow max-h-[60vh] sm:max-h-[70vh] overflow-auto">
+    <div data-scroll-reveal class="bg-gray-950 dark:bg-gray-900 rounded-2xl border border-gray-800 dark:border-gray-600 shadow max-h-[60vh] sm:max-h-[70vh] overflow-auto">
         <pre class="text-[11px] leading-relaxed p-4 font-mono dark:text-gray-100"><template x-for="(line, i) in lines" :key="i"><span class="block whitespace-pre-wrap break-all" :class="lineClass(line.level)" x-text="line.text"></span></template><template x-if="lines.length === 0"><span class="block py-16 text-center text-gray-500 dark:text-gray-400">Tidak ada baris yang cocok dengan filter.</span></template></pre>
     </div>
 

@@ -102,7 +102,7 @@
         </div>
     </div>
 
-    <div class="text-center mb-6">
+    <div data-scroll-reveal class="text-center mb-6">
         <span class="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-green-700 bg-white ring-1 ring-green-100 rounded-full px-3 py-1.5 mb-3 shadow-sm">
             <span class="tech-dot w-2 h-2 rounded-full bg-green-500"></span>
             Lacak Order Code
@@ -111,7 +111,7 @@
         <p class="text-gray-500 mt-1 text-sm">Cari order code untuk melihat status pembayaran &amp; check-in</p>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         {{-- ===== Form pencarian ===== --}}
         <div x-show="!found" x-cloak>
             <div class="mb-4">
