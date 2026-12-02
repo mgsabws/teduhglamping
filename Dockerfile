@@ -5,8 +5,10 @@ WORKDIR /app
 
 FROM base AS dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm && rm -rf /var/lib/apt/lists/*
-COPY . .
+COPY composer.json composer.lock ./
+RUN test -f composer.json && test -f composer.lock
 RUN composer install --no-dev --no-interaction --no-progress --no-scripts --optimize-autoloader --prefer-dist
+COPY . .
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && composer dump-autoload --no-dev --classmap-authoritative \
     && npm ci && npm run build && rm -rf node_modules \
