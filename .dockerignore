@@ -16,7 +16,10 @@
 **/bin
 **/charts
 **/docker-compose*
-**/compose*
+**/compose.yaml
+**/compose.*.yaml
+**/compose.yml
+**/compose.*.yml
 **/Dockerfile*
 **/node_modules
 **/npm-debug.log
