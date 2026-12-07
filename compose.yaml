@@ -35,6 +35,10 @@ services:
       - APP_URL=https://apsen.my.id
       - APP_ENV=production
       - APP_DEBUG=false
+      # Session 3 hari (4320 menit): user (admin/kasir/checkin) tidak perlu
+      # login ulang selama masih dibuka/dipakai; idle > 3 hari -> auto logout
+      # (sesi hangus di server, cookie session ikut kadaluwarsa).
+      - SESSION_LIFETIME=4320
       - DB_CONNECTION=mysql
       - DB_HOST=127.0.0.1
       - DB_PORT=3307
