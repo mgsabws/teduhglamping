@@ -235,11 +235,14 @@ Route::post('/two-factor-challenge', function (Request $request) use ($pendingUs
 // 'two-factor' yang mengarahkan ke halaman ini)
 // ---------------------------------------------------------------------------
 
+// Catatan: instance service TIDAK boleh di-capture ke closure route (use ($totp)) —
+// route:cache menserialisasi capture, dan unserialize saat load cache bisa
+// menghasilkan "incomplete object" → 500. Resolusi via app() di body closure.
 Route::middleware('auth')->group(function (): void {
-    /** @var TotpService $totp */
-    $totp = app(TotpService::class);
+    Route::get('/two-factor/setup', function (Request $request) {
+        /** @var TotpService $totp */
+        $totp = app(TotpService::class);
 
-    Route::get('/two-factor/setup', function (Request $request) use ($totp) {
         $user = $request->user();
 
         if ($user->hasTwoFactor()) {
@@ -267,7 +270,10 @@ Route::middleware('auth')->group(function (): void {
         ]);
     })->name('two-factor.setup');
 
-    Route::post('/two-factor/setup', function (Request $request) use ($totp) {
+    Route::post('/two-factor/setup', function (Request $request) {
+        /** @var TotpService $totp */
+        $totp = app(TotpService::class);
+
         $user = $request->user();
 
         if ($user->hasTwoFactor()) {
