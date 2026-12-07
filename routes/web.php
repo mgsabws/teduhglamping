@@ -7,7 +7,9 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
+use App\Http\Controllers\GuestCancelController;
 use App\Http\Controllers\GuestETicketController;
 use App\Http\Controllers\GuestStatusController;
 use App\Http\Controllers\PageController;
@@ -35,6 +37,9 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
     Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::put('/reservations/{reservation}/verify', [ReservationController::class, 'verify'])->name('reservations.verify');
     Route::put('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+
+    // Tamu (CRM sederhana)
+    Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
 
     // Verifikasi pembayaran — route by reservation_id agar konsisten dengan API
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
@@ -88,6 +93,9 @@ Route::view('/status', 'guest.status-search')->name('status.search');
 Route::post('/status', GuestStatusController::class)
     ->middleware('throttle:30,1')
     ->name('status.show');
+Route::post('/status/cancel', GuestCancelController::class)
+    ->middleware('throttle:10,1')
+    ->name('status.cancel');
 Route::get('/e-ticket/{hash}/qr.png', GuestETicketController::class)
     ->name('e-ticket.qr')
     ->where('hash', '[a-f0-9]{64}');

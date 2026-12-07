@@ -171,6 +171,11 @@
                 <span class="text-xs text-gray-500">Update terakhir: <span class="font-semibold text-gray-700" x-text="statusAtHuman"></span></span>
             </div>
 
+            {{-- Sukses pembatalan mandiri (tetap tampil setelah status berubah) --}}
+            <div x-show="cancelSuccess" x-cloak class="anim-rise bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm">
+                ✓ <span x-text="cancelSuccess"></span>
+            </div>
+
             {{-- Detail pesanan --}}
             <div class="anim-rise grid gap-2.5 text-sm bg-gray-50 border border-gray-100 rounded-xl p-4 anim-delay-200">
                 <div class="flex justify-between"><span class="text-gray-500">Order Code</span><span class="font-mono font-semibold text-gray-800" x-text="reservation.order_code"></span></div>
@@ -190,6 +195,23 @@
             <template x-if="payment?.status === 'pending'">
                 <div class="anim-rise bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-sm text-yellow-800 glow-soft">
                     ⏳ Menunggu verifikasi pembayaran. Tim kami akan memverifikasi dalam 1x24 jam.
+                </div>
+            </template>
+
+            {{-- Batal mandiri (hanya reservasi pending / belum membayar) --}}
+            <template x-if="reservation?.status === 'pending'">
+                <div class="anim-rise bg-gray-50 border border-gray-200 rounded-xl p-4 anim-delay-280">
+                    <p class="text-sm text-gray-600 mb-3">
+                        Belum membayar? Reservasi bisa <b>dibatalkan sendiri</b> di sini — slot langsung dilepas.
+                        Setelah membayar (unggah bukti), pembatalan harus melalui admin.
+                    </p>
+                    <button @click="cancelReservation()"
+                            :disabled="cancelling"
+                            class="w-full sm:w-auto bg-white border border-red-300 text-red-700 text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-red-50 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!cancelling">✕ Batalkan Reservasi</span>
+                        <span x-show="cancelling" x-cloak>Membatalkan…</span>
+                    </button>
+                    <div x-show="cancelError" x-cloak class="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm" x-text="cancelError"></div>
                 </div>
             </template>
 
@@ -247,10 +269,48 @@ function statusSearch() {
         payment: null,
         ticket: null,
         proofUrl: '',
+        cancelling: false,
+        cancelError: '',
+        cancelSuccess: '',
 
-        async search() {
+        async cancelReservation() {
+            if (!confirm('Yakin membatalkan reservasi ' + this.orderCode + '? Slot akan dilepas dan tidak bisa dikembalikan.')) {
+                return;
+            }
+            this.cancelling = true;
+            this.cancelError = '';
+            this.cancelSuccess = '';
+            try {
+                const res = await fetch('/status/cancel', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ order_code: this.orderCode }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.cancelSuccess = data.message || 'Reservasi dibatalkan.';
+                    await this.search(true);
+                } else {
+                    this.cancelError = data.message || 'Gagal membatalkan reservasi.';
+                }
+            } catch (e) {
+                this.cancelError = 'Gagal membatalkan. Periksa koneksi Anda.';
+            } finally {
+                this.cancelling = false;
+            }
+        },
+
+        async search(keepCancelMessage = false) {
             this.searching = true;
             this.error = '';
+            if (!keepCancelMessage) {
+                this.cancelError = '';
+                this.cancelSuccess = '';
+            }
             try {
                 const res = await fetch('/status', {
                     method: 'POST',
