@@ -37,6 +37,7 @@
             'label' => 'Manajemen',
             'items' => [
                 ['route' => 'admin.units', 'pattern' => 'admin.units', 'label' => 'Unit Sewa'],
+                ['route' => 'admin.occupancy', 'pattern' => 'admin.occupancy', 'label' => 'Okupansi'],
                 ['route' => 'admin.products', 'pattern' => 'admin.products', 'label' => 'Produk'],
                 ['route' => 'admin.visitors.index', 'pattern' => 'admin.visitors.*', 'label' => 'Tamu'],
                 ['route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'label' => 'Laporan'],

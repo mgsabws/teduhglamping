@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\LogPageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
@@ -40,6 +41,9 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
 
     // Tamu (CRM sederhana)
     Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
+
+    // Kalender okupansi unit
+    Route::get('/occupancy', [OccupancyController::class, 'index'])->name('occupancy');
 
     // Verifikasi pembayaran — route by reservation_id agar konsisten dengan API
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
