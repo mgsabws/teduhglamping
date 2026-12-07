@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityPageController;
+use App\Http\Controllers\Admin\CashBookController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LogPageController;
 use App\Http\Controllers\Admin\OccupancyController;
@@ -76,6 +77,10 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
     // Laporan
     Route::view('/reports', 'admin.reports')->name('reports.index');
     Route::get('/reports/data', [ReportController::class, 'data'])->name('reports.data');
+
+    // Buku kas harian
+    Route::get('/kas-harian', [CashBookController::class, 'index'])->name('cashbook.index');
+    Route::get('/kas-harian/export', [CashBookController::class, 'export'])->name('cashbook.export');
 
     // Bukti pembayaran (private disk, hanya role admin)
     Route::get('/proofs/{reservation}', [AdminProofController::class, 'show'])->name('proofs.show');
