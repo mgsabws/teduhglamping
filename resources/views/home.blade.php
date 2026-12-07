@@ -5,65 +5,44 @@
 <div class="space-y-16 sm:space-y-20">
 
     {{-- ================= HERO ================= --}}
-    <section class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-2xl">
-        {{-- Background Image --}}
-        <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1600&q=80"
-             alt="Suasana alam BUMDes Wisata Teduh" 
-             class="absolute inset-0 h-full w-full object-cover opacity-40" 
-             loading="eager">
-        
-        {{-- Overlay Gradient --}}
-        <div class="absolute inset-0 bg-gradient-to-br from-emerald-950/90 via-emerald-900/70 to-transparent"></div>
-        
-        {{-- Decorative Elements --}}
-        <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-lime-400/10 blur-3xl"></div>
-        <div class="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl"></div>
-        
-        {{-- Content --}}
-        <div class="relative z-10 px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-            <div class="mx-auto max-w-4xl text-center">
-                {{-- Badge --}}
-                <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-lime-200 ring-1 ring-lime-300/30 backdrop-blur-sm">
-                    <span class="relative flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-75"></span>
-                        <span class="relative inline-flex h-2 w-2 rounded-full bg-lime-400"></span>
-                    </span>
-                    Sistem Reservasi Online 24/7
-                </div>
-                
-                {{-- Main Heading --}}
-                <h1 class="mb-6 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-                    Liburan ke Teduh,<br>
-                    <span class="bg-gradient-to-r from-lime-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent">
-                        tanpa ribet.
-                    </span>
+    <section class="relative overflow-hidden rounded-xl bg-emerald-950 text-white shadow-2xl">
+        {{-- Foto latar dari galeri unit (self-hosted); gradient emerald bila belum ada foto --}}
+        @if($heroImageUrl)
+            <img src="{{ $heroImageUrl }}" alt="Suasana glamping BUMDes Wisata Teduh"
+                 class="absolute inset-0 h-full w-full object-cover" loading="eager">
+            <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/80 to-emerald-900/45"></div>
+        @else
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800"></div>
+        @endif
+
+        {{-- Pendar teduh di sudut kiri bawah --}}
+        <div class="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-lime-400/10 blur-3xl"></div>
+
+        {{-- Konten: editorial rata kiri — tipografi Fraunces berbicara sendiri --}}
+        <div class="relative z-10 px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+            <div class="max-w-2xl">
+                <h1 class="font-display text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">
+                    Pergi ke alam,<br>pulang dengan cerita.
                 </h1>
-                
-                {{-- Subheading --}}
-                <p class="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-emerald-100/90 sm:text-lg">
-                    Pesan glamping, aula, alat wisata, dan tiket masuk dalam satu alur yang mudah. 
-                    Check-in cukup scan e-ticket QR — tanpa antre, tanpa drama.
+
+                <p class="mt-6 max-w-xl text-base leading-relaxed text-emerald-100/90 sm:text-lg">
+                    Glamping, aula, alat wisata, dan tiket masuk &mdash; pesan online, pembayaran diverifikasi cepat, check-in cukup scan QR e-ticket.
                 </p>
-                
-                {{-- CTA Buttons --}}
-                <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
+
+                <div class="mt-9 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('checkout') }}"
-                       class="group inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-8 py-4 text-base font-bold text-emerald-950 shadow-xl shadow-lime-500/30 transition-all duration-200 hover:bg-lime-300 hover:shadow-2 hover:shadow-lime-400/40 active:translate-y-0">
+                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-7 py-3.5 text-base font-bold text-emerald-950 shadow-lg shadow-lime-500/25 transition hover:bg-lime-300 active:scale-95">
                         <x-icon name="tent" class="w-5 h-5" />
                         Reservasi Menginap
-                        <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </a>
-                    <a href="{{ route('ticket.index') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/30 bg-white/10 px-8 py-4 text-base font-bold text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 hover:border-white/50 active:translate-y-0">
-                        <x-icon name="ticket" class="w-5 h-5" />
-                        Beli Tiket Masuk
+                    <a href="#ketersediaan"
+                       class="inline-flex items-center justify-center rounded-xl border-2 border-white/25 bg-white/5 px-7 py-3.5 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/15 active:scale-95">
+                        Cek Ketersediaan
                     </a>
                 </div>
-                
-                {{-- Trust Badges --}}
-                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-semibold text-emerald-100/80">
+
+                {{-- Penanda kepercayaan --}}
+                <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-emerald-100/75">
                     <span class="inline-flex items-center gap-2">
                         <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
@@ -85,7 +64,7 @@
                 </div>
             </div>
         </div>
-        
+
         {{-- Bottom Wave --}}
         <div class="absolute bottom-0 left-0 right-0">
             <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -183,7 +162,7 @@
     <section class="px-4">
         <div class="mx-auto max-w-6xl">
             <div class="mb-10 text-center">
-                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Fitur Unggulan
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
@@ -233,7 +212,7 @@
         <div class="mx-auto max-w-6xl">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h2 class="mb-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    <h2 class="mb-2 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                         Unit Tersedia
                     </h2>
                     <p class="max-w-2xl text-base text-gray-600">
@@ -362,7 +341,7 @@
                 <span class="inline-flex items-center gap-2 rounded-full border-2 border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-bold text-emerald-700 mb-3">
                     📅 Langsung dari sistem reservasi
                 </span>
-                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Ketersediaan Bulan Ini</h2>
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Ketersediaan Bulan Ini</h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
                     Cek slot glamping &amp; aula sebelum booking — warna menandakan ketersediaan tiap tipe.
                 </p>
@@ -427,7 +406,7 @@
         <section id="ulasan" class="scroll-mt-24 px-4">
             <div class="mx-auto max-w-6xl">
                 <div class="mb-6 text-center">
-                    <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Kata Tamu</h2>
+                    <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Kata Tamu</h2>
                     <p class="mx-auto max-w-2xl text-base text-gray-600">
                         Ulasan jujur dari tamu yang sudah berkunjung — langsung dari sistem reservasi kami.
                     </p>
@@ -476,7 +455,7 @@
             {{-- Collapsible Content --}}
             <div x-show="menuOpen" x-cloak>
                 <div class="mb-8 text-center">
-                    <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                         Menu Makanan & Minuman
                     </h2>
                     <p class="mx-auto max-w-2xl text-base text-gray-600">
@@ -617,7 +596,7 @@
     <section class="px-4">
         <div class="mx-auto max-w-6xl">
             <div class="mb-8 text-center">
-                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Suasana di Teduh
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
@@ -652,36 +631,11 @@
         </div>
     </section>
 
-    {{-- ================= TESTIMONI (Placeholder) ================= --}}
-    <section class="px-4">
-        <div class="mx-auto max-w-6xl">
-            <div class="mb-8 text-center">
-                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
-                    Testimoni Pengunjung
-                </h2>
-                <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Testimoni akan ditampilkan setelah sistem review aktif
-                </p>
-            </div>
-            
-            <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-16 text-center">
-                <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-xl bg-white shadow-sm">
-                    <x-icon name="star" class="w-10 h-10 text-amber-400" />
-                </div>
-                <p class="mb-2 text-lg font-bold text-gray-700">Belum ada testimoni</p>
-                <p class="mx-auto max-w-md text-sm text-gray-500">
-                    Jadilah yang pertama memberikan review setelah kunjungan Anda! 
-                    Sistem review sedang dalam pengembangan.
-                </p>
-            </div>
-        </div>
-    </section>
-
     {{-- ================= LOCATION & MAP ================= --}}
     <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl">
             <div class="mb-8 text-center">
-                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Bagaimana Cara ke Sana?
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
@@ -788,7 +742,7 @@
     <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl">
             <div class="mb-12 text-center">
-                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Cara Pesan
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
@@ -859,7 +813,7 @@
         <div class="mx-auto max-w-4xl">
             <div class="rounded-xl border border-emerald-200 bg-white p-8 shadow-lg sm:p-12">
                 <div class="mb-8 text-center">
-                    <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                         Ada Pertanyaan?
                     </h2>
                     <p class="mx-auto max-w-2xl text-base text-gray-600">

@@ -3,6 +3,12 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+@theme {
+    /* Display: Fraunces (serif organik — hangat, karakter wisata alam).
+       UI/body: Inter (self-host @fontsource) — utility font-display. */
+    --font-display: "Fraunces", ui-serif, Georgia, serif;
+}
+
 [x-cloak] {
     display: none !important;
 }

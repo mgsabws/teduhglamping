@@ -45,6 +45,14 @@ class PageController extends Controller
             ->take(6)
             ->get();
 
+        // Foto hero dari galeri unit glamping (self-hosted — tanpa hotlink eksternal);
+        // null → hero tetap gradient emerald yang anggun.
+        $heroImage = Unit::query()
+            ->where('type', 'glamping')
+            ->with('images')
+            ->whereHas('images')
+            ->first()?->images->first();
+
         return view('home', [
             'unitCount' => Unit::query()->count(),
             'packageCount' => count(GlampingPackageService::all()) + count(AulaPackageService::all()),
@@ -54,6 +62,7 @@ class PageController extends Controller
             'menuCategories' => $menuCategories,
             'galleryImages' => $galleryImages,
             'featuredReviews' => $featuredReviews,
+            'heroImageUrl' => $heroImage?->url(),
         ]);
     }
 
