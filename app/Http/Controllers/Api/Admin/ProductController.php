@@ -121,6 +121,64 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * Buat barcode EAN-13 otomatis untuk produk (prefiks 8999 — Article
+     * Number Indonesia). Deterministik dari id produk; jika bentrok dengan
+     * barcode manual produk lain, jatuh ke angka acak unik.
+     */
+    public function generateBarcode(Product $product): JsonResponse
+    {
+        $barcode = null;
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $body = $attempt === 0
+                ? '8999'.str_pad((string) $product->id, 8, '0', STR_PAD_LEFT)
+                : '8999'.str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+
+            if (strlen($body) !== 12) {
+                continue;
+            }
+
+            $candidate = $body.(string) $this->ean13CheckDigit($body);
+
+            if (! Product::query()->where('barcode', $candidate)->whereKeyNot($product->id)->exists()) {
+                $barcode = $candidate;
+                break;
+            }
+        }
+
+        if ($barcode === null) {
+            return response()->json([
+                'message' => 'Gagal membuat barcode unik — coba lagi.',
+            ], 422);
+        }
+
+        $product->update(['barcode' => $barcode]);
+
+        AuditLogger::log('product.barcode_generated', 'Barcode dibuat untuk produk: '.$product->name.' ('.$barcode.')', $product, [
+            'barcode' => $barcode,
+        ], request(), null, $product->name);
+
+        return response()->json([
+            'message' => 'Barcode dibuat: '.$barcode,
+            'barcode' => $barcode,
+        ]);
+    }
+
+    /**
+     * Digit check EAN-13 dari 12 digit pertama (posisi ganjil ×1, genap ×3).
+     */
+    private function ean13CheckDigit(string $twelveDigits): int
+    {
+        $sum = 0;
+
+        for ($i = 0; $i < 12; $i++) {
+            $sum += (int) $twelveDigits[$i] * ($i % 2 === 0 ? 1 : 3);
+        }
+
+        return (10 - $sum % 10) % 10;
+    }
+
     public function exportCsv()
     {
         $products = Product::query()->orderBy('name')->get(['name', 'category', 'price', 'type', 'stock']);

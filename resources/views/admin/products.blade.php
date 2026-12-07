@@ -281,9 +281,17 @@
 
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Barcode / QR <span class="font-normal text-gray-400">(opsional — scan cepat di kasir)</span></label>
-                    <input type="text" x-model="form.barcode" maxlength="64" placeholder="Contoh: 8991234567890"
-                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm font-mono outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
-                    <p class="mt-1 text-[10px] text-gray-400">Harus unik. Kasir bisa scan barcode/QR produk ini di halaman POS untuk menambah keranjang tanpa mencari manual.</p>
+                    <div class="mt-1 flex gap-2">
+                        <input type="text" x-model="form.barcode" maxlength="64" placeholder="Contoh: 8991234567890"
+                               class="flex-1 min-w-0 rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm font-mono outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                        <button type="button" @click="generateBarcode()"
+                                :disabled="!form.id || generatingBarcode"
+                                :title="form.id ? 'Buat barcode EAN-13 otomatis' : 'Simpan produk dulu, lalu generate barcode'"
+                                class="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <span x-text="generatingBarcode ? '…' : '🎲 Buat'"></span>
+                        </button>
+                    </div>
+                    <p class="mt-1 text-[10px] text-gray-400">Harus unik. Kasir bisa scan barcode/QR produk ini di halaman POS untuk menambah keranjang tanpa mencari manual. Tombol 🎲 membuat EAN-13 valid otomatis.</p>
                 </div>
 
                 {{-- Image gallery --}}
@@ -336,6 +344,7 @@ function productsPage() {
         query: '',
         isModalOpen: false,
         saving: false,
+        generatingBarcode: false,
         form: { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0 },
         stockSavedId: null,
         toast: { message: '', isError: false },
@@ -467,6 +476,32 @@ function productsPage() {
 
         closeModal() {
             this.isModalOpen = false;
+        },
+
+        async generateBarcode() {
+            if (!this.form.id || this.generatingBarcode) return;
+            this.generatingBarcode = true;
+            try {
+                const res = await fetch('/api/admin/products/' + this.form.id + '/barcode', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.barcode) {
+                    this.form.barcode = data.barcode;
+                    this.products = this.products.map(p => (p.id === this.form.id ? { ...p, barcode: data.barcode } : p));
+                    this.showToast('Barcode dibuat: ' + data.barcode);
+                } else {
+                    this.showToast(data.message ?? 'Gagal membuat barcode.', true);
+                }
+            } catch (e) {
+                this.showToast('Gagal membuat barcode. Periksa koneksi.', true);
+            } finally {
+                this.generatingBarcode = false;
+            }
         },
 
         async save() {

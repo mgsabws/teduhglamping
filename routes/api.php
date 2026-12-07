@@ -151,6 +151,7 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::get('/products/export', [AdminProductController::class, 'exportCsv'])->name('api.admin.products.export');
     Route::get('/products/{product}', [AdminProductController::class, 'show'])->name('api.admin.products.show');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('api.admin.products.update');
+    Route::post('/products/{product}/barcode', [AdminProductController::class, 'generateBarcode'])->name('api.admin.products.barcode.generate');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('api.admin.products.destroy');
     Route::patch('/products/{product}/stock', [AdminProductController::class, 'stock'])->name('api.admin.products.stock');
     Route::post('/products/{product}/images', [ImageController::class, 'storeProduct'])->name('api.admin.products.images.store');
