@@ -373,19 +373,32 @@
                                 </div>
                             </div>
 
-                            {{-- Diskon (negosiasi/member) --}}
+                            {{-- Diskon (negosiasi/member) — mode Rupiah atau persentase --}}
                             <div class="bg-white border border-gray-100 rounded-lg px-3 py-2 space-y-1.5">
                                 <div class="flex items-center justify-between gap-2">
                                     <p class="text-[10px] font-semibold text-gray-500">Diskon (opsional)</p>
                                     <p class="text-[10px] text-gray-400 tabular-nums">Subtotal <span x-text="formatIDR(subtotal)"></span></p>
                                 </div>
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <input type="number" min="0" x-model.number="discountInput" placeholder="Rp 0"
-                                           class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm tabular-nums focus:ring-2 focus:ring-green-600 focus:outline-none">
-                                    <input type="text" x-model="discountReason" maxlength="255" placeholder="Alasan (wajib jika diskon)"
-                                           x-show="discount > 0" x-cloak
-                                           class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-green-600 focus:outline-none">
+                                <div class="flex items-center gap-1.5">
+                                    <div class="flex shrink-0 rounded-lg border border-gray-200 overflow-hidden">
+                                        <button type="button" @click="discountMode = 'rp'"
+                                                :class="discountMode === 'rp' ? 'bg-green-700 text-white' : 'bg-white text-gray-500'"
+                                                class="px-2.5 py-1.5 text-[11px] font-bold transition">Rp</button>
+                                        <button type="button" @click="discountMode = 'pct'"
+                                                :class="discountMode === 'pct' ? 'bg-green-700 text-white' : 'bg-white text-gray-500'"
+                                                class="px-2.5 py-1.5 text-[11px] font-bold transition">%</button>
+                                    </div>
+                                    <input type="number" min="0" x-show="discountMode === 'rp'" x-model.number="discountInput" placeholder="Rp 0"
+                                           class="flex-1 min-w-0 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm tabular-nums focus:ring-2 focus:ring-green-600 focus:outline-none">
+                                    <input type="number" min="0" max="100" x-show="discountMode === 'pct'" x-model.number="discountPct" placeholder="%"
+                                           class="flex-1 min-w-0 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm tabular-nums focus:ring-2 focus:ring-green-600 focus:outline-none">
                                 </div>
+                                <input type="text" x-model="discountReason" maxlength="255" placeholder="Alasan (wajib jika diskon)"
+                                       x-show="discount > 0" x-cloak
+                                       class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-green-600 focus:outline-none">
+                                <p x-show="discount > 0 && discountMode === 'pct'" x-cloak class="text-[10px] text-gray-500 tabular-nums">
+                                    = − <span x-text="formatIDR(discount)"></span> <span class="text-gray-400">(dibulatkan ke Rupiah)</span>
+                                </p>
                                 <p x-show="discount > subtotal" x-cloak class="text-[10px] font-semibold text-red-600">Diskon melebihi subtotal — akan ditolak sistem.</p>
                             </div>
 
@@ -574,6 +587,30 @@
                 </div>
             </div>
 
+            {{-- ============ Modal tahan pesanan (nama pelanggan opsional) ============ --}}
+            <div x-show="holdModalOpen" x-cloak @keydown.escape.window="holdModalOpen = false" class="fixed inset-0 z-[60] flex items-center justify-center p-3">
+                <div class="absolute inset-0 bg-black/50" @click="holdModalOpen = false"></div>
+                <div class="relative bg-white w-full max-w-xs rounded-xl shadow-2xl p-4 space-y-3">
+                    <div>
+                        <h3 class="font-extrabold text-gray-800 text-sm">⏸ Tahan Pesanan</h3>
+                        <p class="text-[11px] text-gray-500"><span x-text="cartCount"></span> item · <span x-text="formatIDR(total)"></span></p>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-gray-500">Nama pelanggan <span class="font-normal text-gray-400">(opsional — mudah diingat)</span></label>
+                        <input type="text" x-model="holdCustomerName" maxlength="80" placeholder="Contoh: Budi (Tenda A)"
+                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                    </div>
+                    <p x-show="holdError" x-cloak class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2" x-text="holdError"></p>
+                    <div class="flex gap-2">
+                        <button type="button" @click="holdModalOpen = false" class="flex-1 border border-gray-200 rounded-xl py-2.5 font-semibold text-gray-600 text-sm">Batal</button>
+                        <button type="button" @click="holdCart()" :disabled="holding"
+                                class="flex-1 bg-amber-500 text-white rounded-xl py-2.5 font-bold text-sm hover:bg-amber-600 disabled:opacity-50 transition">
+                            <span x-text="holding ? 'Menyimpan…' : '⏸ Tahan'"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             {{-- ============ Modal daftar pesanan ditahan (hold) ============ --}}
             <div x-show="holdsOpen" x-cloak @keydown.escape.window="holdsOpen = false" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
                 <div class="absolute inset-0 bg-black/50" @click="holdsOpen = false"></div>
@@ -694,7 +731,7 @@
                     <p class="text-base sm:text-lg font-extrabold text-green-800 leading-tight" x-text="formatIDR(total)"></p>
                 </div>
                 <div class="flex w-full max-w-md gap-2">
-                    <button type="button" @click="holdCart()" :disabled="holding"
+                    <button type="button" @click="openHoldModal()" :disabled="holding"
                             class="shrink-0 border border-amber-300 bg-amber-50 text-amber-800 font-bold text-xs sm:text-sm rounded-xl px-3 sm:px-4 py-3 sm:py-3.5 active:scale-95 transition disabled:opacity-50"
                             title="Tahan keranjang ini, layani pelanggan berikutnya">
                         <span x-text="holding ? '…' : '⏸ Tahan'"></span>
@@ -751,11 +788,15 @@ function posKasir() {
         closingInput: null,
         closingNotes: '',
         discountInput: null,
+        discountMode: 'rp',
+        discountPct: null,
         discountReason: '',
         holds: [],
         holdsOpen: false,
         holding: false,
         holdError: '',
+        holdModalOpen: false,
+        holdCustomerName: '',
         scheduleForm: { package_id: '', date: '', time: '08:00', name: 'Walk-in (POS)' },
         modalSearch: '',
         notifOpen: false,
@@ -1023,6 +1064,12 @@ function posKasir() {
         },
 
         get discount() {
+            if (this.discountMode === 'pct') {
+                const pct = Number(this.discountPct);
+                if (!Number.isFinite(pct) || pct <= 0) return 0;
+                // Persen dibulatkan ke Rupiah; >100% dicap (bukan error —UX).
+                return Math.round(this.subtotal * Math.min(100, pct) / 100);
+            }
             const n = Number(this.discountInput);
             return Number.isFinite(n) && n > 0 ? n : 0;
         },
@@ -1180,12 +1227,21 @@ function posKasir() {
             return Math.round(hours / 24) + ' hari lalu';
         },
 
+        openHoldModal() {
+            if (this.cart.length === 0) return;
+            this.holdError = '';
+            this.holdCustomerName = '';
+            this.holdModalOpen = true;
+        },
+
         async holdCart() {
             if (this.cart.length === 0 || this.holding) return;
             this.holding = true;
             this.holdError = '';
             try {
-                const note = this.cart.length + ' jenis · ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+                const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+                const customer = (this.holdCustomerName || '').trim();
+                const note = (customer ? customer + ' · ' : '') + this.cart.length + ' jenis · ' + time;
                 const res = await fetch('/api/pos/holds', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
@@ -1196,6 +1252,7 @@ function posKasir() {
                     this.cart = [];
                     this.cashInput = '';
                     this.checkoutOpen = false;
+                    this.holdModalOpen = false;
                     await this.loadHolds();
                 } else {
                     this.holdError = data.message || 'Gagal menahan pesanan.';
@@ -1460,6 +1517,8 @@ function posKasir() {
                     this.cashInput = '';
                     this.paymentMethod = 'cash';
                     this.discountInput = null;
+                    this.discountMode = 'rp';
+                    this.discountPct = null;
                     this.discountReason = '';
                     this.showReceipt = true;
                     await this.init();
@@ -1479,6 +1538,8 @@ function posKasir() {
             this.modalSearch = '';
             this.calcOpen = false;
             this.discountInput = null;
+            this.discountMode = 'rp';
+            this.discountPct = null;
             this.discountReason = '';
             this.checkoutOpen = true;
         },
