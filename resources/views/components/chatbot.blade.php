@@ -62,6 +62,12 @@
                         ? 'max-w-[85%] bg-green-600 text-white rounded-2xl rounded-br-md px-4 py-2 shadow-sm'
                         : 'max-w-[85%] bg-white text-gray-800 border border-green-200 rounded-2xl rounded-bl-md px-4 py-2 shadow-sm'">
                         <p class="text-sm leading-relaxed whitespace-pre-line" x-text="msg.text"></p>
+                        <template x-if="msg.link">
+                            <a :href="msg.link" target="_blank" rel="noopener"
+                               class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold bg-green-600 text-white rounded-full px-3 py-1.5 hover:bg-green-700 active:scale-95 transition">
+                                <span x-text="msg.linkLabel || 'Buka'"></span>
+                            </a>
+                        </template>
                     </div>
                 </div>
             </template>
@@ -78,24 +84,55 @@
             </div>
         </div>
 
-        {{-- Quick Chips --}}
-        <div class="px-4 pb-2 flex gap-2 overflow-x-auto shrink-0 bg-white">
-            <template x-for="chip in quickChips" :key="chip">
-                <button type="button" 
-                        @click="sendMessage(chip)" 
+        {{-- Quick Chips — mode Q&A; saat wizard booking aktif, diganti chip wizard --}}
+        <div class="px-4 pb-2 shrink-0 bg-white">
+            <div class="flex gap-2 overflow-x-auto">
+                <button type="button"
+                        x-show="!booking"
+                        @click="startBooking()"
                         :disabled="isTyping"
-                        class="shrink-0 text-[11px] font-semibold bg-green-100 text-green-800 rounded-full px-3 py-1.5 hover:bg-green-200 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
-                    <span x-text="chip"></span>
+                        class="shrink-0 text-[11px] font-bold bg-teal-600 text-white rounded-full px-3 py-1.5 hover:bg-teal-700 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    📅 Booking
                 </button>
-            </template>
+                <template x-for="chip in wizardChips" :key="chip.action + (chip.value ?? '')">
+                    <button type="button"
+                            @click="wizardAction(chip.action, chip.value)"
+                            :disabled="bookingBusy"
+                            class="shrink-0 text-[11px] font-semibold bg-teal-50 text-teal-800 ring-1 ring-teal-200 rounded-full px-3 py-1.5 hover:bg-teal-100 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-text="chip.label"></span>
+                    </button>
+                </template>
+                <template x-if="!booking">
+                    <template x-for="chip in quickChips" :key="chip">
+                        <button type="button"
+                                @click="sendMessage(chip)"
+                                :disabled="isTyping"
+                                class="shrink-0 text-[11px] font-semibold bg-green-100 text-green-800 rounded-full px-3 py-1.5 hover:bg-green-200 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span x-text="chip"></span>
+                        </button>
+                    </template>
+                </template>
+            </div>
+            {{-- Pemilih tanggal wizard (langkah 'date') --}}
+            <div x-show="booking && booking.step === 'date'" x-cloak class="mt-2 flex items-center gap-2">
+                <input type="date" x-ref="bookingDate" :min="todayISO()"
+                       class="flex-1 min-w-0 border border-teal-300 rounded-xl px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                <button type="button" @click="wizardAction('date-custom', $refs.bookingDate.value)"
+                        class="shrink-0 text-[11px] font-bold bg-teal-600 text-white rounded-full px-3 py-1.5 hover:bg-teal-700 active:scale-95 transition">
+                    Pilih Tanggal
+                </button>
+            </div>
         </div>
 
         {{-- Input Area --}}
         <div class="border-t border-green-200 p-3 flex gap-2 items-center shrink-0 bg-white">
-            <input type="text" 
-                   x-model="userInput" 
+            <input type="text"
+                   x-model="userInput"
                    @keydown.enter.prevent="sendMessage()"
-                   placeholder="Tulis pertanyaan Anda…" 
+                   :placeholder="booking
+                        ? (booking.step === 'name' ? 'Nama pemesan…'
+                            : (booking.step === 'whatsapp' ? 'Nomor WhatsApp (contoh: 081234567890)' : 'Pilih tombol di atas, atau ketik: batal'))
+                        : 'Tulis pertanyaan Anda…'"
                    maxlength="500"
                    :disabled="isTyping"
                    class="flex-1 min-w-0 border border-green-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
@@ -170,6 +207,9 @@ function simpleChatbot() {
             'Fasilitas apa saja?',
             'Jam operasional?'
         ],
+        // Wizard booking (deterministik — reuse endpoint publik /api/availability & /api/reservations)
+        booking: null,
+        bookingBusy: false,
 
         init() {
             this.restoreFabPos();
@@ -321,8 +361,16 @@ function simpleChatbot() {
 
         async sendMessage(text = null) {
             const message = (text || this.userInput).trim();
-            
+
             if (!message || this.isTyping) return;
+
+            // ===== Mode wizard booking: input diarahkan ke langkah aktif =====
+            if (this.booking) {
+                this.handleBookingInput(message);
+                this.userInput = '';
+                this.scrollToBottom();
+                return;
+            }
 
             // Add user message
             this.messages.push({
@@ -367,6 +415,247 @@ function simpleChatbot() {
                 });
             } finally {
                 this.isTyping = false;
+                this.scrollToBottom();
+            }
+        },
+
+        // ===== Wizard Booking (chip + input bertahap; buat pesanan via API publik yang sama dengan checkout) =====
+
+        todayISO() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+        },
+
+        addDaysISO(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(d);
+        },
+
+        formatDateLabel(isoDate) {
+            return new Date(isoDate + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        },
+
+        formatRp(value) {
+            return Number(value || 0).toLocaleString('id-ID');
+        },
+
+        startBooking() {
+            this.booking = { step: 'type', type: null, date: null, packages: [], unitId: null, package: null, name: '', whatsapp: '' };
+            this.messages.push({ role: 'bot', text: '📅 Siap! Ayo booking tempatmu.\nMau sewa apa?' });
+            this.scrollToBottom();
+        },
+
+        cancelBooking(silent = false) {
+            this.booking = null;
+            if (!silent) {
+                this.messages.push({ role: 'bot', text: 'Oke, booking dibatalkan. Ada lagi yang bisa saya bantu? 😊' });
+                this.scrollToBottom();
+            }
+        },
+
+        get wizardChips() {
+            if (!this.booking) return [];
+            const b = this.booking;
+            const cancel = { action: 'cancel', value: null, label: '❌ Batal' };
+
+            switch (b.step) {
+                case 'type':
+                    return [
+                        { action: 'type', value: 'glamping', label: '🏕️ Glamping' },
+                        { action: 'type', value: 'aula', label: '🏛️ Aula' },
+                        cancel,
+                    ];
+                case 'date':
+                    return [
+                        { action: 'date', value: this.todayISO(), label: 'Hari ini' },
+                        { action: 'date', value: this.addDaysISO(1), label: 'Besok' },
+                        { action: 'date', value: this.addDaysISO(2), label: 'Lusa' },
+                        cancel,
+                    ];
+                case 'package':
+                    return [
+                        ...b.packages.map((p) => ({ action: 'package', value: p.id, label: `${p.name} · Rp ${this.formatRp(p.price)}` })),
+                        cancel,
+                    ];
+                case 'confirm':
+                    return [
+                        { action: 'submit', value: null, label: '✅ Booking Sekarang' },
+                        cancel,
+                    ];
+                case 'error':
+                    return [
+                        { action: 'retry', value: null, label: '🔁 Coba Lagi' },
+                        cancel,
+                    ];
+                default:
+                    return [cancel];
+            }
+        },
+
+        handleBookingInput(message) {
+            const lower = message.toLowerCase();
+
+            if (['batal', 'cancel'].includes(lower)) {
+                this.cancelBooking();
+                return;
+            }
+
+            const step = this.booking.step;
+
+            if (step === 'name') {
+                this.booking.name = message;
+                this.booking.step = 'whatsapp';
+                this.messages.push({ role: 'bot', text: `Halo ${message}! 👋 Nomor WhatsApp untuk konfirmasi & e-tiket?` });
+                return;
+            }
+
+            if (step === 'whatsapp') {
+                const digits = message.replace(/\D/g, '');
+                if (digits.length < 9) {
+                    this.messages.push({ role: 'bot', text: 'Nomor WhatsApp belum valid — contoh format: 081234567890' });
+                    return;
+                }
+                this.booking.whatsapp = message;
+                this.booking.step = 'confirm';
+                this.messages.push({ role: 'bot', text: this.confirmSummary() });
+                return;
+            }
+
+            this.messages.push({ role: 'bot', text: 'Untuk langkah ini, pilih tombol di atas ya 😊 (ketik "batal" untuk membatalkan booking)' });
+        },
+
+        async wizardAction(action, value) {
+            const b = this.booking;
+            if (!b || this.bookingBusy) return;
+
+            if (action === 'cancel') {
+                this.cancelBooking();
+                return;
+            }
+
+            if (action === 'type') {
+                b.type = value;
+                b.step = 'date';
+                this.messages.push({
+                    role: 'bot',
+                    text: value === 'glamping' ? '🏕️ Glamping Teduh — pilihan tepat!\nPilih tanggal mulai:' : '🏛️ Aula Teduh — siap dipakai acara!\nPilih tanggal mulai:',
+                });
+            } else if (action === 'date' || action === 'date-custom') {
+                if (!value) return;
+                b.date = value;
+                b.step = 'package';
+                this.messages.push({ role: 'bot', text: `📅 ${this.formatDateLabel(value)} — mengecek ketersediaan…` });
+                this.scrollToBottom();
+                await this.loadPackages();
+                return;
+            } else if (action === 'package') {
+                const pkg = b.packages.find((p) => String(p.id) === String(value));
+                if (!pkg) return;
+                b.package = pkg;
+                b.step = 'name';
+                this.messages.push({
+                    role: 'bot',
+                    text: `Paket ${pkg.name} (${pkg.duration_hours} jam · Rp ${this.formatRp(pkg.price)}).\nSiapa nama pemesan?`,
+                });
+            } else if (action === 'submit') {
+                await this.submitBooking();
+                return;
+            } else if (action === 'retry') {
+                b.step = 'confirm';
+                this.messages.push({ role: 'bot', text: this.confirmSummary() });
+            }
+
+            this.scrollToBottom();
+        },
+
+        async loadPackages() {
+            const b = this.booking;
+            this.bookingBusy = true;
+            try {
+                const res = await fetch(`/api/availability?check_in=${encodeURIComponent(b.date)}&type=${encodeURIComponent(b.type)}`, {
+                    headers: { Accept: 'application/json' },
+                });
+                const data = await res.json().catch(() => ({}));
+                const slots = b.type === 'glamping' ? (data.glamping_remaining_slots ?? 0) : (data.aula_remaining_slots ?? 0);
+                const packages = (b.type === 'glamping' ? data.glamping_packages : data.aula_packages) || [];
+
+                if (!res.ok || packages.length === 0 || slots <= 0) {
+                    b.step = 'date';
+                    this.messages.push({
+                        role: 'bot',
+                        text: `Wah, ${b.type === 'glamping' ? 'tenda glamping' : 'aula'} penuh pada ${this.formatDateLabel(b.date)} 😔\nCoba tanggal lain ya:`,
+                    });
+                    return;
+                }
+
+                b.packages = packages;
+                const unit = (data.data || []).find((u) => u.type === b.type);
+                b.unitId = unit ? unit.id : null;
+                this.messages.push({
+                    role: 'bot',
+                    text: `Yeay, tersedia ${slots} slot pada ${this.formatDateLabel(b.date)}. Pilih paket:`,
+                });
+            } catch (e) {
+                b.step = 'date';
+                this.messages.push({ role: 'bot', text: 'Gagal mengecek ketersediaan. Coba lagi ya.' });
+            } finally {
+                this.bookingBusy = false;
+                this.scrollToBottom();
+            }
+        },
+
+        confirmSummary() {
+            const b = this.booking;
+            return `📋 Konfirmasi booking:\n`
+                + `• Paket: ${b.package.name} (${b.package.duration_hours} jam)\n`
+                + `• Tanggal: ${this.formatDateLabel(b.date)}\n`
+                + `• Nama: ${b.name}\n`
+                + `• WhatsApp: ${b.whatsapp}\n`
+                + `• Total: Rp ${this.formatRp(b.package.price)}\n\n`
+                + `Booking dibuat dengan status "menunggu pembayaran". Lanjut bayar setelah ini?`;
+        },
+
+        async submitBooking() {
+            const b = this.booking;
+            this.bookingBusy = true;
+            try {
+                const res = await fetch('/api/reservations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: JSON.stringify({
+                        visitor_name: b.name,
+                        visitor_whatsapp: b.whatsapp,
+                        unit_id: b.unitId,
+                        package_id: b.package.id,
+                        check_in_date: b.date,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (res.ok && data.success) {
+                    this.messages.push({
+                        role: 'bot',
+                        text: `🎉 Booking berhasil!\n`
+                            + `Order code: ${data.order_code}\n`
+                            + `Total: Rp ${this.formatRp(data.total_price)}\n\n`
+                            + `Status: menunggu pembayaran. Selesaikan pembayaran & unggah bukti di halaman pembayaran ya!`,
+                        link: `/pembayaran/${data.order_code}`,
+                        linkLabel: '💳 Bayar Sekarang',
+                    });
+                    this.booking = null;
+                } else {
+                    b.step = 'error';
+                    this.messages.push({ role: 'bot', text: data.message || 'Gagal membuat booking. Coba lagi atau hubungi pengelola.' });
+                }
+            } catch (e) {
+                b.step = 'error';
+                this.messages.push({ role: 'bot', text: 'Koneksi bermasalah — booking belum terkirim. Coba lagi ya.' });
+            } finally {
+                this.bookingBusy = false;
                 this.scrollToBottom();
             }
         },

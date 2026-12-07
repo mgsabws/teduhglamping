@@ -33,7 +33,8 @@ class OperationalAlertsTest extends TestCase
     {
         $visitor = Visitor::create([
             'name' => 'Tamu Test',
-            'whatsapp_number' => '081234567890',
+            // Nomor unik per visitor — kolom whatsapp kini UNIQUE di level DB.
+            'whatsapp_number' => '0812'.random_int(1000000, 9999999),
         ]);
 
         return Reservation::create([
@@ -135,7 +136,7 @@ class OperationalAlertsTest extends TestCase
         $this->artisan('reservations:send-checkin-reminders')->assertSuccessful();
 
         Http::assertSentCount(1);
-        Http::assertSent(fn ($request) => $request['target'] === '6281234567890'
+        Http::assertSent(fn ($request) => $request['target'] === '62'.substr($eligible->visitor->whatsapp_number, 1)
             && str_contains($request['message'], 'SIRES-BESOK'));
 
         $this->assertNotNull($eligible->fresh()->reminder_sent_at);

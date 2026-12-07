@@ -27,7 +27,11 @@ class ReportReconciliationTest extends TestCase
 
     private function reservation(string $status, float $price): Reservation
     {
-        $visitor = Visitor::create(['name' => 'Tamu Recon', 'whatsapp_number' => '081200000020']);
+        $visitor = Visitor::create([
+            'name' => 'Tamu Recon',
+            // Nomor unik per visitor — kolom whatsapp kini UNIQUE di level DB.
+            'whatsapp_number' => '0812'.random_int(1000000, 9999999),
+        ]);
 
         return Reservation::create([
             'order_code' => 'SIRES-RC-'.uniqid(),
