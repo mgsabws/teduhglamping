@@ -119,6 +119,11 @@
                         Validasi
                     </button>
                 </form>
+                <label class="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-teal-700 bg-teal-900/40 px-3 py-2.5 text-[11px] font-bold text-teal-300 transition hover:bg-teal-900 sm:w-auto">
+                    📷 Scan dari Foto QR
+                    <input type="file" accept="image/*" capture="environment" class="hidden" @change="scanPhoto($event)">
+                </label>
+                <p class="text-[10px] text-teal-500 mt-1.5">Foto QR tiket (kamera HP/gallery) — jalan walau kamera live diblokir browser/HTTP.</p>
                 <p x-show="gunMode" x-cloak class="text-[10px] text-teal-400 mt-2">
                     🔫 Scanner gun USB terdeteksi — dekap kode di halaman ini (tanpa klik input), Enter memvalidasi otomatis.
                 </p>
@@ -411,6 +416,32 @@ function scannerPage() {
             if (this.scanResult || this.loading) return;
             try { this.scanner.pause(true); } catch (e) {}
             this.validate(decodedText);
+        },
+
+        // Fallback saat kamera live diblokir (HTTP/challenge browser): decode
+        // QR langsung dari foto tiket (kamera OS-native / galeri) — html5-qrcode
+        // scanFile() bekerja tanpa getUserMedia.
+        async scanPhoto(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file || this.scanResult || this.loading) return;
+
+            if (typeof Html5Qrcode === 'undefined') {
+                this.cameraState = 'error';
+                this.cameraError = 'Pustaka scanner gagal dimuat (cek koneksi internet). Gunakan input kode manual di bawah.';
+                return;
+            }
+
+            this.cameraState = 'starting';
+            this.cameraError = '';
+            try {
+                const decoder = new Html5Qrcode('reader', { verbose: false });
+                const text = await decoder.scanFile(file, false);
+                this.onScan((text || '').trim());
+            } catch (e) {
+                this.cameraState = 'error';
+                this.cameraError = 'QR tidak terbaca dari foto tersebut — coba foto lebih dekat/tajam, atau ketik kode manual di bawah.';
+            }
         },
 
         async validate(code) {

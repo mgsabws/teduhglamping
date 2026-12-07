@@ -18,7 +18,9 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+        // camera=(self): scanner check-in & POS butuh getUserMedia dari origin
+        // sendiri; geolocation/mikrofon tetap diblokir (tidak dipakai fitur apa pun).
+        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=(self)');
         $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 
         $response->headers->set(
