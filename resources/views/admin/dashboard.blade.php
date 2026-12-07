@@ -125,6 +125,65 @@
         </section>
     @endif
 
+    {{-- Target Pendapatan Bulan Ini --}}
+    <section data-scroll-reveal class="shrink-0 rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" x-data="targetCard()" style="animation-delay: 100ms;">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-lime-100 to-emerald-50 text-xl ring-1 ring-lime-200">🎯</span>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-gray-800">Target Pendapatan — {{ \Illuminate\Support\Carbon::now('Asia/Jakarta')->translatedFormat('F Y') }}</p>
+                    <p class="text-[11px] text-gray-500">
+                        Realisasi: <b class="tabular-nums text-emerald-700">Rp {{ number_format($monthlyRevenue, 0, ',', '.') }}</b>
+                        <span class="text-gray-400">(online terverifikasi + POS bulan ini)</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <template x-if="!editing">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] text-gray-500" x-show="target > 0">
+                            Target: <b class="tabular-nums text-gray-800" x-text="formatRp(target)"></b>
+                        </span>
+                        <button type="button" @click="editing = true"
+                                class="rounded-lg border border-gray-200 px-3 py-1.5 text-[11px] font-semibold text-gray-600 hover:border-emerald-300 hover:text-emerald-700 transition">
+                            <span x-text="target > 0 ? 'Ubah Target' : 'Tetapkan Target'"></span>
+                        </button>
+                    </div>
+                </template>
+                <template x-if="editing">
+                    <div class="flex items-center gap-2">
+                        <input type="number" min="0" step="100000" x-model.number="input" placeholder="Rp / bulan"
+                               class="w-36 rounded-lg border border-gray-200 px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <button type="button" @click="save()" :disabled="saving"
+                                class="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition">
+                            <span x-text="saving ? '…' : 'Simpan'"></span>
+                        </button>
+                        <button type="button" @click="editing = false; error = ''"
+                                class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] text-gray-500 hover:bg-gray-50 transition">Batal</button>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <template x-if="target > 0">
+            <div class="mt-3">
+                <div class="flex items-center justify-between text-[11px] font-semibold">
+                    <span class="text-gray-600">Progres: <span class="tabular-nums" x-text="progress + '%'"></span></span>
+                    <span class="tabular-nums" :class="progress >= 100 ? 'text-emerald-600' : 'text-gray-500'"
+                          x-text="progress >= 100 ? '🎉 Target tercapai!' : 'Kurang ' + formatRp(Math.max(0, target - realized))"></span>
+                </div>
+                <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-gray-100">
+                    <div class="h-full rounded-full transition-all duration-700"
+                         :class="progress >= 100 ? 'bg-gradient-to-r from-emerald-500 to-lime-400' : 'bg-gradient-to-r from-emerald-400 to-teal-400'"
+                         :style="`width: ${progress}%`"></div>
+                </div>
+            </div>
+        </template>
+
+        <p x-show="error" x-cloak class="mt-2 text-[11px] font-semibold text-red-600" x-text="error"></p>
+    </section>
+
     {{-- Analytics + revenue --}}
     <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3">
 
@@ -249,6 +308,51 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+// Kartu target pendapatan bulanan (dashboard admin).
+function targetCard() {
+    return {
+        target: @json($monthlyTarget),
+        realized: @json($monthlyRevenue),
+        progress: @json($targetProgress),
+        editing: false,
+        saving: false,
+        input: null,
+        error: '',
+
+        formatRp(value) {
+            return 'Rp ' + Math.round(Number(value) || 0).toLocaleString('id-ID');
+        },
+
+        async save() {
+            this.saving = true;
+            this.error = '';
+            try {
+                const res = await fetch('/admin/target', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: JSON.stringify({ target: this.input || 0 }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    // Reload agar progres & realisasi server-side ikut segar.
+                    window.location.reload();
+                } else {
+                    this.error = data.message || 'Gagal menyimpan target.';
+                    this.saving = false;
+                }
+            } catch (e) {
+                this.error = 'Koneksi bermasalah — coba lagi.';
+                this.saving = false;
+            }
+        },
+    };
+}
+</script>
 <script>
 (function () {
     let chart = null;

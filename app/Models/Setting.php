@@ -47,6 +47,15 @@ class Setting extends Model
         return max(0, (int) static::get('low_stock_threshold', '5'));
     }
 
+    /**
+     * Target pendapatan bulan berjalan dalam Rupiah (0 = belum diatur).
+     * Dipakai kartu progres target di dashboard admin.
+     */
+    public static function monthlyRevenueTarget(): float
+    {
+        return max(0, (float) static::get('monthly_revenue_target', '0'));
+    }
+
     public static function maintenanceMessage(): string
     {
         return static::get('maintenance_message', 'SIRESTEDUH sedang dalam perbaikan. Kami akan segera kembali. Terima kasih atas pengertian Anda.');

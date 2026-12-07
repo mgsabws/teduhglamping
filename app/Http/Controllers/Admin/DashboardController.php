@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\AuditLogger;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -80,7 +84,66 @@ class DashboardController extends Controller
             ->limit(3)
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'offlineMethods', 'pendingVerification', 'reviewStats', 'latestReviews'));
+        // Target pendapatan bulan berjalan: realisasi = pemasukan online
+        // terverifikasi + transaksi POS (semua dalam bulan ini, WIB).
+        $monthStartUtc = Carbon::now('Asia/Jakarta')->startOfMonth()->utc();
+        $monthEndUtc = Carbon::now('Asia/Jakarta')->endOfMonth()->utc();
+
+        $onlineRevenue = (float) Payment::query()
+            ->join('reservations', 'reservations.id', '=', 'payments.reservation_id')
+            ->where('payments.status', 'verified')
+            ->whereBetween('payments.verified_at', [$monthStartUtc, $monthEndUtc])
+            ->sum('reservations.total_price');
+
+        $posRevenue = (float) PosTransaction::query()
+            ->whereBetween('created_at', [$monthStartUtc, $monthEndUtc])
+            ->sum('total_amount');
+
+        $monthlyRevenue = $onlineRevenue + $posRevenue;
+        $monthlyTarget = Setting::monthlyRevenueTarget();
+        $targetProgress = $monthlyTarget > 0
+            ? (int) min(100, round($monthlyRevenue / $monthlyTarget * 100))
+            : 0;
+
+        return view('admin.dashboard', compact(
+            'stats', 'offlineMethods', 'pendingVerification', 'reviewStats', 'latestReviews',
+            'monthlyRevenue', 'monthlyTarget', 'targetProgress',
+        ));
+    }
+
+    /**
+     * Atur/hapus target pendapatan bulanan (Setting monthly_revenue_target).
+     * Target kosong/nol = hapus.
+     */
+    public function updateTarget(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'target' => ['nullable', 'numeric', 'min:0', 'max:100000000000'],
+        ], [
+            'target.numeric' => 'Target harus berupa angka (Rupiah).',
+            'target.max' => 'Target terlalu besar.',
+        ]);
+
+        $target = (float) ($validated['target'] ?? 0);
+        Setting::set('monthly_revenue_target', $target > 0 ? (string) $target : '0');
+
+        AuditLogger::log(
+            'setting.target_updated',
+            $target > 0
+                ? 'Target pendapatan bulanan diatur: Rp '.number_format($target, 0, ',', '.')
+                : 'Target pendapatan bulanan dihapus.',
+            null,
+            ['target' => $target],
+            $request,
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => $target > 0
+                ? 'Target tersimpan: Rp '.number_format($target, 0, ',', '.').' per bulan.'
+                : 'Target dihapus.',
+            'target' => $target,
+        ]);
     }
 
     public function analytics(Request $request): JsonResponse

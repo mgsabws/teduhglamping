@@ -3,10 +3,10 @@
 use App\Http\Controllers\Admin\ActivityPageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LogPageController;
+use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
@@ -35,6 +35,7 @@ require __DIR__.'/auth.php';
 // -------------------------------------------------------------------------
 Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::put('/target', [DashboardController::class, 'updateTarget'])->name('target.update');
 
     // Reservasi
     Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
