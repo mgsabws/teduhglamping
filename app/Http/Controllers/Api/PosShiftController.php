@@ -105,6 +105,7 @@ class PosShiftController extends Controller
         $shift->update([
             'closing_cash_actual' => $actual,
             'expected_cash' => $expected,
+            'cash_sales' => $cashSales,
             'variance' => $variance,
             'notes' => $validated['notes'] ?? null,
             'closed_at' => now(),
@@ -141,7 +142,7 @@ class PosShiftController extends Controller
     private function present(PosShift $shift): array
     {
         $cashSales = $shift->closed_at !== null
-            ? null
+            ? ($shift->cash_sales !== null ? (float) $shift->cash_sales : null)
             : (float) PosTransaction::query()
                 ->where('user_id', $shift->user_id)
                 ->where('payment_method', 'cash')

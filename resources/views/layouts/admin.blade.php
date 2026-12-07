@@ -42,6 +42,7 @@
                 ['route' => 'admin.visitors.index', 'pattern' => 'admin.visitors.*', 'label' => 'Tamu'],
                 ['route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'label' => 'Laporan'],
                 ['route' => 'admin.users', 'pattern' => 'admin.users', 'label' => 'Pengguna'],
+                ['route' => 'admin.shifts.index', 'pattern' => 'admin.shifts.*', 'label' => 'Shift Kas'],
             ],
         ],
         [

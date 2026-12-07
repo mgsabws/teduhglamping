@@ -63,6 +63,8 @@ class PosShiftTest extends TestCase
         $shift = PosShift::query()->first();
         $this->assertNotNull($shift->closed_at);
         $this->assertSame(0, PosShift::query()->active()->count());
+        // Penjualan tunai disimpan saat tutup (dipakai riwayat tanpa hitung ulang).
+        $this->assertSame(150000.0, (float) $shift->cash_sales);
 
         $log = ActivityLog::where('event', 'pos.shift.closed')->latest('id')->first();
         $this->assertNotNull($log);

@@ -10,7 +10,7 @@ class PosShift extends Model
 {
     protected $fillable = [
         'user_id', 'opening_cash', 'opened_at',
-        'closing_cash_actual', 'expected_cash', 'variance', 'notes', 'closed_at',
+        'closing_cash_actual', 'expected_cash', 'cash_sales', 'variance', 'notes', 'closed_at',
     ];
 
     protected function casts(): array
@@ -19,6 +19,7 @@ class PosShift extends Model
             'opening_cash' => 'decimal:2',
             'closing_cash_actual' => 'decimal:2',
             'expected_cash' => 'decimal:2',
+            'cash_sales' => 'decimal:2',
             'variance' => 'decimal:2',
             'opened_at' => 'datetime',
             'closed_at' => 'datetime',
