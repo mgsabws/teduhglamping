@@ -212,6 +212,24 @@
                         <span x-show="cancelling" x-cloak>Membatalkan…</span>
                     </button>
                     <div x-show="cancelError" x-cloak class="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm" x-text="cancelError"></div>
+
+                    <div class="mt-3 border-t border-gray-200 pt-3">
+                        <p class="text-sm text-gray-600 mb-2">
+                            <b>Ingin geser tanggal?</b> Durasi &amp; harga tetap sama — slot tanggal baru dicek ulang otomatis.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="date" x-model="rescheduleDate" :min="todayISO()"
+                                   class="flex-1 border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none bg-white">
+                            <button @click="reschedule()"
+                                    :disabled="rescheduling || !rescheduleDate"
+                                    class="sm:w-auto bg-green-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-green-800 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span x-show="!rescheduling">📅 Geser Tanggal</span>
+                                <span x-show="rescheduling" x-cloak>Menggeser…</span>
+                            </button>
+                        </div>
+                        <div x-show="rescheduleError" x-cloak class="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm" x-text="rescheduleError"></div>
+                        <div x-show="rescheduleSuccess" x-cloak class="mt-3 bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm" x-text="rescheduleSuccess"></div>
+                    </div>
                 </div>
             </template>
 
@@ -272,6 +290,42 @@ function statusSearch() {
         cancelling: false,
         cancelError: '',
         cancelSuccess: '',
+        rescheduleDate: '',
+        rescheduling: false,
+        rescheduleError: '',
+        rescheduleSuccess: '',
+
+        todayISO() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+        },
+
+        async reschedule() {
+            this.rescheduling = true;
+            this.rescheduleError = '';
+            this.rescheduleSuccess = '';
+            try {
+                const res = await fetch('/status/reschedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ order_code: this.orderCode, new_check_in: this.rescheduleDate }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    this.rescheduleSuccess = data.message || 'Jadwal diperbarui.';
+                    await this.search(true);
+                } else {
+                    this.rescheduleError = data.message || 'Gagal menggeser jadwal.';
+                }
+            } catch (e) {
+                this.rescheduleError = 'Gagal menggeser jadwal. Periksa koneksi Anda.';
+            } finally {
+                this.rescheduling = false;
+            }
+        },
 
         async cancelReservation() {
             if (!confirm('Yakin membatalkan reservasi ' + this.orderCode + '? Slot akan dilepas dan tidak bisa dikembalikan.')) {
@@ -310,6 +364,8 @@ function statusSearch() {
             if (!keepCancelMessage) {
                 this.cancelError = '';
                 this.cancelSuccess = '';
+                this.rescheduleError = '';
+                this.rescheduleSuccess = '';
             }
             try {
                 const res = await fetch('/status', {
