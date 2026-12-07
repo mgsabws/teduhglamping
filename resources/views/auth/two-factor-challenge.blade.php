@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verifikasi 2 Langkah &mdash; SIRESTEDUH</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 flex items-center justify-center px-4 py-10">
     <div class="w-full max-w-md">
@@ -15,7 +18,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
                 </div>
-                <h1 class="text-xl font-extrabold text-gray-900">Verifikasi 2 Langkah</h1>
+                <h1 class="font-display text-xl font-semibold text-gray-900">Verifikasi 2 Langkah</h1>
                 <p class="mt-1 text-sm text-gray-500">
                     Halo <span class="font-semibold text-gray-700">{{ $userName }}</span>, masukkan kode 6 digit
                     dari aplikasi authenticator Anda (Google Authenticator / Aegis / FreeOTP).

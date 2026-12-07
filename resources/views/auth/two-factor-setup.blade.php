@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keamanan Akun (2FA) &mdash; SIRESTEDUH</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 px-4 py-10">
     <div class="mx-auto w-full max-w-lg">
@@ -16,7 +19,7 @@
 
         <div class="rounded-2xl bg-white p-8 shadow-xl border border-emerald-100">
             <div class="mb-6 text-center">
-                <h1 class="text-xl font-extrabold text-gray-900">
+                <h1 class="font-display text-xl font-semibold text-gray-900">
                     {{ $status === 'enabled' ? '2FA Sudah Aktif' : 'Aktifkan Verifikasi 2 Langkah' }}
                 </h1>
                 <p class="mt-1 text-sm text-gray-500">

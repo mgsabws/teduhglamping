@@ -6,9 +6,9 @@
 <div class="mx-auto max-w-4xl px-4 py-8">
     
     {{-- Header --}}
-    <header class="mb-6 text-center">
-        <h1 class="text-2xl font-bold text-slate-800 sm:text-3xl">Booking & Tiket</h1>
-        <p class="mt-2 text-sm text-slate-600 sm:text-base">Pilih unit atau tiket, isi data, dan konfirmasi</p>
+    <header class="mb-8 text-center">
+        <h1 class="font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Booking &amp; Tiket</h1>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-gray-600 sm:text-base">Pilih unit atau tiket, isi data, dan konfirmasi — e-ticket QR otomatis dikirim ke WhatsApp setelah pembayaran diverifikasi.</p>
     </header>
 
     {{-- Step Indicator (untuk unit booking) --}}
@@ -16,34 +16,34 @@
         <div class="flex items-center justify-center gap-2">
             <div id="step-1-indicator" class="flex items-center gap-2">
                 <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">1</div>
-                <span class="hidden text-sm font-medium text-slate-700 sm:inline">Pilih Unit</span>
+                <span class="hidden text-sm font-medium text-gray-700 sm:inline">Pilih Unit</span>
             </div>
-            <div class="h-px w-4 bg-slate-300 sm:w-8"></div>
+            <div class="h-px w-4 bg-gray-300 sm:w-8"></div>
             <div id="step-2-indicator" class="flex items-center gap-2 opacity-50">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-white">2</div>
-                <span class="hidden text-sm font-medium text-slate-700 sm:inline">Jadwal</span>
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-bold text-white">2</div>
+                <span class="hidden text-sm font-medium text-gray-700 sm:inline">Jadwal</span>
             </div>
-            <div class="h-px w-4 bg-slate-300 sm:w-8"></div>
+            <div class="h-px w-4 bg-gray-300 sm:w-8"></div>
             <div id="step-3-indicator" class="flex items-center gap-2 opacity-50">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-white">3</div>
-                <span class="hidden text-sm font-medium text-slate-700 sm:inline">Data</span>
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-bold text-white">3</div>
+                <span class="hidden text-sm font-medium text-gray-700 sm:inline">Data</span>
             </div>
         </div>
     </div>
 
     {{-- Tab Switcher --}}
-    <div class="mb-6 flex gap-1 rounded-xl bg-slate-100 p-1 sm:gap-2">
+    <div class="mb-6 flex gap-1 rounded-xl bg-gray-100 p-1 sm:gap-2">
         <button 
             type="button"
             id="tab-unit"
-            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'text-slate-600 hover:text-slate-800' : 'bg-white text-emerald-700 shadow-sm' }}"
+            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'text-gray-600 hover:text-emerald-950' : 'bg-white text-emerald-700 shadow-sm' }}"
         >
             <x-icon name="tent" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Unit
         </button>
         <button 
             type="button"
             id="tab-tiket"
-            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }}"
+            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-600 hover:text-emerald-950' }}"
         >
             <x-icon name="ticket" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Tiket
         </button>
@@ -54,56 +54,56 @@
         <form id="booking-form" class="space-y-6">
             
             {{-- Pilih Unit --}}
-            <div class="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 class="mb-4 text-lg font-semibold text-slate-800">1. Pilih Unit</h2>
+            <div class="rounded-xl border border-emerald-100 bg-white p-5">
+                <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">1. Pilih Unit</h2>
                 
                 <div id="unit-grid" class="grid gap-4 sm:grid-cols-2">
                     <div class="col-span-full flex items-center justify-center py-8">
                         <div class="text-center">
                             <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
-                            <p class="mt-3 text-sm text-slate-600">Memuat unit...</p>
+                            <p class="mt-3 text-sm text-gray-600">Memuat unit...</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {{-- Jadwal (conditional based on unit type) --}}
-            <div id="schedule-section" class="rounded-xl border border-slate-200 bg-white p-5 hidden">
-                <h2 class="mb-4 text-lg font-semibold text-slate-800">2. Jadwal</h2>
+            <div id="schedule-section" class="rounded-xl border border-emerald-100 bg-white p-5 hidden">
+                <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">2. Jadwal</h2>
                 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="check-in-date" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="check-in-date" class="mb-1 block text-sm font-medium text-gray-700">
                             Tanggal check-in <span class="text-red-500">*</span>
                         </label>
                         <input 
                             type="date" 
                             id="check-in-date" 
                             required
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                         >
                     </div>
 
                     <div id="check-out-date-container">
-                        <label for="check-out-date" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="check-out-date" class="mb-1 block text-sm font-medium text-gray-700">
                             Tanggal check-out <span class="text-red-500">*</span>
                         </label>
                         <input 
                             type="date" 
                             id="check-out-date"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                         >
                     </div>
                 </div>
 
                 {{-- Package selection for glamping/aula --}}
                 <div id="package-section" class="mt-4 hidden">
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
                         Pilih paket <span class="text-red-500">*</span>
                     </label>
                     <select 
                         id="package-select"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     >
                         <option value="">-- Pilih paket --</option>
                     </select>
@@ -118,12 +118,12 @@
             </div>
 
             {{-- Data Pemesan --}}
-            <div id="data-section" class="rounded-xl border border-slate-200 bg-white p-5 hidden">
-                <h2 class="mb-4 text-lg font-semibold text-slate-800">3. Data Pemesan</h2>
+            <div id="data-section" class="rounded-xl border border-emerald-100 bg-white p-5 hidden">
+                <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">3. Data Pemesan</h2>
                 
                 <div class="space-y-4">
                     <div>
-                        <label for="nama" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="nama" class="mb-1 block text-sm font-medium text-gray-700">
                             Nama lengkap <span class="text-red-500">*</span>
                         </label>
                         <input 
@@ -131,13 +131,13 @@
                             id="nama" 
                             required
                             autocomplete="name"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="Contoh: Budi Santoso"
                         >
                     </div>
 
                     <div>
-                        <label for="whatsapp" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="whatsapp" class="mb-1 block text-sm font-medium text-gray-700">
                             Nomor WhatsApp <span class="text-red-500">*</span>
                         </label>
                         <input 
@@ -145,22 +145,22 @@
                             id="whatsapp" 
                             required
                             autocomplete="tel"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="081234567890"
                             pattern="08[0-9]{8,11}"
                         >
-                        <p class="mt-1 text-xs text-slate-500">Untuk konfirmasi & e-ticket</p>
+                        <p class="mt-1 text-xs text-gray-500">Untuk konfirmasi & e-ticket</p>
                     </div>
 
                     <div>
-                        <label for="email" class="mb-1 block text-sm font-medium text-slate-700">
-                            Email <span class="text-slate-400">(opsional)</span>
+                        <label for="email" class="mb-1 block text-sm font-medium text-gray-700">
+                            Email <span class="text-gray-400">(opsional)</span>
                         </label>
                         <input 
                             type="email" 
                             id="email"
                             autocomplete="email"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="nama@email.com"
                         >
                     </div>
@@ -171,7 +171,7 @@
                             <input 
                                 type="checkbox" 
                                 id="is-family-booking"
-                                class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
+                                class="mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
                             >
                             <div class="flex-1">
                                 <label for="is-family-booking" class="font-medium text-amber-900">
@@ -186,30 +186,30 @@
                         {{-- Family booking details (shown when checkbox is checked) --}}
                         <div id="family-booking-details" class="mt-4 hidden space-y-4 border-t border-amber-200 pt-4">
                             <div class="rounded-lg bg-white p-4">
-                                <h4 class="mb-3 font-semibold text-slate-800">Data KTP (Suami)</h4>
+                                <h4 class="mb-3 font-semibold text-emerald-950">Data KTP (Suami)</h4>
                                 <div class="space-y-3">
                                     <div>
-                                        <label for="ktp-number" class="mb-1 block text-sm font-medium text-slate-700">
+                                        <label for="ktp-number" class="mb-1 block text-sm font-medium text-gray-700">
                                             Nomor KTP <span class="text-red-500">*</span>
                                         </label>
                                         <input 
                                             type="text" 
                                             id="ktp-number"
                                             maxlength="16"
-                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                             placeholder="16 digit nomor KTP"
                                             pattern="[0-9]{16}"
                                         >
                                         <p id="ktp-number-error" class="mt-1 hidden text-xs text-red-600">Nomor KTP harus 16 digit angka</p>
                                     </div>
                                     <div>
-                                        <label for="ktp-name" class="mb-1 block text-sm font-medium text-slate-700">
+                                        <label for="ktp-name" class="mb-1 block text-sm font-medium text-gray-700">
                                             Nama sesuai KTP <span class="text-red-500">*</span>
                                         </label>
                                         <input 
                                             type="text" 
                                             id="ktp-name"
-                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                             placeholder="Nama lengkap sesuai KTP"
                                         >
                                         <p id="ktp-name-error" class="mt-1 hidden text-xs text-red-600">Nama sesuai KTP wajib diisi</p>
@@ -218,28 +218,28 @@
                             </div>
 
                             <div class="rounded-lg bg-white p-4">
-                                <h4 class="mb-3 font-semibold text-slate-800">Data Surat Nikah</h4>
+                                <h4 class="mb-3 font-semibold text-emerald-950">Data Surat Nikah</h4>
                                 <div class="space-y-3">
                                     <div>
-                                        <label for="marriage-cert-number" class="mb-1 block text-sm font-medium text-slate-700">
+                                        <label for="marriage-cert-number" class="mb-1 block text-sm font-medium text-gray-700">
                                             Nomor Surat Nikah <span class="text-red-500">*</span>
                                         </label>
                                         <input 
                                             type="text" 
                                             id="marriage-cert-number"
-                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                             placeholder="Nomor surat nikah"
                                         >
                                         <p id="marriage-cert-error" class="mt-1 hidden text-xs text-red-600">Nomor surat nikah wajib diisi</p>
                                     </div>
                                     <div>
-                                        <label for="marriage-date" class="mb-1 block text-sm font-medium text-slate-700">
+                                        <label for="marriage-date" class="mb-1 block text-sm font-medium text-gray-700">
                                             Tanggal Nikah <span class="text-red-500">*</span>
                                         </label>
                                         <input 
                                             type="date" 
                                             id="marriage-date"
-                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                         >
                                         <p id="marriage-date-error" class="mt-1 hidden text-xs text-red-600">Tanggal nikah wajib diisi</p>
                                     </div>
@@ -263,7 +263,7 @@
                 type="submit"
                 id="submit-btn"
                 disabled
-                class="w-full rounded-lg bg-emerald-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300"
+                class="w-full rounded-lg bg-emerald-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
                 Konfirmasi Booking
             </button>
@@ -275,38 +275,38 @@
         <form id="ticket-form" class="space-y-6">
             
             {{-- Pilih Tiket --}}
-            <div class="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 class="mb-4 text-lg font-semibold text-slate-800">Pilih Tiket</h2>
+            <div class="rounded-xl border border-emerald-100 bg-white p-5">
+                <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">Pilih Tiket</h2>
                 
                 <div id="tiket-grid" class="grid gap-4 sm:grid-cols-2">
                     <div class="col-span-full flex items-center justify-center py-8">
                         <div class="text-center">
                             <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
-                            <p class="mt-3 text-sm text-slate-600">Memuat tiket...</p>
+                            <p class="mt-3 text-sm text-gray-600">Memuat tiket...</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {{-- Data Cepat --}}
-            <div class="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 class="mb-4 text-lg font-semibold text-slate-800">Data & Tanggal</h2>
+            <div class="rounded-xl border border-emerald-100 bg-white p-5">
+                <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">Data & Tanggal</h2>
                 
                 <div class="space-y-4">
                     <div>
-                        <label for="tiket-date" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="tiket-date" class="mb-1 block text-sm font-medium text-gray-700">
                             Tanggal kunjungan <span class="text-red-500">*</span>
                         </label>
                         <input 
                             type="date" 
                             id="tiket-date"
                             required
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                         >
                     </div>
 
                     <div>
-                        <label for="tiket-nama" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="tiket-nama" class="mb-1 block text-sm font-medium text-gray-700">
                             Nama lengkap <span class="text-red-500">*</span>
                         </label>
                         <input 
@@ -314,13 +314,13 @@
                             id="tiket-nama" 
                             required
                             autocomplete="name"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="Nama sesuai KTP"
                         >
                     </div>
 
                     <div>
-                        <label for="tiket-whatsapp" class="mb-1 block text-sm font-medium text-slate-700">
+                        <label for="tiket-whatsapp" class="mb-1 block text-sm font-medium text-gray-700">
                             Nomor WhatsApp <span class="text-red-500">*</span>
                         </label>
                         <input 
@@ -328,30 +328,30 @@
                             id="tiket-whatsapp" 
                             required
                             autocomplete="tel"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-emerald-950 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="081234567890"
                             pattern="08[0-9]{8,11}"
                         >
-                        <p class="mt-1 text-xs text-slate-500">E-ticket akan dikirim ke nomor ini</p>
+                        <p class="mt-1 text-xs text-gray-500">E-ticket akan dikirim ke nomor ini</p>
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-slate-700">
+                        <label class="mb-1 block text-sm font-medium text-gray-700">
                             Jumlah tiket
                         </label>
                         <div class="flex items-center gap-3">
                             <button 
                                 type="button"
                                 id="qty-minus"
-                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-50"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition hover:bg-emerald-50/60"
                             >
                                 −
                             </button>
-                            <span id="qty-display" class="min-w-[3rem] text-center text-xl font-bold text-slate-800">1</span>
+                            <span id="qty-display" class="min-w-[3rem] text-center text-xl font-bold text-emerald-950">1</span>
                             <button 
                                 type="button"
                                 id="qty-plus"
-                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-50"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition hover:bg-emerald-50/60"
                             >
                                 +
                             </button>
@@ -373,12 +373,12 @@
                 type="submit"
                 id="tiket-submit-btn"
                 disabled
-                class="w-full rounded-lg bg-emerald-600 px-6 py-4 text-base font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300"
+                class="w-full rounded-lg bg-emerald-600 px-6 py-4 text-base font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
                 Bayar Sekarang
             </button>
 
-            <p class="text-center text-xs text-slate-500">
+            <p class="text-center text-xs text-gray-500">
                 E-ticket langsung dikirim setelah pembayaran terverifikasi
             </p>
         </form>
@@ -392,13 +392,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            <h3 class="mb-2 text-2xl font-bold text-slate-800">Booking Berhasil!</h3>
-            <p class="mb-6 text-slate-600">Booking berhasil dibuat! Anda akan diarahkan ke halaman pembayaran...</p>
+            <h3 class="mb-2 text-2xl font-bold text-emerald-950">Booking Berhasil!</h3>
+            <p class="mb-6 text-gray-600">Booking berhasil dibuat! Anda akan diarahkan ke halaman pembayaran...</p>
             <div class="space-y-3">
                 <a href="#" id="payment-link" class="block w-full rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700">
                     Lanjut ke Pembayaran
                 </a>
-                <a href="/" class="block w-full rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50">
+                <a href="/" class="block w-full rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 transition hover:bg-emerald-50/60">
                     Kembali ke Beranda
                 </a>
             </div>
@@ -415,28 +415,28 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
-                <h2 class="mb-2 text-2xl font-bold text-slate-800">Booking Berhasil!</h2>
-                <p class="text-slate-600">Silakan lakukan pembayaran untuk konfirmasi booking Anda</p>
+                <h2 class="mb-2 text-2xl font-bold text-emerald-950">Booking Berhasil!</h2>
+                <p class="text-gray-600">Silakan lakukan pembayaran untuk konfirmasi booking Anda</p>
             </div>
 
             {{-- Order Summary --}}
-            <div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 class="mb-4 text-lg font-bold text-slate-800">Detail Pesanan</h3>
+            <div class="mb-6 rounded-xl border border-emerald-100 bg-white p-6 shadow-sm">
+                <h3 class="mb-4 text-lg font-bold text-emerald-950">Detail Pesanan</h3>
                 <div class="space-y-3">
                     <div class="flex justify-between">
-                        <span class="text-slate-600">Kode Booking:</span>
-                        <span id="payment-order-code" class="font-mono font-bold text-slate-800">SIRES-XXXX</span>
+                        <span class="text-gray-600">Kode Booking:</span>
+                        <span id="payment-order-code" class="font-mono font-bold text-emerald-950">SIRES-XXXX</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-600">Unit/Tiket:</span>
-                        <span id="payment-unit" class="font-semibold text-slate-800">-</span>
+                        <span class="text-gray-600">Unit/Tiket:</span>
+                        <span id="payment-unit" class="font-semibold text-emerald-950">-</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-600">Tanggal Kunjungan:</span>
-                        <span id="payment-date" class="font-semibold text-slate-800">-</span>
+                        <span class="text-gray-600">Tanggal Kunjungan:</span>
+                        <span id="payment-date" class="font-semibold text-emerald-950">-</span>
                     </div>
-                    <div class="flex justify-between border-t border-slate-200 pt-3">
-                        <span class="text-slate-600">Total Pembayaran:</span>
+                    <div class="flex justify-between border-t border-emerald-100 pt-3">
+                        <span class="text-gray-600">Total Pembayaran:</span>
                         <span id="payment-total" class="text-xl font-bold text-emerald-700">Rp 0</span>
                     </div>
                 </div>
@@ -444,7 +444,7 @@
 
             {{-- Payment Methods --}}
             <div class="mb-6">
-                <h3 class="mb-4 text-lg font-bold text-slate-800">Metode Pembayaran</h3>
+                <h3 class="mb-4 text-lg font-bold text-emerald-950">Metode Pembayaran</h3>
                 
                 {{-- Midtrans (Instant Payment) --}}
                 @if(config('services.midtrans.enabled'))
@@ -463,23 +463,23 @@
                     <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                         <div class="rounded-lg bg-white/80 p-2 text-center">
                             <div class="flex justify-center"><x-icon name="bank" class="w-6 h-6 text-purple-600" /></div>
-                            <p class="mt-1 text-xs font-semibold text-slate-700">Virtual Account</p>
-                            <p class="text-[10px] text-slate-500">BCA, BNI, BRI, Permata</p>
+                            <p class="mt-1 text-xs font-semibold text-gray-700">Virtual Account</p>
+                            <p class="text-[10px] text-gray-500">BCA, BNI, BRI, Permata</p>
                         </div>
                         <div class="rounded-lg bg-white/80 p-2 text-center">
                             <div class="flex justify-center"><x-icon name="device-phone" class="w-6 h-6 text-blue-600" /></div>
-                            <p class="mt-1 text-xs font-semibold text-slate-700">E-Wallet</p>
-                            <p class="text-[10px] text-slate-500">GoPay, ShopeePay</p>
+                            <p class="mt-1 text-xs font-semibold text-gray-700">E-Wallet</p>
+                            <p class="text-[10px] text-gray-500">GoPay, ShopeePay</p>
                         </div>
                         <div class="rounded-lg bg-white/80 p-2 text-center">
-                            <div class="flex justify-center"><x-icon name="qr-code" class="w-6 h-6 text-slate-700" /></div>
-                            <p class="mt-1 text-xs font-semibold text-slate-700">QRIS</p>
-                            <p class="text-[10px] text-slate-500">Scan QR code</p>
+                            <div class="flex justify-center"><x-icon name="qr-code" class="w-6 h-6 text-gray-700" /></div>
+                            <p class="mt-1 text-xs font-semibold text-gray-700">QRIS</p>
+                            <p class="text-[10px] text-gray-500">Scan QR code</p>
                         </div>
                         <div class="rounded-lg bg-white/80 p-2 text-center">
                             <div class="flex justify-center"><x-icon name="activity" class="w-6 h-6 text-amber-500" /></div>
-                            <p class="mt-1 text-xs font-semibold text-slate-700">Instant</p>
-                            <p class="text-[10px] text-slate-500">Auto verify</p>
+                            <p class="mt-1 text-xs font-semibold text-gray-700">Instant</p>
+                            <p class="text-[10px] text-gray-500">Auto verify</p>
                         </div>
                     </div>
                     
@@ -489,7 +489,7 @@
                         <x-icon name="credit-card" class="w-5 h-5 inline-block align-[-4px] mr-1" /> Bayar Sekarang (Instant & Auto Verify)
                     </button>
                     
-                    <p class="mt-3 text-center text-xs text-slate-600">
+                    <p class="mt-3 text-center text-xs text-gray-600">
                         <x-icon name="lock" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /> Pembayaran aman & terenkripsi oleh Midtrans
                     </p>
                 </div>
@@ -499,51 +499,51 @@
                 @if(config('services.midtrans.enabled'))
                 <div class="relative mb-6">
                     <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-slate-300"></div>
+                        <div class="w-full border-t border-gray-300"></div>
                     </div>
                     <div class="relative flex justify-center">
-                        <span class="bg-white px-4 text-sm text-slate-500">atau transfer manual</span>
+                        <span class="bg-white px-4 text-sm text-gray-500">atau transfer manual</span>
                     </div>
                 </div>
                 @endif
                 
                 {{-- Transfer Bank --}}
-                <div class="mb-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="mb-4 rounded-xl border border-emerald-100 bg-white p-6 shadow-sm">
                     <div class="mb-4 flex items-center gap-3">
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100">
                             <x-icon name="bank" class="w-5 h-5 text-blue-600" />
                         </div>
                         <div>
-                            <h4 class="font-bold text-slate-800">Transfer Bank</h4>
-                            <p class="text-sm text-slate-600">Transfer manual lalu upload bukti</p>
+                            <h4 class="font-bold text-emerald-950">Transfer Bank</h4>
+                            <p class="text-sm text-gray-600">Transfer manual lalu upload bukti</p>
                         </div>
                     </div>
                     
                     <div class="space-y-3">
-                        <div class="rounded-xl bg-slate-50 p-4">
-                            <p class="text-sm text-slate-600">Transfer ke rekening:</p>
-                            <p class="mt-2 font-mono text-lg font-bold text-slate-800">{{ config('services.payment.account_number', '1234567890') }}</p>
-                            <p class="mt-1 text-sm text-slate-600">a.n. {{ config('services.payment.account_name', 'BUMDes Wisata Teduh') }}</p>
-                            <p class="mt-1 text-sm text-slate-600">{{ config('services.payment.bank', 'BCA') }}</p>
+                        <div class="rounded-xl bg-emerald-50/60 p-4">
+                            <p class="text-sm text-gray-600">Transfer ke rekening:</p>
+                            <p class="mt-2 font-mono text-lg font-bold text-emerald-950">{{ config('services.payment.account_number', '1234567890') }}</p>
+                            <p class="mt-1 text-sm text-gray-600">a.n. {{ config('services.payment.account_name', 'BUMDes Wisata Teduh') }}</p>
+                            <p class="mt-1 text-sm text-gray-600">{{ config('services.payment.bank', 'BCA') }}</p>
                         </div>
                         
                         <button type="button" 
                                 data-copy="{{ config('services.payment.account_number', '1234567890') }}"
-                                class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-emerald-50/60">
                             <x-icon name="document" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Salin Nomor Rekening
                         </button>
                     </div>
                 </div>
 
                 {{-- Upload Bukti --}}
-                <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="rounded-xl border border-emerald-100 bg-white p-6 shadow-sm">
                     <div class="mb-4 flex items-center gap-3">
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100">
                             <x-icon name="upload" class="w-5 h-5 text-emerald-600" />
                         </div>
                         <div>
-                            <h4 class="font-bold text-slate-800">Upload Bukti Transfer</h4>
-                            <p class="text-sm text-slate-600">Upload bukti pembayaran Anda</p>
+                            <h4 class="font-bold text-emerald-950">Upload Bukti Transfer</h4>
+                            <p class="text-sm text-gray-600">Upload bukti pembayaran Anda</p>
                         </div>
                     </div>
                     
@@ -554,19 +554,19 @@
                                 <input type="file" 
                                        id="proof-file"
                                        accept="image/*"
-                                       class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                                       class="block w-full text-sm text-gray-500 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
                             </label>
-                            <p class="mt-1 text-xs text-slate-500">Format: JPG, PNG (max 2MB)</p>
+                            <p class="mt-1 text-xs text-gray-500">Format: JPG, PNG (max 2MB)</p>
                         </div>
                         
                         <div id="upload-preview" class="hidden">
-                            <img id="preview-image" class="max-h-48 rounded-lg border border-slate-200" alt="Preview">
+                            <img id="preview-image" class="max-h-48 rounded-lg border border-emerald-100" alt="Preview">
                         </div>
                         
                         <button type="submit" 
                                 id="upload-btn"
                                 disabled
-                                class="w-full rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                                class="w-full rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300">
                             <x-icon name="upload" class="w-4 h-4 inline-block align-[-3px] mr-1" /><span id="upload-btn-label">Upload Bukti Pembayaran</span>
                         </button>
                     </form>
@@ -595,7 +595,7 @@
 
             {{-- Back to Home --}}
             <div class="mt-6 text-center">
-                <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-800">
+                <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition hover:text-emerald-950">
                     ← Kembali ke Beranda
                 </a>
             </div>
@@ -662,11 +662,11 @@ function switchTab(tab) {
         unitForm.classList.remove('hidden');
         tiketForm.classList.add('hidden');
         unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
-        tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-slate-600 hover:text-slate-800';
+        tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-gray-600 hover:text-emerald-950';
     } else {
         unitForm.classList.add('hidden');
         tiketForm.classList.remove('hidden');
-        unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-slate-600 hover:text-slate-800';
+        unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-gray-600 hover:text-emerald-950';
         tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
     }
     
@@ -742,16 +742,16 @@ function renderUnits() {
         <button 
             type="button"
             data-unit-id="${unit.id}"
-            class="unit-card rounded-xl border-2 border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-md ${state.selectedUnit?.id === unit.id ? 'border-emerald-500 bg-emerald-50' : ''}"
+            class="unit-card rounded-xl border-2 border-emerald-100 bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-md ${state.selectedUnit?.id === unit.id ? 'border-emerald-500 bg-emerald-50' : ''}"
         >
-            <div class="mb-3 aspect-video overflow-hidden rounded-lg bg-slate-100">
+            <div class="mb-3 aspect-video overflow-hidden rounded-lg bg-gray-100">
                 ${unit.images?.[0]?.url 
                     ? `<img src="${unit.images[0].url}" alt="${unit.name}" class="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10" loading="lazy">`
                     : '<div class="flex h-full items-center justify-center"><svg class="w-12 h-12 text-emerald-600 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/></svg></div>'
                 }
             </div>
-            <h3 class="mb-1 font-semibold text-slate-800">${unit.name}</h3>
-            <p class="mb-2 text-sm text-slate-600">${unit.capacity} orang</p>
+            <h3 class="mb-1 font-semibold text-emerald-950">${unit.name}</h3>
+            <p class="mb-2 text-sm text-gray-600">${unit.capacity} orang</p>
             <p class="text-lg font-bold text-emerald-600">Rp ${formatPrice(unit.price)}</p>
         </button>
     `).join('');
@@ -812,7 +812,7 @@ function updateStepIndicators() {
     // Step 1: Unit selected
     if (state.selectedUnit) {
         step1.classList.remove('opacity-50');
-        step1.querySelector('div').classList.remove('bg-slate-300');
+        step1.querySelector('div').classList.remove('bg-gray-300');
         step1.querySelector('div').classList.add('bg-emerald-600');
     }
     
@@ -823,14 +823,14 @@ function updateStepIndicators() {
     
     if (packageSelected || datesSelected) {
         step2.classList.remove('opacity-50');
-        step2.querySelector('div').classList.remove('bg-slate-300');
+        step2.querySelector('div').classList.remove('bg-gray-300');
         step2.querySelector('div').classList.add('bg-emerald-600');
     }
     
     // Step 3: Data section visible
     if (!document.getElementById('data-section').classList.contains('hidden')) {
         step3.classList.remove('opacity-50');
-        step3.querySelector('div').classList.remove('bg-slate-300');
+        step3.querySelector('div').classList.remove('bg-gray-300');
         step3.querySelector('div').classList.add('bg-emerald-600');
     }
 }
@@ -893,7 +893,7 @@ async function loadTikets() {
 
 function renderTikets() {
     if (state.tikets.length === 0) {
-        tiketGrid.innerHTML = '<div class="col-span-full text-center py-8 text-slate-600">Belum ada tiket tersedia</div>';
+        tiketGrid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-600">Belum ada tiket tersedia</div>';
         return;
     }
     
@@ -901,17 +901,17 @@ function renderTikets() {
         <button 
             type="button"
             data-tiket-id="${tiket.id}"
-            class="tiket-card rounded-xl border-2 border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-md ${state.selectedTiket?.id === tiket.id ? 'border-emerald-500 bg-emerald-50' : ''}"
+            class="tiket-card rounded-xl border-2 border-emerald-100 bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-md ${state.selectedTiket?.id === tiket.id ? 'border-emerald-500 bg-emerald-50' : ''}"
         >
-            <div class="mb-3 aspect-video overflow-hidden rounded-lg bg-slate-100">
+            <div class="mb-3 aspect-video overflow-hidden rounded-lg bg-gray-100">
                 ${tiket.images?.[0]?.url 
                     ? `<img src="${tiket.images[0].url}" alt="${tiket.name}" class="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10" loading="lazy">`
                     : '<div class="flex h-full items-center justify-center"><svg class="w-12 h-12 text-emerald-600 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg></div>'
                 }
             </div>
-            <h3 class="mb-1 font-semibold text-slate-800">${tiket.name}</h3>
+            <h3 class="mb-1 font-semibold text-emerald-950">${tiket.name}</h3>
             <p class="text-lg font-bold text-emerald-600">Rp ${formatPrice(tiket.price)}</p>
-            <p class="mt-1 text-xs text-slate-500">Stok: ${tiket.stock}</p>
+            <p class="mt-1 text-xs text-gray-500">Stok: ${tiket.stock}</p>
         </button>
     `).join('');
 

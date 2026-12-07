@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login &mdash; SIRESTEDUH</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         /* ===== Maskot login bergerak ===== */
@@ -113,7 +116,7 @@
 
                 <p class="text-[11px] text-green-700/70 font-semibold mt-1 mb-1" x-text="hint"></p>
 
-                <h1 class="text-2xl font-extrabold text-green-900 tracking-wide">SIRESTEDUH</h1>
+                <h1 class="font-display text-2xl font-bold text-green-900 tracking-wide">SIRESTEDUH</h1>
                 <p class="text-xs text-gray-400 mt-0.5 mb-4">Sistem Informasi Reservasi Terpadu</p>
 
                 @if($errors->any())

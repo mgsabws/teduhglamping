@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Status Reservasi &mdash; SIRESTEDUH</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         html, body { height: 100%; }
@@ -107,7 +110,7 @@
             <span class="tech-dot w-2 h-2 rounded-full bg-green-500"></span>
             Lacak Order Code
         </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-green-900">Status Reservasi</h1>
+        <h1 class="font-display text-2xl sm:text-3xl font-semibold text-green-900">Status Reservasi</h1>
         <p class="text-gray-500 mt-1 text-sm">Cari order code untuk melihat status pembayaran &amp; check-in</p>
     </div>
 
