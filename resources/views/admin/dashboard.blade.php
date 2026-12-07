@@ -195,6 +195,49 @@
         <p x-show="error" x-cloak class="mt-2 text-[11px] font-semibold text-red-600" x-text="error"></p>
     </section>
 
+    {{-- Tren Okupansi 6 Bulan --}}
+    <section data-scroll-reveal class="rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-bold text-gray-800">Tren Okupansi 6 Bulan</h2>
+                <p class="text-[10px] text-gray-400">Rata-rata okupansi glamping + aula per bulan · angka presisi harian di menu Okupansi</p>
+            </div>
+        </div>
+        <div class="mt-3 h-40 sm:h-48">
+            <canvas id="occupancyTrendChart"></canvas>
+        </div>
+    </section>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') return;
+            const el = document.getElementById('occupancyTrendChart');
+            if (!el) return;
+            const data = @json($occupancyTrend);
+            new Chart(el, {
+                type: 'bar',
+                data: {
+                    labels: data.map(function (d) { return d.label; }),
+                    datasets: [{
+                        label: 'Okupansi (%)',
+                        data: data.map(function (d) { return d.value; }),
+                        backgroundColor: 'rgba(16, 185, 129, 0.55)',
+                        borderColor: 'rgb(5, 150, 105)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } },
+                    },
+                },
+            });
+        });
+    </script>
+
     {{-- Analytics + revenue --}}
     <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3">
 

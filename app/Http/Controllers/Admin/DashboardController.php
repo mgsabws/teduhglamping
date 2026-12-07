@@ -11,9 +11,11 @@ use App\Models\Setting;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\AuditLogger;
-use Carbon\Carbon;
+use App\Services\AvailabilityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -105,10 +107,58 @@ class DashboardController extends Controller
             ? (int) min(100, round($monthlyRevenue / $monthlyTarget * 100))
             : 0;
 
+        // Tren okupansi 6 bulan (glamping+aula) untuk grafik dasbor — cache
+        // 1 jam per bulan (tren, bukan angka realtime; okupansi presisi ada
+        // di halaman Okupansi).
+        $occupancyTrend = $this->buildOccupancyTrend();
+
         return view('admin.dashboard', compact(
             'stats', 'offlineMethods', 'pendingVerification', 'reviewStats', 'latestReviews',
-            'monthlyRevenue', 'monthlyTarget', 'targetProgress',
+            'monthlyRevenue', 'monthlyTarget', 'targetProgress', 'occupancyTrend',
         ));
+    }
+
+    /**
+     * @return array<int, array{label: string, value: int}>
+     */
+    private function buildOccupancyTrend(): array
+    {
+        $trend = [];
+        $cursor = Carbon::now('Asia/Jakarta')->startOfMonth()->subMonths(5);
+
+        for ($i = 0; $i < 6; $i++) {
+            $month = $cursor->copy()->addMonths($i);
+            $key = 'occupancy_trend:'.$month->format('Y-m');
+
+            $trend[] = [
+                'label' => $month->translatedFormat('M Y'),
+                'value' => Cache::remember($key, 3600, fn () => $this->monthlyOccupancyPercent($month)),
+            ];
+        }
+
+        return $trend;
+    }
+
+    private function monthlyOccupancyPercent(Carbon $month): int
+    {
+        $result = app(AvailabilityService::class)->dailyRemainingByType($month, $month->daysInMonth);
+        $totals = $result['totals'];
+        $capacityPerDay = (int) ($totals['glamping'] ?? 0) + (int) ($totals['aula'] ?? 0);
+
+        if ($capacityPerDay <= 0 || $month->daysInMonth <= 0) {
+            return 0;
+        }
+
+        $occupiedDaySlots = 0;
+        foreach ($result['days'] as $day) {
+            foreach (['glamping', 'aula'] as $type) {
+                $stock = (int) ($totals[$type] ?? 0);
+                $remaining = (int) ($day[$type] ?? $stock);
+                $occupiedDaySlots += max(0, $stock - $remaining);
+            }
+        }
+
+        return (int) min(100, round($occupiedDaySlots / ($capacityPerDay * $month->daysInMonth) * 100));
     }
 
     /**
