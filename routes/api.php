@@ -99,6 +99,7 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
 
     // Reports (unified)
     Route::get('/reports', [ReportController::class, 'index'])->name('api.admin.reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('api.admin.reports.export');
     Route::delete('/transactions/{source}/{transactionId}', TransactionVoidController::class)
         ->whereIn('source', ['online', 'pos'])
         ->name('api.admin.transactions.void');

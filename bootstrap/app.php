@@ -62,6 +62,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Reservasi pending tanpa pembayaran tidak boleh menahan stok selamanya.
         $schedule->command('reservations:expire-pending')->everyMinute();
 
+        // Reservasi yang sudah check-in & lewat waktu check-out → checked_out
+        // (rata-rata data okupansi/riwayat tetap rapi; no-show dibiarkan untuk admin).
+        $schedule->command('reservations:auto-checkout')->hourly();
+
         // Notifikasi operasional admin & tamu (Grup A rekomendasi fitur).
         $schedule->command('products:alert-low-stock')->dailyAt('08:00')->timezone('Asia/Jakarta');
         $schedule->command('reservations:send-checkin-reminders')->dailyAt('19:00')->timezone('Asia/Jakarta');

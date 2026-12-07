@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Http\Controllers\Concerns\SanitizesCsv;
 use App\Http\Controllers\Controller;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
@@ -9,9 +10,13 @@ use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
+    use SanitizesCsv;
+
     /**
      * Unified revenue report combining online reservations and POS transactions.
      *
@@ -19,74 +24,13 @@ class ReportController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
-
-        $from = $validated['from'] ?? now('Asia/Jakarta')->subDays(29)->toDateString();
-        $to = $validated['to'] ?? now('Asia/Jakarta')->toDateString();
-        $paidStatuses = Reservation::PAID_STATUSES;
-        $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
-        $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
-
-        $reservations = Reservation::query()
-            ->with(['visitor', 'unit', 'payment'])
-            ->whereIn('status', $paidStatuses)
-            ->whereBetween('created_at', [$startAt, $endAt])
-            ->latest('created_at')
-            ->get();
-
-        $posTransactions = PosTransaction::query()
-            ->with(['user', 'details.product', 'details.unit'])
-            ->whereBetween('created_at', [$startAt, $endAt])
-            ->latest()
-            ->get();
+        [$from, $to, $startAt, $endAt] = $this->resolvePeriod($request);
+        [$reservations, $posTransactions] = $this->loadPeriodTransactions($startAt, $endAt);
 
         $onlineRevenue = (float) $reservations->sum('total_price');
         $offlineRevenue = (float) $posTransactions->sum('total_amount');
 
-        $transactions = collect()
-            ->merge($reservations->map(function (Reservation $reservation): array {
-                $payment = $reservation->payment;
-                $method = $payment?->payment_type ?: ($payment?->method === 'gateway' ? ($payment?->provider ?: 'gateway') : 'transfer');
-
-                return [
-                    'source' => 'online',
-                    'reference' => $reservation->order_code,
-                    'transaction_number' => $payment?->transaction_number,
-                    'gateway_transaction_number' => $payment?->provider_transaction_id,
-                    'customer' => $reservation->visitor?->name,
-                    'description' => $reservation->unit?->name ?? 'Tiket Masuk',
-                    'method' => $method,
-                    'payment_type' => $payment?->payment_type,
-                    'provider' => $payment?->provider,
-                    'provider_ref' => $payment?->provider_order_id,
-                    'payment_status' => $payment?->status,
-                    'amount' => (float) $reservation->total_price,
-                    'date' => $reservation->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
-                    'can_void' => $payment?->provider === null && $payment?->method !== 'gateway',
-                ];
-            }))
-            ->merge($posTransactions->map(fn (PosTransaction $transaction): array => [
-                'source' => 'pos',
-                'reference' => 'POS-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT),
-                'transaction_number' => 'POS-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT),
-                'gateway_transaction_number' => null,
-                'customer' => $transaction->user?->name ?? 'Kasir',
-                'description' => $transaction->details->map(fn ($detail) => $detail->quantity.'× '.($detail->product?->name ?? $detail->unit?->name))->implode(', '),
-                'method' => $transaction->payment_method,
-                'payment_type' => null,
-                'provider' => null,
-                'provider_ref' => null,
-                'payment_status' => 'paid',
-                'amount' => (float) $transaction->total_amount,
-                'date' => $transaction->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
-                'can_void' => true,
-            ]))
-            ->sortByDesc('date')
-            ->values()
-            ->all();
+        $transactions = $this->buildTransactions($reservations, $posTransactions);
 
         $start = Carbon::parse($from, 'Asia/Jakarta')->startOfDay();
         $end = Carbon::parse($to, 'Asia/Jakarta')->startOfDay();
@@ -213,5 +157,160 @@ class ReportController extends Controller
             'offline_by_cashier' => $offlineByCashier,
             'transactions' => $transactions,
         ]);
+    }
+
+    /**
+     * Export laporan periode yang sama dengan index() sebagai CSV (Excel
+     * friendly: BOM UTF-8 + sel teks dinetralisasi terhadap formula injection).
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        [$from, $to, $startAt, $endAt] = $this->resolvePeriod($request);
+        [$reservations, $posTransactions] = $this->loadPeriodTransactions($startAt, $endAt);
+
+        $rows = array_map(function (array $transaction): array {
+            return [
+                $this->sanitizeCsvCell((string) $transaction['date']),
+                $this->sanitizeCsvCell((string) $transaction['source']),
+                $this->sanitizeCsvCell((string) $transaction['reference']),
+                $this->sanitizeCsvCell((string) ($transaction['transaction_number'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['gateway_transaction_number'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['customer'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['description'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['method'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['payment_type'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['payment_status'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['provider'] ?? '')),
+                $this->sanitizeCsvCell((string) ($transaction['provider_ref'] ?? '')),
+                number_format((float) $transaction['amount'], 2, ',', ''),
+            ];
+        }, $this->buildTransactions($reservations, $posTransactions));
+
+        $callback = function () use ($rows): void {
+            $file = fopen('php://output', 'w');
+
+            if ($file === false) {
+                return;
+            }
+
+            // BOM UTF-8 agar Excel mengenali encoding (teks Indonesia + emoji).
+            fwrite($file, "\xEF\xBB\xBF");
+            fputcsv($file, [
+                'Tanggal', 'Sumber', 'Referensi', 'No. Transaksi', 'No. Ref Gateway',
+                'Pelanggan', 'Item', 'Metode', 'Tipe Bayar', 'Status Bayar',
+                'Provider', 'Ref Provider', 'Nominal (Rp)',
+            ]);
+
+            foreach ($rows as $row) {
+                fputcsv($file, $row);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"laporan-{$from}_{$to}.csv\"",
+        ]);
+    }
+
+    /**
+     * Resolve periode laporan (from/to + batas UTC).
+     *
+     * @return array{0: string, 1: string, 2: Carbon, 3: Carbon}
+     */
+    private function resolvePeriod(Request $request): array
+    {
+        $validated = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $from = $validated['from'] ?? now('Asia/Jakarta')->subDays(29)->toDateString();
+        $to = $validated['to'] ?? now('Asia/Jakarta')->toDateString();
+
+        return [
+            $from,
+            $to,
+            Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc(),
+            Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc(),
+        ];
+    }
+
+    /**
+     * Muat reservasi lunas & transaksi POS dalam periode (query sama dengan
+     * laporan JSON maupun export).
+     *
+     * @return array{0: Collection<int, Reservation>, 1: Collection<int, PosTransaction>}
+     */
+    private function loadPeriodTransactions(Carbon $startAt, Carbon $endAt): array
+    {
+        $reservations = Reservation::query()
+            ->with(['visitor', 'unit', 'payment'])
+            ->whereIn('status', Reservation::PAID_STATUSES)
+            ->whereBetween('created_at', [$startAt, $endAt])
+            ->latest('created_at')
+            ->get();
+
+        $posTransactions = PosTransaction::query()
+            ->with(['user', 'details.product', 'details.unit'])
+            ->whereBetween('created_at', [$startAt, $endAt])
+            ->latest()
+            ->get();
+
+        return [$reservations, $posTransactions];
+    }
+
+    /**
+     * Baris transaksi terpadu (online + POS) — sumber tunggal untuk laporan
+     * JSON dan export CSV.
+     *
+     * @param  Collection<int, Reservation>  $reservations
+     * @param  Collection<int, PosTransaction>  $posTransactions
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildTransactions($reservations, $posTransactions): array
+    {
+        return collect()
+            ->merge($reservations->map(function (Reservation $reservation): array {
+                $payment = $reservation->payment;
+                $method = $payment?->payment_type ?: ($payment?->method === 'gateway' ? ($payment?->provider ?: 'gateway') : 'transfer');
+
+                return [
+                    'source' => 'online',
+                    'reference' => $reservation->order_code,
+                    'transaction_number' => $payment?->transaction_number,
+                    'gateway_transaction_number' => $payment?->provider_transaction_id,
+                    'customer' => $reservation->visitor?->name,
+                    'description' => $reservation->unit?->name ?? 'Tiket Masuk',
+                    'method' => $method,
+                    'payment_type' => $payment?->payment_type,
+                    'provider' => $payment?->provider,
+                    'provider_ref' => $payment?->provider_order_id,
+                    'payment_status' => $payment?->status,
+                    'amount' => (float) $reservation->total_price,
+                    'date' => $reservation->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
+                    'can_void' => $payment?->provider === null && $payment?->method !== 'gateway',
+                ];
+            }))
+            ->merge($posTransactions->map(fn (PosTransaction $transaction): array => [
+                'source' => 'pos',
+                'reference' => 'POS-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT),
+                'transaction_number' => 'POS-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT),
+                'gateway_transaction_number' => null,
+                'customer' => $transaction->user?->name ?? 'Kasir',
+                'description' => $transaction->details->map(fn ($detail) => $detail->quantity.'× '.($detail->product?->name ?? $detail->unit?->name))->implode(', '),
+                'method' => $transaction->payment_method,
+                'payment_type' => null,
+                'provider' => null,
+                'provider_ref' => null,
+                'payment_status' => 'paid',
+                'amount' => (float) $transaction->total_amount,
+                'date' => $transaction->created_at?->copy()->timezone('Asia/Jakarta')->toDateString(),
+                'can_void' => true,
+            ]))
+            ->sortByDesc('date')
+            ->values()
+            ->all();
     }
 }

@@ -30,6 +30,28 @@ class SendDailySummary extends Command
      */
     public function handle(TelegramBotService $telegram): int
     {
+        $message = $this->buildMessage();
+
+        $this->info($message);
+
+        if (! $telegram->isConfigured()) {
+            $this->warn('Telegram belum dikonfigurasi — rekap hanya dicetak.');
+
+            return self::SUCCESS;
+        }
+
+        $telegram->sendMessage($message);
+        $this->info('Rekap harian terkirim via Telegram.');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Teks rekap harian (parse HTML Telegram) — dipakai command terjadwal
+     * maupun perintah /laporan di bot (sumber tunggal, tanpa duplikasi).
+     */
+    public function buildMessage(): string
+    {
         $todayJakarta = now('Asia/Jakarta')->toDateString();
         $startAt = Carbon::parse($todayJakarta.' 00:00:00', 'Asia/Jakarta')->utc();
         $endAt = Carbon::parse($todayJakarta.' 23:59:59', 'Asia/Jakarta')->utc();
@@ -77,19 +99,6 @@ class SendDailySummary extends Command
 
         $lines[] = '📊 <b>TOTAL HARI INI: Rp '.number_format($onlineRevenue + $posRevenue, 0, ',', '.').'</b>';
 
-        $message = '📈 <b>REKAP HARIAN — '.Carbon::parse($todayJakarta)->translatedFormat('d F Y')."</b>\n\n".implode("\n", $lines);
-
-        $this->info($message);
-
-        if (! $telegram->isConfigured()) {
-            $this->warn('Telegram belum dikonfigurasi — rekap hanya dicetak.');
-
-            return self::SUCCESS;
-        }
-
-        $telegram->sendMessage($message);
-        $this->info('Rekap harian terkirim via Telegram.');
-
-        return self::SUCCESS;
+        return '📈 <b>REKAP HARIAN — '.Carbon::parse($todayJakarta)->translatedFormat('d F Y')."</b>\n\n".implode("\n", $lines);
     }
 }

@@ -29,6 +29,34 @@ class AlertLowStockProducts extends Command
     public function handle(TelegramBotService $telegram): int
     {
         $threshold = Setting::lowStockThreshold();
+        $message = $this->buildMessage();
+
+        if ($message === null) {
+            $this->info("Semua stok produk di atas ambang {$threshold}.");
+
+            return self::SUCCESS;
+        }
+
+        if (! $telegram->isConfigured()) {
+            $this->warn('Telegram belum dikonfigurasi — alert hanya dicetak di log/console.');
+            $this->warn($message);
+
+            return self::SUCCESS;
+        }
+
+        $telegram->sendMessage($message);
+        $this->info('Alert stok rendah terkirim via Telegram.');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Teks alert stok rendah (parse HTML Telegram), atau null bila semua
+     * stok sehat — dipakai command terjadwal maupun perintah /stok di bot.
+     */
+    public function buildMessage(): ?string
+    {
+        $threshold = Setting::lowStockThreshold();
 
         $lowStock = Product::query()
             ->where('stock', '<=', $threshold)
@@ -37,28 +65,13 @@ class AlertLowStockProducts extends Command
             ->get(['name', 'category', 'stock']);
 
         if ($lowStock->isEmpty()) {
-            $this->info("Semua stok produk di atas ambang {$threshold}.");
-
-            return self::SUCCESS;
+            return null;
         }
 
         $lines = $lowStock
             ->map(fn (Product $p): string => '• <b>'.e($p->name).'</b> ('.e($p->category).') — stok: '.$p->stock)
             ->implode("\n");
 
-        if (! $telegram->isConfigured()) {
-            $this->warn('Telegram belum dikonfigurasi — alert hanya dicetak di log/console.');
-            $this->warn("Stok rendah (≤ {$threshold}):\n".$lowStock->map(fn (Product $p) => "- {$p->name}: stok {$p->stock}")->implode("\n"));
-
-            return self::SUCCESS;
-        }
-
-        $telegram->sendMessage(
-            "⚠️ <b>STOK PRODUK RENDAH</b> (≤ {$threshold})\n\n{$lines}\n\nSegera restock lewat dashboard Admin → Produk."
-        );
-
-        $this->info('Alert stok rendah terkirim via Telegram: '.$lowStock->count().' produk.');
-
-        return self::SUCCESS;
+        return "⚠️ <b>STOK PRODUK RENDAH</b> (≤ {$threshold})\n\n{$lines}\n\nSegera restock lewat dashboard Admin → Produk.";
     }
 }

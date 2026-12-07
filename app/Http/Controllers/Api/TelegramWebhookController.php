@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Console\Commands\AlertLowStockProducts;
+use App\Console\Commands\AlertPendingVerification;
+use App\Console\Commands\SendDailySummary;
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
 use App\Services\PaymentService;
@@ -16,6 +19,9 @@ class TelegramWebhookController extends Controller
     public function __construct(
         protected TelegramBotService $telegram,
         protected PaymentService $payments,
+        protected SendDailySummary $dailySummary,
+        protected AlertLowStockProducts $lowStockAlert,
+        protected AlertPendingVerification $pendingVerificationAlert,
     ) {}
 
     public function handle(Request $request): JsonResponse
@@ -40,7 +46,65 @@ class TelegramWebhookController extends Controller
             $this->handleCallback($update['callback_query']);
         }
 
+        if (isset($update['message']['text'])) {
+            $this->handleCommand($update['message']);
+        }
+
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Perintah teks dari chat admin resmi: /laporan, /stok, /antrean, /bantuan.
+     * Sumber teks = builder milik command yang sama dengan notifikasi terjadwal
+     * (satu logika, tanpa duplikasi query/format).
+     */
+    protected function handleCommand(array $message): void
+    {
+        $chatId = (int) ($message['chat']['id'] ?? 0);
+
+        // Otorisasi sama seperti callback: hanya chat admin resmi yang boleh
+        // meminta data bisnis (rekap, stok, antrean).
+        $allowedChatId = config('services.telegram.chat_id');
+
+        if (filled($allowedChatId) && (string) $chatId !== (string) $allowedChatId) {
+            Log::warning('Telegram perintah diabaikan: bukan dari chat admin resmi', ['chat_id' => $chatId]);
+
+            return;
+        }
+
+        $text = trim((string) ($message['text'] ?? ''));
+
+        // Pesan biasa diabaikan — bot hanya merespons perintah.
+        if (! preg_match('#^/([a-zA-Z_]+)(@\w+)?(\s|$)#', $text, $m)) {
+            return;
+        }
+
+        $command = strtolower($m[1]);
+
+        $reply = match ($command) {
+            'laporan' => $this->dailySummary->buildMessage(),
+            'stok' => $this->lowStockAlert->buildMessage() ?? '✅ <b>STOK SEHAT</b> — semua produk di atas ambang aman.',
+            'antrean' => $this->pendingVerificationAlert->buildQueueSummary(),
+            'bantuan', 'start', 'help' => $this->helpText(),
+            default => "Perintah <b>/{$command}</b> tidak dikenali.\n\n".$this->helpText(),
+        };
+
+        // Batas pesan Telegram: 4096 karakter.
+        if (mb_strlen($reply) > 4000) {
+            $reply = mb_substr($reply, 0, 3900).'…';
+        }
+
+        $this->telegram->sendMessage($reply);
+    }
+
+    protected function helpText(): string
+    {
+        return "🤖 <b>PERINTAH TEDUH BOT</b>\n\n"
+            ."/laporan — rekap penjualan hari ini (online + POS)\n"
+            ."/stok — produk dengan stok menipis\n"
+            ."/antrean — antrean verifikasi pembayaran saat ini\n"
+            ."/bantuan — daftar perintah ini\n\n"
+            .'Notifikasi otomatis juga dikirim sesuai jadwal: rekap harian (21:00), alert stok rendah (08:00), reminder check-in tamu (19:00), peringatan antrean verifikasi (per jam).';
     }
 
     protected function handleCallback(array $callback): void

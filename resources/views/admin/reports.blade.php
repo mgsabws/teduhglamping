@@ -35,6 +35,11 @@
                 <button type="button" @click="setDate('month')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">Bulan Ini</button>
             </div>
             <button @click="load()" :disabled="loading" class="rounded-xl bg-green-700 px-5 py-2 text-sm font-bold text-white transition hover:bg-green-800 disabled:opacity-60 inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg> Tampilkan</button>
+            <a :href="`/api/admin/reports/export?from=${from}&to=${to}`"
+               class="rounded-xl border border-green-300 bg-white px-4 py-2 text-sm font-bold text-green-800 transition hover:bg-green-50 inline-flex items-center gap-1.5"
+               title="Unduh transaksi periode ini sebagai CSV (Excel)">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg> Unduh CSV
+            </a>
             <span class="text-xs text-gray-400 sm:ml-auto" x-text="'Periode: ' + from + ' s/d ' + to"></span>
         </div>
     </div>

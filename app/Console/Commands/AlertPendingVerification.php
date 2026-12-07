@@ -37,39 +37,15 @@ class AlertPendingVerification extends Command
      */
     public function handle(TelegramBotService $telegram): int
     {
-        $windowFrom = now()->subHours(self::ALERT_AFTER_HOURS + 1);
-        $windowTo = now()->subHours(self::ALERT_AFTER_HOURS);
+        $message = $this->buildScheduledMessage();
 
-        $stale = Reservation::query()
-            ->with('visitor')
-            ->where('status', 'waiting_verification')
-            ->whereBetween('updated_at', [$windowFrom, $windowTo])
-            ->orderBy('updated_at')
-            ->get();
-
-        if ($stale->isEmpty()) {
+        if ($message === null) {
             $this->info('Antrean verifikasi sehat — tidak ada yang menunggu > '.self::ALERT_AFTER_HOURS.' jam.');
 
             return self::SUCCESS;
         }
 
-        $remaining = 24 - self::ALERT_AFTER_HOURS;
-
-        $lines = $stale
-            ->map(function (Reservation $r): string {
-                $waited = now()->diffForHumans($r->updated_at, true);
-
-                return "• <b>{$r->order_code}</b> — {$r->visitor?->name}, Rp ".number_format((float) $r->total_price, 0, ',', '.')." (menunggu {$waited})";
-            })
-            ->implode("\n");
-
-        $message = "⏳ <b>PERINGATAN VERIFIKASI PEMBAYARAN</b>\n\n"
-            ."{$stale->count()} order menunggu verifikasi lebih dari ".self::ALERT_AFTER_HOURS." jam:\n\n"
-            ."{$lines}\n\n"
-            ."Slot unit akan <b>auto-cancel dalam ~{$remaining} jam</b> jika tidak segera diverifikasi.\n"
-            .'Buka dashboard Admin → Verifikasi Pembayaran.';
-
-        $this->info($stale->count().' order menunggu verifikasi > '.self::ALERT_AFTER_HOURS.' jam.');
+        $this->info('Antrean verifikasi > '.self::ALERT_AFTER_HOURS.' jam ditemukan.');
 
         if (! $telegram->isConfigured()) {
             $this->warn('Telegram belum dikonfigurasi — peringatan hanya dicetak.');
@@ -81,5 +57,73 @@ class AlertPendingVerification extends Command
         $this->info('Peringatan terkirim via Telegram.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Teks peringatan terjadwal (hanya order di jendela 20–21 jam agar tiap
+     * order diperingatkan tepat sekali), atau null bila antrean sehat.
+     */
+    public function buildScheduledMessage(): ?string
+    {
+        $windowFrom = now()->subHours(self::ALERT_AFTER_HOURS + 1);
+        $windowTo = now()->subHours(self::ALERT_AFTER_HOURS);
+
+        $stale = Reservation::query()
+            ->with('visitor')
+            ->where('status', 'waiting_verification')
+            ->whereBetween('updated_at', [$windowFrom, $windowTo])
+            ->orderBy('updated_at')
+            ->get();
+
+        if ($stale->isEmpty()) {
+            return null;
+        }
+
+        $remaining = 24 - self::ALERT_AFTER_HOURS;
+
+        $lines = $stale->map(fn (Reservation $r): string => $this->reservationLine($r))->implode("\n");
+
+        return "⏳ <b>PERINGATAN VERIFIKASI PEMBAYARAN</b>\n\n"
+            ."{$stale->count()} order menunggu verifikasi lebih dari ".self::ALERT_AFTER_HOURS." jam:\n\n"
+            ."{$lines}\n\n"
+            ."Slot unit akan <b>auto-cancel dalam ~{$remaining} jam</b> jika tidak segera diverifikasi.\n"
+            .'Buka dashboard Admin → Verifikasi Pembayaran.';
+    }
+
+    /**
+     * Ringkasan antrean verifikasi sesuai permintaan (perintah /antrean di
+     * bot): SEMUA order waiting_verification saat ini, tertua lebih dulu,
+     * dipotong 20 baris agar tidak melewati batas 4096 karakter Telegram.
+     */
+    public function buildQueueSummary(): string
+    {
+        $queue = Reservation::query()
+            ->with('visitor')
+            ->where('status', 'waiting_verification')
+            ->orderBy('updated_at')
+            ->get();
+
+        if ($queue->isEmpty()) {
+            return "✅ <b>ANTREAN VERIFIKASI BERSIH</b>\n\nTidak ada bukti pembayaran yang menunggu verifikasi.";
+        }
+
+        $limit = 20;
+        $lines = $queue->take($limit)->map(fn (Reservation $r): string => $this->reservationLine($r))->implode("\n");
+
+        if ($queue->count() > $limit) {
+            $lines .= "\n• …dan ".($queue->count() - $limit).' order lainnya.';
+        }
+
+        return "⏳ <b>ANTREAN VERIFIKASI PEMBAYARAN</b>\n\n"
+            ."{$queue->count()} order menunggu verifikasi bukti transfer:\n\n"
+            ."{$lines}\n\n"
+            .'Order yang dibiarkan > 24 jam akan <b>auto-cancel</b>. Verifikasi di dashboard Admin → Verifikasi Pembayaran.';
+    }
+
+    private function reservationLine(Reservation $r): string
+    {
+        $waited = now()->diffForHumans($r->updated_at, true);
+
+        return "• <b>{$r->order_code}</b> — {$r->visitor?->name}, Rp ".number_format((float) $r->total_price, 0, ',', '.')." (menunggu {$waited})";
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Concerns\PresentsImages;
+use App\Http\Controllers\Concerns\SanitizesCsv;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Admin\ProductStockRequest;
 use App\Http\Requests\Api\Admin\ProductStoreRequest;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 class ProductController extends Controller
 {
     use PresentsImages;
+    use SanitizesCsv;
 
     public function index(Request $request): JsonResponse
     {
@@ -154,14 +156,5 @@ class ProductController extends Controller
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
-    }
-
-    private function sanitizeCsvCell(string $value): string
-    {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }
