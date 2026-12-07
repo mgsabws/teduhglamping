@@ -325,7 +325,7 @@ function statusSearch() {
             const X = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 9l-6 6m0-6l6 6"/><circle cx="12" cy="12" r="9"/>';
             const OUT = '<path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>';
             const s = this.reservation?.status ?? '';
-            if (s === 'paid' || s === 'checked_in') return wrap(CHECK);
+            if (s === 'paid' || s === 'confirmed' || s === 'checked_in') return wrap(CHECK);
             if (s === 'pending') return wrap(CARD);
             if (s === 'cancelled') return wrap(X);
             if (s === 'checked_out') return wrap(OUT);
@@ -340,7 +340,9 @@ function statusSearch() {
             if (s === 'cancelled') return 'bg-red-100 text-red-700';
             if (s === 'checked_in') return 'bg-green-100 text-green-700';
             if (s === 'checked_out') return 'bg-indigo-100 text-indigo-700';
-            if (s === 'confirmed') return 'bg-yellow-100 text-yellow-700';
+            // confirmed = sudah check-in/siap check-in — hijau (bukan kuning)
+            // agar konsisten dengan semantik paid yang juga hijau.
+            if (s === 'confirmed') return 'bg-green-100 text-green-700';
             return 'bg-gray-100 text-gray-600';
         },
 
