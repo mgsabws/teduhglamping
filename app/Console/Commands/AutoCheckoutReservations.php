@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Reservation;
 use App\Services\AuditLogger;
+use App\Services\ReservationStatusNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
@@ -35,7 +36,7 @@ class AutoCheckoutReservations extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
+    public function handle(ReservationStatusNotifier $notifier): int
     {
         $now = now('Asia/Jakarta');
 
@@ -46,7 +47,7 @@ class AutoCheckoutReservations extends Command
             ->whereIn('status', self::VISITING_STATUSES)
             ->whereHas('ticket', fn ($query) => $query->where('is_used', true))
             ->whereNotNull('check_out_date')
-            ->get(['id', 'order_code', 'status', 'check_out_date', 'check_out_time']);
+            ->get(['id', 'visitor_id', 'order_code', 'status', 'check_out_date', 'check_out_time']);
 
         $due = $candidates->filter(function (Reservation $reservation): bool {
             $checkOutAt = Carbon::parse(
@@ -65,6 +66,10 @@ class AutoCheckoutReservations extends Command
 
         foreach ($due as $reservation) {
             $reservation->update(['status' => 'checked_out']);
+
+            // Undangan ulasan via WA (fire-and-forget — kegagalan tidak
+            // membatalkan check-out otomatis).
+            $notifier->notifyReviewInvite($reservation);
         }
 
         AuditLogger::log(

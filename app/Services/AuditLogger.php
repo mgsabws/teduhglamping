@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
@@ -108,6 +109,7 @@ class AuditLogger
                 'auth.login.success' => ($actor?->role === User::ROLE_ADMIN)
                     ? self::loginAlert($description, $properties, $actor, $request)
                     : null,
+                'auth.login.failed' => self::bruteForceAlert($request),
                 'auth.2fa.disabled' => self::accountActionAlert(
                     '🔓 <b>2FA DIMATIKAN</b>',
                     (string) ($properties['email'] ?? $subject?->email ?? '-'),
@@ -166,6 +168,45 @@ class AuditLogger
     private static function voidAlertThreshold(): float
     {
         return max(0, (float) Setting::get('void_alert_threshold', '100000'));
+    }
+
+    /**
+     * Alert brute-force: N kali login gagal dari IP yang sama dalam 15 menit
+     * (ambang Setting login_failure_alert_threshold, default 10). Email tidak
+     * dipakai (PII ter-redaksi di audit) — penghitungan per IP. Anti-spam:
+     * maksimal satu alert per IP per jam (Cache marker).
+     */
+    private static function bruteForceAlert(?Request $request): ?string
+    {
+        $threshold = max(1, (int) Setting::get('login_failure_alert_threshold', '10'));
+        $ip = (string) ($request?->ip() ?? '');
+
+        if ($ip === '') {
+            return null;
+        }
+
+        $recent = ActivityLog::query()
+            ->where('event', 'auth.login.failed')
+            ->where('ip', $ip)
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->count();
+
+        if ($recent < $threshold) {
+            return null;
+        }
+
+        $marker = 'login_failure_alert:'.$ip;
+        if (Cache::has($marker)) {
+            return null;
+        }
+
+        Cache::put($marker, 1, now()->addHour());
+
+        return "🚨 <b>BRUTE-FORCE LOGIN TERDETEKSI</b>\n\n"
+            ."IP: <code>{$ip}</code>\n"
+            ."{$recent} percobaan login gagal dalam 15 menit terakhir (ambang {$threshold}).\n"
+            .'Pertimbangkan memblokir IP ini di firewall bila mencurigakan.'
+            ."\n🕒 ".now('Asia/Jakarta')->format('d/m/Y H:i').' WIB';
     }
 
     private static function loginAlert(?string $description, array $properties, ?User $actor, ?Request $request): string

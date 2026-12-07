@@ -61,6 +61,26 @@ class ReservationStatusNotifier
         $this->send($reservation, $message);
     }
 
+    /**
+     * Undangan ulasan setelah kunjungan selesai (auto check-out) — menutup
+     * loop pengalaman: tamu yang sudah datang diajak memberi rating.
+     */
+    public function notifyReviewInvite(Reservation $reservation): void
+    {
+        $name = $reservation->visitor?->name ?? 'Tamu';
+        $statusUrl = route('status.search');
+
+        $message = "🌟 *TERIMA KASIH SUDAH BERKUNJUNG — SIRESTEDUH*\n\n"
+            ."Halo {$name}! Semoga waktu di Wisata Teduh menyenangkan 🏕️\n\n"
+            ."Punya sedikit waktu? Ceritakan pengalamanmu lewat *ulasan bintang 1–5*:\n"
+            ."1. Buka halaman Status Reservasi: {$statusUrl}\n"
+            ."2. Masukkan order code *{$reservation->order_code}*\n"
+            ."3. Pilih bintang & tulis pesan (opsional)\n\n"
+            .'Masukanmu membantu BUMDes Wisata Teduh berkembang 🙏';
+
+        $this->send($reservation, $message);
+    }
+
     protected function send(Reservation $reservation, string $message): void
     {
         try {

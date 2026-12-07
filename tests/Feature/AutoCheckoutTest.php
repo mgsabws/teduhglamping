@@ -7,6 +7,7 @@ use App\Models\Reservation;
 use App\Models\Ticket;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AutoCheckoutTest extends TestCase
@@ -78,6 +79,31 @@ class AutoCheckoutTest extends TestCase
         $this->artisan('reservations:auto-checkout')->assertSuccessful();
 
         $this->assertSame('pending', $pending->fresh()->status);
+    }
+
+    public function test_auto_checkout_sends_review_invite_via_whatsapp(): void
+    {
+        $reservation = $this->makeReservation('confirmed', now()->subDay()->toDateString(), true);
+
+        Http::fake(['*' => Http::response(['status' => true], 200)]);
+
+        $this->artisan('reservations:auto-checkout')->assertSuccessful();
+
+        $this->assertSame('checked_out', $reservation->fresh()->status);
+        Http::assertSent(fn ($request) => str_contains($request['message'], 'TERIMA KASIH SUDAH BERKUNJUNG')
+            && str_contains($request['message'], $reservation->order_code)
+            && str_contains($request['message'], 'ulasan bintang'));
+    }
+
+    public function test_review_invite_failure_does_not_block_auto_checkout(): void
+    {
+        $reservation = $this->makeReservation('confirmed', now()->subDay()->toDateString(), true);
+
+        Http::fake(['*' => Http::response(['status' => false], 500)]);
+
+        $this->artisan('reservations:auto-checkout')->assertSuccessful();
+
+        $this->assertSame('checked_out', $reservation->fresh()->status);
     }
 
     public function test_run_is_idempotent_and_silent_when_nothing_due(): void

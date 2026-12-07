@@ -154,6 +154,57 @@ class SecurityAlertTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_brute_force_alert_fires_on_repeated_failures_from_same_ip(): void
+    {
+        Http::fake(['*' => Http::response(['ok' => true], 200)]);
+        Setting::set('login_failure_alert_threshold', '3');
+
+        $request = \Illuminate\Http\Request::create('/login', 'POST', [], [], [], ['REMOTE_ADDR' => '203.0.113.7']);
+
+        // Di bawah ambang → senyap.
+        for ($i = 0; $i < 2; $i++) {
+            $this->logWithRequest('auth.login.failed', ['email' => 'penyerang@x.test'], $request);
+        }
+        Http::assertNothingSent();
+
+        // Ambang tercapai → alert.
+        $this->logWithRequest('auth.login.failed', ['email' => 'penyerang@x.test'], $request);
+        Http::assertSent(fn ($r) => str_contains($r['text'], 'BRUTE-FORCE LOGIN')
+            && str_contains($r['text'], '203.0.113.7'));
+
+        // Anti-spam: burst kedua dalam 1 jam → tidak mengirim ulang.
+        for ($i = 0; $i < 5; $i++) {
+            $this->logWithRequest('auth.login.failed', ['email' => 'penyerang@x.test'], $request);
+        }
+        Http::assertSentCount(1);
+    }
+
+    public function test_brute_force_ignores_other_ips(): void
+    {
+        Http::fake(['*' => Http::response(['ok' => true], 200)]);
+        Setting::set('login_failure_alert_threshold', '3');
+
+        $requestA = \Illuminate\Http\Request::create('/login', 'POST', [], [], [], ['REMOTE_ADDR' => '198.51.100.1']);
+        $requestB = \Illuminate\Http\Request::create('/login', 'POST', [], [], [], ['REMOTE_ADDR' => '198.51.100.2']);
+
+        // IP A: 3 kegagalan (capai ambang 3) → alert HANYA untuk IP A.
+        for ($i = 0; $i < 3; $i++) {
+            $this->logWithRequest('auth.login.failed', [], $requestA);
+        }
+        // IP B: 2 kegagalan (di bawah ambang) → senyap.
+        for ($i = 0; $i < 2; $i++) {
+            $this->logWithRequest('auth.login.failed', [], $requestB);
+        }
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => str_contains($r['text'], '198.51.100.1'));
+    }
+
+    private function logWithRequest(string $event, array $properties, \Illuminate\Http\Request $request): void
+    {
+        \App\Services\AuditLogger::log($event, 'test', null, $properties, $request);
+    }
+
     public function test_unconfigured_telegram_never_breaks_audit_flow(): void
     {
         config(['services.telegram.bot_token' => '', 'services.telegram.chat_id' => '']);
