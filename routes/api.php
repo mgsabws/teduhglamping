@@ -35,8 +35,11 @@ use Illuminate\Support\Facades\Route;
 // Rate limiting via middleware inline (60/mnt public API, 10/mnt check-in) sesuai kebutuhan.
 
 // Module 0 — External API auth (Sanctum Bearer tokens)
+// throttle:10,1 per IP + throttle:api-login per akun+IP (anti brute-force).
 Route::middleware('throttle:10,1')->group(function (): void {
-    Route::post('/auth/login', [TokenController::class, 'login'])->name('api.auth.login');
+    Route::post('/auth/login', [TokenController::class, 'login'])
+        ->middleware('throttle:api-login')
+        ->name('api.auth.login');
 });
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/auth/me', [TokenController::class, 'me'])->name('api.auth.me');
@@ -160,7 +163,10 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
 // be substituted here when API tokens are enabled for the deployment.
 
 // POS Officer (kasir & kasir makanan & kasir tiket) — termasuk riwayat pribadi
-Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan,checkin'])->prefix('pos')->group(function (): void {
+// Middleware 'web' (pola sama dengan grup admin API): CSRF protection untuk
+// endpoint state-changing. Semua fetch di view POS/check-in sudah mengirim
+// header X-CSRF-TOKEN.
+Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan,checkin', 'web'])->prefix('pos')->group(function (): void {
     Route::get('/products', [PosController::class, 'products'])->name('api.pos.products');
     Route::get('/units', [PosController::class, 'units'])->name('api.pos.units');
     Route::get('/glamping-availability', [PosController::class, 'glampingAvailability'])->name('api.pos.glamping.availability');
@@ -170,14 +176,14 @@ Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan,checkin'])->prefix(
 });
 
 // Notifikasi persiapan pesanan online — khusus kasir utama & kasir makanan
-Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan'])->prefix('pos')->group(function (): void {
+Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan', 'web'])->prefix('pos')->group(function (): void {
     Route::get('/notifications', [PosNotificationController::class, 'index'])->name('api.pos.notifications');
     Route::post('/notifications/{reservation}/done', [PosNotificationController::class, 'done'])->name('api.pos.notifications.done');
     Route::post('/notifications/{reservation}/taken', [PosNotificationController::class, 'taken'])->name('api.pos.notifications.taken');
 });
 
 // Module 6 — QR check-in (rate limited: brute-force protection)
-Route::middleware(['auth:sanctum', 'role:checkin'])->prefix('checkin')->group(function (): void {
+Route::middleware(['auth:sanctum', 'role:checkin', 'web'])->prefix('checkin')->group(function (): void {
     Route::get('/stats', [CheckInController::class, 'stats'])->name('api.checkin.stats');
     Route::post('/validate', [CheckInController::class, 'validateHash'])
         ->name('api.checkin.validate')

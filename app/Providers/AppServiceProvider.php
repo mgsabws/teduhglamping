@@ -65,5 +65,19 @@ class AppServiceProvider extends ServiceProvider
                 ])->onlyInput('email');
             });
         });
+
+        // Limiter setara 'login' (web) untuk endpoint login API Bearer —
+        // membatasi brute-force per akun+IP, bukan hanya per IP.
+        RateLimiter::for('api-login', function (Request $request) {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $key = $email.'|'.$request->ip();
+
+            return Limit::perMinute(5)->by($key)->response(function () {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terlalu banyak percobaan login. Coba lagi dalam beberapa saat.',
+                ], 429);
+            });
+        });
     }
 }

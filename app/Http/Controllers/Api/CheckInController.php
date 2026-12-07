@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Services\AuditLogger;
 use App\Services\AvailabilityService;
 use Carbon\Carbon;
+use Illuminate\Auth\Access\AccessDeniedException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -123,6 +124,15 @@ class CheckInController extends Controller
 
                 return ['ok' => true, 'ticket' => $ticket->fresh(['reservation.visitor', 'reservation.unit']), 'conflict' => false];
             });
+        } catch (AccessDeniedException $e) {
+            // Gate::authorize (TicketPolicy) menolak — ini bukan error sistem,
+            // jangan balas 500 yang menyesatkan petugas.
+            \Log::warning('Check-in ditolak oleh policy', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki hak untuk memvalidasi tiket.',
+            ], 403);
         } catch (\Throwable $e) {
             \Log::error('Gagal memproses check-in', ['hash' => $hash, 'error' => $e->getMessage()]);
 

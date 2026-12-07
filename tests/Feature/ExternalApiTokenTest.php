@@ -54,6 +54,25 @@ class ExternalApiTokenTest extends TestCase
         ])->assertStatus(422)->assertJsonValidationErrors(['email']);
     }
 
+    public function test_api_login_is_throttled_after_five_attempts_per_email(): void
+    {
+        $user = $this->kasir();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/auth/login', [
+                'email' => $user->email,
+                'password' => 'salah',
+            ])->assertStatus(422);
+        }
+
+        // Percobaan ke-6 dari kombinasi email+IP yang sama diblokir
+        // limiter api-login (429) — kunci limiter adalah email|ip.
+        $this->postJson('/api/auth/login', [
+            'email' => $user->email,
+            'password' => 'salah',
+        ])->assertStatus(429)->assertJsonPath('success', false);
+    }
+
     public function test_logout_revokes_the_token(): void
     {
         $user = $this->kasir();
