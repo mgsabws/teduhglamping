@@ -99,6 +99,8 @@ Route::middleware(['auth', 'role:checkin'])->name('checkin.officer.')->group(fun
     Route::view('/checkin', 'checkin.scanner')->name('index');
     Route::view('/checkin/tiket', 'checkin.tiket')->name('tiket');
     Route::view('/riwayat-checkin', 'checkin.riwayat')->name('riwayat');
+    Route::view('/checkin/tamu', 'checkin.tamu')->name('tamu');
+    Route::view('/checkin/display', 'checkin.display')->name('display');
 });
 
 // -------------------------------------------------------------------------

@@ -109,9 +109,9 @@
             </div>
 
             <div class="border-t border-teal-800 px-5 py-4">
-                <label for="manual_hash" class="text-[11px] font-semibold text-teal-300">Kode Tiket Manual (SHA-256)</label>
+                <label for="manual_hash" class="text-[11px] font-semibold text-teal-300">Kode Order (SIRES-XXXX) atau kode tiket 64 karakter</label>
                 <form @submit.prevent="validate(manualHash)" class="flex gap-2 mt-1.5">
-                    <input id="manual_hash" type="text" x-model="manualHash" placeholder="e.g. 9f3a1b... (64 karakter)"
+                    <input id="manual_hash" type="text" x-model="manualHash" placeholder="e.g. SIRES-XXXXX atau 9f3a1b... (64 karakter)"
                            autocomplete="off" spellcheck="false"
                            class="flex-1 bg-teal-950/60 border border-teal-800 rounded-xl px-3 py-2.5 text-sm font-mono placeholder-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-400">
                     <button type="submit" :disabled="!manualHash.trim() || loading"
@@ -119,6 +119,9 @@
                         Validasi
                     </button>
                 </form>
+                <p x-show="gunMode" x-cloak class="text-[10px] text-teal-400 mt-2">
+                    🔫 Scanner gun USB terdeteksi — dekap kode di halaman ini (tanpa klik input), Enter memvalidasi otomatis.
+                </p>
             </div>
         </section>
 
@@ -199,6 +202,11 @@
                                 <p class="text-sm font-semibold truncate" x-text="item.order_code ?? '—'"></p>
                                 <p class="text-[11px] text-teal-400 truncate" x-text="item.label + ' · ' + item.time"></p>
                             </div>
+                            <button type="button" x-show="item.success && item.order_code" x-cloak @click="undoCheckin(item)"
+                                    title="Batalkan check-in (scan salah)"
+                                    class="shrink-0 rounded-lg border border-red-500/40 px-2 py-1 text-[10px] font-bold text-red-300 hover:bg-red-500/10 active:scale-95 transition">
+                                ↩ Undo
+                            </button>
                         </li>
                     </template>
                 </ul>
@@ -231,10 +239,20 @@ function scannerPage() {
         resetTimer: null,
         statsTimer: null,
         audioCtx: null,
+        // Scanner gun USB (keyboard wedge): buffer ketukan cepat + Enter = validasi.
+        gunBuffer: '',
+        gunLastKey: 0,
+        gunMode: false,
+        wakeLockSentinel: null,
 
         init() {
             this.$nextTick(() => this.startCamera());
             this.loadStats();
+            this.requestWakeLock();
+            document.addEventListener('keydown', this.onGunKeydown);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') this.requestWakeLock();
+            });
             if (!this.statsTimer) {
                 this.statsTimer = setInterval(() => {
                     if (!document.hidden) this.loadStats();
@@ -244,6 +262,72 @@ function scannerPage() {
 
         get successCount() { return this.history.filter((h) => h.success).length; },
         get failCount() { return this.history.filter((h) => !h.success).length; },
+
+        // Layar tetap menyala selama gerbang dipakai (re-akuisisi saat tab kembali aktif).
+        async requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    this.wakeLockSentinel = await navigator.wakeLock.request('screen');
+                }
+            } catch (e) {}
+        },
+
+        // Scanner gun USB mengetik sangat cepat diakhiri Enter — bedakan dari
+        // ketukan manusia (>150 ms jeda = reset buffer; <8 karakter = abaikan).
+        onGunKeydown(event) {
+            const tag = (event.target?.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+            const now = Date.now();
+            if (now - this.gunLastKey > 150) this.gunBuffer = '';
+            this.gunLastKey = now;
+
+            if (event.key === 'Enter') {
+                const code = this.gunBuffer.trim();
+                this.gunBuffer = '';
+                if (code.length >= 8 && !this.loading) {
+                    this.gunMode = true;
+                    this.validate(code);
+                }
+                return;
+            }
+
+            if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                this.gunBuffer += event.key;
+                if (this.gunBuffer.length > 80) this.gunBuffer = this.gunBuffer.slice(-80);
+            }
+        },
+
+        async undoCheckin(item) {
+            if (!item.order_code || this.loading) return;
+            if (!confirm('Batalkan check-in ' + item.order_code + '? Tiket kembali bisa discan.')) return;
+
+            try {
+                const res = await fetch('/api/checkin/undo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
+                    },
+                    body: JSON.stringify({ order_code: item.order_code }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    item.success = false;
+                    item.label = 'Dibatalkan oleh petugas';
+                    this.checkedInToday = Math.max(0, this.checkedInToday - 1);
+                    this.toast = { show: true, type: 'success', title: 'Check-in Dibatalkan', message: data.message || '' };
+                } else {
+                    this.toast = { show: true, type: 'danger', title: 'Gagal Membatalkan', message: data.message || 'Coba lagi.' };
+                }
+                setTimeout(() => { this.toast.show = false; }, 3200);
+                this.loadStats();
+            } catch (e) {
+                this.toast = { show: true, type: 'danger', title: 'Koneksi Gagal', message: 'Periksa jaringan petugas.' };
+                setTimeout(() => { this.toast.show = false; }, 3200);
+            }
+        },
 
         async loadStats() {
             const d = todayJakarta();
@@ -323,9 +407,13 @@ function scannerPage() {
             this.validate(decodedText);
         },
 
-        async validate(hash) {
-            hash = (hash || '').trim();
-            if (!hash || this.loading) return;
+        async validate(code) {
+            code = (code || '').trim();
+            if (!code || this.loading) return;
+
+            // 64 heksadesimal = hash tiket (scan QR); selain itu = order code (SIRES-XXXX).
+            const isHash = /^[a-fA-F0-9]{64}$/.test(code);
+            const payload = isHash ? { hash: code } : { order_code: code };
 
             this.loading = true;
             try {
@@ -336,7 +424,7 @@ function scannerPage() {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
                     },
-                    body: JSON.stringify({ hash }),
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
                 this.scanResult = data;

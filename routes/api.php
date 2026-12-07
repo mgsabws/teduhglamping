@@ -211,7 +211,13 @@ Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan', 'web'])->prefix('
 // Module 6 — QR check-in (rate limited: brute-force protection)
 Route::middleware(['auth:sanctum', 'role:checkin', 'web'])->prefix('checkin')->group(function (): void {
     Route::get('/stats', [CheckInController::class, 'stats'])->name('api.checkin.stats');
-    Route::post('/validate', [CheckInController::class, 'validateHash'])
+    Route::post('/validate', [CheckInController::class, 'checkIn'])
         ->name('api.checkin.validate')
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:60,1');
+    Route::post('/undo', [CheckInController::class, 'undo'])
+        ->name('api.checkin.undo')
+        ->middleware('throttle:60,1');
+    Route::get('/today-list', [CheckInController::class, 'todayList'])
+        ->name('api.checkin.today')
+        ->middleware('throttle:60,1');
 });

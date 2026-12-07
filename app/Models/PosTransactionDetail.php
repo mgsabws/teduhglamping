@@ -26,7 +26,8 @@ class PosTransactionDetail extends Model
 
     public function transaction(): BelongsTo
     {
-        return $this->belongsTo(PosTransaction::class);
+        // FK eksplisit — tanpa ini Laravel menebak 'transaction_id' yang tidak ada.
+        return $this->belongsTo(PosTransaction::class, 'pos_transaction_id');
     }
 
     public function product(): BelongsTo

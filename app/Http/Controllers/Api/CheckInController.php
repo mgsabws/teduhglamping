@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
+use App\Models\PosTransaction;
+use App\Models\PosTransactionDetail;
+use App\Models\Reservation;
+use App\Models\ReservationAddon;
 use App\Models\Ticket;
 use App\Services\AuditLogger;
 use App\Services\AvailabilityService;
@@ -49,30 +54,188 @@ class CheckInController extends Controller
 
         $totalScanned = (int) $daily->sum('total');
 
+        // Metrik gerbang (mode display): tiket terjual & omzet hari ini.
+        // Tiket = qty produk kategori tiket_masuk (POS + addon online);
+        // omzet = transaksi POS + pembayaran online terverifikasi.
+        $posTicketQty = (int) PosTransactionDetail::query()
+            ->whereHas('transaction', fn ($q) => $q->whereBetween('created_at', [$todayStart, $todayEnd]))
+            ->whereHas('product', fn ($q) => $q->where('category', 'tiket_masuk'))
+            ->sum('quantity');
+
+        $onlineTicketQty = (int) ReservationAddon::query()
+            ->whereHas('product', fn ($p) => $p->where('category', 'tiket_masuk'))
+            ->whereHas('reservation', fn ($q) => $q->whereBetween('created_at', [$todayStart, $todayEnd]))
+            ->sum('quantity');
+
+        $posRevenue = (float) PosTransaction::query()
+            ->whereBetween('created_at', [$todayStart, $todayEnd])
+            ->sum('total_amount');
+
+        $onlineRevenue = (float) Payment::query()
+            ->join('reservations', 'reservations.id', '=', 'payments.reservation_id')
+            ->where('payments.status', 'verified')
+            ->whereBetween('payments.verified_at', [$todayStart, $todayEnd])
+            ->sum('reservations.total_price');
+
         return response()->json([
             'checked_in_today' => $checkedInToday,
             'total_scanned' => $totalScanned,
+            'tickets_sold_today' => $posTicketQty + $onlineTicketQty,
+            'revenue_today' => $posRevenue + $onlineRevenue,
             'from' => $from,
             'to' => $to,
             'daily' => $daily,
         ]);
     }
 
-    public function validateHash(Request $request): JsonResponse
+    /**
+     * Daftar reservasi yang dijadwalkan check-in HARI INI (hadir/belum) —
+     * panel petugas gerbang.
+     */
+    public function todayList(Request $request): JsonResponse
+    {
+        $today = now('Asia/Jakarta')->toDateString();
+
+        $reservations = Reservation::query()
+            ->with(['visitor', 'unit', 'ticket'])
+            ->whereDate('check_in_date', $today)
+            ->whereIn('status', Reservation::PAID_STATUSES)
+            ->orderBy('check_in_time')
+            ->get();
+
+        $data = $reservations->map(fn (Reservation $r): array => [
+            'order_code' => $r->order_code,
+            'visitor_name' => $r->visitor?->name,
+            'unit_name' => $r->package_name ?: ($r->unit?->name ?: 'Tiket Masuk'),
+            'check_in_time' => $r->check_in_time ? substr($r->check_in_time, 0, 5) : null,
+            'status' => $r->status,
+            'checked_in' => $r->ticket?->is_used === true,
+        ])->values();
+
+        $checkedIn = $data->where('checked_in', true)->count();
+
+        return response()->json([
+            'date' => $today,
+            'summary' => [
+                'total' => $data->count(),
+                'checked_in' => $checkedIn,
+                'pending' => $data->count() - $checkedIn,
+            ],
+            'data' => $data,
+        ]);
+    }
+
+    /**
+     * Batal check-in (scan salah / tamu batal) — kembalikan tiket ke belum
+     * terpakai. Status reservasi confirmed dikembalikan ke paid (transisi
+     * check-in), check_in_time dibiarkan sebagai jejak historis. Diaudit.
+     */
+    public function undo(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'hash' => ['required', 'string', 'size:64'],
+            'order_code' => ['required_without:hash', 'string', 'max:64'],
+            'hash' => ['required_without:order_code', 'string', 'size:64'],
         ]);
 
-        $hash = $validated['hash'];
+        $ticket = $this->findTicket($validated, true);
+
+        if ($ticket === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tiket/reservasi tidak ditemukan.',
+            ], 404);
+        }
+
+        try {
+            Gate::authorize('validate', $ticket);
+        } catch (AccessDeniedException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki hak membatalkan check-in.',
+            ], 403);
+        }
+
+        if (! $ticket->is_used) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tiket ini tidak dalam status check-in.',
+            ], 422);
+        }
+
+        $reservation = DB::transaction(function () use ($ticket) {
+            $locked = Ticket::query()->whereKey($ticket->id)->lockForUpdate()->first();
+
+            $locked->update(['is_used' => false, 'used_at' => null]);
+
+            $reservation = $locked->reservation()->lockForUpdate()->first();
+            if ($reservation !== null && $reservation->status === 'confirmed') {
+                $reservation->update(['status' => 'paid']);
+            }
+
+            return $reservation?->fresh(['visitor']);
+        });
+
+        AuditLogger::log(
+            'checkin.undone',
+            'Check-in dibatalkan: '.($reservation?->order_code ?? ('tiket #'.$ticket->id)),
+            $reservation ?: $ticket,
+            [
+                'ticket_id' => $ticket->id,
+                'reservation_id' => $reservation?->id,
+                'order_code' => $reservation?->order_code,
+            ],
+            $request,
+            null,
+            $reservation?->order_code
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Check-in dibatalkan — tiket kembali bisa discan.',
+            'reservation' => $reservation ? [
+                'order_code' => $reservation->order_code,
+                'visitor_name' => $reservation->visitor?->name,
+            ] : null,
+        ]);
+    }
+
+    /**
+     * Cari tiket dari payload {hash} atau {order_code}.
+     */
+    private function findTicket(array $validated, bool $lock = false): ?Ticket
+    {
+        $query = Ticket::query();
+
+        if (! empty($validated['hash'])) {
+            $query->where('unique_hash_sha256', $validated['hash']);
+        } else {
+            $query->whereHas('reservation', fn ($q) => $q->where('order_code', trim((string) $validated['order_code'])));
+        }
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $query->first();
+    }
+
+    public function checkIn(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'hash' => ['required_without:order_code', 'string', 'size:64'],
+            'order_code' => ['required_without:hash', 'string', 'max:64'],
+        ], [
+            'hash.size' => 'Kode tiket harus 64 karakter.',
+            'order_code.required_without' => 'Kode order atau hash tiket wajib diisi.',
+        ]);
+
+        $hash = $validated['hash'] ?? null;
+        $orderCode = isset($validated['order_code']) ? trim($validated['order_code']) : null;
         $now = now();
 
         try {
-            $result = DB::transaction(function () use ($hash, $now) {
-                $ticket = Ticket::query()
-                    ->where('unique_hash_sha256', $hash)
-                    ->lockForUpdate()
-                    ->first();
+            $result = DB::transaction(function () use ($hash, $orderCode, $now) {
+                $ticket = $this->findTicket(['hash' => $hash, 'order_code' => $orderCode], true);
 
                 if ($ticket === null) {
                     return ['ok' => null, 'ticket' => null, 'conflict' => false]; // Forged / nonexistent hash
@@ -253,7 +416,9 @@ class CheckInController extends Controller
         return response()->json([
             'success' => false,
             'status' => 'invalid',
-            'message' => 'Tiket tidak ditemukan atau tidak valid.',
+            'message' => $orderCode !== null && Reservation::query()->where('order_code', $orderCode)->exists()
+                ? 'Reservasi '.$orderCode.' belum memiliki e-ticket — hubungi admin untuk kirim ulang e-tiket.'
+                : 'Tiket tidak ditemukan atau tidak valid.',
         ], 404);
     }
 }
