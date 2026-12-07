@@ -9,9 +9,11 @@ use App\Http\Requests\Api\Admin\ProductStockRequest;
 use App\Http\Requests\Api\Admin\ProductStoreRequest;
 use App\Http\Requests\Api\Admin\ProductUpdateRequest;
 use App\Models\Product;
+use App\Models\StockMovement;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -107,17 +109,104 @@ class ProductController extends Controller
     {
         $before = (int) $product->stock;
         $product->update(['stock' => $request->validated('stock')]);
+        $after = (int) $product->stock;
+
+        // Jejak mutasi: koreksi editor stok absolut dicatat sebagai 'adjust'.
+        if ($before !== $after) {
+            $delta = $after - $before;
+            StockMovement::create([
+                'product_id' => $product->id,
+                'user_id' => $request->user()?->id,
+                'direction' => StockMovement::DIRECTION_ADJUST,
+                'quantity' => abs($delta),
+                'note' => 'Koreksi editor stok (delta '.($delta > 0 ? '+' : '−').abs($delta).')',
+            ]);
+        }
 
         AuditLogger::log('product.stock_updated', 'Stok produk diperbarui: '.$product->name, $product, [
             'product_id' => $product->id,
             'name' => $product->name,
             'stock_from' => $before,
-            'stock_to' => (int) $product->stock,
+            'stock_to' => $after,
         ], $request, null, $product->name);
 
         return response()->json([
             'message' => 'Product stock updated successfully',
             'data' => $this->withImages($product->fresh('images')),
+        ]);
+    }
+
+    /**
+     * Restock produk: tambah stok + catat mutasi 'in' secara atomik
+     * (lock baris produk agar paralel dengan penjualan tidak saling hilang).
+     */
+    public function restock(Request $request, Product $product): JsonResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:10000'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ], [
+            'quantity.min' => 'Jumlah restock minimal 1.',
+            'quantity.max' => 'Jumlah restock maksimal 10.000 per transaksi.',
+        ]);
+
+        $result = DB::transaction(function () use ($request, $product, $validated): array {
+            $locked = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
+            $quantity = (int) $validated['quantity'];
+
+            $locked->increment('stock', $quantity);
+
+            $movement = StockMovement::create([
+                'product_id' => $locked->id,
+                'user_id' => $request->user()?->id,
+                'direction' => StockMovement::DIRECTION_IN,
+                'quantity' => $quantity,
+                'note' => $validated['note'] ?? null,
+            ]);
+
+            return ['stock' => (int) $locked->fresh()->stock, 'movement_id' => $movement->id];
+        });
+
+        AuditLogger::log(
+            'product.restocked',
+            'Restock produk: '.$product->name.' (+'.$validated['quantity'].', stok menjadi '.$result['stock'].')',
+            $product,
+            [
+                'product_id' => $product->id,
+                'quantity' => (int) $validated['quantity'],
+                'stock_after' => $result['stock'],
+                'note' => $validated['note'] ?? null,
+            ],
+            $request,
+            null,
+            $product->name
+        );
+
+        return response()->json([
+            'message' => 'Restock tercatat: +'.$validated['quantity'].' '.$product->name.' (stok now '.$result['stock'].')',
+            'stock' => $result['stock'],
+        ]);
+    }
+
+    /**
+     * Riwayat mutasi stok sebuah produk (terbaru dulu).
+     */
+    public function movements(Request $request, Product $product): JsonResponse
+    {
+        $movements = $product->stockMovements()
+            ->with('user:id,name')
+            ->limit(30)
+            ->get();
+
+        return response()->json([
+            'movements' => $movements->map(fn (StockMovement $m): array => [
+                'id' => $m->id,
+                'direction' => $m->direction,
+                'quantity' => $m->quantity,
+                'note' => $m->note,
+                'user_name' => $m->user?->name,
+                'created_at' => $m->created_at?->toIso8601String(),
+            ])->values(),
         ]);
     }
 

@@ -56,4 +56,9 @@ class Product extends Model
     {
         return $this->morphMany(Image::class, 'imageable')->orderBy('order')->orderBy('id');
     }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class)->latest('created_at');
+    }
 }

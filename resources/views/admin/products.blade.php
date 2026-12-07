@@ -197,6 +197,10 @@
                             </td>
                             <td class="px-4 py-3 pr-5">
                                 <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    <button type="button" @click="openStockModal(product)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">
+                                        📦 Stok
+                                    </button>
                                     <button type="button" @click="openModal(product)"
                                             class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">
                                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -340,6 +344,57 @@
         </form>
     </div>
 
+    {{-- ===== Modal Stok: restock + riwayat mutasi ===== --}}
+    <div x-show="stockModal" x-cloak @keydown.escape.window="stockModal = null" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div class="absolute inset-0 bg-black/50" @click="stockModal = null"></div>
+        <div class="relative bg-white w-full sm:w-[92%] sm:max-w-md rounded-xl sm:rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto overscroll-contain">
+            <div class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-5 py-4 sm:rounded-t-xl">
+                <div class="min-w-0">
+                    <h3 class="truncate font-extrabold text-gray-800 text-sm">📦 Stok: <span x-text="stockModal?.name"></span></h3>
+                    <p class="text-[11px] text-gray-400">Stok saat ini: <b x-text="stockModal?.stock"></b></p>
+                </div>
+                <button type="button" @click="stockModal = null" class="text-gray-400 text-2xl leading-none" aria-label="Tutup">×</button>
+            </div>
+
+            <form class="px-5 py-4 space-y-3" @submit.prevent="saveRestock()">
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Jumlah masuk *</label>
+                    <input type="number" min="1" max="10000" x-model.number="stockQty" required placeholder="mis. 24"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Catatan <span class="font-normal text-gray-400">(sumber/perjanjian, dsb.)</span></label>
+                    <input type="text" x-model="stockNote" maxlength="255" placeholder="mis. pengiriman pasar pagi Jumat"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                </div>
+                <p x-show="stockError" x-cloak class="text-xs text-rose-600" x-text="stockError"></p>
+                <button type="submit" :disabled="stockSaving || !stockQty"
+                        :class="stockSaving ? 'bg-gray-300 cursor-wait' : 'bg-emerald-700 hover:bg-emerald-800'"
+                        class="w-full rounded-xl py-2.5 text-sm font-bold text-white transition"
+                        x-text="stockSaving ? 'Menyimpan…' : '📦 Catat Stok Masuk'"></button>
+            </form>
+
+            <div class="px-5 pb-5">
+                <p class="mb-2 text-xs font-bold text-gray-500">Mutasi Terbaru</p>
+                <p x-show="stockMovements.length === 0" class="py-2 text-[11px] text-gray-400">Belum ada mutasi tercatat.</p>
+                <ul class="divide-y divide-gray-100">
+                    <template x-for="m in stockMovements" :key="m.id">
+                        <li class="flex items-center justify-between gap-2 py-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-semibold text-gray-700">
+                                    <span x-text="m.direction === 'in' ? '📥 Masuk' : (m.direction === 'out' ? '📤 Keluar' : '🔧 Koreksi')"></span>
+                                    × <span x-text="m.quantity"></span>
+                                </p>
+                                <p class="truncate text-[10px] text-gray-400"
+                                   x-text="((m.note ? m.note + ' · ' : '') + (m.user_name ?? 'Sistem')) + ' · ' + formatWaktu(m.created_at)"></p>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
@@ -352,6 +407,12 @@ function productsPage() {
         isModalOpen: false,
         saving: false,
         generatingBarcode: false,
+        stockModal: null,
+        stockQty: null,
+        stockNote: '',
+        stockSaving: false,
+        stockError: '',
+        stockMovements: [],
         form: { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0, expired_date: '' },
         stockSavedId: null,
         toast: { message: '', isError: false },
@@ -483,6 +544,65 @@ function productsPage() {
 
         closeModal() {
             this.isModalOpen = false;
+        },
+
+        formatWaktu(iso) {
+            if (!iso) return '-';
+            return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        },
+
+        async openStockModal(product) {
+            this.stockModal = product;
+            this.stockQty = null;
+            this.stockNote = '';
+            this.stockError = '';
+            this.stockMovements = [];
+            await this.loadStockMovements(product.id);
+        },
+
+        async loadStockMovements(productId) {
+            try {
+                const res = await fetch(`/api/admin/products/${productId}/movements`, {
+                    headers: { Accept: 'application/json' },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    this.stockMovements = data.movements || [];
+                }
+            } catch (e) {}
+        },
+
+        async saveRestock() {
+            if (!this.stockModal || this.stockSaving) return;
+            this.stockSaving = true;
+            this.stockError = '';
+            try {
+                const res = await fetch('/api/admin/products/' + this.stockModal.id + '/restock', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify({ quantity: this.stockQty, note: (this.stockNote || '').trim() || null }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    const newStock = data.stock;
+                    this.stockModal = { ...this.stockModal, stock: newStock };
+                    this.products = this.products.map((p) => (p.id === this.stockModal.id ? { ...p, stock: newStock } : p));
+                    this.showToast(data.message || 'Stok masuk tercatat.');
+                    this.stockQty = null;
+                    this.stockNote = '';
+                    await this.loadStockMovements(this.stockModal.id);
+                } else {
+                    this.stockError = data.message || this.firstError(data) || 'Gagal mencatat restock.';
+                }
+            } catch (e) {
+                this.stockError = 'Koneksi bermasalah — coba lagi.';
+            } finally {
+                this.stockSaving = false;
+            }
         },
 
         async generateBarcode() {
