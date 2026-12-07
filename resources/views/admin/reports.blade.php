@@ -73,6 +73,53 @@
         </div>
     </div>
 
+    {{-- Rekonsiliasi keuangan --}}
+    <template x-if="reconciliation">
+        <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:100ms;">
+            <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
+                <div>
+                    <h2 class="text-sm font-bold text-gray-800 sm:text-base">Rekonsiliasi Keuangan</h2>
+                    <p class="text-[11px] text-gray-500 sm:text-xs">Aliran dana per kanal — cocokkan dengan mutasi rekening &amp; dashboard Midtrans</p>
+                </div>
+            </div>
+            <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-lg border border-blue-100 bg-blue-50/60 p-2.5">
+                    <p class="text-[10px] font-semibold text-blue-700">Midtrans (otomatis)</p>
+                    <p class="mt-0.5 text-sm font-bold tabular-nums text-blue-900" x-text="formatIDR(reconciliation.online.midtrans.total_amount)"></p>
+                    <p class="text-[10px] text-blue-700/70"><span x-text="reconciliation.online.midtrans.transactions"></span> trx</p>
+                    <template x-if="reconciliation.online.midtrans.transactions > 0">
+                        <p class="mt-1 border-t border-blue-100 pt-1 text-[10px] text-blue-800">
+                            Estimasi biaya MDR <span x-text="reconciliation.online.midtrans.estimated_fee_rate"></span>%:
+                            <b class="tabular-nums" x-text="'− ' + formatIDR(reconciliation.online.midtrans.estimated_fee)"></b>
+                            → net <b class="tabular-nums" x-text="formatIDR(reconciliation.online.midtrans.estimated_net)"></b>
+                        </p>
+                    </template>
+                </div>
+                <div class="rounded-lg border border-amber-100 bg-amber-50/60 p-2.5">
+                    <p class="text-[10px] font-semibold text-amber-700">Transfer Manual</p>
+                    <p class="mt-0.5 text-sm font-bold tabular-nums text-amber-900" x-text="formatIDR(reconciliation.online.manual.total_amount)"></p>
+                    <p class="text-[10px] text-amber-700/70"><span x-text="reconciliation.online.manual.transactions"></span> trx terverifikasi</p>
+                </div>
+                <div class="rounded-lg border border-fuchsia-100 bg-fuchsia-50/60 p-2.5">
+                    <p class="text-[10px] font-semibold text-fuchsia-700">POS / Kasir</p>
+                    <p class="mt-0.5 text-sm font-bold tabular-nums text-fuchsia-900" x-text="formatIDR(reconciliation.pos.total_amount)"></p>
+                    <p class="text-[10px] text-fuchsia-700/70"><span x-text="reconciliation.pos.transactions"></span> trx</p>
+                    <div class="mt-1 flex flex-wrap gap-x-2 border-t border-fuchsia-100 pt-1 text-[10px] text-fuchsia-800">
+                        <template x-for="m in reconciliation.pos.by_method" :key="m.method">
+                            <span x-show="m.transactions > 0"><span x-text="m.label"></span>: <b class="tabular-nums" x-text="formatIDR(m.total_amount)"></b></span>
+                        </template>
+                    </div>
+                </div>
+                <div class="rounded-lg border border-green-200 bg-green-50/70 p-2.5">
+                    <p class="text-[10px] font-semibold text-green-700">Total Dana Masuk</p>
+                    <p class="mt-0.5 text-sm font-extrabold tabular-nums text-green-900" x-text="formatIDR(reconciliation.grand_total)"></p>
+                    <p class="text-[10px] text-green-700/70">online <span x-text="formatIDR(reconciliation.online.total)"></span> + POS <span x-text="formatIDR(reconciliation.pos.total_amount)"></span></p>
+                </div>
+            </div>
+            <p class="mt-2 text-[10px] text-gray-400">Biaya MDR Midtrans adalah <b>estimasi</b> (rate dapat diatur via setting <code>midtrans_mdr_rate</code>) — angka pasti ada di dashboard Midtrans.</p>
+        </div>
+    </template>
+
     {{-- Trend + breakdown --}}
     <div class="grid grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-3">
         <div data-scroll-reveal class="card-hover-lift flex min-h-0 flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4 xl:col-span-2" style="--scroll-reveal-delay:320ms;">
@@ -228,6 +275,7 @@ function reportsPage() {
         to: todayJakarta(),
         summary: {},
         transactions: [],
+        reconciliation: null,
         searchQuery: '',
         daily: { labels: [], online_revenue: [], offline_revenue: [] },
         methodMap: { cash: { total_amount: 0, transactions: 0 }, qris: { total_amount: 0, transactions: 0 }, transfer: { total_amount: 0, transactions: 0 } },
@@ -268,6 +316,7 @@ function reportsPage() {
                 const res = await fetch(`/api/admin/reports?from=${this.from}&to=${this.to}`, { headers: { 'Accept': 'application/json' } });
                 const data = await res.json();
                 this.summary = data.summary || {};
+                this.reconciliation = data.reconciliation || null;
                 this.transactions = data.transactions || [];
                 this.daily = data.daily || { labels: [], online_revenue: [], offline_revenue: [] };
                 const methods = Array.isArray(data.offline_by_method) ? data.offline_by_method : [];

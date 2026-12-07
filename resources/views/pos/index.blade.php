@@ -7,6 +7,7 @@
     <title>Kasir — SIRESTEDUH</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -116,6 +117,11 @@
                         <input type="text" x-model="search" placeholder="Cari produk..."
                                class="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none bg-white">
                     </div>
+                    <button type="button" @click="openScanner()" title="Scan barcode/QR produk"
+                            class="shrink-0 inline-flex items-center gap-1.5 bg-green-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl hover:bg-green-800 active:scale-95 transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h4M3 4v4M21 4h-4M21 4v4M3 20h4M3 20v-4M21 20h-4M21 20v-4M7 12h10"/></svg>
+                        <span class="hidden sm:inline">Scan</span>
+                    </button>
                 </div>
                 <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5 mb-3 text-xs sm:text-sm">
                     <template x-for="tab in tabs" :key="tab.value">
@@ -458,6 +464,30 @@
                 </div>
             </div>
 
+            {{-- ============ Modal scan barcode/QR produk ============ --}}
+            <div x-show="scanOpen" x-cloak @keydown.escape.window="closeScanner()" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+                <div class="absolute inset-0 bg-black/50" @click="closeScanner()"></div>
+                <div class="relative bg-white w-full max-w-sm rounded-xl shadow-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-gray-800">Scan Barcode / QR</h3>
+                            <p class="text-[11px] text-gray-500">Arahkan kamera ke barcode produk — otomatis masuk keranjang.</p>
+                        </div>
+                        <button @click="closeScanner()" class="text-gray-400 text-2xl leading-none">×</button>
+                    </div>
+                    <div id="pos-scanner-reader" class="w-full overflow-hidden rounded-xl bg-black min-h-[220px]"></div>
+                    <div x-show="scanError" x-cloak class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2" x-text="scanError"></div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-gray-500">Atau input manual:</label>
+                        <div class="mt-1 flex gap-2">
+                            <input type="text" x-model="scanManual" @keydown.enter="submitScanManual()" placeholder="Ketik barcode, lalu Enter"
+                                   class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-green-600 focus:outline-none">
+                            <button type="button" @click="submitScanManual()" class="bg-green-700 text-white text-sm font-semibold px-3 rounded-xl hover:bg-green-800">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {{-- ============ Receipt modal ============ --}}
             <div x-show="showReceipt" x-cloak @keydown.escape.window="closeReceipt()" class="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div class="absolute inset-0 bg-black/60" @click="closeReceipt()"></div>
@@ -577,6 +607,12 @@ function posKasir() {
         aulaPackages: [],
         scheduleOpen: false,
         scheduleItem: null,
+        scanOpen: false,
+        scanError: '',
+        scanManual: '',
+        posScanner: null,
+        scanHandledAt: 0,
+        lastScanCode: '',
         scheduleForm: { package_id: '', date: '', time: '08:00', name: 'Walk-in (POS)' },
         modalSearch: '',
         notifOpen: false,
@@ -891,6 +927,76 @@ function posKasir() {
             this.scheduleOpen = false;
             this.scheduleItem = null;
             this.scheduleError = '';
+        },
+
+        // ===== Scan barcode/QR produk (kamera + input manual) =====
+        async openScanner() {
+            this.scanOpen = true;
+            this.scanError = '';
+            this.scanManual = '';
+            this.$nextTick(async () => {
+                try {
+                    if (!this.posScanner) {
+                        this.posScanner = new Html5Qrcode('pos-scanner-reader', { verbose: false });
+                    }
+                    await this.posScanner.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
+                        (decodedText) => this.handleScanText(decodedText),
+                        () => {}
+                    );
+                } catch (e) {
+                    const msg = (e && (e.name || e.message)) ? String(e.name || e.message) : '';
+                    this.scanError = /NotAllowed|Permission/i.test(msg)
+                        ? 'Izin kamera ditolak. Izinkan kamera di browser, atau gunakan input manual.'
+                        : 'Kamera tidak tersedia — gunakan input manual barcode.';
+                }
+            });
+        },
+
+        async closeScanner() {
+            this.scanOpen = false;
+            try {
+                if (this.posScanner) {
+                    await this.posScanner.stop();
+                    await this.posScanner.clear();
+                }
+            } catch (e) {}
+            this.posScanner = null;
+        },
+
+        handleScanText(raw) {
+            const code = (raw || '').trim();
+            if (!code) return;
+            // Debounce: kamera bisa decode frame yang sama berkali-kali.
+            const now = Date.now();
+            if (code === this.lastScanCode && now - this.scanHandledAt < 1500) return;
+            this.lastScanCode = code;
+            this.scanHandledAt = now;
+
+            const product = this.products.find(p => (p.barcode || '') === code);
+            if (!product) {
+                this.scanError = `Barcode "${code}" tidak dikenali — produk dengan barcode itu tidak ada di loket ini.`;
+                return;
+            }
+            if (product.stock <= 0) {
+                this.scanError = `Stok "${product.name}" habis.`;
+                return;
+            }
+
+            this.addToCart({
+                key: 'p-' + product.id, id: product.id, name: product.name, category: product.category,
+                price: Number(product.price), stock: product.stock, kind: 'product',
+                icon: this.iconFor({ kind: 'product', category: product.category }),
+                images: product.images ?? [],
+            });
+            this.scanError = '';
+            this.closeScanner();
+        },
+
+        submitScanManual() {
+            this.handleScanText(this.scanManual);
+            if (!this.scanError) this.scanManual = '';
         },
 
         selectedGlampingPackage() {

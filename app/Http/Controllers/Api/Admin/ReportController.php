@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -149,6 +150,48 @@ class ReportController extends Controller
         $offlineByCashier = array_values($offlineByCashier);
         usort($offlineByCashier, fn ($a, $b) => $b['total_amount'] <=> $a['total_amount']);
 
+        // Rekonsiliasi keuangan: aliran dana per kanal dalam periode.
+        // Turunan dari koleksi yang sudah dimuat (tanpa query tambahan).
+        $mdrRate = (float) Setting::get('midtrans_mdr_rate', '0.7');
+        $midtransRows = $reservations->filter(fn (Reservation $r): bool => $r->payment?->provider === 'midtrans');
+        $manualRows = $reservations->filter(fn (Reservation $r): bool => $r->payment?->provider === null && $r->payment?->method === 'manual_transfer');
+        $otherRows = $reservations->reject(fn (Reservation $r): bool => $midtransRows->contains($r) || $manualRows->contains($r));
+
+        $midtransAmount = (float) $midtransRows->sum('total_price');
+        $manualAmount = (float) $manualRows->sum('total_price');
+        $otherAmount = (float) $otherRows->sum('total_price');
+        $estimatedFee = round($midtransAmount * $mdrRate / 100);
+
+        $reconciliation = [
+            'online' => [
+                'midtrans' => [
+                    'label' => 'Midtrans (OTomatis)',
+                    'transactions' => $midtransRows->count(),
+                    'total_amount' => $midtransAmount,
+                    'estimated_fee_rate' => $mdrRate,
+                    'estimated_fee' => $estimatedFee,
+                    'estimated_net' => $midtransAmount - $estimatedFee,
+                ],
+                'manual' => [
+                    'label' => 'Transfer Manual (verifikasi admin)',
+                    'transactions' => $manualRows->count(),
+                    'total_amount' => $manualAmount,
+                ],
+                'other' => [
+                    'label' => 'Lainnya',
+                    'transactions' => $otherRows->count(),
+                    'total_amount' => $otherAmount,
+                ],
+                'total' => $onlineRevenue,
+            ],
+            'pos' => [
+                'transactions' => $posTransactions->count(),
+                'total_amount' => $offlineRevenue,
+                'by_method' => array_values($offlineByMethod),
+            ],
+            'grand_total' => $onlineRevenue + $offlineRevenue,
+        ];
+
         return response()->json([
             'from' => $from,
             'to' => $to,
@@ -160,6 +203,7 @@ class ReportController extends Controller
                 'pos_transactions' => $posTransactions->count(),
                 'total_transactions' => $reservations->count() + $posTransactions->count(),
             ],
+            'reconciliation' => $reconciliation,
             'daily' => [
                 'labels' => $labels,
                 'online_revenue' => $dailyOnline,

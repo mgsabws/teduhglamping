@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProductUpdateRequest extends FormRequest
 {
@@ -15,6 +16,7 @@ class ProductUpdateRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'barcode' => ['sometimes', 'nullable', 'string', 'max:64', Rule::unique('products', 'barcode')->ignore($this->route('product'))],
             'category' => ['sometimes', 'required', 'in:tiket_masuk,makanan,minuman,souvenir,baju_merchandise,produk_umkm'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0'],
             'type' => ['sometimes', 'nullable', 'in:addon,pos'],

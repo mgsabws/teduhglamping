@@ -279,6 +279,13 @@
                     <span class="text-xs text-amber-900">Tampilkan ke <span class="font-bold">Kasir Makanan (F&amp;B)</span> — kasir makanan hanya menjual produk yang dicentang.</span>
                 </label>
 
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Barcode / QR <span class="font-normal text-gray-400">(opsional — scan cepat di kasir)</span></label>
+                    <input type="text" x-model="form.barcode" maxlength="64" placeholder="Contoh: 8991234567890"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm font-mono outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                    <p class="mt-1 text-[10px] text-gray-400">Harus unik. Kasir bisa scan barcode/QR produk ini di halaman POS untuk menambah keranjang tanpa mencari manual.</p>
+                </div>
+
                 {{-- Image gallery --}}
                 <div x-show="form.id">
                     <label class="text-xs font-semibold text-gray-500">Foto Produk <span class="font-normal text-gray-400">(tampil di galeri publik)</span></label>
@@ -329,7 +336,7 @@ function productsPage() {
         query: '',
         isModalOpen: false,
         saving: false,
-        form: { id: null, name: '', category: 'makanan', price: 0, type: 'pos', stock: 0 },
+        form: { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0 },
         stockSavedId: null,
         toast: { message: '', isError: false },
         uploading: false,
@@ -453,8 +460,8 @@ function productsPage() {
 
         openModal(product = null) {
             this.form = product
-                ? { ...product, for_kasir_makanan: !!product.for_kasir_makanan, images: product.images ?? [] }
-                : { id: null, name: '', category: 'makanan', price: 0, type: 'pos', stock: 0, for_kasir_makanan: true, images: [] };
+                ? { ...product, barcode: product.barcode ?? '', for_kasir_makanan: !!product.for_kasir_makanan, images: product.images ?? [] }
+                : { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0, for_kasir_makanan: true, images: [] };
             this.isModalOpen = true;
         },
 
@@ -469,6 +476,7 @@ function productsPage() {
             const method = isEdit ? 'PUT' : 'POST';
             const payload = {
                 name: this.form.name,
+                barcode: (this.form.barcode || '').trim() || null,
                 category: this.form.category,
                 price: this.form.price,
                 type: this.form.type,

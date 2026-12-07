@@ -21,7 +21,7 @@ class Product extends Model
     }
 
     protected $fillable = [
-        'name', 'category', 'price', 'type', 'stock', 'for_kasir_makanan',
+        'name', 'barcode', 'category', 'price', 'type', 'stock', 'for_kasir_makanan',
     ];
 
     protected function casts(): array

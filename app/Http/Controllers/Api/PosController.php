@@ -66,6 +66,7 @@ class PosController extends Controller
             'data' => $products->map(fn (Product $product): array => [
                 'id' => $product->id,
                 'name' => $product->name,
+                'barcode' => $product->barcode,
                 'category' => $product->category,
                 'price' => $product->price,
                 'type' => $product->type,
