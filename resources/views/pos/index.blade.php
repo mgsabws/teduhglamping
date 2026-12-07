@@ -110,6 +110,31 @@
                     </div>
                 </section>
 
+                {{-- Shift kas (buka/tutup) --}}
+                <div x-show="!shift" x-cloak class="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p class="text-xs font-bold text-amber-800 mb-1.5">💰 Buka Kas — mulai shift dengan modal awal uang di laci</p>
+                    <div class="flex gap-2">
+                        <input type="number" min="0" x-model.number="openingInput" placeholder="Modal awal (Rp)"
+                               class="flex-1 border border-amber-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white">
+                        <button type="button" @click="openShift()" :disabled="shiftSaving || openingInput === null || openingInput === ''"
+                                class="bg-amber-600 text-white text-sm font-bold px-4 rounded-xl hover:bg-amber-700 disabled:opacity-50">Buka Kas</button>
+                    </div>
+                    <p x-show="shiftError" x-cloak class="mt-1.5 text-[11px] text-red-600" x-text="shiftError"></p>
+                </div>
+                <div x-show="shift" x-cloak class="mb-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs">
+                        <span class="font-bold text-emerald-800">🟢 Shift aktif <span x-text="shiftSince"></span></span>
+                        <span class="text-gray-600">Modal: <b class="tabular-nums" x-text="formatIDR(shift?.opening_cash || 0)"></b></span>
+                        <span class="text-gray-600">Tunai masuk: <b class="tabular-nums" x-text="formatIDR(shift?.cash_sales || 0)"></b></span>
+                        <span class="text-gray-600">Seharusnya di laci: <b class="tabular-nums text-emerald-800" x-text="formatIDR(shift?.expected_cash || 0)"></b></span>
+                        <button type="button" @click="openCloseShift()" class="ml-auto bg-white border border-emerald-300 text-emerald-800 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-emerald-100 active:scale-95 transition">Tutup Kas</button>
+                    </div>
+                    <p x-show="shiftError" x-cloak class="mt-1.5 text-[11px] text-red-600" x-text="shiftError"></p>
+                </div>
+
+                {{-- Hasil penutupan shift (tampil sebentar setelah tutup kas) --}}
+                <div x-show="shiftResult" x-cloak class="mb-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-[11px] sm:text-xs font-semibold text-emerald-800" x-text="shiftResult"></div>
+
                 {{-- Search + tabs --}}
                 <div class="flex items-center gap-2 mb-2">
                     <div class="relative flex-1 min-w-0">
@@ -488,6 +513,43 @@
                 </div>
             </div>
 
+            {{-- ============ Modal tutup kas (hitung fisik) ============ --}}
+            <div x-show="closeShiftOpen" x-cloak @keydown.escape.window="closeShiftOpen = false" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+                <div class="absolute inset-0 bg-black/50" @click="closeShiftOpen = false"></div>
+                <div class="relative bg-white w-full max-w-sm rounded-xl shadow-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-gray-800">Tutup Kas</h3>
+                            <p class="text-[11px] text-gray-500">Hitung fisik uang tunai di laci (di luar struk &amp; bon).</p>
+                        </div>
+                        <button @click="closeShiftOpen = false" class="text-gray-400 text-2xl leading-none">×</button>
+                    </div>
+                    <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 text-[11px] text-emerald-900 space-y-0.5">
+                        <p>Modal awal: <b class="tabular-nums" x-text="formatIDR(shift?.opening_cash || 0)"></b></p>
+                        <p>Penjualan tunai sistem: <b class="tabular-nums" x-text="formatIDR(shift?.cash_sales || 0)"></b></p>
+                        <p>Seharusnya di laci: <b class="tabular-nums" x-text="formatIDR(shift?.expected_cash || 0)"></b></p>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-gray-500">Uang fisik di laci (Rp)</label>
+                        <input type="number" min="0" x-model.number="closingInput" placeholder="Contoh: 250000"
+                               class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:ring-2 focus:ring-green-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-gray-500">Catatan (opsional)</label>
+                        <textarea x-model="closingNotes" rows="2" maxlength="500" placeholder="Alasan selisih, serah terima, dll."
+                                  class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none"></textarea>
+                    </div>
+                    <p x-show="shiftError" x-cloak class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2" x-text="shiftError"></p>
+                    <div class="flex gap-2">
+                        <button type="button" @click="closeShiftOpen = false" class="flex-1 border border-gray-200 rounded-xl py-2.5 font-semibold text-gray-600">Batal</button>
+                        <button type="button" @click="closeShift()" :disabled="shiftSaving || closingInput === null || closingInput === ''"
+                                class="flex-1 bg-green-700 text-white rounded-xl py-2.5 font-bold hover:bg-green-800 disabled:opacity-50">
+                            <span x-text="shiftSaving ? 'Menyimpan…' : 'Tutup Shift'"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             {{-- ============ Receipt modal ============ --}}
             <div x-show="showReceipt" x-cloak @keydown.escape.window="closeReceipt()" class="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div class="absolute inset-0 bg-black/60" @click="closeReceipt()"></div>
@@ -613,6 +675,15 @@ function posKasir() {
         posScanner: null,
         scanHandledAt: 0,
         lastScanCode: '',
+        shift: null,
+        shiftSaving: false,
+        shiftError: '',
+        shiftResult: '',
+        shiftSince: '',
+        openingInput: null,
+        closeShiftOpen: false,
+        closingInput: null,
+        closingNotes: '',
         scheduleForm: { package_id: '', date: '', time: '08:00', name: 'Walk-in (POS)' },
         modalSearch: '',
         notifOpen: false,
@@ -680,6 +751,7 @@ function posKasir() {
         async init() {
             this.authExpired = false;
             await this.loadTodaySummary();
+            await this.loadShift();
             if (!this.summaryTimer) {
                 this.summaryTimer = setInterval(() => {
                     if (!document.hidden) this.loadTodaySummary();
@@ -927,6 +999,83 @@ function posKasir() {
             this.scheduleOpen = false;
             this.scheduleItem = null;
             this.scheduleError = '';
+        },
+
+        // ===== Shift kas: buka/tutup per shift =====
+        async loadShift() {
+            try {
+                const res = await fetch('/api/pos/shifts/current', { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.shift = data.shift || null;
+                this.updateShiftSince();
+            } catch (e) {}
+        },
+
+        updateShiftSince() {
+            if (!this.shift?.opened_at) {
+                this.shiftSince = '';
+                return;
+            }
+            const d = new Date(this.shift.opened_at);
+            this.shiftSince = 'sejak ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+        },
+
+        async openShift() {
+            this.shiftSaving = true;
+            this.shiftError = '';
+            try {
+                const res = await fetch('/api/pos/shifts/open', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: JSON.stringify({ opening_cash: this.openingInput ?? 0 }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.shift = data.shift;
+                    this.openingInput = null;
+                    this.shiftResult = '';
+                    this.updateShiftSince();
+                } else {
+                    this.shiftError = data.message || 'Gagal membuka shift.';
+                }
+            } catch (e) {
+                this.shiftError = 'Gagal membuka shift. Periksa koneksi.';
+            } finally {
+                this.shiftSaving = false;
+            }
+        },
+
+        openCloseShift() {
+            this.closingInput = null;
+            this.closingNotes = '';
+            this.shiftError = '';
+            this.closeShiftOpen = true;
+        },
+
+        async closeShift() {
+            this.shiftSaving = true;
+            this.shiftError = '';
+            try {
+                const res = await fetch('/api/pos/shifts/close', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: JSON.stringify({ closing_cash_actual: this.closingInput ?? 0, notes: this.closingNotes || null }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.closeShiftOpen = false;
+                    this.shift = null;
+                    this.shiftResult = data.message || 'Shift ditutup.';
+                    setTimeout(() => { this.shiftResult = ''; }, 15000);
+                } else {
+                    this.shiftError = data.message || 'Gagal menutup shift.';
+                }
+            } catch (e) {
+                this.shiftError = 'Gagal menutup shift. Periksa koneksi.';
+            } finally {
+                this.shiftSaving = false;
+            }
         },
 
         // ===== Scan barcode/QR produk (kamera + input manual) =====

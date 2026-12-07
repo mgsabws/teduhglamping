@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\MidtransController;
 use App\Http\Controllers\Api\PaymentUploadController;
 use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\PosNotificationController;
+use App\Http\Controllers\Api\PosShiftController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\TelegramWebhookController;
@@ -184,6 +185,11 @@ Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan', 'web'])->prefix('
     Route::get('/notifications', [PosNotificationController::class, 'index'])->name('api.pos.notifications');
     Route::post('/notifications/{reservation}/done', [PosNotificationController::class, 'done'])->name('api.pos.notifications.done');
     Route::post('/notifications/{reservation}/taken', [PosNotificationController::class, 'taken'])->name('api.pos.notifications.taken');
+
+    // Buka/tutup kas per shift
+    Route::get('/shifts/current', [PosShiftController::class, 'current'])->name('api.pos.shifts.current');
+    Route::post('/shifts/open', [PosShiftController::class, 'open'])->name('api.pos.shifts.open');
+    Route::post('/shifts/close', [PosShiftController::class, 'close'])->name('api.pos.shifts.close');
 });
 
 // Module 6 — QR check-in (rate limited: brute-force protection)
