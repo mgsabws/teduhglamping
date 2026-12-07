@@ -38,6 +38,15 @@ class Setting extends Model
         return static::get('maintenance_mode', '0') === '1';
     }
 
+    /**
+     * Ambang notifikasi stok rendah (command products:alert-low-stock).
+     * Default 5 — selaras dengan accessor Product::is_low_stock untuk badge UI.
+     */
+    public static function lowStockThreshold(): int
+    {
+        return max(0, (int) static::get('low_stock_threshold', '5'));
+    }
+
     public static function maintenanceMessage(): string
     {
         return static::get('maintenance_message', 'SIRESTEDUH sedang dalam perbaikan. Kami akan segera kembali. Terima kasih atas pengertian Anda.');

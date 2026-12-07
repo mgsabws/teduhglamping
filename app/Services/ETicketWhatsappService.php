@@ -84,6 +84,51 @@ class ETicketWhatsappService
     }
 
     /**
+     * Kirim pesan teks polos ke WhatsApp tamu (mis. reminder check-in H-1).
+     * Menggunakan kanal Fonnte yang sama dengan e-ticket.
+     *
+     * @throws RuntimeException When Fonnte token is missing, phone is invalid, or the API call fails.
+     */
+    public function sendText(Reservation $reservation, string $message): void
+    {
+        $token = config('services.fonnte.token');
+
+        if (blank($token)) {
+            throw new RuntimeException('FONNTE_API_TOKEN belum diatur di .env.');
+        }
+
+        $phone = $this->normalizePhone($reservation->visitor?->whatsapp_number);
+
+        if ($phone === null) {
+            throw new RuntimeException('Nomor WhatsApp tamu tidak valid.');
+        }
+
+        $response = Http::withHeaders(['Authorization' => $token])
+            ->connectTimeout(5)
+            ->timeout(20)
+            ->post(config('services.fonnte.api_url', 'https://api.fonnte.com/send'), [
+                'target' => $phone,
+                'message' => $message,
+            ]);
+
+        if (! $response->successful()) {
+            Log::error('Fonnte sendText failed', [
+                'order_code' => $reservation->order_code,
+                'phone' => $phone,
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            throw new RuntimeException('Fonnte gagal mengirim (HTTP '.$response->status().').');
+        }
+
+        Log::info('WhatsApp text sent', [
+            'order_code' => $reservation->order_code,
+            'phone' => $phone,
+        ]);
+    }
+
+    /**
      * Normalize Indonesian phone numbers to the 62xxxxxxxx format.
      */
     public function normalizePhone(?string $raw): ?string

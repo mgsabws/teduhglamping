@@ -61,6 +61,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule): void {
         // Reservasi pending tanpa pembayaran tidak boleh menahan stok selamanya.
         $schedule->command('reservations:expire-pending')->everyMinute();
+
+        // Notifikasi operasional admin & tamu (Grup A rekomendasi fitur).
+        $schedule->command('products:alert-low-stock')->dailyAt('08:00')->timezone('Asia/Jakarta');
+        $schedule->command('reservations:send-checkin-reminders')->dailyAt('19:00')->timezone('Asia/Jakarta');
+        $schedule->command('reports:send-daily-summary')->dailyAt('21:00')->timezone('Asia/Jakarta');
+        $schedule->command('reservations:alert-pending-verification')->hourly();
+
         $schedule->command('activity:prune')->dailyAt('03:00')->timezone('Asia/Jakarta');
         $schedule->command('logs:prune')->dailyAt('03:05')->timezone('Asia/Jakarta');
         $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:10')->timezone('Asia/Jakarta');

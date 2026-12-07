@@ -41,7 +41,7 @@ class Reservation extends Model
     protected $fillable = [
         'order_code', 'visitor_id', 'pos_transaction_id', 'unit_id', 'package_id', 'package_name', 'package_duration_hours',
         'check_in_date', 'check_in_time', 'check_out_date', 'check_out_time',
-        'total_price', 'status', 'pos_prepared_at', 'pos_taken_at',
+        'total_price', 'status', 'pos_prepared_at', 'pos_taken_at', 'reminder_sent_at',
         // Data keluarga untuk penyewaan glamping/tenda
         'ktp_number', 'ktp_name', 'marriage_certificate_number', 'marriage_date', 'is_family_booking',
     ];
@@ -54,6 +54,7 @@ class Reservation extends Model
             'package_duration_hours' => 'integer',
             'total_price' => 'decimal:2',
             'status' => 'string',
+            'reminder_sent_at' => 'datetime',
         ];
     }
 
