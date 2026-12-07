@@ -92,11 +92,16 @@ class PosShiftController extends Controller
             ], 422);
         }
 
-        $cashSales = (float) PosTransaction::query()
+        $salesByMethod = PosTransaction::query()
             ->where('user_id', $shift->user_id)
-            ->where('payment_method', 'cash')
             ->where('created_at', '>=', $shift->opened_at)
-            ->sum('total_amount');
+            ->selectRaw('payment_method, SUM(total_amount) as amount')
+            ->groupBy('payment_method')
+            ->pluck('amount', 'payment_method');
+
+        $cashSales = (float) ($salesByMethod['cash'] ?? 0);
+        $qrisSales = (float) ($salesByMethod['qris'] ?? 0);
+        $transferSales = (float) ($salesByMethod['transfer'] ?? 0);
 
         $expected = (float) $shift->opening_cash + $cashSales;
         $actual = (float) $validated['closing_cash_actual'];
@@ -106,6 +111,8 @@ class PosShiftController extends Controller
             'closing_cash_actual' => $actual,
             'expected_cash' => $expected,
             'cash_sales' => $cashSales,
+            'qris_sales' => $qrisSales,
+            'transfer_sales' => $transferSales,
             'variance' => $variance,
             'notes' => $validated['notes'] ?? null,
             'closed_at' => now(),
@@ -141,28 +148,43 @@ class PosShiftController extends Controller
      */
     private function present(PosShift $shift): array
     {
-        $cashSales = $shift->closed_at !== null
-            ? ($shift->cash_sales !== null ? (float) $shift->cash_sales : null)
-            : (float) PosTransaction::query()
-                ->where('user_id', $shift->user_id)
-                ->where('payment_method', 'cash')
-                ->where('created_at', '>=', $shift->opened_at)
-                ->sum('total_amount');
+        if ($shift->closed_at !== null) {
+            return [
+                'id' => $shift->id,
+                'opened_at' => $shift->opened_at?->toIso8601String(),
+                'closed_at' => $shift->closed_at?->toIso8601String(),
+                'opening_cash' => (float) $shift->opening_cash,
+                'cash_sales' => $shift->cash_sales !== null ? (float) $shift->cash_sales : null,
+                'qris_sales' => $shift->qris_sales !== null ? (float) $shift->qris_sales : null,
+                'transfer_sales' => $shift->transfer_sales !== null ? (float) $shift->transfer_sales : null,
+                'expected_cash' => (float) $shift->expected_cash,
+                'closing_cash_actual' => $shift->closing_cash_actual !== null ? (float) $shift->closing_cash_actual : null,
+                'variance' => $shift->variance !== null ? (float) $shift->variance : null,
+                'notes' => $shift->notes,
+            ];
+        }
 
-        $expected = $shift->closed_at !== null
-            ? (float) $shift->expected_cash
-            : (float) $shift->opening_cash + (float) $cashSales;
+        $salesByMethod = PosTransaction::query()
+            ->where('user_id', $shift->user_id)
+            ->where('created_at', '>=', $shift->opened_at)
+            ->selectRaw('payment_method, SUM(total_amount) as amount')
+            ->groupBy('payment_method')
+            ->pluck('amount', 'payment_method');
+
+        $cashSales = (float) ($salesByMethod['cash'] ?? 0);
 
         return [
             'id' => $shift->id,
             'opened_at' => $shift->opened_at?->toIso8601String(),
-            'closed_at' => $shift->closed_at?->toIso8601String(),
+            'closed_at' => null,
             'opening_cash' => (float) $shift->opening_cash,
             'cash_sales' => $cashSales,
-            'expected_cash' => $expected,
-            'closing_cash_actual' => $shift->closing_cash_actual !== null ? (float) $shift->closing_cash_actual : null,
-            'variance' => $shift->variance !== null ? (float) $shift->variance : null,
-            'notes' => $shift->notes,
+            'qris_sales' => (float) ($salesByMethod['qris'] ?? 0),
+            'transfer_sales' => (float) ($salesByMethod['transfer'] ?? 0),
+            'expected_cash' => (float) $shift->opening_cash + $cashSales,
+            'closing_cash_actual' => null,
+            'variance' => null,
+            'notes' => null,
         ];
     }
 }

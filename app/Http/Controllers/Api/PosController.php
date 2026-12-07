@@ -156,6 +156,8 @@ class PosController extends Controller
                 'created_at' => $t->created_at?->toIso8601String(),
                 'payment_method' => $t->payment_method,
                 'total_amount' => (float) $t->total_amount,
+                'discount_amount' => (float) $t->discount_amount,
+                'discount_reason' => $t->discount_reason,
                 'items' => $t->details->map(fn ($d): array => [
                     'name' => $d->product?->name ?? $d->unit?->name,
                     'quantity' => $d->quantity,
@@ -260,6 +262,10 @@ class PosController extends Controller
             'items.*.check_out_date' => ['nullable', 'date'],
             'items.*.check_out_time' => ['nullable', 'date_format:H:i'],
             'items.*.visitor_name' => ['nullable', 'string', 'max:255'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'discount_reason' => ['nullable', 'string', 'max:255'],
+        ], [
+            'discount.min' => 'Diskon tidak boleh negatif.',
         ]);
 
         if ($this->checkin() && ! in_array($validated['payment_method'], ['cash', 'qris'], true)) {
@@ -299,26 +305,52 @@ class PosController extends Controller
                     }
                 }
 
-                $transaction->update(['total_amount' => $total]);
+                // Diskon divalidasi DI DALAM transaksi DB — gagal = rollback
+                // penuh (stok tidak tertahan, baris transaksi tidak tertinggal).
+                $discount = round((float) ($validated['discount'] ?? 0), 2);
+                $discountReason = trim((string) ($validated['discount_reason'] ?? ''));
+
+                if ($discount > 0) {
+                    if ($discountReason === '') {
+                        throw new RuntimeException('Alasan diskon wajib diisi (negosiasi/member/dll).');
+                    }
+
+                    if ($discount > $total) {
+                        throw new RuntimeException('Diskon melebihi subtotal transaksi (Rp '.number_format($total, 0, ',', '.').').');
+                    }
+                }
+
+                $transaction->update([
+                    'total_amount' => round($total - $discount, 2),
+                    'discount_amount' => $discount,
+                    'discount_reason' => $discount > 0 ? $discountReason : null,
+                ]);
 
                 return $transaction->load(['details.product', 'details.unit']);
             });
+
+            $discount = (float) $transaction->discount_amount;
+            $discountReason = (string) ($transaction->discount_reason ?? '');
 
             \Log::info('Transaksi POS berhasil', [
                 'transaction_id' => $transaction->id,
                 'user_id' => $transaction->user_id,
                 'payment_method' => $transaction->payment_method,
                 'total_amount' => $transaction->total_amount,
+                'discount_amount' => $transaction->discount_amount,
                 'items' => $transaction->details->count(),
             ]);
 
             AuditLogger::log(
                 'pos.checkout',
-                'Transaksi POS #'.$transaction->id.' berhasil',
+                'Transaksi POS #'.$transaction->id.' berhasil'.($discount > 0 ? ' (diskon Rp '.number_format($discount, 0, ',', '.').': '.$discountReason.')' : ''),
                 $transaction,
                 [
                     'transaction_id' => $transaction->id,
                     'payment_method' => $transaction->payment_method,
+                    'subtotal' => (float) $transaction->total_amount + $discount,
+                    'discount_amount' => $discount,
+                    'discount_reason' => $discount > 0 ? $discountReason : null,
                     'total_amount' => (float) $transaction->total_amount,
                     'items' => $transaction->details->map(fn ($d) => [
                         'name' => $d->product?->name ?? $d->unit?->name,
@@ -339,6 +371,8 @@ class PosController extends Controller
                     'id' => $transaction->id,
                     'user_id' => $transaction->user_id,
                     'total_amount' => $transaction->total_amount,
+                    'discount_amount' => (float) $transaction->discount_amount,
+                    'discount_reason' => $transaction->discount_reason,
                     'payment_method' => $transaction->payment_method,
                     'created_at' => $transaction->created_at?->toIso8601String(),
                     'details' => $transaction->details->map(fn (PosTransactionDetail $d): array => [

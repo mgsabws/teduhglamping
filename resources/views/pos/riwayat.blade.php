@@ -7,6 +7,26 @@
     <title>Riwayat Penjualan &mdash; SIRESTEDUH</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        /* Cetak ulang struk 58mm — hanya #struk-riwayat yang tercetak */
+        @media print {
+            @page { size: 58mm auto; margin: 0; }
+            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            body * { visibility: hidden !important; }
+            #struk-riwayat, #struk-riwayat * { visibility: visible !important; }
+            #struk-riwayat {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 58mm !important;
+                max-width: 58mm !important;
+                margin: 0 !important;
+                padding: 2mm !important;
+                font-size: 10px !important;
+                line-height: 1.3 !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-gray-100 text-gray-800 antialiased">
 
@@ -169,6 +189,7 @@
                             <th class="py-2.5 pr-4 font-semibold">Item Terjual</th>
                             <th class="py-2.5 pr-4 text-center font-semibold">Metode</th>
                             <th class="py-2.5 pr-4 sm:pr-5 text-right font-semibold">Total</th>
+                            <th class="py-2.5 pr-4 text-center font-semibold">Struk</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -196,12 +217,18 @@
                                     <span class="text-[10px] font-bold rounded-full px-2.5 py-1" :class="methodBadge(trx.payment_method)" x-text="methodLabel(trx.payment_method)"></span>
                                 </td>
                                 <td class="py-3 pr-4 sm:pr-5 text-right font-extrabold text-gray-800 sm:whitespace-nowrap" data-label="Total" x-text="formatIDR(trx.total_amount)"></td>
+                                <td class="py-3 pr-4 text-center" data-label="Struk">
+                                    <button type="button" @click="reprint(trx)" title="Cetak ulang struk"
+                                            class="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-bold text-gray-600 hover:border-green-400 hover:text-green-700 active:scale-95 transition">
+                                        🖨
+                                    </button>
+                                </td>
                             </tr>
                         </template>
                     </tbody>
                     <tfoot>
                         <tr class="border-t-2 border-gray-200 bg-gray-50 font-extrabold">
-                            <td colspan="4" class="py-3 px-4 sm:px-5">
+                            <td colspan="5" class="py-3 px-4 sm:px-5">
                                 <div class="flex items-center justify-between gap-3 w-full">
                                     <span class="text-gray-500 text-xs" x-text="'Total ' + (methodFilter !== 'all' ? methodLabel(methodFilter) : 'Periode')"></span>
                                     <span class="text-green-800 text-base tabular-nums" x-text="formatIDR(filteredTotal)"></span>
@@ -228,6 +255,49 @@
 
         <p class="text-center text-[10px] text-gray-400 pb-2">Menampilkan transaksi atas nama <span class="font-semibold">{{ auth()->user()->name }}</span> saja.</p>
     </main>
+
+    {{-- Struk cetak ulang — di luar layar (off-screen), hanya tampil saat print via tombol 🖨 --}}
+    <div id="struk-riwayat" class="fixed left-[-9999px] top-0 bg-white text-black" style="width: 58mm; font-family: monospace;">
+        <template x-if="reprintTrx">
+            <div class="text-center">
+                <p class="font-bold" style="font-size: 12px;">SIRESTEDUH</p>
+                <p>BUMDes Wisata Teduh</p>
+                <p>——————————————</p>
+                <div class="text-left">
+                    <p>Struk: #<span x-text="reprintTrx.id"></span></p>
+                    <p x-text="formatTime(reprintTrx.created_at)"></p>
+                    <p>Kasir: <span x-text="kasirName"></span></p>
+                    <p>——————————————</p>
+                    <template x-for="(item, i) in reprintTrx.items" :key="i">
+                        <div>
+                            <p><span x-text="item.quantity + '× '"></span><span x-text="item.name"></span></p>
+                            <div class="flex justify-between">
+                                <span x-text="'@' + formatIDR(Math.round(item.subtotal / Math.max(1, item.quantity)))"></span>
+                                <span x-text="formatIDR(item.subtotal)"></span>
+                            </div>
+                        </div>
+                    </template>
+                    <p>——————————————</p>
+                    <div class="flex justify-between">
+                        <span>SUBTOTAL</span>
+                        <span x-text="formatIDR(reprintSubtotal)"></span>
+                    </div>
+                    <div x-show="reprintTrx.discount_amount > 0" class="flex justify-between">
+                        <span class="truncate pr-1">DISKON</span>
+                        <span>− <span x-text="formatIDR(reprintTrx.discount_amount)"></span></span>
+                    </div>
+                    <div x-show="reprintTrx.discount_amount > 0 && reprintTrx.discount_reason" class="text-right" style="font-size: 9px;" x-text="'(' + reprintTrx.discount_reason + ')'"></div>
+                    <div class="flex justify-between font-bold">
+                        <span>TOTAL</span>
+                        <span x-text="formatIDR(reprintTrx.total_amount)"></span>
+                    </div>
+                    <p>——————————————</p>
+                    <p class="text-center">Metode: <span x-text="methodLabel(reprintTrx.payment_method)"></span></p>
+                    <p class="text-center" style="font-size: 9px;">Terima kasih sudah berkunjung! 🙏</p>
+                </div>
+            </div>
+        </template>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -242,6 +312,8 @@ function riwayatPage() {
         loading: true,
         error: '',
         methodFilter: 'all',
+        reprintTrx: null,
+        kasirName: '',
         chart: null,
         refreshTimer: null,
 
@@ -260,6 +332,7 @@ function riwayatPage() {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message ?? 'Gagal memuat riwayat.');
                 this.summary = data.summary || {};
+                this.kasirName = data.kasir?.name || '';
                 this.transactions = data.transactions || [];
                 this.itemsSold = data.items_sold || [];
                 this.$nextTick(() => this.renderChart());
@@ -376,6 +449,18 @@ function riwayatPage() {
 
         methodLabel(m) {
             return { cash: 'TUNAI', qris: 'QRIS', transfer: 'TRANSFER' }[m] ?? String(m).toUpperCase();
+        },
+
+        get reprintSubtotal() {
+            if (!this.reprintTrx?.items) return 0;
+            return this.reprintTrx.items.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
+        },
+
+        reprint(trx) {
+            this.reprintTrx = trx;
+            this.$nextTick(() => {
+                setTimeout(() => window.print(), 80);
+            });
         },
 
         methodBadge(m) {

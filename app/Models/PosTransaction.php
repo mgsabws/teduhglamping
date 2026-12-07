@@ -14,13 +14,14 @@ class PosTransaction extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'total_amount', 'payment_method',
+        'user_id', 'total_amount', 'discount_amount', 'discount_reason', 'payment_method',
     ];
 
     protected function casts(): array
     {
         return [
             'total_amount' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'created_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];

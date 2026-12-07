@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\MidtransController;
 use App\Http\Controllers\Api\PaymentUploadController;
 use App\Http\Controllers\Api\PosController;
+use App\Http\Controllers\Api\PosHoldController;
 use App\Http\Controllers\Api\PosNotificationController;
 use App\Http\Controllers\Api\PosShiftController;
 use App\Http\Controllers\Api\ProductController;
@@ -193,6 +194,11 @@ Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan', 'web'])->prefix('
     Route::get('/shifts/current', [PosShiftController::class, 'current'])->name('api.pos.shifts.current');
     Route::post('/shifts/open', [PosShiftController::class, 'open'])->name('api.pos.shifts.open');
     Route::post('/shifts/close', [PosShiftController::class, 'close'])->name('api.pos.shifts.close');
+
+    // Pesanan ditahan (hold) per kasir
+    Route::get('/holds', [PosHoldController::class, 'index'])->name('api.pos.holds.index');
+    Route::post('/holds', [PosHoldController::class, 'store'])->name('api.pos.holds.store');
+    Route::delete('/holds/{hold}', [PosHoldController::class, 'destroy'])->name('api.pos.holds.destroy');
 });
 
 // Module 6 — QR check-in (rate limited: brute-force protection)

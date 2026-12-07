@@ -70,6 +70,8 @@
                         <th class="px-4 py-3">Ditutup</th>
                         <th class="px-4 py-3 text-right">Modal</th>
                         <th class="px-4 py-3 text-right">Tunai Masuk</th>
+                        <th class="px-4 py-3 text-right">QRIS</th>
+                        <th class="px-4 py-3 text-right">Transfer</th>
                         <th class="px-4 py-3 text-right">Seharusnya</th>
                         <th class="px-4 py-3 text-right">Fisik</th>
                         <th class="px-4 py-3 text-center">Selisih</th>
@@ -104,6 +106,12 @@
                             <td class="px-4 py-3 text-right tabular-nums text-gray-700">
                                 {{ $shift->cash_sales !== null ? 'Rp '.number_format((float) $shift->cash_sales, 0, ',', '.') : '—' }}
                             </td>
+                            <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                                {{ $shift->qris_sales !== null ? 'Rp '.number_format((float) $shift->qris_sales, 0, ',', '.') : '—' }}
+                            </td>
+                            <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                                {{ $shift->transfer_sales !== null ? 'Rp '.number_format((float) $shift->transfer_sales, 0, ',', '.') : '—' }}
+                            </td>
                             <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">
                                 {{ $shift->expected_cash !== null ? 'Rp '.number_format((float) $shift->expected_cash, 0, ',', '.') : '—' }}
                             </td>
@@ -119,7 +127,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada shift tercatat. Kasir membuka shift lewat tombol "Buka Kas" di halaman POS.</td>
+                            <td colspan="11" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada shift tercatat. Kasir membuka shift lewat tombol "Buka Kas" di halaman POS.</td>
                         </tr>
                     @endforelse
                 </tbody>

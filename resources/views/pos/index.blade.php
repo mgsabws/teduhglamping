@@ -126,6 +126,8 @@
                         <span class="font-bold text-emerald-800">🟢 Shift aktif <span x-text="shiftSince"></span></span>
                         <span class="text-gray-600">Modal: <b class="tabular-nums" x-text="formatIDR(shift?.opening_cash || 0)"></b></span>
                         <span class="text-gray-600">Tunai masuk: <b class="tabular-nums" x-text="formatIDR(shift?.cash_sales || 0)"></b></span>
+                        <span class="text-gray-600">QRIS: <b class="tabular-nums" x-text="formatIDR(shift?.qris_sales || 0)"></b></span>
+                        <span class="text-gray-600">Transfer: <b class="tabular-nums" x-text="formatIDR(shift?.transfer_sales || 0)"></b></span>
                         <span class="text-gray-600">Seharusnya di laci: <b class="tabular-nums text-emerald-800" x-text="formatIDR(shift?.expected_cash || 0)"></b></span>
                         <button type="button" @click="openCloseShift()" class="ml-auto bg-white border border-emerald-300 text-emerald-800 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-emerald-100 active:scale-95 transition">Tutup Kas</button>
                     </div>
@@ -139,13 +141,18 @@
                 <div class="flex items-center gap-2 mb-2">
                     <div class="relative flex-1 min-w-0">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg></span>
-                        <input type="text" x-model="search" placeholder="Cari produk..."
+                        <input type="text" x-model="search" placeholder="Cari produk / barcode…"
+                               @keydown.enter.prevent="quickBarcodeAdd()"
                                class="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none bg-white">
                     </div>
                     <button type="button" @click="openScanner()" title="Scan barcode/QR produk"
                             class="shrink-0 inline-flex items-center gap-1.5 bg-green-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl hover:bg-green-800 active:scale-95 transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h4M3 4v4M21 4h-4M21 4v4M3 20h4M3 20v-4M21 20h-4M21 20v-4M7 12h10"/></svg>
                         <span class="hidden sm:inline">Scan</span>
+                    </button>
+                    <button type="button" x-show="holds.length > 0" @click="openHolds()" title="Pesanan yang ditahan"
+                            class="shrink-0 inline-flex items-center gap-1 bg-amber-50 border border-amber-300 text-amber-800 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl hover:bg-amber-100 active:scale-95 transition">
+                        📌 <span x-text="holds.length"></span>
                     </button>
                 </div>
                 <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5 mb-3 text-xs sm:text-sm">
@@ -366,6 +373,22 @@
                                 </div>
                             </div>
 
+                            {{-- Diskon (negosiasi/member) --}}
+                            <div class="bg-white border border-gray-100 rounded-lg px-3 py-2 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[10px] font-semibold text-gray-500">Diskon (opsional)</p>
+                                    <p class="text-[10px] text-gray-400 tabular-nums">Subtotal <span x-text="formatIDR(subtotal)"></span></p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <input type="number" min="0" x-model.number="discountInput" placeholder="Rp 0"
+                                           class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm tabular-nums focus:ring-2 focus:ring-green-600 focus:outline-none">
+                                    <input type="text" x-model="discountReason" maxlength="255" placeholder="Alasan (wajib jika diskon)"
+                                           x-show="discount > 0" x-cloak
+                                           class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-green-600 focus:outline-none">
+                                </div>
+                                <p x-show="discount > subtotal" x-cloak class="text-[10px] font-semibold text-red-600">Diskon melebihi subtotal — akan ditolak sistem.</p>
+                            </div>
+
                             <template x-if="paymentMethod === 'cash'">
                                 <div class="space-y-2">
                                     <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
@@ -527,6 +550,7 @@
                     <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 text-[11px] text-emerald-900 space-y-0.5">
                         <p>Modal awal: <b class="tabular-nums" x-text="formatIDR(shift?.opening_cash || 0)"></b></p>
                         <p>Penjualan tunai sistem: <b class="tabular-nums" x-text="formatIDR(shift?.cash_sales || 0)"></b></p>
+                        <p class="text-gray-500">QRIS: <span class="tabular-nums" x-text="formatIDR(shift?.qris_sales || 0)"></span> · Transfer: <span class="tabular-nums" x-text="formatIDR(shift?.transfer_sales || 0)"></span> <span class="text-[9px]">(tidak masuk laci)</span></p>
                         <p>Seharusnya di laci: <b class="tabular-nums" x-text="formatIDR(shift?.expected_cash || 0)"></b></p>
                     </div>
                     <div>
@@ -547,6 +571,39 @@
                             <span x-text="shiftSaving ? 'Menyimpan…' : 'Tutup Shift'"></span>
                         </button>
                     </div>
+                </div>
+            </div>
+
+            {{-- ============ Modal daftar pesanan ditahan (hold) ============ --}}
+            <div x-show="holdsOpen" x-cloak @keydown.escape.window="holdsOpen = false" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+                <div class="absolute inset-0 bg-black/50" @click="holdsOpen = false"></div>
+                <div class="relative bg-white w-full max-w-sm rounded-xl shadow-2xl p-4 sm:p-5 space-y-3 max-h-[85vh] overflow-y-auto overscroll-contain">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-gray-800">📌 Pesanan Ditahan</h3>
+                            <p class="text-[11px] text-gray-500">Lanjutkan (stok disegarkan otomatis) atau hapus.</p>
+                        </div>
+                        <button @click="holdsOpen = false" class="text-gray-400 text-2xl leading-none" aria-label="Tutup">×</button>
+                    </div>
+                    <div x-show="holds.length === 0" x-cloak class="py-6 text-center text-sm text-gray-400">Belum ada pesanan ditahan.</div>
+                    <template x-for="hold in holds" :key="hold.id">
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-gray-800 truncate" x-text="hold.note || (hold.item_count + ' jenis item')"></p>
+                                    <p class="text-[10px] text-gray-400" x-text="timeAgo(hold.created_at)"></p>
+                                </div>
+                                <div class="flex gap-1.5 shrink-0">
+                                    <button type="button" @click="resumeHold(hold)"
+                                            class="bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-green-800 active:scale-95 transition">Lanjutkan</button>
+                                    <button type="button" @click="deleteHold(hold)" title="Hapus hold"
+                                            class="border border-red-200 text-red-600 text-[11px] font-bold px-2.5 py-1.5 rounded-lg hover:bg-red-50 active:scale-95 transition">🗑</button>
+                                </div>
+                            </div>
+                            <p class="mt-1.5 text-[10px] text-gray-500 truncate" x-text="(hold.items || []).map(i => i.qty + '× ' + i.name).join(', ')"></p>
+                        </div>
+                    </template>
+                    <p x-show="holdError" x-cloak class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2" x-text="holdError"></p>
                 </div>
             </div>
 
@@ -591,6 +648,8 @@
                         <div class="border-t border-dashed border-gray-300 my-2.5"></div>
 
                         <div class="space-y-0.5">
+                            <div class="flex justify-between text-gray-500"><span>SUBTOTAL</span><span class="tabular-nums" x-text="formatIDR((receipt?.total_amount ?? 0) + (receipt?.discount_amount ?? 0))"></span></div>
+                            <div x-show="receipt?.discount_amount > 0" class="flex justify-between gap-2 text-green-700"><span class="truncate">DISKON <span class="text-[9px]" x-text="receipt?.discount_reason ? '(' + receipt.discount_reason + ')' : ''"></span></span><span class="tabular-nums shrink-0">− <span x-text="formatIDR(receipt?.discount_amount)"></span></span></div>
                             <div class="flex justify-between font-bold"><span>TOTAL</span><span class="tabular-nums" x-text="formatIDR(receipt?.total_amount)"></span></div>
                             <div x-show="receipt?.cash_received != null" class="flex justify-between"><span class="text-gray-500">TUNAI</span><span class="tabular-nums" x-text="formatIDR(receipt?.cash_received)"></span></div>
                             <div x-show="receipt?.change_amount != null" class="flex justify-between"><span class="text-gray-500">KEMBALIAN</span><span class="font-bold tabular-nums" x-text="formatIDR(receipt?.change_amount)"></span></div>
@@ -631,13 +690,20 @@
             <div x-show="cart.length > 0" x-cloak
                  class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur px-3 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-1 text-center shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
                 <div class="min-w-0">
-                    <p class="text-[10px] font-bold text-gray-400 leading-tight">Rincian &middot; <span x-text="cartCount"></span> item</p>
+                    <p class="text-[10px] font-bold text-gray-400 leading-tight">Rincian &middot; <span x-text="cartCount"></span> item<span x-show="discount > 0" class="text-green-600"> · diskon −<span x-text="formatIDR(discount)"></span></span></p>
                     <p class="text-base sm:text-lg font-extrabold text-green-800 leading-tight" x-text="formatIDR(total)"></p>
                 </div>
-                <button type="button" @click="openCheckout()"
-                        class="w-full max-w-md bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm sm:text-base rounded-xl px-6 py-3 sm:py-3.5 shadow-lg shadow-green-700/20 active:scale-95 transition">
-                    Rincian &amp; Bayar
-                </button>
+                <div class="flex w-full max-w-md gap-2">
+                    <button type="button" @click="holdCart()" :disabled="holding"
+                            class="shrink-0 border border-amber-300 bg-amber-50 text-amber-800 font-bold text-xs sm:text-sm rounded-xl px-3 sm:px-4 py-3 sm:py-3.5 active:scale-95 transition disabled:opacity-50"
+                            title="Tahan keranjang ini, layani pelanggan berikutnya">
+                        <span x-text="holding ? '…' : '⏸ Tahan'"></span>
+                    </button>
+                    <button type="button" @click="openCheckout()"
+                            class="flex-1 bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm sm:text-base rounded-xl px-6 py-3 sm:py-3.5 shadow-lg shadow-green-700/20 active:scale-95 transition">
+                        Rincian &amp; Bayar
+                    </button>
+                </div>
             </div>
             {{-- Spacer agar konten tidak tertutup sticky footer --}}
             <div x-show="cart.length > 0" x-cloak class="h-24 sm:h-28 shrink-0"></div>
@@ -684,6 +750,12 @@ function posKasir() {
         closeShiftOpen: false,
         closingInput: null,
         closingNotes: '',
+        discountInput: null,
+        discountReason: '',
+        holds: [],
+        holdsOpen: false,
+        holding: false,
+        holdError: '',
         scheduleForm: { package_id: '', date: '', time: '08:00', name: 'Walk-in (POS)' },
         modalSearch: '',
         notifOpen: false,
@@ -752,6 +824,7 @@ function posKasir() {
             this.authExpired = false;
             await this.loadTodaySummary();
             await this.loadShift();
+            await this.loadHolds();
             if (!this.summaryTimer) {
                 this.summaryTimer = setInterval(() => {
                     if (!document.hidden) this.loadTodaySummary();
@@ -945,8 +1018,17 @@ function posKasir() {
             return this.cart.reduce((sum, item) => sum + item.qty, 0);
         },
 
-        get total() {
+        get subtotal() {
             return this.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        },
+
+        get discount() {
+            const n = Number(this.discountInput);
+            return Number.isFinite(n) && n > 0 ? n : 0;
+        },
+
+        get total() {
+            return Math.max(0, this.subtotal - this.discount);
         },
 
         formatIDR(value) {
@@ -1075,6 +1157,118 @@ function posKasir() {
                 this.shiftError = 'Gagal menutup shift. Periksa koneksi.';
             } finally {
                 this.shiftSaving = false;
+            }
+        },
+
+        // ===== Pesanan ditahan (hold) — keranjang disimpan, pelanggan berikutnya dilayani =====
+        async loadHolds() {
+            try {
+                const res = await fetch('/api/pos/holds', { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.holds = data.holds || [];
+            } catch (e) {}
+        },
+
+        timeAgo(iso) {
+            if (!iso) return '';
+            const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+            if (diffMin < 1) return 'baru saja';
+            if (diffMin < 60) return diffMin + ' menit lalu';
+            const hours = Math.round(diffMin / 60);
+            if (hours < 24) return hours + ' jam lalu';
+            return Math.round(hours / 24) + ' hari lalu';
+        },
+
+        async holdCart() {
+            if (this.cart.length === 0 || this.holding) return;
+            this.holding = true;
+            this.holdError = '';
+            try {
+                const note = this.cart.length + ' jenis · ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+                const res = await fetch('/api/pos/holds', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: JSON.stringify({ items: this.cart, note }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.cart = [];
+                    this.cashInput = '';
+                    this.checkoutOpen = false;
+                    await this.loadHolds();
+                } else {
+                    this.holdError = data.message || 'Gagal menahan pesanan.';
+                }
+            } catch (e) {
+                this.holdError = 'Koneksi gagal. Periksa jaringan Anda.';
+            } finally {
+                this.holding = false;
+            }
+        },
+
+        async openHolds() {
+            this.holdError = '';
+            this.holdsOpen = true;
+            await this.loadHolds();
+        },
+
+        async resumeHold(hold) {
+            this.holdError = '';
+            if (this.cart.length > 0 && !confirm('Keranjang saat ini akan DIGANTIKAN dengan pesanan ditahan. Lanjutkan?')) {
+                return;
+            }
+
+            // Segarkan stok & harga dari data terbaru (hold hanya snapshot draft).
+            const restored = [];
+            for (const item of hold.items || []) {
+                const fresh = item.kind === 'product'
+                    ? this.products.find((p) => p.id === item.id)
+                    : this.units.find((u) => u.id === item.id);
+
+                if (!fresh) {
+                    this.holdError = `"${item.name}" tidak lagi tersedia di loket ini — hapus hold tersebut.`;
+                    return;
+                }
+
+                restored.push({
+                    ...item,
+                    stock: fresh.stock,
+                    // Harga paket terkunci saat dijadwalkan; harga produk/unit disegarkan.
+                    price: item.package_id ? item.price : Number(fresh.price),
+                });
+            }
+
+            this.cart = restored;
+            this.cashInput = '';
+            this.holdsOpen = false;
+
+            await this.silentDelete('/api/pos/holds/' + hold.id);
+            await this.loadHolds();
+        },
+
+        async deleteHold(hold) {
+            if (!confirm('Hapus pesanan ditahan "' + (hold.note || hold.item_count + ' jenis') + '"?')) {
+                return;
+            }
+            await this.silentDelete('/api/pos/holds/' + hold.id);
+            await this.loadHolds();
+        },
+
+        async silentDelete(url) {
+            try {
+                await fetch(url, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() } });
+            } catch (e) {}
+        },
+
+        // Enter di kolom pencarian = tambah cepat jika exact match barcode.
+        quickBarcodeAdd() {
+            const q = this.search.trim();
+            if (!q) return;
+            this.scanError = '';
+            this.handleScanText(q);
+            if (!this.scanError) {
+                this.search = '';
             }
         },
 
@@ -1239,6 +1433,8 @@ function posKasir() {
                         check_in_time: item.check_in_time || null,
                         visitor_name: item.visitor_name || null,
                     }),
+                discount: this.discount || 0,
+                discount_reason: this.discount > 0 ? (this.discountReason || null) : null,
             };
 
             try {
@@ -1263,6 +1459,8 @@ function posKasir() {
                     this.cart = [];
                     this.cashInput = '';
                     this.paymentMethod = 'cash';
+                    this.discountInput = null;
+                    this.discountReason = '';
                     this.showReceipt = true;
                     await this.init();
                 } else {
@@ -1280,6 +1478,8 @@ function posKasir() {
             this.checkoutError = '';
             this.modalSearch = '';
             this.calcOpen = false;
+            this.discountInput = null;
+            this.discountReason = '';
             this.checkoutOpen = true;
         },
 
