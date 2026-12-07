@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,11 +37,9 @@ class PosShift extends Model
 
     /**
      * Shift yang masih berjalan (belum ditutup).
-     *
-     * @param  Builder<static>  $query
-     * @return Builder<static>
      */
-    public function scopeActive($query)
+    #[Scope]
+    protected function active(Builder $query): Builder
     {
         return $query->whereNull('closed_at');
     }

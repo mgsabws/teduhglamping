@@ -97,6 +97,22 @@ class PosShiftTest extends TestCase
         $this->assertSame(2, PosShift::query()->active()->count());
     }
 
+    public function test_shift_can_be_reopened_after_closing(): void
+    {
+        $kasir = $this->kasir();
+        $this->actingAs($kasir);
+
+        // Buka → tutup → buka lagi (shift baru, modal baru).
+        $this->postJson('/api/pos/shifts/open', ['opening_cash' => 100000])->assertStatus(201);
+        $this->postJson('/api/pos/shifts/close', ['closing_cash_actual' => 100000])->assertOk();
+        $this->postJson('/api/pos/shifts/open', ['opening_cash' => 150000])
+            ->assertStatus(201)
+            ->assertJsonPath('shift.opening_cash', 150000);
+
+        $this->assertSame(1, PosShift::query()->active()->count());
+        $this->assertSame(2, PosShift::query()->count());
+    }
+
     public function test_non_cash_sales_do_not_affect_expected_cash(): void
     {
         $kasir = $this->kasir();

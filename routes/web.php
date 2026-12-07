@@ -52,6 +52,8 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
 
     // Riwayat shift kas (buka/tutup + selisih)
     Route::get('/shifts', [ShiftHistoryController::class, 'index'])->name('shifts.index');
+    Route::get('/shifts/export', [ShiftHistoryController::class, 'export'])->name('shifts.export');
+    Route::get('/shifts/{shift}', [ShiftHistoryController::class, 'show'])->name('shifts.show');
 
     // Moderasi ulasan (tayang/sembunyikan dari beranda)
     Route::put('/reviews/{review}/toggle', [ReviewController::class, 'toggle'])->name('reviews.toggle');

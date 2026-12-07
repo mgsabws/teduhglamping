@@ -51,18 +51,69 @@
         </div>
     </section>
 
+    {{-- Filter --}}
+    <form data-scroll-reveal method="GET" action="{{ route('admin.shifts.index') }}"
+          class="rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 40ms;">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+            <div>
+                <label for="f-from" class="text-xs font-semibold text-gray-500">Dari Tanggal</label>
+                <input id="f-from" type="date" name="from" value="{{ $filters['from'] }}"
+                       class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+                <label for="f-to" class="text-xs font-semibold text-gray-500">Sampai Tanggal</label>
+                <input id="f-to" type="date" name="to" value="{{ $filters['to'] }}"
+                       class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+                <label for="f-user" class="text-xs font-semibold text-gray-500">Kasir</label>
+                <select id="f-user" name="user_id"
+                        class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Semua kasir</option>
+                    @foreach($cashiers as $cashier)
+                        <option value="{{ $cashier->id }}" @selected($filters['user_id'] === $cashier->id)>{{ $cashier->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="f-status" class="text-xs font-semibold text-gray-500">Status</label>
+                <select id="f-status" name="status"
+                        class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all" @selected($filters['status'] === 'all')>Semua</option>
+                    <option value="active" @selected($filters['status'] === 'active')>Aktif</option>
+                    <option value="closed" @selected($filters['status'] === 'closed')>Sudah ditutup</option>
+                    <option value="mismatched" @selected($filters['status'] === 'mismatched')>Berselisih</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="flex-1 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800">
+                    Terapkan
+                </button>
+                <a href="{{ route('admin.shifts.index') }}"
+                   class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50">Reset</a>
+            </div>
+        </div>
+    </form>
+
     {{-- Tabel riwayat --}}
     <div data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
             <div>
                 <h2 class="text-sm font-bold text-gray-800">Semua Shift</h2>
-                <p class="text-[10px] text-gray-400">Diurutkan dari yang paling baru dibuka</p>
+                <p class="text-[10px] text-gray-400">Diurutkan dari yang paling baru dibuka · klik 🔍 untuk audit transaksi per shift</p>
             </div>
-            <span class="rounded-full bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-500 ring-1 ring-gray-100">{{ number_format($shifts->total()) }} shift</span>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.shifts.export', request()->query()) }}"
+                   class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 transition hover:bg-emerald-100">
+                    ⬇ Unduh CSV
+                </a>
+                <span class="rounded-full bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-500 ring-1 ring-gray-100">{{ number_format($shifts->total()) }} shift</span>
+            </div>
         </div>
 
         <div tabindex="0" role="region" aria-label="Tabel riwayat shift" class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-sm">
+            <table class="w-full min-w-[960px] text-sm">
                 <thead class="bg-gray-50/90 backdrop-blur">
                     <tr class="border-b border-gray-100 text-left text-xs font-semibold text-gray-500">
                         <th class="px-4 py-3">Kasir</th>
@@ -76,6 +127,7 @@
                         <th class="px-4 py-3 text-right">Fisik</th>
                         <th class="px-4 py-3 text-center">Selisih</th>
                         <th class="px-4 py-3">Catatan</th>
+                        <th class="px-4 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -124,10 +176,16 @@
                             <td class="max-w-[220px] px-4 py-3">
                                 <p class="truncate text-[11px] text-gray-500" title="{{ $shift->notes }}">{{ $shift->notes ?: '—' }}</p>
                             </td>
+                            <td class="px-4 py-3 text-center">
+                                <a href="{{ route('admin.shifts.show', $shift) }}" title="Audit transaksi shift ini"
+                                   class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-emerald-400 hover:text-emerald-700">
+                                    🔍 Detail
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada shift tercatat. Kasir membuka shift lewat tombol "Buka Kas" di halaman POS.</td>
+                            <td colspan="12" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada shift tercatat. Kasir membuka shift lewat tombol "Buka Kas" di halaman POS.</td>
                         </tr>
                     @endforelse
                 </tbody>
