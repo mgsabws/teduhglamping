@@ -1,6 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Beranda — SIRESTEDUH')
 
+@push('head')
+    <meta name="description" content="Teduh Glamping & Pos Registrasi Pendakian Gunung Raung Sumberwringin — destinasi wisata alam berkonsep pedesaan di kaki Gunung Raung, Kab. Bondowoso: glamping tepi sungai, sendang alami, Teduh Café, dan aula. Reservasi online 24 jam via SIRESTEDUH.">
+@endpush
+
 @section('content')
 <div class="space-y-16 sm:space-y-20">
 
@@ -631,6 +635,70 @@
         </div>
     </section>
 
+    {{-- ================= DAYA TARIK & FASILITAS ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-8 text-center">
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
+                    Daya Tarik &amp; Fasilitas
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Destinasi wisata alam &amp; area berkemah berkonsep pedesaan di kaki Gunung Raung —
+                    ramah keluarga, dikelola BUMDes setempat
+                </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                    <p class="text-2xl">💧</p>
+                    <h3 class="mt-2 text-base font-bold text-gray-900">Sendang &amp; Sungai Alami</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        Kolam mata air (sendang) dan aliran sungai pegunungan berair jernih serta sejuk, tepat di bawah area tenda.
+                    </p>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                    <p class="text-2xl">⛺</p>
+                    <h3 class="mt-2 text-base font-bold text-gray-900">Glamping di Tepi Sungai</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        Menginap di tenda glamping maupun kabin kayu bernuansa alam dengan suasana hutan yang asri dan tenang.
+                    </p>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                    <p class="text-2xl">☕</p>
+                    <h3 class="mt-2 text-base font-bold text-gray-900">Teduh Café</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        Kafe &amp; warung makan dengan kopi Arabika dan Robusta hasil petani lokal, plus hidangan hangat.
+                    </p>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                    <p class="text-2xl">🔥</p>
+                    <h3 class="mt-2 text-base font-bold text-gray-900">Api Unggun &amp; Spot Foto</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        Area api unggun/bakaran dan sudut-sudut foto menarik untuk liburan keluarga.
+                    </p>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                    <p class="text-2xl">🕌</p>
+                    <h3 class="mt-2 text-base font-bold text-gray-900">Fasilitas Umum</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        Musala serta toilet/kamar mandi gratis, dilengkapi gazebo di sepanjang area.
+                    </p>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                    <p class="text-2xl">🏛️</p>
+                    <h3 class="mt-2 text-base font-bold text-gray-900">Aula Pertemuan</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        Aula untuk pertemuan, acara desa, hingga perayaan keluarga — pesan via sistem reservasi.
+                    </p>
+                </div>
+            </div>
+
+            <p class="mt-5 rounded-xl border border-lime-200 bg-lime-50/70 px-4 py-3 text-center text-xs sm:text-sm text-emerald-900">
+                🍽️ <strong>Tips:</strong> disarankan tidak membawa makanan dari luar — kafe &amp; warung di dalam area menyajikan menu dengan harga terjangkau.
+            </p>
+        </div>
+    </section>
+
     {{-- ================= LOCATION & MAP ================= --}}
     <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl">
@@ -639,7 +707,7 @@
                     Bagaimana Cara ke Sana?
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Lokasi strategis dengan akses mudah dari pusat kota
+                    Di kaki Gunung Raung — sekaligus pos registrasi pendakian jalur Sumberwringin
                 </p>
             </div>
             
@@ -647,10 +715,7 @@
                 {{-- Map --}}
                 <div class="overflow-hidden rounded-xl border border-emerald-200 shadow-lg">
                     <iframe 
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.
-518999999999!2d112.
-6289999999999!3d-7.
-949999999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwNTcnMDAuMSJTIDExMsKwMzcnNDQuNCJF!5e0!3m2!1sen!2sid!4v1234567890123!5m2!1sen!2sid" 
+                        src="https://www.google.com/maps?q=Teduh+Glamping+Sumberwringin,+Bondowoso,+Jawa+Timur&output=embed" 
                         width="100%" 
                         height="400" 
                         style="border:0;" 
@@ -671,11 +736,16 @@
                             <h3 class="text-lg font-bold text-gray-900">Alamat</h3>
                         </div>
                         <p class="text-sm leading-relaxed text-gray-600">
-                            <strong>BUMDes Wisata Teduh</strong><br>
-                            Desa Teduh, Kecamatan Teduh<br>
-                            Kabupaten Malang, Jawa Timur 65151<br>
-                            Indonesia
+                            <strong>BUMDes Wisata Teduh</strong> — Teduh Glamping / Pos Registrasi Raung<br>
+                            Dusun Linggusari, Desa Rejo Agung<br>
+                            Kecamatan Sumberwringin, Kabupaten Bondowoso<br>
+                            Jawa Timur
                         </p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Teduh+Glamping+Sumberwringin+Bondowoso"
+                           target="_blank" rel="noopener"
+                           class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800">
+                            📍 Buka di Google Maps
+                        </a>
                     </div>
                     
                     {{-- Directions --}}
@@ -689,19 +759,23 @@
                         <ul class="space-y-2 text-sm text-gray-600">
                             <li class="flex items-start gap-2">
                                 <span class="mt-0.5 text-emerald-600">•</span>
-                                <span>Dari Kota Malang: 30 menit (20 km) via Jl. Raya Tumpang</span>
+                                <span>±45 menit dari pusat Kota Bondowoso</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="mt-0.5 text-emerald-600">•</span>
-                                <span>Dari Kota Batu: 45 menit (25 km) via Jl. Raya Batu-Tumpang</span>
+                                <span>Sepanjang rute tujuan kawasan Kawah Ijen — mudah digabung dalam satu perjalanan</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="mt-0.5 text-emerald-600">•</span>
-                                <span>Transportasi: Motor/Mobil pribadi</span>
+                                <span>Transportasi: motor/mobil pribadi</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="mt-0.5 text-emerald-600">•</span>
-                                <span>Fasilitas: Parkir luas, toilet, musholla</span>
+                                <span><strong>Pendaki Gunung Raung:</strong> lokasi ini pos registrasi jalur Sumberwringin — konfirmasi jadwal & biaya ojek pos/rumah singgah saat mendaftar</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="mt-0.5 text-emerald-600">•</span>
+                                <span>Paling tenang hari kerja/pagi; paling ramai Minggu pagi–siang</span>
                             </li>
                         </ul>
                     </div>
@@ -817,7 +891,7 @@
                         Ada Pertanyaan?
                     </h2>
                     <p class="mx-auto max-w-2xl text-base text-gray-600">
-                        Tim kami siap membantu Anda. Hubungi via WhatsApp, Email, atau Telepon.
+                        Tim kami siap membantu Anda. Hubungi via WhatsApp, atau kunjungi langsung lokasi kami.
                     </p>
                 </div>
                 
@@ -839,35 +913,34 @@
                         </span>
                     </a>
                     
-                    {{-- Email --}}
-                    <a href="mailto:info@teduh.com" 
+                    {{-- Lokasi --}}
+                    <a href="https://www.google.com/maps/search/?api=1&query=Teduh+Glamping+Sumberwringin+Bondowoso" 
+                       target="_blank" rel="noopener"
                        class="group rounded-xl border-2 border-lime-200 bg-lime-50 p-6 text-center transition-all duration-200 hover:border-lime-400 hover:shadow-lg">
                         <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-lime-600 text-white shadow-md">
-                            <x-icon name="mail" class="w-6 h-6" />
+                            <x-icon name="map-pin" class="w-6 h-6" />
                         </div>
-                        <h3 class="mb-2 text-lg font-bold text-gray-900">Email</h3>
-                        <p class="mb-3 text-sm text-gray-600">info@teduh.com</p>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Lokasi</h3>
+                        <p class="mb-3 text-sm text-gray-600">Sumberwringin, Kab. Bondowoso</p>
                         <span class="inline-flex items-center gap-1 text-xs font-bold text-lime-700">
-                            Kirim Email
-                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                            </svg>
+                            Buka di Google Maps
                         </span>
                     </a>
                     
-                    {{-- Phone --}}
-                    <a href="tel:+6281234567890" 
+                    {{-- Telepon --}}
+                    @php
+                        $waNumber = (string) config('services.payment.whatsapp');
+                        $waIntl = str_starts_with($waNumber, '0') ? '+62'.substr($waNumber, 1) : $waNumber;
+                    @endphp
+                    <a href="tel:{{ $waIntl }}" 
                        class="group rounded-xl border-2 border-amber-200 bg-amber-50 p-6 text-center transition-all duration-200 hover:border-amber-400 hover:shadow-lg">
                         <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-amber-600 text-white shadow-md">
                             <x-icon name="phone" class="w-6 h-6" />
                         </div>
-                        <h3 class="mb-2 text-lg font-bold text-gray-900">Telepon</h3>
-                        <p class="mb-3 text-sm text-gray-600">0812-3456-7890</p>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Telepon / WhatsApp</h3>
+                        <p class="mb-3 text-sm text-gray-600">{{ $waNumber }}</p>
                         <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700">
                             Telepon Sekarang
-                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                            </svg>
                         </span>
                     </a>
                 </div>
@@ -990,15 +1063,11 @@
                     <ul class="space-y-2 text-sm text-gray-600">
                         <li class="flex items-center gap-2">
                             <x-icon name="map-pin" class="w-4 h-4 shrink-0 text-emerald-600" />
-                            <span>Desa Teduh, Kec. Teduh, Kab. Malang</span>
+                            <span>Dusun Linggusari, Desa Rejo Agung, Kec. Sumberwringin, Kab. Bondowoso</span>
                         </li>
                         <li class="flex items-center gap-2">
                             <x-icon name="phone" class="w-4 h-4 shrink-0 text-emerald-600" />
-                            <span>0812-3456-7890</span>
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <x-icon name="mail" class="w-4 h-4 shrink-0 text-emerald-600" />
-                            <span>info@teduh.com</span>
+                            <span>{{ config('services.payment.whatsapp') }}</span>
                         </li>
                         <li class="flex items-center gap-2">
                             <x-icon name="clock" class="w-4 h-4 shrink-0 text-emerald-600" />

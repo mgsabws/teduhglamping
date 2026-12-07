@@ -278,7 +278,7 @@ TEXT;
 
                 $lines[] = sprintf('- Pembayaran: transfer bank %s a/n %s (%s), lalu unggah bukti di halaman pembayaran.', config('services.payment.bank'), config('services.payment.account_name'), config('services.payment.account_number'));
                 $lines[] = sprintf('- Konfirmasi bantuan manusia: WhatsApp pengelola %s.', config('services.payment.whatsapp'));
-                $lines[] = '- Tentang: BUMDes Wisata Teduh mengelola wisata Teduh Glamping — glamping (menginap), aula, alat wisata, tiket masuk gerbang, serta gerai UMKM. Semua reservasi dilakukan online lewat SIRESTEDUH.';
+                $lines[] = '- Tentang: TEDUH GLAMPING / Pos Registrasi Raung BUMDes Wisata Teduh — destinasi wisata alam & area berkemah berkonsep pedesaan di kaki Gunung Raung. Alamat: Dusun Linggusari, Desa Rejo Agung, Kec. Sumberwringin, Kab. Bondowoso, Jawa Timur (±45 menit dari Kota Bondowoso, sejalan rute Kawah Ijen). Fungsi ganda: wisata/glamping ramah keluarga + pos registrasi pendakian Gunung Raung jalur Sumberwringin (pendaki wajib konfirmasi jadwal & biaya ojek pos saat registrasi). Daya tarik: sendang & sungai alami di bawah area tenda, Teduh Café (kopi Arabika/Robusta petani lokal). Fasilitas: musala, toilet gratis, gazebo, aula, api unggun, spot foto. Saran: tidak membawa makanan dari luar; paling ramai Minggu pagi–siang.';
                 $lines[] = '- Alur reservasi: pilih unit/tiket di checkout -> isi data pemesan -> transfer & unggah bukti di pembayaran {kode} -> admin verifikasi -> e-tiket QR dikirim via WhatsApp -> scan QR saat check-in di gerbang.';
                 $lines[] = '- Status pesanan bisa dicek di status dengan kode order.';
 
@@ -800,12 +800,24 @@ TEXT;
                 'answer' => fn (): string => "Kami menyediakan unit glamping yang nyaman di alam terbuka BUMDes Wisata Teduh. 🏕️\n\n".$unitList()."\n\nDetail fasilitas tiap unit bisa ditanyakan ke WhatsApp pengelola.",
             ],
             [
-                'keywords' => ['lokasi', 'alamat', 'dimana', 'di mana', 'maps', 'arah'],
-                'answer' => fn (): string => 'Lokasi tepatnya di BUMDes Wisata Teduh — silakan buka Google Maps dengan kata kunci "BUMDes Wisata Teduh".\nUntuk petunjuk arah detail dari kota Anda, tanyakan ke WhatsApp pengelola di '.config('services.payment.whatsapp').'. 📍',
+                'keywords' => ['lokasi', 'alamat', 'dimana', 'di mana', 'maps', 'arah', 'sumberwringin', 'bondowoso'],
+                'answer' => fn (): string => 'Teduh Glamping / Pos Registrasi Raung BUMDes Wisata Teduh berada di Dusun Linggusari, Desa Rejo Agung, Kecamatan Sumberwringin, Kabupaten Bondowoso, Jawa Timur — di kaki Gunung Raung, sekitar ±45 menit dari pusat Kota Bondowoso dan sejalan rute menuju Kawah Ijen.\n\nDi Google Maps cari "Teduh Glamping Sumberwringin". Petunjuk arah detail bisa ditanyakan ke WhatsApp pengelola di '.config('services.payment.whatsapp').' 📍',
+            ],
+            [
+                'keywords' => ['pendakian', 'pendaki', 'raung', 'jalur', 'summit', 'hiking'],
+                'answer' => fn (): string => 'Teduh Glamping sekaligus berfungsi sebagai POS REGISTRASI pendakian Gunung Raung jalur Sumberwringin. 🏔️\n\nBagi pendaki: konfirmasi jadwal keberangkatan dan rincian biaya ojek pos/rumah singgah sejak awal registrasi agar sesuai anggaran. Pengunjung harian pun nyaman menikmati suasana kaki Gunung Raung — sendang, sungai sejuk, dan kedai kopi.',
+            ],
+            [
+                'keywords' => ['musala', 'toilet', 'kamar mandi', 'gazebo', 'api unggun', 'bakaran', 'spot foto', 'sendang', 'sungai'],
+                'answer' => fn (): string => 'Fasilitas umum area: musala, toilet/kamar mandi GRATIS, gazebo, aula pertemuan, area api unggun/bakaran, dan spot foto. 💧\n\nDaya tarik utamanya: kolam mata air (sendang) dan aliran sungai pegunungan berair jernih sejuk yang berada tepat di bawah area tenda — asri, tenang, ramah keluarga.',
+            ],
+            [
+                'keywords' => ['kopi', 'kafe', 'cafe', 'warung', 'arabika', 'robusta', 'makanan'],
+                'answer' => fn (): string => 'Tersedia Teduh Café & warung makan sederhana di dalam area — kopi Arabika dan Robusta hasil petani lokal beserta hidangan hangat dengan harga terjangkau. ☕\n\nTips: disarankan tidak membawa makanan dari luar; kuliner lokal di dalam area enak dan ramah di kantong.',
             ],
             [
                 'keywords' => ['jam', 'buka', 'tutup', 'operasional', 'waktu'],
-                'answer' => fn (): string => 'Untuk informasi jam operasional terkini, silakan hubungi WhatsApp pengelola di '.config('services.payment.whatsapp').".\nReservasi online di checkout bisa dilakukan kapan saja 24 jam. 🕐",
+                'answer' => fn (): string => 'Untuk informasi jam operasional terkini, silakan hubungi WhatsApp pengelola di '.config('services.payment.whatsapp').".\nReservasi online di checkout bisa dilakukan kapan saja 24 jam. 🕐\n\nTips: kawasan paling ramai Minggu pagi–siang; hari kerja atau pagi hari suasananya lebih tenang.",
             ],
             [
                 'keywords' => ['batal', 'refund', 'uang kembali', 'cancel', 'reschedule', 'ubah tanggal'],

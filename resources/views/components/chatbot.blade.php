@@ -411,7 +411,7 @@ function simpleChatbot() {
                 // Add error message
                 this.messages.push({
                     role: 'bot',
-                    text: 'Maaf, terjadi kesalahan. Silakan coba lagi atau hubungi WhatsApp pengelola: 0812-3456-7890'
+                    text: 'Maaf, terjadi kesalahan. Silakan coba lagi atau hubungi WhatsApp pengelola: {{ config('services.payment.whatsapp') }}'
                 });
             } finally {
                 this.isTyping = false;

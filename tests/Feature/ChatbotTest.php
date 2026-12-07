@@ -84,6 +84,23 @@ class ChatbotTest extends TestCase
         $this->assertStringContainsString('belum memahami', (string) $response->json('reply'));
     }
 
+    public function test_knowledge_base_answers_destination_questions_without_api_key(): void
+    {
+        config(['services.gemini.key' => null]);
+
+        $cases = [
+            ['di mana lokasi teduh glamping?', 'Bondowoso'],
+            ['apakah ada pendakian gunung raung?', 'POS REGISTRASI'],
+            ['fasilitas apa saja? ada musala dan sendang?', 'GRATIS'],
+            ['kopi apa yang dijual di kafe?', 'Teduh Café'],
+        ];
+
+        foreach ($cases as [$question, $expected]) {
+            $reply = (string) $this->postJson('/api/chat', ['message' => $question])->json('reply');
+            $this->assertStringContainsString($expected, $reply, "Jawaban KB untuk: {$question}");
+        }
+    }
+
     public function test_message_is_required_and_limited(): void
     {
         $this->postJson('/api/chat', ['message' => ''])->assertStatus(422);

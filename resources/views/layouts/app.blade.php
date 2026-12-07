@@ -172,15 +172,11 @@
                 <ul class="space-y-3 text-sm text-green-300">
                     <li class="flex items-start gap-2">
                         <x-icon name="map-pin" class="w-4 h-4 mt-0.5 shrink-0 text-lime-300" />
-                        <span>Desa Teduh, Kec. Teduh, Kab. Malang, Jawa Timur</span>
+                        <span>Dusun Linggusari, Desa Rejo Agung, Kec. Sumberwringin, Kab. Bondowoso, Jawa Timur</span>
                     </li>
                     <li class="flex items-center gap-2">
                         <x-icon name="phone" class="w-4 h-4 shrink-0 text-lime-300" />
-                        <span>0812-3456-7890</span>
-                    </li>
-                    <li class="flex items-center gap-2">
-                        <x-icon name="mail" class="w-4 h-4 shrink-0 text-lime-300" />
-                        <span>info@teduh.com</span>
+                        <span>{{ config('services.payment.whatsapp') }}</span>
                     </li>
                     <li class="flex items-center gap-2">
                         <x-icon name="clock" class="w-4 h-4 shrink-0 text-lime-300" />
