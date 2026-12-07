@@ -29,6 +29,14 @@ class EnsureNotUnderMaintenance
             return $next($request);
         }
 
+        // Webhook mesin punya autentikasi sendiri (signature SHA-512 Midtrans /
+        // secret token header Telegram) dan TIDAK boleh diblokir saat
+        // maintenance: notifikasi pembayaran yang ditolak 503 bisa hilang
+        // setelah retry provider habis — dana masuk tetapi tidak tercatat.
+        if ($request->is('api/payments/midtrans/notification', 'api/telegram/webhook')) {
+            return $next($request);
+        }
+
         if ($request->is('api/*')) {
             return response()->json([
                 'success' => false,

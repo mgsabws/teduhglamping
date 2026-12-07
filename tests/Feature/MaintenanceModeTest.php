@@ -119,4 +119,20 @@ class MaintenanceModeTest extends TestCase
 
         $this->actingAs($admin)->getJson('/api/admin/notifications')->assertOk();
     }
+
+    public function test_payment_webhooks_are_not_blocked_during_maintenance(): void
+    {
+        Setting::set('maintenance_mode', '1');
+
+        // Midtrans: payload tanpa signature ditolak oleh verifikasi signature
+        // controller (200 success:false) — BUKAN 503 maintenance, sehingga
+        // notifikasi pembayaran tidak hilang saat maintenance.
+        $this->postJson('/api/payments/midtrans/notification', ['order_id' => 'SIRES-X'])
+            ->assertSuccessful();
+
+        // Telegram: secret token salah → 403 dari validasi secret (bukan 503).
+        config(['services.telegram.webhook_secret' => 'rahasia-test']);
+        $this->postJson('/api/telegram/webhook', [], ['X-Telegram-Bot-Api-Secret-Token' => 'salah'])
+            ->assertStatus(403);
+    }
 }
