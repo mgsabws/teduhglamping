@@ -81,6 +81,29 @@
         </div>
     </div>
 
+    {{-- Jam Operasional --}}
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 class="font-bold text-gray-800">Jam Operasional</h2>
+        <p class="text-xs text-gray-400 mt-1">Tampil di footer semua halaman publik &amp; kartu "Jam Operasional" di beranda. Default: 08.00–22.00 (hari kerja) &amp; 07.00–23.00 (akhir pekan).</p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+                <label class="text-xs font-semibold text-gray-500">Hari Kerja (Senin–Jumat)</label>
+                <input type="text" x-model="hours.weekday" maxlength="30" placeholder="08.00 - 22.00"
+                       class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500">Akhir Pekan (Sabtu–Minggu)</label>
+                <input type="text" x-model="hours.weekend" maxlength="30" placeholder="07.00 - 23.00"
+                       class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+            </div>
+        </div>
+        <button type="button" @click="saveHours()" :disabled="hoursSaving"
+                :class="hoursSaving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
+                class="mt-3 text-sm font-bold text-white rounded-xl px-5 py-2.5 transition">
+            <span x-text="hoursSaving ? 'Menyimpan…' : 'Simpan Jam Operasional'"></span>
+        </button>
+    </div>
+
     {{-- Help --}}
     <div data-scroll-reveal class="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-900">
         <p class="font-bold">ℹ️ Yang terjadi saat maintenance AKTIF:</p>
@@ -103,6 +126,8 @@ function maintenancePage() {
         saving: false,
         qrisUrl: '',
         qrisUploading: false,
+        hours: { weekday: '08.00 - 22.00', weekend: '07.00 - 23.00' },
+        hoursSaving: false,
         toast: { message: '', isError: false },
 
         async load() {
@@ -115,6 +140,40 @@ function maintenancePage() {
                 this.showToast('Gagal memuat status maintenance.', true);
             }
             await this.loadQris();
+            await this.loadHours();
+        },
+
+        async loadHours() {
+            try {
+                const res = await fetch('/api/admin/settings/opening-hours', { headers: { Accept: 'application/json' } });
+                if (res.ok) {
+                    const data = await res.json();
+                    this.hours = data.opening_hours || this.hours;
+                }
+            } catch (e) {}
+        },
+
+        async saveHours() {
+            this.hoursSaving = true;
+            try {
+                const res = await fetch('/api/admin/settings/opening-hours', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: JSON.stringify({ weekday: this.hours.weekday, weekend: this.hours.weekend }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    this.hours = data.opening_hours || this.hours;
+                    this.showToast(data.message || 'Jam operasional tersimpan.');
+                } else {
+                    const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                    this.showToast(first ?? data.message ?? 'Gagal menyimpan jam operasional.', true);
+                }
+            } catch (e) {
+                this.showToast('Koneksi gagal.', true);
+            } finally {
+                this.hoursSaving = false;
+            }
         },
 
         async loadQris() {

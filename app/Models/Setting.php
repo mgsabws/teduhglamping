@@ -56,6 +56,20 @@ class Setting extends Model
         return max(0, (float) static::get('monthly_revenue_target', '0'));
     }
 
+    /**
+     * Jam operasional (hari kerja & akhir pekan) — satu sumber kebenaran
+     * untuk kartu jam di beranda dan footer (diedit via halaman Maintenance).
+     *
+     * @return array{weekday: string, weekend: string}
+     */
+    public static function openingHours(): array
+    {
+        return [
+            'weekday' => static::get('opening_hours_weekday') ?: '08.00 - 22.00',
+            'weekend' => static::get('opening_hours_weekend') ?: '07.00 - 23.00',
+        ];
+    }
+
     public static function maintenanceMessage(): string
     {
         return static::get('maintenance_message', 'SIRESTEDUH sedang dalam perbaikan. Kami akan segera kembali. Terima kasih atas pengertian Anda.');

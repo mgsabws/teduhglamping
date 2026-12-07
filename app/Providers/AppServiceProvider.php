@@ -41,6 +41,13 @@ class AppServiceProvider extends ServiceProvider
             $view->with('maintenanceEnabled', Setting::maintenanceEnabled());
         });
 
+        // Jam operasional untuk footer semua halaman publik — query di luar
+        // Blade, satu sumber (Setting). Kartu jam beranda menerimanya dari
+        // PageController (data child view).
+        View::composer('layouts.app', function ($view): void {
+            $view->with('openingHours', Setting::openingHours());
+        });
+
         RateLimiter::for('reservations-store', function (Request $request): array {
             $ip = (string) $request->ip();
 

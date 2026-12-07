@@ -155,7 +155,7 @@
                         </div>
                         <p class="mb-1 text-3xl font-extrabold text-emerald-950">24/7</p>
                         <p class="text-sm font-semibold text-gray-600">Dukungan</p>
-                        <p class="mt-2 text-xs text-gray-500">WhatsApp & Email</p>
+                        <p class="mt-2 text-xs text-gray-500">WhatsApp &amp; Teduh Bot</p>
                     </div>
                 </div>
             </div>
@@ -791,11 +791,11 @@
                         <ul class="space-y-2 text-sm text-gray-600">
                             <li class="flex justify-between">
                                 <span>Senin - Jumat</span>
-                                <span class="font-semibold text-gray-900">08.00 - 22.00 WIB</span>
+                                <span class="font-semibold text-gray-900">{{ $openingHours['weekday'] }} WIB</span>
                             </li>
                             <li class="flex justify-between">
                                 <span>Sabtu - Minggu</span>
-                                <span class="font-semibold text-gray-900">07.00 - 23.00 WIB</span>
+                                <span class="font-semibold text-gray-900">{{ $openingHours['weekend'] }} WIB</span>
                             </li>
                             <li class="flex justify-between">
                                 <span>Check-in</span>
@@ -1071,7 +1071,7 @@
                         </li>
                         <li class="flex items-center gap-2">
                             <x-icon name="clock" class="w-4 h-4 shrink-0 text-emerald-600" />
-                            <span>08.00 - 22.00 WIB</span>
+                            <span>{{ $openingHours['weekday'] }} WIB</span>
                         </li>
                     </ul>
                 </div>

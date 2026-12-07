@@ -180,7 +180,7 @@
                     </li>
                     <li class="flex items-center gap-2">
                         <x-icon name="clock" class="w-4 h-4 shrink-0 text-lime-300" />
-                        <span>08.00 - 22.00 WIB</span>
+                        <span>{{ $openingHours['weekday'] }} WIB</span>
                     </li>
                 </ul>
             </div>

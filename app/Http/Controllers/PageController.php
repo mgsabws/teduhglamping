@@ -6,6 +6,7 @@ use App\Models\Image;
 use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\Unit;
 use App\Models\Visitor;
 use App\Services\AulaPackageService;
@@ -63,6 +64,7 @@ class PageController extends Controller
             'galleryImages' => $galleryImages,
             'featuredReviews' => $featuredReviews,
             'heroImageUrl' => $heroImage?->url(),
+            'openingHours' => Setting::openingHours(),
         ]);
     }
 

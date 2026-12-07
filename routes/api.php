@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Admin\GlobalSearchController;
 use App\Http\Controllers\Api\Admin\ImageController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\MaintenanceController;
+use App\Http\Controllers\Api\Admin\OpeningHoursController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Admin\QrisImageController;
 use App\Http\Controllers\Api\Admin\ReportController;
@@ -118,6 +119,10 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::get('/settings/qris', [QrisImageController::class, 'show'])->name('api.admin.settings.qris.show');
     Route::post('/settings/qris', [QrisImageController::class, 'store'])->name('api.admin.settings.qris.store');
     Route::delete('/settings/qris', [QrisImageController::class, 'destroy'])->name('api.admin.settings.qris.destroy');
+
+    // Jam operasional venue
+    Route::get('/settings/opening-hours', [OpeningHoursController::class, 'show'])->name('api.admin.settings.opening-hours.show');
+    Route::put('/settings/opening-hours', [OpeningHoursController::class, 'update'])->name('api.admin.settings.opening-hours.update');
 
     // Log viewer
     Route::get('/logs', [LogController::class, 'files'])->name('api.admin.logs.files');
