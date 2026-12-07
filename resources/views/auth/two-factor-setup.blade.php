@@ -106,6 +106,26 @@
                     </p>
                 </div>
 
+                @php
+                    $roleHomePath = match (auth()->user()->role) {
+                        \App\Models\User::ROLE_ADMIN => '/admin',
+                        \App\Models\User::ROLE_KASIR => '/pos',
+                        \App\Models\User::ROLE_KASIR_MAKANAN => '/kasir-makanan',
+                        \App\Models\User::ROLE_CHECKIN => '/checkin',
+                        default => '/',
+                    };
+                @endphp
+
+                <p class="mb-2 text-center text-xs font-medium text-amber-700">
+                    ⚠ Pastikan 8 kode pemulihan di halaman ini sudah Anda simpan sebelum melanjutkan.
+                </p>
+                <a
+                    href="{{ $roleHomePath }}"
+                    class="mb-4 block w-full rounded-xl bg-emerald-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-800"
+                >
+                    Masuk ke Dashboard →
+                </a>
+
                 @if ($errors->has('password'))
                     <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700" role="alert">
                         {{ $errors->first('password') }}

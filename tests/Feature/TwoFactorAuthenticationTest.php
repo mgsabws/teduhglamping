@@ -134,6 +134,20 @@ class TwoFactorAuthenticationTest extends TestCase
             ->assertRedirect(route('two-factor.setup'));
     }
 
+    public function test_enabled_setup_page_offers_dashboard_button(): void
+    {
+        $admin = $this->makeUser();
+        $this->enableTwoFactor($admin);
+        $this->actingAs($admin);
+
+        // Setelah 2FA aktif, halaman setup menampilkan tombol masuk dashboard
+        // (role admin → /admin) beserta pengingat menyimpan kode pemulihan.
+        $this->get('/two-factor/setup')
+            ->assertOk()
+            ->assertSee('Masuk ke Dashboard')
+            ->assertSee('href="/admin"', false);
+    }
+
     public function test_admin_with_two_factor_reaches_admin_panel(): void
     {
         $admin = $this->makeUser();
