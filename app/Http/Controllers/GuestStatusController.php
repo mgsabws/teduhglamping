@@ -71,6 +71,9 @@ class GuestStatusController extends Controller
                 'used_at' => $reservation->ticket->used_at?->toIso8601String(),
             ] : null,
             'can_review' => $reservation->status === 'checked_out' || $reservation->ticket?->is_used === true,
+            'rebook_url' => $reservation->unit_id !== null
+                ? route('checkout').'?unit_id='.$reservation->unit_id
+                : route('checkout').'?tab=tiket',
             'review' => $reservation->review ? [
                 'rating' => $reservation->review->rating,
                 'comment' => $reservation->review->comment,

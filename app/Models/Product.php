@@ -21,7 +21,7 @@ class Product extends Model
     }
 
     protected $fillable = [
-        'name', 'barcode', 'category', 'price', 'type', 'stock', 'for_kasir_makanan',
+        'name', 'barcode', 'category', 'price', 'type', 'stock', 'for_kasir_makanan', 'expired_date',
     ];
 
     protected function casts(): array
@@ -32,6 +32,7 @@ class Product extends Model
             'for_kasir_makanan' => 'boolean',
             'type' => 'string',
             'category' => 'string',
+            'expired_date' => 'date',
             'is_low_stock' => 'boolean',
         ];
     }

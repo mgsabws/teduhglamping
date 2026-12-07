@@ -307,6 +307,18 @@
                     </button>
                 </div>
             </template>
+            {{-- Pesan ulang cepat (kunjungan selesai / dibatalkan) --}}
+            <template x-if="['checked_out', 'checked_in', 'cancelled'].includes(reservation?.status) && rebookUrl">
+                <div class="anim-rise rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-center">
+                    <p class="text-sm text-gray-700 mb-2.5" x-text="reservation?.status === 'cancelled'
+                        ? 'Ingin memesan ulang dengan jadwal baru?'
+                        : 'Terima kasih sudah berkunjung! Mau pesan lagi?'"></p>
+                    <a :href="rebookUrl"
+                       class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-md shadow-emerald-700/20 transition hover:bg-emerald-800 active:scale-95">
+                        🔁 Pesan Lagi
+                    </a>
+                </div>
+            </template>
         </div>
     </div>
 
@@ -333,6 +345,7 @@ function statusSearch() {
         rescheduleSuccess: '',
         review: null,
         canReview: false,
+        rebookUrl: '',
         reviewRating: 0,
         reviewComment: '',
         reviewSaving: false,
@@ -459,6 +472,7 @@ function statusSearch() {
                     this.proofUrl = data.proof_url || '';
                     this.review = data.review || null;
                     this.canReview = data.can_review === true;
+                    this.rebookUrl = data.rebook_url || '';
                     this.reviewRating = 0;
                     this.reviewComment = '';
                     this.reviewError = '';

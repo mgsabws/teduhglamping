@@ -21,6 +21,7 @@ class ProductStoreRequest extends FormRequest
             'type' => ['nullable', 'in:addon,pos'],
             'stock' => ['required', 'integer', 'min:0'],
             'for_kasir_makanan' => ['nullable', 'boolean'],
+            'expired_date' => ['nullable', 'date'],
         ];
     }
 }

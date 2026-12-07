@@ -87,6 +87,50 @@ class OperationalAlertsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    // ── 1b. Alert produk kedaluwarsa (Telegram) ─────────────────────
+
+    public function test_expiring_alert_fires_for_near_and_past_expiry(): void
+    {
+        Product::create(['name' => 'Nasi Bungkus', 'category' => 'makanan', 'price' => 15000, 'type' => 'pos', 'stock' => 5, 'expired_date' => now('Asia/Jakarta')->addDay()->toDateString()]);
+        Product::create(['name' => 'Kopi Susu basi', 'category' => 'minuman', 'price' => 12000, 'type' => 'pos', 'stock' => 2, 'expired_date' => now('Asia/Jakarta')->subDay()->toDateString()]);
+        Product::create(['name' => 'Keripik Jauh', 'category' => 'makanan', 'price' => 10000, 'type' => 'pos', 'stock' => 9, 'expired_date' => now('Asia/Jakarta')->addDays(10)->toDateString()]);
+        Product::create(['name' => 'Tanpa Expired', 'category' => 'makanan', 'price' => 8000, 'type' => 'pos', 'stock' => 9]);
+
+        Http::fake(['*' => Http::response(['ok' => true], 200)]);
+
+        $this->artisan('products:alert-expiring')->assertSuccessful();
+
+        Http::assertSent(fn ($request) => str_contains($request['text'], 'PRODUK KEDALUWARSA')
+            && str_contains($request['text'], 'Nasi Bungkus')
+            && str_contains($request['text'], '1 hari lagi')
+            && str_contains($request['text'], 'Kopi Susu basi')
+            && str_contains($request['text'], 'KEDALUWARSA')
+            && ! str_contains($request['text'], 'Keripik Jauh')
+            && ! str_contains($request['text'], 'Tanpa Expired'));
+    }
+
+    public function test_expiring_alert_silent_when_nothing_close(): void
+    {
+        Product::create(['name' => 'Aman', 'category' => 'makanan', 'price' => 9000, 'type' => 'pos', 'stock' => 9, 'expired_date' => now('Asia/Jakarta')->addDays(30)->toDateString()]);
+
+        Http::fake();
+
+        $this->artisan('products:alert-expiring')->assertSuccessful();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_expiring_alert_honors_custom_days_window(): void
+    {
+        Product::create(['name' => 'Menuju Batas', 'category' => 'makanan', 'price' => 9000, 'type' => 'pos', 'stock' => 9, 'expired_date' => now('Asia/Jakarta')->addDays(5)->toDateString()]);
+
+        Http::fake();
+
+        $this->artisan('products:alert-expiring', ['--days' => '7'])->assertSuccessful();
+
+        Http::assertSent(fn ($request) => str_contains($request['text'], 'Menuju Batas'));
+    }
+
     // ── 2. Rekap harian (Telegram) ──────────────────────────────────
 
     public function test_daily_summary_aggregates_online_and_pos_revenue(): void

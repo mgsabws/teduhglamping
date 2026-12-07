@@ -629,13 +629,25 @@ const successState = document.getElementById('success-state');
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
     initializeDates();
-    loadUnits();
+    loadUnits().then(() => {
+        // Pre-select unit dari ?unit_id= (kartu unit beranda / tombol "Pesan Lagi").
+        const unitId = parseInt(new URLSearchParams(window.location.search).get('unit_id') ?? '', 10);
+        if (!Number.isNaN(unitId) && unitId > 0) {
+            const unit = state.units.find(u => u.id === unitId);
+            if (unit) selectUnit(unitId);
+        }
+    });
     loadTikets();
     setupEventListeners();
     
     // Check if there's an order_code parameter (from /pembayaran/{orderCode} redirect)
     const urlParams = new URLSearchParams(window.location.search);
     const orderCode = urlParams.get('order_code');
+
+    // ?tab=tiket (redirect /tiket & "Pesan Lagi" tanpa unit) — buka tab tiket.
+    if (!orderCode && urlParams.get('tab') === 'tiket') {
+        switchTab('tiket');
+    }
     
     if (orderCode) {
         // Automatically show payment section

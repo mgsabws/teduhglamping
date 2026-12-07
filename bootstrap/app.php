@@ -68,6 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Notifikasi operasional admin & tamu (Grup A rekomendasi fitur).
         $schedule->command('products:alert-low-stock')->dailyAt('08:00')->timezone('Asia/Jakarta');
+        $schedule->command('products:alert-expiring')->dailyAt('08:30')->timezone('Asia/Jakarta');
         $schedule->command('reservations:send-checkin-reminders')->dailyAt('19:00')->timezone('Asia/Jakarta');
         $schedule->command('reports:send-daily-summary')->dailyAt('21:00')->timezone('Asia/Jakarta');
         $schedule->command('reservations:alert-pending-verification')->hourly();

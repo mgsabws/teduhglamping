@@ -294,6 +294,13 @@
                     <p class="mt-1 text-[10px] text-gray-400">Harus unik. Kasir bisa scan barcode/QR produk ini di halaman POS untuk menambah keranjang tanpa mencari manual. Tombol 🎲 membuat EAN-13 valid otomatis.</p>
                 </div>
 
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Tanggal Kedaluwarsa <span class="font-normal text-gray-400">(opsional — makanan/minuman)</span></label>
+                    <input type="date" x-model="form.expired_date"
+                           class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                    <p class="mt-1 text-[10px] text-gray-400">Jika diisi, admin menerima alert Telegram 3 hari sebelum kedaluwarsa (dan saat sudah lewat) — untuk rotasi stok gerai.</p>
+                </div>
+
                 {{-- Image gallery --}}
                 <div x-show="form.id">
                     <label class="text-xs font-semibold text-gray-500">Foto Produk <span class="font-normal text-gray-400">(tampil di galeri publik)</span></label>
@@ -345,7 +352,7 @@ function productsPage() {
         isModalOpen: false,
         saving: false,
         generatingBarcode: false,
-        form: { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0 },
+        form: { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0, expired_date: '' },
         stockSavedId: null,
         toast: { message: '', isError: false },
         uploading: false,
@@ -469,8 +476,8 @@ function productsPage() {
 
         openModal(product = null) {
             this.form = product
-                ? { ...product, barcode: product.barcode ?? '', for_kasir_makanan: !!product.for_kasir_makanan, images: product.images ?? [] }
-                : { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0, for_kasir_makanan: true, images: [] };
+                ? { ...product, barcode: product.barcode ?? '', expired_date: product.expired_date ?? '', for_kasir_makanan: !!product.for_kasir_makanan, images: product.images ?? [] }
+                : { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0, expired_date: '', for_kasir_makanan: true, images: [] };
             this.isModalOpen = true;
         },
 
@@ -517,6 +524,7 @@ function productsPage() {
                 type: this.form.type,
                 stock: this.form.stock,
                 for_kasir_makanan: !!this.form.for_kasir_makanan,
+                expired_date: this.form.expired_date || null,
             };
 
             try {
