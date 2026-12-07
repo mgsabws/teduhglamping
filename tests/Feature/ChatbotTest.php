@@ -47,7 +47,7 @@ class ChatbotTest extends TestCase
         });
     }
 
-    public function test_returns_busy_message_when_gemini_fails(): void
+    public function test_falls_back_to_knowledge_base_when_gemini_fails(): void
     {
         Http::fake([
             'generativelanguage.googleapis.com/*' => Http::response('internal error', 500),
@@ -56,10 +56,12 @@ class ChatbotTest extends TestCase
         $response = $this->postJson('/api/chat', ['message' => 'Berapa harga glamping?']);
 
         $response->assertOk();
-        $this->assertStringContainsString('sedang sibuk', (string) $response->json('reply'));
+        // Gemini error → knowledge base FAQ (bukan sekadar "coba lagi nanti").
+        $this->assertStringContainsString('harga', (string) $response->json('reply'));
+        $this->assertStringNotContainsString('sedang sibuk', (string) $response->json('reply'));
     }
 
-    public function test_returns_unavailable_message_without_api_key(): void
+    public function test_returns_knowledge_base_answer_without_api_key(): void
     {
         config(['services.gemini.key' => null]);
 
@@ -68,18 +70,18 @@ class ChatbotTest extends TestCase
         $response = $this->postJson('/api/chat', ['message' => 'cara reservasi gimana ya']);
 
         $response->assertOk();
-        $this->assertStringContainsString('tidak tersedia', (string) $response->json('reply'));
+        $this->assertStringContainsString('Cara reservasi sangat mudah', (string) $response->json('reply'));
         Http::assertNothingSent();
     }
 
-    public function test_general_question_without_api_key_returns_unavailable_message(): void
+    public function test_general_question_without_api_key_returns_default_assistance(): void
     {
         config(['services.gemini.key' => null]);
 
         $response = $this->postJson('/api/chat', ['message' => 'cuaca besok bagaimana ya']);
 
         $response->assertOk();
-        $this->assertStringContainsString('tidak tersedia', (string) $response->json('reply'));
+        $this->assertStringContainsString('belum memahami', (string) $response->json('reply'));
     }
 
     public function test_message_is_required_and_limited(): void

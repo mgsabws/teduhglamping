@@ -96,7 +96,9 @@ class ChatbotService
 
         $reply = null;
         if ($key === '') {
-            $reply = 'Maaf, asisten AI sedang tidak tersedia saat ini. Silakan coba lagi nanti atau hubungi WhatsApp pengelola. 🙏';
+            // Key Gemini belum diatur — knowledge base deterministik
+            // (ketersediaan real-time + FAQ) menggantikan permintaan maaf generik.
+            $reply = $this->knowledgeBaseAnswer($question, $stay, $userName);
         } else {
             try {
                 $reply = $this->askGemini(
@@ -110,7 +112,9 @@ class ChatbotService
                 $reply = null;
             }
             if ($reply === null) {
-                $reply = 'Maaf, asisten AI sedang sibuk. Silakan coba lagi sebentar ya. 🙏';
+                // Gemini sibuk/error — jawaban fallback deterministik lebih
+                // berguna daripada "coba lagi nanti".
+                $reply = $this->knowledgeBaseAnswer($question, $stay, $userName);
             }
         }
 
