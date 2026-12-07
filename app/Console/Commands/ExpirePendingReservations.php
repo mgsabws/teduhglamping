@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Reservation;
 use App\Services\ReservationCancellationService;
+use App\Services\ReservationStatusNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -28,7 +29,7 @@ class ExpirePendingReservations extends Command
     /**
      * Execute the console command.
      */
-    public function handle(ReservationCancellationService $cancellations): int
+    public function handle(ReservationCancellationService $cancellations, ReservationStatusNotifier $notifier): int
     {
         $hours = max(1, (int) $this->option('hours'));
         $waitingHours = max(1, (int) $this->option('waiting-hours'));
@@ -70,6 +71,9 @@ class ExpirePendingReservations extends Command
             if (! $cancellations->cancel($reservation, $allowed, 'expired')) {
                 continue;
             }
+
+            // Infokan tamu via WhatsApp bahwa ordernya kedaluwarsa (fire-and-forget).
+            $notifier->notifyExpired($reservation, $status === 'waiting_verification' ? 'unverified' : 'unpaid');
 
             if ($status === 'waiting_verification') {
                 $cancelledWaiting++;

@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\Log;
 
 class PaymentService
 {
-    public function __construct(protected ReservationCancellationService $cancellations)
-    {
+    public function __construct(
+        protected ReservationCancellationService $cancellations,
+        protected ReservationStatusNotifier $statusNotifier,
+    ) {
         //
     }
 
@@ -144,6 +146,9 @@ class PaymentService
                 null,
                 $reservation->order_code
             );
+
+            // Beri tahu tamu via WhatsApp agar tidak menebak-nebak (fire-and-forget).
+            $this->statusNotifier->notifyPaymentRejected($reservation);
         }
 
         return $cancelled;

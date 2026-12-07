@@ -3,10 +3,15 @@
 namespace App\Services;
 
 use App\Models\ActivityLog;
+use App\Models\PosTransaction;
+use App\Models\Reservation;
+use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -66,15 +71,138 @@ class AuditLogger
                 'user_agent' => $request?->userAgent(),
             ];
 
-            return ActivityLog::create($data);
+            $log = ActivityLog::create($data);
+
+            // Alert keamanan ke Telegram admin (fire-and-forget — tidak boleh
+            // memengaruhi alur utama maupun kegagalan audit itu sendiri).
+            self::securityAlert($event, $description, $subject, $properties, $user, $request);
+
+            return $log;
         } catch (Throwable $e) {
             try {
-                \Log::warning('Audit log gagal', ['event' => $event, 'error' => $e->getMessage()]);
+                Log::warning('Audit log gagal', ['event' => $event, 'error' => $e->getMessage()]);
             } catch (Throwable) {
             }
 
             return null;
         }
+    }
+
+    /**
+     * Event keamanan yang memicu notifikasi Telegram ke chat admin:
+     * login admin, 2FA dimatikan/direset, reset password oleh admin, dan
+     * void transaksi di atas ambang (Setting void_alert_threshold, default 100rb).
+     *
+     * @param  array<string, mixed>  $properties
+     */
+    private static function securityAlert(
+        string $event,
+        ?string $description,
+        ?Model $subject,
+        array $properties,
+        ?User $actor,
+        ?Request $request,
+    ): void {
+        try {
+            $message = match ($event) {
+                'auth.login.success' => ($actor?->role === User::ROLE_ADMIN)
+                    ? self::loginAlert($description, $properties, $actor, $request)
+                    : null,
+                'auth.2fa.disabled' => self::accountActionAlert(
+                    '🔓 <b>2FA DIMATIKAN</b>',
+                    (string) ($properties['email'] ?? $subject?->email ?? '-'),
+                    $actor,
+                    $request,
+                ),
+                'user.2fa_reset' => self::accountActionAlert(
+                    '🔑 <b>RESET 2FA OLEH ADMIN</b>',
+                    (string) ($properties['email'] ?? $subject?->email ?? '-'),
+                    $actor,
+                    $request,
+                ),
+                'user.password_reset' => self::accountActionAlert(
+                    '🔄 <b>RESET PASSWORD OLEH ADMIN</b>',
+                    (string) ($properties['email'] ?? $subject?->email ?? '-'),
+                    $actor,
+                    $request,
+                ),
+                'pos.transaction_voided' => $subject instanceof PosTransaction
+                    && (float) $subject->total_amount >= self::voidAlertThreshold()
+                    ? self::voidAlert(
+                        'POS-'.str_pad((string) $subject->id, 5, '0', STR_PAD_LEFT),
+                        (float) $subject->total_amount,
+                        (string) ($properties['reason'] ?? '-'),
+                        $actor,
+                        $request,
+                    )
+                    : null,
+                'payment.transaction_voided' => $subject instanceof Reservation
+                    && (float) $subject->total_price >= self::voidAlertThreshold()
+                    ? self::voidAlert(
+                        (string) $subject->order_code,
+                        (float) $subject->total_price,
+                        (string) ($properties['reason'] ?? '-'),
+                        $actor,
+                        $request,
+                    )
+                    : null,
+                default => null,
+            };
+
+            if ($message === null) {
+                return;
+            }
+
+            $telegram = app(TelegramBotService::class);
+
+            if ($telegram->isConfigured()) {
+                $telegram->sendMessage($message);
+            }
+        } catch (Throwable) {
+            // Alert keamanan tidak boleh melempar exception ke alur utama.
+        }
+    }
+
+    private static function voidAlertThreshold(): float
+    {
+        return max(0, (float) Setting::get('void_alert_threshold', '100000'));
+    }
+
+    private static function loginAlert(?string $description, array $properties, ?User $actor, ?Request $request): string
+    {
+        $twoFactor = (bool) ($properties['two_factor'] ?? false);
+        $trusted = (bool) ($properties['trusted_device'] ?? false);
+
+        $mode = match (true) {
+            $twoFactor && $trusted => 'password saja (perangkat terpercaya — 2FA dilewati 7 hari)',
+            $twoFactor => 'password + kode 2FA',
+            default => 'password saja (tanpa 2FA)',
+        };
+
+        return "🔐 <b>LOGIN ADMIN — SIRESTEDUH</b>\n\n"
+            .($description ?? 'Login admin berhasil.')
+            ."\n🕒 ".now('Asia/Jakarta')->format('d/m/Y H:i').' WIB'
+            ."\n📱 {$mode}"
+            ."\n🌐 IP: ".($request?->ip() ?? '-');
+    }
+
+    private static function accountActionAlert(string $title, string $account, ?User $actor, ?Request $request): string
+    {
+        return "{$title}\n\n"
+            ."Akun: <code>{$account}</code>\n"
+            .'Oleh: '.($actor ? $actor->name.' ('.$actor->email.')' : 'sistem')
+            ."\n🕒 ".now('Asia/Jakarta')->format('d/m/Y H:i').' WIB'
+            ."\n🌐 IP: ".($request?->ip() ?? '-');
+    }
+
+    private static function voidAlert(string $reference, float $amount, string $reason, ?User $actor, ?Request $request): string
+    {
+        return "🧾 <b>VOID TRANSAKSI NILAI BESAR</b>\n\n"
+            ."Ref: <code>{$reference}</code>\n"
+            .'Nilai: Rp '.number_format($amount, 0, ',', '.')
+            ."\nAlasan: {$reason}\n"
+            .'Oleh: '.($actor ? $actor->name.' ('.$actor->email.')' : 'sistem')
+            ."\n🕒 ".now('Asia/Jakarta')->format('d/m/Y H:i').' WIB';
     }
 
     public static function subjectLabel(?Model $subject): ?string
