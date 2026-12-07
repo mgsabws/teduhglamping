@@ -78,9 +78,21 @@ Route::middleware('throttle:login')->post('/login', function (Request $request) 
             ])->onlyInput('email');
         }
 
-        // 2FA aktif: jangan selesaikan login di sini — arahkan ke tantangan
-        // kode. User belum terautentikasi penuh sampai kode TOTP/pemulihan valid.
-        if ($requiresTwoFactor) {
+        // Cookie kepercayaan perangkat: perangkat yang sudah pernah menyelesaikan
+        // verifikasi 2FA hanya dimintai kode sekali dalam 7 hari (kebijakan
+        // "2FA seminggu sekali"). Nilai = {userId}|{timestamp aktivasi 2FA};
+        // dienkripsi EncryptCookies (anti-pemalsuan) dan otomatis batal bila
+        // 2FA dinonaktifkan/diaktifkan ulang (timestamp berubah).
+        $trustCookie = (string) $request->cookies->get('2fa_trust', '');
+        $expectedTrust = $user->id.'|'.$user->two_factor_confirmed_at?->getTimestamp();
+        $isTrustedDevice = filled($trustCookie)
+            && $expectedTrust !== null
+            && hash_equals($expectedTrust, $trustCookie);
+
+        // 2FA aktif (dan perangkat belum dipercaya): jangan selesaikan login di
+        // sini — arahkan ke tantangan kode. User belum terautentikasi penuh
+        // sampai kode TOTP valid.
+        if ($requiresTwoFactor && ! $isTrustedDevice) {
             $intendedUrl = $request->session()->get('url.intended');
             $userId = $user->id;
 
@@ -112,7 +124,7 @@ Route::middleware('throttle:login')->post('/login', function (Request $request) 
             'auth.login.success',
             'Login berhasil: '.$user->name.' ('.$user->role.').',
             $user,
-            ['email' => $user->email, 'role' => $user->role],
+            ['email' => $user->email, 'role' => $user->role, 'two_factor' => $requiresTwoFactor, 'trusted_device' => $isTrustedDevice],
             $request
         );
 
@@ -163,33 +175,11 @@ Route::post('/two-factor-challenge', function (Request $request) use ($pendingUs
     ]);
 
     $code = preg_replace('/\s+/', '', $validated['code']);
-    // Normalisasi untuk kode pemulihan: pertahankan alfanumerik kedua kasus,
-    // buang pemisah (dash/spasi), lalu kapital — samakan bentuk dengan hash
-    // yang disimpan saat setup (toleran cara input user).
-    $normalizedCode = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $code));
 
     $totpValid = filled($user->two_factor_secret)
         && $totp->isValidCode((string) $user->two_factor_secret, $code);
 
-    $recoveryValid = false;
-    $remainingRecoveryCodes = [];
-
     if (! $totpValid) {
-        $codes = $user->two_factor_recovery_codes ?? [];
-
-        foreach ($codes as $index => $hash) {
-            if (Hash::check($normalizedCode, $hash)) {
-                unset($codes[$index]);
-                $remainingRecoveryCodes = array_values($codes);
-                $user->two_factor_recovery_codes = $remainingRecoveryCodes;
-                $recoveryValid = true;
-
-                break;
-            }
-        }
-    }
-
-    if (! $totpValid && ! $recoveryValid) {
         AuditLogger::log(
             'auth.2fa.failed',
             'Kode 2FA salah: '.$user->email,
@@ -199,25 +189,18 @@ Route::post('/two-factor-challenge', function (Request $request) use ($pendingUs
         );
 
         return back()->withErrors([
-            'code' => 'Kode verifikasi salah. Coba lagi atau gunakan kode pemulihan.',
+            'code' => 'Kode verifikasi salah. Coba lagi.',
         ]);
-    }
-
-    if ($recoveryValid) {
-        $user->save();
-
-        AuditLogger::log(
-            'auth.2fa.recovery_used',
-            'Login 2FA memakai kode pemulihan: '.$user->email,
-            $user,
-            ['email' => $user->email, 'remaining_codes' => count($remainingRecoveryCodes)],
-            $request
-        );
     }
 
     Auth::login($user);
     $request->session()->regenerate();
     $request->session()->forget(['2fa.user_id', '2fa.expires_at']);
+
+    // Cookie kepercayaan perangkat (7 hari): browser ini tidak lagi dimintai
+    // kode selama periode tersebut ("2FA seminggu sekali"). Nilai terikat user +
+    // timestamp aktivasi 2FA, dienkripsi EncryptCookies (anti-pemalsuan).
+    cookie()->queue('2fa_trust', $user->id.'|'.$user->two_factor_confirmed_at?->getTimestamp(), 60 * 24 * 7);
 
     AuditLogger::log(
         'auth.login.success',
@@ -238,7 +221,7 @@ Route::post('/two-factor-challenge', function (Request $request) use ($pendingUs
 // Catatan: instance service TIDAK boleh di-capture ke closure route (use ($totp)) —
 // route:cache menserialisasi capture, dan unserialize saat load cache bisa
 // menghasilkan "incomplete object" → 500. Resolusi via app() di body closure.
-Route::middleware('auth')->group(function (): void {
+Route::middleware('auth')->group(function () use ($roleHome): void {
     Route::get('/two-factor/setup', function (Request $request) {
         /** @var TotpService $totp */
         $totp = app(TotpService::class);
@@ -248,7 +231,6 @@ Route::middleware('auth')->group(function (): void {
         if ($user->hasTwoFactor()) {
             return view('auth.two-factor-setup', [
                 'status' => 'enabled',
-                'recoveryCount' => count($user->two_factor_recovery_codes ?? []),
             ]);
         }
 
@@ -270,7 +252,7 @@ Route::middleware('auth')->group(function (): void {
         ]);
     })->name('two-factor.setup');
 
-    Route::post('/two-factor/setup', function (Request $request) {
+    Route::post('/two-factor/setup', function (Request $request) use ($roleHome) {
         /** @var TotpService $totp */
         $totp = app(TotpService::class);
 
@@ -300,20 +282,8 @@ Route::middleware('auth')->group(function (): void {
             ]);
         }
 
-        // 8 kode pemulihan, disimpan sebagai hash bcrypt di dalam array
-        // terenkripsi — cadangan saat ponsel hilang (anti lockout).
-        $plainCodes = [];
-        $hashedCodes = [];
-
-        for ($i = 0; $i < 8; $i++) {
-            $plainCodes[] = Str::upper(Str::random(4).'-'.Str::random(4));
-            // Hash dinormalisasi (tanpa dash, kapital) agar toleran cara input.
-            $hashedCodes[] = Hash::make(preg_replace('/[^A-Z0-9]/', '', $plainCodes[$i]));
-        }
-
         $user->two_factor_secret = $secret;
         $user->two_factor_confirmed_at = now();
-        $user->two_factor_recovery_codes = $hashedCodes;
         $user->save();
 
         $request->session()->forget('2fa.setup_secret');
@@ -326,8 +296,10 @@ Route::middleware('auth')->group(function (): void {
             $request
         );
 
-        return redirect()->route('two-factor.setup')
-            ->with('recoveryCodes', $plainCodes);
+        // Setup selesai → langsung ke dashboard role terkait (kode pemulihan
+        // dihapus atas permintaan owner). Ponsel hilang: admin lain dapat memakai
+        // tombol "Reset 2FA" di menu Pengguna.
+        return redirect()->to($roleHome($user))->with('status', '2FA berhasil diaktifkan.');
     })->name('two-factor.enable');
 
     Route::post('/two-factor/disable', function (Request $request) {
@@ -344,7 +316,6 @@ Route::middleware('auth')->group(function (): void {
         $user->forceFill([
             'two_factor_secret' => null,
             'two_factor_confirmed_at' => null,
-            'two_factor_recovery_codes' => null,
         ])->save();
 
         AuditLogger::log(

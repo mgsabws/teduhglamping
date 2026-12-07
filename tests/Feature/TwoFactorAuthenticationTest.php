@@ -78,51 +78,40 @@ class TwoFactorAuthenticationTest extends TestCase
 
         $this->post('/two-factor-challenge', ['code' => app(TotpService::class)->codeAt($secret)])
             ->assertRedirect('/admin')
+            ->assertCookie('2fa_trust') // cookie kepercayaan perangkat 7 hari
             ->assertSessionHasNoErrors();
 
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseHas('activity_logs', ['event' => 'auth.login.success']);
     }
 
-    public function test_recovery_code_works_once_and_is_consumed(): void
+    public function test_trusted_device_skips_two_factor_challenge_within_seven_days(): void
     {
-        $user = $this->makeUser(User::ROLE_KASIR, 'rec');
-        $this->actingAs($user);
+        $user = $this->makeUser(User::ROLE_KASIR, 'trust');
+        $secret = $this->enableTwoFactor($user);
 
-        $this->get('/two-factor/setup')->assertOk();
-        $secret = session('2fa.setup_secret');
-        $this->assertNotNull($secret);
-
-        $this->post('/two-factor/setup', ['code' => app(TotpService::class)->codeAt($secret)])
-            ->assertRedirect(route('two-factor.setup'));
-
-        $recoveryCodes = session('recoveryCodes');
-        $this->assertIsArray($recoveryCodes);
-        $this->assertCount(8, $recoveryCodes);
-
-        // Login ulang dan pakai kode pemulihan — input huruf kecil dengan dash
-        // harus tetap diterima (normalisasi di server).
-        $this->post('/logout');
-
-        $code = $recoveryCodes[0];
-
+        // Login pertama: password → tantangan → kode TOTP.
         $this->post('/login', ['email' => $user->email, 'password' => 'secret'])
             ->assertRedirect(route('two-factor.challenge'));
 
-        $this->post('/two-factor-challenge', ['code' => strtolower($code)])
-            ->assertRedirect('/pos')
-            ->assertSessionHasNoErrors();
+        $challenge = $this->post('/two-factor-challenge', ['code' => app(TotpService::class)->codeAt($secret)]);
+        $challenge->assertRedirect('/pos');
+
+        // getCookie() default MENDEKRIPSI nilai — ambil versi RAW (terenkripsi)
+        // agar bisa dikirim ulang apa adanya; EncryptCookies di request akan
+        // mendekripsinya seperti browser sungguhan.
+        $trustCookie = $challenge->getCookie('2fa_trust', false);
+        $this->assertNotNull($trustCookie);
+
+        // Logout, lalu login lagi dari perangkat yang sama (cookie masih valid)
+        // → cukup password, tanpa tantangan, langsung ke dashboard.
+        $this->post('/logout');
+
+        $this->withUnencryptedCookie('2fa_trust', $trustCookie->getValue())
+            ->post('/login', ['email' => $user->email, 'password' => 'secret'])
+            ->assertRedirect('/pos');
 
         $this->assertAuthenticatedAs($user->fresh());
-
-        // Kode sudah terkonsumsi — pemakaian ulang ditolak.
-        $this->post('/logout');
-        $this->post('/login', ['email' => $user->email, 'password' => 'secret']);
-        $this->post('/two-factor-challenge', ['code' => $code])
-            ->assertSessionHasErrors('code');
-
-        $this->assertGuest();
-        $this->assertSame(7, count($user->fresh()->two_factor_recovery_codes ?? []));
     }
 
     public function test_admin_without_two_factor_is_redirected_to_setup(): void
@@ -186,7 +175,7 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertNull($user->fresh()->two_factor_confirmed_at);
 
         $this->post('/two-factor/setup', ['code' => app(TotpService::class)->codeAt($secret)])
-            ->assertRedirect(route('two-factor.setup'));
+            ->assertRedirect('/checkin'); // setup selesai → langsung dashboard role (checkin)
 
         $fresh = $user->fresh();
         $this->assertTrue($fresh->hasTwoFactor());
@@ -253,22 +242,5 @@ class TwoFactorAuthenticationTest extends TestCase
 
         $this->get('/two-factor-challenge')->assertRedirect(route('login'));
         $this->assertGuest();
-    }
-
-    public function test_recovery_codes_are_stored_as_bcrypt_hashes(): void
-    {
-        $user = $this->makeUser(User::ROLE_KASIR, 'hashrec');
-        $this->actingAs($user);
-
-        $this->get('/two-factor/setup');
-        $secret = session('2fa.setup_secret');
-        $this->post('/two-factor/setup', ['code' => app(TotpService::class)->codeAt($secret)]);
-
-        $codes = $user->fresh()->two_factor_recovery_codes ?? [];
-        $this->assertCount(8, $codes);
-
-        foreach ($codes as $hash) {
-            $this->assertStringStartsWith('$2y$', $hash);
-        }
     }
 }
