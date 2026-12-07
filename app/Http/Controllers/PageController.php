@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Image;
 use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\Review;
 use App\Models\Unit;
 use App\Models\Visitor;
 use App\Services\AulaPackageService;
@@ -34,6 +35,16 @@ class PageController extends Controller
             ->take(6)
             ->get();
 
+        // Testimoni publik: ulasan tamu berteks yang tidak disembunyikan admin.
+        $featuredReviews = Review::query()
+            ->where('is_public', true)
+            ->whereNotNull('comment')
+            ->where('comment', '!=', '')
+            ->with('reservation.visitor')
+            ->latest('created_at')
+            ->take(6)
+            ->get();
+
         return view('home', [
             'unitCount' => Unit::query()->count(),
             'packageCount' => count(GlampingPackageService::all()) + count(AulaPackageService::all()),
@@ -42,6 +53,7 @@ class PageController extends Controller
             'productCount' => Product::query()->count(),
             'menuCategories' => $menuCategories,
             'galleryImages' => $galleryImages,
+            'featuredReviews' => $featuredReviews,
         ]);
     }
 

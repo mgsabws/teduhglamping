@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\ImageController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\MaintenanceController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\QrisImageController;
 use App\Http\Controllers\Api\Admin\ReportController;
 use App\Http\Controllers\Api\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Api\Admin\TransactionVoidController;
@@ -113,6 +114,11 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::get('/maintenance', [MaintenanceController::class, 'show'])->name('api.admin.maintenance.show');
     Route::put('/maintenance', [MaintenanceController::class, 'update'])->name('api.admin.maintenance.update');
 
+    // Gambar QRIS statis kasir
+    Route::get('/settings/qris', [QrisImageController::class, 'show'])->name('api.admin.settings.qris.show');
+    Route::post('/settings/qris', [QrisImageController::class, 'store'])->name('api.admin.settings.qris.store');
+    Route::delete('/settings/qris', [QrisImageController::class, 'destroy'])->name('api.admin.settings.qris.destroy');
+
     // Log viewer
     Route::get('/logs', [LogController::class, 'files'])->name('api.admin.logs.files');
     Route::get('/logs/view', [LogController::class, 'view'])->name('api.admin.logs.view');
@@ -178,6 +184,7 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
 Route::middleware(['auth:sanctum', 'role:kasir,kasir_makanan,checkin', 'web'])->prefix('pos')->group(function (): void {
     Route::get('/products', [PosController::class, 'products'])->name('api.pos.products');
     Route::get('/units', [PosController::class, 'units'])->name('api.pos.units');
+    Route::get('/qris', [PosController::class, 'qrisImage'])->name('api.pos.qris');
     Route::get('/glamping-availability', [PosController::class, 'glampingAvailability'])->name('api.pos.glamping.availability');
     Route::get('/aula-availability', [PosController::class, 'aulaAvailability'])->name('api.pos.aula.availability');
     Route::get('/riwayat', [PosController::class, 'riwayat'])->name('api.pos.riwayat');

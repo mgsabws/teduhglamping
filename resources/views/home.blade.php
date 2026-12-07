@@ -422,6 +422,44 @@
         </div>
     </section>
 
+    @if($featuredReviews->isNotEmpty())
+        {{-- ================= KATA TAMU (TESTIMONI) ================= --}}
+        <section id="ulasan" class="scroll-mt-24 px-4">
+            <div class="mx-auto max-w-6xl">
+                <div class="mb-6 text-center">
+                    <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Kata Tamu</h2>
+                    <p class="mx-auto max-w-2xl text-base text-gray-600">
+                        Ulasan jujur dari tamu yang sudah berkunjung — langsung dari sistem reservasi kami.
+                    </p>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach($featuredReviews as $review)
+                        <figure class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition hover:shadow-md">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm tracking-wide text-amber-400" aria-label="{{ $review->rating }} dari 5 bintang">
+                                    {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
+                                </span>
+                                <time class="text-[10px] text-gray-400" datetime="{{ $review->created_at?->toDateString() }}">
+                                    {{ $review->created_at?->translatedFormat('d M Y') }}
+                                </time>
+                            </div>
+                            <blockquote class="mt-3 text-sm leading-relaxed text-gray-700">
+                                &ldquo;{{ $review->comment }}&rdquo;
+                            </blockquote>
+                            <figcaption class="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
+                                    {{ \Illuminate\Support\Str::substr($review->reservation?->visitor?->name ?? '?', 0, 1) }}
+                                </span>
+                                <span class="text-xs font-semibold text-gray-600">{{ $review->reservation?->visitor?->name ?? 'Tamu' }}</span>
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ================= MENU MAKANAN & MINUMAN ================= --}}
     <section id="menu" class="px-4" x-data="{ menuOpen: true, activeCategory: 'makanan' }">
         <div class="mx-auto max-w-6xl">

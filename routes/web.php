@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ShiftHistoryController;
 use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
@@ -51,6 +52,9 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
 
     // Riwayat shift kas (buka/tutup + selisih)
     Route::get('/shifts', [ShiftHistoryController::class, 'index'])->name('shifts.index');
+
+    // Moderasi ulasan (tayang/sembunyikan dari beranda)
+    Route::put('/reviews/{review}/toggle', [ReviewController::class, 'toggle'])->name('reviews.toggle');
 
     // Verifikasi pembayaran — route by reservation_id agar konsisten dengan API
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');

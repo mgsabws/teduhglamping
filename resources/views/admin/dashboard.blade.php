@@ -109,7 +109,7 @@
                 </div>
                 <div class="grid gap-2 sm:grid-cols-3">
                     @foreach($latestReviews as $review)
-                        <div class="rounded-lg border border-amber-100 bg-white/80 px-3 py-2">
+                        <div class="rounded-lg border px-3 py-2 {{ $review->is_public ? 'border-amber-100 bg-white/80' : 'border-gray-200 bg-gray-50 opacity-70' }}">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="truncate text-[11px] font-semibold text-gray-700">{{ $review->reservation?->visitor?->name ?? 'Tamu' }}</span>
                                 <span class="shrink-0 text-[11px] text-amber-500" title="{{ $review->rating }}/5">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
@@ -117,7 +117,18 @@
                             @if($review->comment)
                                 <p class="mt-0.5 line-clamp-2 text-[10px] leading-snug text-gray-500">{{ $review->comment }}</p>
                             @endif
-                            <p class="mt-0.5 text-[9px] text-gray-400">{{ $review->created_at?->translatedFormat('d M Y') }} · {{ $review->reservation?->order_code }}</p>
+                            <div class="mt-0.5 flex items-center justify-between gap-2">
+                                <p class="text-[9px] text-gray-400">{{ $review->created_at?->translatedFormat('d M Y') }} · {{ $review->reservation?->order_code }}</p>
+                                <form method="POST" action="{{ route('admin.reviews.toggle', $review) }}" class="shrink-0">
+                                    @csrf
+                                    @method('PUT')
+                                    <button type="submit"
+                                            class="text-[9px] font-bold rounded px-1.5 py-0.5 transition {{ $review->is_public ? 'text-gray-500 hover:bg-gray-100' : 'text-emerald-700 hover:bg-emerald-50' }}"
+                                            title="{{ $review->is_public ? 'Sembunyikan dari beranda' : 'Tayangkan ke beranda' }}">
+                                        {{ $review->is_public ? '🙈 Sembunyi' : '👁 Tayang' }}
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @endforeach
                 </div>

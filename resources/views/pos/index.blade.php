@@ -449,7 +449,14 @@
                                 </div>
                             </template>
 
-                            <div x-show="paymentMethod !== 'cash'" x-cloak class="flex flex-col items-center justify-center text-center py-3">
+                            <div x-show="paymentMethod === 'qris' && qrisUrl" x-cloak class="flex flex-col items-center justify-center text-center py-2">
+                                <img :src="qrisUrl" alt="QRIS SIRESTEDUH"
+                                     class="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-xl border border-gray-200 bg-white p-1.5">
+                                <p class="mt-2 text-[11px] font-bold text-gray-700">Scan QRIS ini untuk membayar</p>
+                                <p class="text-[10px] text-gray-400">Nominal sesuai total di layar — tidak perlu kembalian.</p>
+                            </div>
+
+                            <div x-show="paymentMethod !== 'cash' && !(paymentMethod === 'qris' && qrisUrl)" x-cloak class="flex flex-col items-center justify-center text-center py-3">
                                 <div class="mb-1 flex justify-center" x-html="svgIcon(paymentMethods.find(m => m.value === paymentMethod)?.icon ?? 'credit-card', 'w-8 h-8')"></div>
                                 <p class="font-bold text-gray-700 text-sm" x-text="paymentMethods.find(m => m.value === paymentMethod)?.label ?? 'Non-Tunai'"></p>
                                 <p class="text-[11px] text-gray-400">Tidak perlu kembalian.</p>
@@ -797,6 +804,7 @@ function posKasir() {
         holdError: '',
         holdModalOpen: false,
         holdCustomerName: '',
+        qrisUrl: '',
         scheduleForm: { package_id: '', date: '', time: '08:00', name: 'Walk-in (POS)' },
         modalSearch: '',
         notifOpen: false,
@@ -866,6 +874,7 @@ function posKasir() {
             await this.loadTodaySummary();
             await this.loadShift();
             await this.loadHolds();
+            this.loadQris();
             if (!this.summaryTimer) {
                 this.summaryTimer = setInterval(() => {
                     if (!document.hidden) this.loadTodaySummary();
@@ -1208,6 +1217,15 @@ function posKasir() {
         },
 
         // ===== Pesanan ditahan (hold) — keranjang disimpan, pelanggan berikutnya dilayani =====
+        async loadQris() {
+            try {
+                const res = await fetch('/api/pos/qris', { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.qrisUrl = data.url || '';
+            } catch (e) {}
+        },
+
         async loadHolds() {
             try {
                 const res = await fetch('/api/pos/holds', { headers: { Accept: 'application/json' } });

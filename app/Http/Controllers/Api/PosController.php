@@ -8,6 +8,7 @@ use App\Models\PosTransaction;
 use App\Models\PosTransactionDetail;
 use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\Setting;
 use App\Models\Ticket;
 use App\Models\Unit;
 use App\Models\Visitor;
@@ -19,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
@@ -166,6 +168,19 @@ class PosController extends Controller
                 ])->values(),
             ])->values(),
             'items_sold' => $items,
+        ]);
+    }
+
+    /**
+     * URL gambar QRIS statis (jika sudah diunggah admin) — ditampilkan di
+     * layar checkout POS saat metode QRIS dipilih.
+     */
+    public function qrisImage(): JsonResponse
+    {
+        $path = Setting::get('qris_image_path');
+
+        return response()->json([
+            'url' => $path !== null ? Storage::disk('public')->url($path) : null,
         ]);
     }
 
