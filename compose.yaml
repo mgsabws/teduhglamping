@@ -97,36 +97,19 @@ services:
     restart: unless-stopped
 
   # Backup database tiap malam 02:00 WIB (19:00 UTC) — image mysql:8.4 sudah
-  # membawa mysqldump. Loop cek per 10 menit; file per tanggal (idempoten saat
-  # restart) + rotasi 7 hari. Tersimpan di host ./storage/app/backups.
-  #
-  # Restore:
-  #   gunzip < storage/app/backups/db-YYYY-MM-DD.sql.gz | \
-  #     docker compose exec -T mysql sh -c 'mysql -usail -ppassword laravel'
+  # membawa mysqldump. Logika di docker/backup-loop.sh (cek per 10 menit,
+  # file per tanggal idempoten saat restart, rotasi 7 hari). Tersimpan di
+  # host ./storage/app/backups. Restore: lihat komentar docker/backup-loop.sh.
   backup:
     image: mysql:8.4
     restart: unless-stopped
     network_mode: host # konsisten dengan service lain (bridge NAT host sedang rusak)
     environment:
       - MYSQL_PWD=password
-    entrypoint:
-      - sh
-      - -c
-    args:
-      - |
-        while true; do
-          if [ "$$(date +%H)" = "19" ]; then
-            mkdir -p /backups
-            f="/backups/db-$$(date +%F).sql.gz"
-            if [ ! -s "$$f" ]; then
-              mysqldump -h 127.0.0.1 -P 3307 -u sail --single-transaction --quick laravel 2>>/backups/backup-error.log | gzip > "$$f" || rm -f "$$f"
-            fi
-            find /backups -name 'db-*.sql.gz' -mtime +7 -delete
-          fi
-          sleep 600
-        done
+    entrypoint: ["sh", "/backup-loop.sh"]
     volumes:
       - ./storage/app/backups:/backups
+      - ./docker/backup-loop.sh:/backup-loop.sh:ro
     depends_on:
       mysql:
         condition: service_healthy
