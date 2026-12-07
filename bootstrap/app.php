@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureNotUnderMaintenance;
+use App\Http\Middleware\EnsureTwoFactorConfigured;
 use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'two-factor' => EnsureTwoFactorConfigured::class,
         ]);
 
         // Blade + Alpine memanggil API dari origin yang sama; session cookie

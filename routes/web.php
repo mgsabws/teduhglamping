@@ -28,7 +28,7 @@ require __DIR__.'/auth.php';
 // -------------------------------------------------------------------------
 // Admin
 // -------------------------------------------------------------------------
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Reservasi

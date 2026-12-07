@@ -29,6 +29,12 @@ class EnsureNotUnderMaintenance
             return $next($request);
         }
 
+        // Tantangan 2FA adalah bagian dari alur autentikasi (user belum
+        // terautentikasi penuh saat challenge) — tidak boleh diblokir 503.
+        if ($request->is('two-factor-challenge')) {
+            return $next($request);
+        }
+
         // Webhook mesin punya autentikasi sendiri (signature SHA-512 Midtrans /
         // secret token header Telegram) dan TIDAK boleh diblokir saat
         // maintenance: notifikasi pembayaran yang ditolak 503 bisa hilang

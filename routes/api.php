@@ -81,6 +81,9 @@ Route::post('/payments/midtrans/notification', [MidtransController::class, 'noti
     ->middleware('throttle:60,1');
 
 // Module 7 — Admin API
+// Catatan: enforcement 2FA hanya di grup admin WEB (panel Blade). API admin
+// tidak diblokir lagi — control utamanya adalah tantangan 2FA saat login;
+// backend API bergantung pada sesi yang sudah terautentikasi.
 Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(function (): void {
     // Dashboard & stats
     Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('api.admin.notifications');

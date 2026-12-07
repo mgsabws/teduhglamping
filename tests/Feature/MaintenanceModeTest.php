@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\TotpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -45,13 +46,20 @@ class MaintenanceModeTest extends TestCase
             'password' => bcrypt('secret'),
             'role' => 'admin',
         ]);
+        $secret = $this->enableTwoFactor($admin);
 
         $this->get('/login')->assertOk(); // admin boleh membuka form login
 
+        // Login admin dengan 2FA: password benar → tantangan kode (tetap
+        // dapat diakses saat maintenance — bagian dari alur autentikasi).
         $this->withSession(['_token' => 'test-token'])->post('/login', [
             '_token' => 'test-token',
             'email' => $admin->email,
             'password' => 'secret',
+        ])->assertRedirect(route('two-factor.challenge'));
+
+        $this->post('/two-factor-challenge', [
+            'code' => app(TotpService::class)->codeAt($secret),
         ])->assertRedirect('/admin');
 
         $this->actingAs($admin)->get('/admin')->assertOk();
@@ -88,6 +96,7 @@ class MaintenanceModeTest extends TestCase
             'password' => bcrypt('secret'),
             'role' => 'admin',
         ]);
+        $this->enableTwoFactor($admin); // enforcement: panel admin web butuh 2FA
 
         $this->actingAs($admin)
             ->get('/admin')

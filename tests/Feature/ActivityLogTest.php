@@ -31,6 +31,7 @@ class ActivityLogTest extends TestCase
             'password' => bcrypt('secret'),
             'role' => 'admin',
         ]);
+        $this->enableTwoFactor($admin); // enforcement: panel admin web butuh 2FA
 
         $this->actingAs($admin)->get('/admin')->assertOk();
 

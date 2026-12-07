@@ -59,6 +59,7 @@ class PaymentSecurityGuardsTest extends TestCase
             'password' => bcrypt('secret'),
             'role' => 'admin',
         ]);
+        $this->enableTwoFactor($admin); // enforcement: verify lewat panel admin web
 
         $reservation = Reservation::create([
             'order_code' => 'SIRES-GUARD1',

@@ -22,10 +22,11 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'email', 'password', 'role',
+        'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_recovery_codes',
     ];
 
     protected $hidden = [
-        'password', 'remember_token',
+        'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
     ];
 
     protected function casts(): array
@@ -33,7 +34,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_recovery_codes' => 'encrypted:array',
         ];
+    }
+
+    /**
+     * 2FA TOTP aktif = secret terisi DAN sudah dikonfirmasi saat setup.
+     */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
     }
 
     public function posTransactions(): HasMany

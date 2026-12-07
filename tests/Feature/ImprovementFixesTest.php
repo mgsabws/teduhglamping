@@ -77,6 +77,7 @@ class ImprovementFixesTest extends TestCase
     public function test_admin_reservation_verify_updates_payment_ticket_and_audit_log(): void
     {
         $admin = $this->makeUser('admin');
+        $this->enableTwoFactor($admin); // enforcement: verify lewat panel admin web
         $visitor = Visitor::create(['name' => 'Verify Guest', 'whatsapp_number' => '6281234567891']);
         $unit = Unit::create(['name' => 'Tenda Verif', 'type' => 'glamping', 'price' => 250000, 'capacity' => 2, 'stock' => 2]);
 

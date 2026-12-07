@@ -406,6 +406,7 @@
                         </div>
                         <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
                             <a href="{{ route('admin.users') }}" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">Kelola akun</a>
+                            <a href="{{ route('two-factor.setup') }}" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">Keamanan 2FA</a>
                             <button type="button" @click="profileOpen = false" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700">Tutup</button>
                         </div>
                     </div>
