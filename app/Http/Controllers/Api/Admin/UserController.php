@@ -111,6 +111,37 @@ class UserController extends Controller
     }
 
     /**
+     * Reset 2FA akun pengguna (aksi admin — anti-lockout saat ponsel hilang
+     * dan kode pemulihan tidak tersedia). Pengguna wajib setup ulang 2FA
+     * pada login berikutnya (middleware two-factor mengarahkan ke setup).
+     */
+    public function resetTwoFactor(Request $request, User $user): JsonResponse
+    {
+        if (! $user->hasTwoFactor()) {
+            return response()->json([
+                'message' => 'Akun ini belum mengaktifkan 2FA.',
+            ], 422);
+        }
+
+        // null tidak di-encrypt oleh cast (lihat HasAttributes) → SQL NULL bersih.
+        $user->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_recovery_codes' => null,
+        ])->save();
+
+        AuditLogger::log('user.2fa_reset', '2FA direset oleh admin: '.$user->email, $user, [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'reset_by' => $request->user()->email,
+        ], $request, null, $user->email);
+
+        return response()->json([
+            'message' => '2FA berhasil direset. Pengguna perlu setup ulang saat login berikutnya.',
+        ]);
+    }
+
+    /**
      * Delete a staff account.
      * - cannot delete yourself
      * - cannot delete the last remaining admin

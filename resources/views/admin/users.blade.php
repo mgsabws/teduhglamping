@@ -75,6 +75,7 @@
                             <td class="py-3 pr-4 sm:pr-6">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <button @click="openPasswordModal(user)" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg px-3 py-1.5 transition">Password</button>
+                                    <button @click="resetTwoFactor(user)" class="text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg px-3 py-1.5 transition" title="Reset 2FA (anti-lockout)">2FA</button>
                                     <button @click="openModal(user)" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">Edit</button>
                                     <button @click="destroy(user)" :disabled="user.id === currentUserId"
                                             :class="user.id === currentUserId ? 'text-gray-300 bg-gray-50 cursor-not-allowed' : 'text-red-700 bg-red-50 hover:bg-red-100'"
@@ -337,6 +338,25 @@ function usersPage(currentUserId) {
                     this.showToast('Pengguna dihapus.');
                 } else {
                     this.showToast(data.message ?? 'Gagal menghapus.', true);
+                }
+            } catch (e) {
+                this.showToast('Koneksi gagal.', true);
+            }
+        },
+
+        async resetTwoFactor(user) {
+            if (!confirm('Reset 2FA "' + user.name + '"?\n\nPengguna akan wajib setup ulang 2FA pada login berikutnya (untuk kasus ponsel hilang / terkunci).')) return;
+            try {
+                const res = await fetch('/api/admin/users/' + user.id + '/2fa/reset', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    this.showToast(data.message ?? '2FA berhasil direset.');
+                } else {
+                    this.showToast(data.message ?? 'Gagal reset 2FA.', true);
                 }
             } catch (e) {
                 this.showToast('Koneksi gagal.', true);

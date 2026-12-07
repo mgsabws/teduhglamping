@@ -160,6 +160,7 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::put('/users/{user}', [UserController::class, 'update'])->name('api.admin.users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('api.admin.users.destroy');
     Route::post('/users/{user}/password', [UserController::class, 'resetPassword'])->name('api.admin.users.password');
+    Route::post('/users/{user}/2fa/reset', [UserController::class, 'resetTwoFactor'])->name('api.admin.users.2fa-reset');
 });
 
 // The admin CRUD API uses the application's session-based admin guard. Sanctum can

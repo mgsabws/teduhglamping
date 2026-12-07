@@ -90,4 +90,68 @@ class AdminUserManagementApiTest extends TestCase
             ->getJson('/api/admin/users')
             ->assertStatus(403);
     }
+
+    public function test_admin_can_reset_two_factor_for_user(): void
+    {
+        $admin = $this->admin();
+        $kasir = User::create([
+            'name' => 'Kasir 2FA',
+            'email' => 'kasir2fa-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => 'kasir',
+        ]);
+        $this->enableTwoFactor($kasir);
+        $this->assertTrue($kasir->fresh()->hasTwoFactor());
+
+        $this->actingAs($admin)
+            ->postJson("/api/admin/users/{$kasir->id}/2fa/reset")
+            ->assertOk();
+
+        $fresh = $kasir->fresh();
+        $this->assertFalse($fresh->hasTwoFactor());
+        $this->assertNull($fresh->two_factor_secret);
+        $this->assertNull($fresh->two_factor_confirmed_at);
+        $this->assertNull($fresh->two_factor_recovery_codes);
+        $this->assertDatabaseHas('activity_logs', ['event' => 'user.2fa_reset']);
+    }
+
+    public function test_two_factor_reset_returns_422_when_not_enabled(): void
+    {
+        $admin = $this->admin();
+        $kasir = User::create([
+            'name' => 'Kasir Tanpa 2FA',
+            'email' => 'kasirno2fa-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => 'kasir',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson("/api/admin/users/{$kasir->id}/2fa/reset")
+            ->assertStatus(422);
+    }
+
+    public function test_non_admin_cannot_reset_two_factor(): void
+    {
+        $admin = $this->admin();
+        $target = User::create([
+            'name' => 'Kasir Target',
+            'email' => 'kasirtarget-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => 'kasir',
+        ]);
+        $this->enableTwoFactor($target);
+
+        $kasir = User::create([
+            'name' => 'Kasir Penyerang',
+            'email' => 'kasirpenyerang-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => 'kasir',
+        ]);
+
+        $this->actingAs($kasir)
+            ->postJson("/api/admin/users/{$target->id}/2fa/reset")
+            ->assertStatus(403);
+
+        $this->assertTrue($target->fresh()->hasTwoFactor());
+    }
 }
