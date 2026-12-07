@@ -7,6 +7,7 @@ use App\Models\GlampingPackage;
 use App\Models\Reservation;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Visitor;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -395,5 +396,25 @@ class BookingConflictLogicTest extends TestCase
         $this->assertSame('confirmed', $reservation->status);
 
         Carbon::setTestNow();
+    }
+
+    public function test_duplicate_pending_order_from_same_whatsapp_is_rejected_with_429(): void
+    {
+        $this->makeGlampingUnits();
+        $this->glampingPackage6h();
+
+        $first = $this->onlineBook();
+        $first->assertStatus(201);
+
+        // Pesanan identik dari nomor WA sama dalam jendela 10 menit → ditolak.
+        // Pengecekan berjalan di dalam transaksi setelah kunci baris visitor,
+        // sehingga urutan prioritas tetap: duplikat (429) sebelum kapasitas (409).
+        $second = $this->onlineBook();
+        $second->assertStatus(429)->assertJsonPath('success', false);
+
+        // Visitor dipakai ulang (tidak dibuat baris duplikat) dan hanya ada
+        // satu reservasi yang tersimpan.
+        $this->assertSame(1, Visitor::where('whatsapp_number', '6281234567890')->count());
+        $this->assertSame(1, Reservation::count());
     }
 }

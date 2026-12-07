@@ -29,4 +29,3 @@ Thumbs.db
 # Local cookies/session dumps
 cookies.txt
 .env.deploy
-.env.deploy

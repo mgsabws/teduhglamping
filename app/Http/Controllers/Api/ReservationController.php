@@ -98,21 +98,9 @@ class ReservationController extends Controller
             }
         }
 
-        // Anti-spam: tolak duplikasi pesanan identik/pending dalam waktu singkat dari nomor yang sama.
-        $recentDuplicate = Reservation::query()
-            ->where('status', 'pending')
-            ->where('created_at', '>=', now()->subMinutes(10))
-            ->whereHas('visitor', fn ($q) => $q->where('whatsapp_number', $whatsapp))
-            ->when(($validated['unit_id'] ?? null) !== null, fn ($q) => $q->where('unit_id', $validated['unit_id']))
-            ->when(($validated['unit_id'] ?? null) === null, fn ($q) => $q->whereNull('unit_id'))
-            ->whereDate('check_in_date', $validated['check_in_date'])
-            ->exists();
-        if ($recentDuplicate) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Pesanan serupa baru saja dibuat dan masih menunggu pembayaran. Cek halaman pembayaran atau tunggu beberapa menit sebelum memesan lagi.',
-            ], 429);
-        }
+        // Pengecekan duplikat anti-spam dipindah ke DALAM transaksi (setelah
+        // kunci baris visitor) agar dua request paralel dari nomor yang sama
+        // tidak keduanya lolos — lihat blok awal DB::transaction.
 
         $unitId = $validated['unit_id'] ?? null;
         $package = null;
@@ -217,7 +205,44 @@ class ReservationController extends Controller
         $isFamilyBooking = isset($validated['is_family_booking']) && $validated['is_family_booking'] === true;
 
         try {
-            $reservation = DB::transaction(function () use ($validated, $whatsapp, $unitId, $package, $checkIn, $checkOut, $addonItems, $nights, $isFamilyBooking, $unitForPackage): Reservation {
+            $reservation = DB::transaction(function () use ($validated, $whatsapp, $unitId, $package, $checkIn, $checkOut, $addonItems, $nights, $isFamilyBooking, $unitForPackage): Reservation|array {
+                // Kunci baris visitor lebih dulu: menserialkan pengecekan duplikat
+                // per nomor WhatsApp sehingga dua request paralel dari nomor yang
+                // sama tidak keduanya lolos cek (sebelumnya cek di luar transaksi —
+                // race condition TOCTOU).
+                $visitor = Visitor::query()
+                    ->where('whatsapp_number', $whatsapp)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($visitor === null) {
+                    $visitor = Visitor::create([
+                        'name' => $validated['visitor_name'],
+                        'email' => $validated['visitor_email'] ?? null,
+                        'whatsapp_number' => $whatsapp,
+                    ]);
+                } else {
+                    $visitor->update([
+                        'name' => $validated['visitor_name'],
+                        'email' => $validated['visitor_email'] ?? null,
+                    ]);
+                }
+
+                // Anti-spam: tolak duplikasi pesanan identik/pending dalam waktu
+                // singkat dari nomor yang sama (di dalam transaksi, setelah lock).
+                $recentDuplicate = Reservation::query()
+                    ->where('visitor_id', $visitor->id)
+                    ->where('status', 'pending')
+                    ->where('created_at', '>=', now()->subMinutes(10))
+                    ->when($unitId !== null, fn ($q) => $q->where('unit_id', $unitId))
+                    ->when($unitId === null, fn ($q) => $q->whereNull('unit_id'))
+                    ->whereDate('check_in_date', $validated['check_in_date'])
+                    ->exists();
+
+                if ($recentDuplicate) {
+                    return ['code' => 429];
+                }
+
                 $unit = null;
                 if ($unitId !== null) {
                     if ($package !== null) {
@@ -251,14 +276,6 @@ class ReservationController extends Controller
                         ? (float) $package['price']
                         : (float) $unit->price * $nights;
                 }
-
-                $visitor = Visitor::updateOrCreate(
-                    ['whatsapp_number' => $whatsapp],
-                    [
-                        'name' => $validated['visitor_name'],
-                        'email' => $validated['visitor_email'] ?? null,
-                    ],
-                );
 
                 $orderCode = Reservation::generateUniqueOrderCode(Reservation::ORDER_CODE_PREFIX_ONLINE);
 
@@ -326,6 +343,14 @@ class ReservationController extends Controller
 
                 return $reservation;
             });
+
+            // Marker anti-spam dari transaksi: pesanan duplikat masih pending.
+            if (! $reservation instanceof Reservation) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pesanan serupa baru saja dibuat dan masih menunggu pembayaran. Cek halaman pembayaran atau tunggu beberapa menit sebelum memesan lagi.',
+                ], 429);
+            }
 
             Log::info('Reservasi dibuat', [
                 'reservation_id' => $reservation->id,
