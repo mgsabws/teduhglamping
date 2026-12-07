@@ -21,6 +21,29 @@ class AvailabilityController extends Controller
         //
     }
 
+    /**
+     * Kalender ketersediaan publik: sisa slot glamping & aula per tanggal
+     * dalam satu bulan (ringan — agregat per tipe, bukan per unit).
+     */
+    public function calendar(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'month' => ['sometimes', 'date_format:Y-m'],
+        ]);
+
+        $month = isset($validated['month'])
+            ? Carbon::createFromFormat('Y-m', $validated['month'], 'Asia/Jakarta')->startOfMonth()
+            : Carbon::now('Asia/Jakarta')->startOfMonth();
+
+        $result = $this->availability->dailyRemainingByType($month, $month->daysInMonth);
+
+        return response()->json([
+            'month' => $month->format('Y-m'),
+            'days' => $result['days'],
+            'totals' => $result['totals'],
+        ]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([

@@ -59,6 +59,7 @@ Route::middleware('throttle:60,1')->group(function (): void {
     Route::get('/glamping-packages', [UnitController::class, 'glampingPackages'])->name('api.glamping-packages.index');
     Route::get('/aula-packages', [UnitController::class, 'aulaPackages'])->name('api.aula-packages.index');
     Route::get('/availability', [AvailabilityController::class, 'index'])->name('api.availability.index');
+    Route::get('/availability-calendar', [AvailabilityController::class, 'calendar'])->name('api.availability.calendar');
     Route::get('/products', [ProductController::class, 'index'])->name('api.products.index');
     Route::post('/reservations', [ReservationController::class, 'store'])
         ->name('api.reservations.store')

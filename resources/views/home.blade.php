@@ -355,6 +355,73 @@
         </div>
     </section>
 
+    {{-- ================= KALENDER KETERSEDIAAN ================= --}}
+    <section id="ketersediaan" class="scroll-mt-24 px-4">
+        <div class="mx-auto max-w-6xl" x-data="availabilityCalendar()" x-init="init()">
+            <div class="mb-6 text-center">
+                <span class="inline-flex items-center gap-2 rounded-full border-2 border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-bold text-emerald-700 mb-3">
+                    📅 Langsung dari sistem reservasi
+                </span>
+                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Ketersediaan Bulan Ini</h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Cek slot glamping &amp; aula sebelum booking — warna menandakan ketersediaan tiap tipe.
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6">
+                {{-- Navigasi bulan --}}
+                <div class="mb-4 flex items-center justify-center gap-3">
+                    <button type="button" @click="shift(-1)" aria-label="Bulan sebelumnya"
+                            class="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 text-emerald-700 transition hover:bg-emerald-50 active:scale-95">&lsaquo;</button>
+                    <span class="min-w-[11rem] text-center text-sm font-extrabold text-emerald-900" x-text="monthLabel()"></span>
+                    <button type="button" @click="shift(1)" aria-label="Bulan berikutnya"
+                            class="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 text-emerald-700 transition hover:bg-emerald-50 active:scale-95">&rsaquo;</button>
+                </div>
+
+                {{-- Header hari (Senin dulu) --}}
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-gray-400 sm:gap-2">
+                    <template x-for="d in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']" :key="d">
+                        <span x-text="d"></span>
+                    </template>
+                </div>
+
+                {{-- Sel hari --}}
+                <div class="mt-1.5 grid grid-cols-7 gap-1.5 sm:gap-2" x-show="!loading && !error">
+                    <template x-for="blank in leadingBlanks" :key="'b' + blank"><span></span></template>
+                    <template x-for="day in days" :key="day.date">
+                        <div class="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border p-1 transition"
+                             :class="cellClass(day)"
+                             :title="day.day + ': glamping ' + day.glamping + ' slot · aula ' + day.aula + ' slot'">
+                            <span class="text-[11px] font-bold text-gray-700" x-text="day.day"></span>
+                            <span class="flex gap-1">
+                                <span class="h-1.5 w-1.5 rounded-full" :class="day.glamping > 0 ? 'bg-emerald-500' : 'bg-rose-400'"></span>
+                                <span class="h-1.5 w-1.5 rounded-full" :class="day.aula > 0 ? 'bg-sky-500' : 'bg-rose-400'"></span>
+                            </span>
+                        </div>
+                    </template>
+                </div>
+
+                <div x-show="loading" class="py-10 text-center text-sm text-gray-400">Memuat kalender…</div>
+                <div x-show="error" x-cloak class="py-10 text-center text-sm text-red-500" x-text="error"></div>
+
+                {{-- Legenda --}}
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10px] font-semibold text-gray-500">
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Glamping tersedia</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-500"></span> Aula tersedia</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-400"></span> Penuh</span>
+                    <span class="text-gray-400">Kapasitas: glamping <b x-text="totals.glamping"></b> slot · aula <b x-text="totals.aula"></b> slot</span>
+                </div>
+
+                <div class="mt-5 text-center">
+                    <a href="{{ route('checkout') }}"
+                       class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-md shadow-emerald-700/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-800">
+                        Booking Sekarang
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- ================= MENU MAKANAN & MINUMAN ================= --}}
     <section id="menu" class="px-4" x-data="{ menuOpen: true, activeCategory: 'makanan' }">
         <div class="mx-auto max-w-6xl">
@@ -975,6 +1042,81 @@ function filterIcon(name) {
         mountain: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 8 5-5 5 15H2L8 3z"/>'
     };
     return `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || ''}</svg>`;
+}
+
+function availabilityCalendar() {
+    return {
+        month: '',
+        days: [],
+        totals: { glamping: 0, aula: 0 },
+        loading: true,
+        error: '',
+
+        init() {
+            this.month = this.todayISO().slice(0, 7);
+            this.load();
+        },
+
+        get todayISO() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+        },
+
+        monthLabel() {
+            if (!this.month) return '';
+            return new Date(this.month + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        },
+
+        shift(offset) {
+            const [y, m] = this.month.split('-').map(Number);
+            const d = new Date(y, m - 1 + offset, 1);
+            this.month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            this.load();
+        },
+
+        get leadingBlanks() {
+            if (!this.month) return [];
+            const first = new Date(this.month + '-01T00:00:00');
+            // Kalender mulai Senin: (getDay()+6)%7 → Minggu=6, Senin=0.
+            return Array.from({ length: (first.getDay() + 6) % 7 });
+        },
+
+        cellClass(day) {
+            let base = 'border ';
+            if (day.date < this.todayISO) {
+                return base + 'border-gray-100 bg-gray-50 opacity-45';
+            }
+            if (day.glamping <= 0 && day.aula <= 0) {
+                base += 'border-rose-200 bg-rose-50';
+            } else if (day.glamping <= 0 || day.aula <= 0) {
+                base += 'border-amber-200 bg-amber-50';
+            } else {
+                base += 'border-emerald-100 bg-emerald-50/60 hover:border-emerald-300';
+            }
+            if (day.date === this.todayISO) {
+                base += ' ring-2 ring-emerald-400';
+            }
+            return base;
+        },
+
+        async load() {
+            this.loading = true;
+            this.error = '';
+            try {
+                const res = await fetch(`/api/availability-calendar?month=${this.month}`, { headers: { Accept: 'application/json' } });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.days = data.days || [];
+                    this.totals = data.totals || { glamping: 0, aula: 0 };
+                } else {
+                    this.error = data.message || 'Gagal memuat kalender ketersediaan.';
+                }
+            } catch (e) {
+                this.error = 'Gagal memuat kalender. Periksa koneksi Anda.';
+            } finally {
+                this.loading = false;
+            }
+        },
+    };
 }
 
 function unitList() {

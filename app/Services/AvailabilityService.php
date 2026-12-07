@@ -89,6 +89,76 @@ class AvailabilityService
         return max(0, (int) $unit->stock - $overlapping);
     }
 
+    /**
+     * Sisa slot per tipe unit (glamping/aula) per tanggal dalam satu bulan —
+     * untuk kalender ketersediaan publik. Semantik malam: reservasi menempati
+     * tanggal D jika check_in <= D < check_out (hari check-out bebas), status
+     * BLOCKING_STATUSES, okupansi per hari dibatasi stok unit masing-masing.
+     *
+     * @return array{days: array<int, array{date: string, day: int, glamping: int, aula: int}>, totals: array{glamping: int, aula: int}}
+     */
+    public function dailyRemainingByType(Carbon $monthStart, int $daysInMonth): array
+    {
+        $units = Unit::query()->whereIn('type', ['glamping', 'aula'])->get(['id', 'type', 'stock']);
+
+        $stockByType = ['glamping' => 0, 'aula' => 0];
+        $unitMeta = [];
+        foreach ($units as $unit) {
+            $stockByType[$unit->type] += (int) $unit->stock;
+            $unitMeta[$unit->id] = ['type' => $unit->type, 'stock' => (int) $unit->stock];
+        }
+
+        $monthEnd = $monthStart->copy()->day($daysInMonth);
+
+        $reservations = Reservation::query()
+            ->whereIn('status', self::BLOCKING_STATUSES)
+            ->whereNotNull('unit_id')
+            ->whereDate('check_in_date', '<', $monthEnd->toDateString())
+            ->whereDate('check_out_date', '>', $monthStart->toDateString())
+            ->get(['unit_id', 'check_in_date', 'check_out_date']);
+
+        // unit_id => [hari => jumlah reservasi aktif malam itu]
+        $counts = [];
+        foreach ($reservations as $reservation) {
+            // Perbandingan tanggal (string Y-m-d) — kebal beda timezone
+            // Carbon::parse (UTC app) vs $monthStart (Asia/Jakarta).
+            $checkInDate = Carbon::parse($reservation->check_in_date)->toDateString();
+            $checkOutDate = Carbon::parse($reservation->check_out_date)->toDateString();
+
+            for ($day = 1; $day <= $daysInMonth; $day++) {
+                $dateString = $monthStart->copy()->day($day)->toDateString();
+
+                if ($dateString >= $checkInDate && $dateString < $checkOutDate) {
+                    $counts[$reservation->unit_id][$day] = ($counts[$reservation->unit_id][$day] ?? 0) + 1;
+                }
+            }
+        }
+
+        $days = [];
+        for ($day = 1; $day <= $daysInMonth; $day++) {
+            $bookedByType = ['glamping' => 0, 'aula' => 0];
+
+            foreach ($counts as $unitId => $perDay) {
+                $meta = $unitMeta[$unitId] ?? null;
+                if ($meta === null || ! isset($perDay[$day])) {
+                    continue;
+                }
+
+                // Okupansi satu malam tidak melebihi kapasitas fisik unit.
+                $bookedByType[$meta['type']] += min($perDay[$day], $meta['stock']);
+            }
+
+            $days[] = [
+                'date' => $monthStart->copy()->day($day)->toDateString(),
+                'day' => $day,
+                'glamping' => max(0, $stockByType['glamping'] - $bookedByType['glamping']),
+                'aula' => max(0, $stockByType['aula'] - $bookedByType['aula']),
+            ];
+        }
+
+        return ['days' => $days, 'totals' => $stockByType];
+    }
+
     public function lockUnitForStay(int $unitId, Carbon $checkIn, Carbon $checkOut, ?int $excludeReservationId = null): Unit
     {
         $unit = Unit::query()->whereKey($unitId)->lockForUpdate()->firstOrFail();
