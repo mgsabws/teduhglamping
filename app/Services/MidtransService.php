@@ -6,6 +6,7 @@ use App\Jobs\SendETicketJob;
 use App\Models\Payment;
 use App\Models\Reservation;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -15,6 +16,8 @@ use RuntimeException;
 
 class MidtransService
 {
+    public function __construct(protected AvailabilityService $availability) {}
+
     public function enabled(): bool
     {
         if (config('services.midtrans.enabled') === false) {
@@ -70,7 +73,24 @@ class MidtransService
 
         $reservation->loadMissing(['visitor', 'unit', 'payment']);
 
+        // Re-check status DI DALAM cache lock: status bisa berubah (dibatalkan
+        // admin) antara pemeriksaan controller dan pembuatan transaksi Snap.
+        if (! in_array($reservation->status, ['pending', 'waiting_verification'], true)) {
+            throw new RuntimeException('Reservasi tidak dapat dibuatkan pembayaran otomatis pada status saat ini.');
+        }
+
         $existing = $reservation->payment;
+
+        // Jangan timpa pembayaran manual yang sedang menunggu verifikasi:
+        // membuat Snap akan meng-null-kan proof_image & mereset status payment,
+        // meninggalkan file bukti yatim dan jejak audit yang ambigu.
+        if ($existing !== null
+            && $existing->provider === null
+            && filled($existing->proof_image)
+            && in_array($existing->status, ['pending', 'waiting_verification'], true)) {
+            throw new RuntimeException('Bukti transfer manual sedang menunggu verifikasi admin. Selesaikan/tunggu hasil verifikasinya sebelum menggunakan pembayaran otomatis.');
+        }
+
         if ($existing && $existing->provider === 'midtrans' && $existing->status === 'pending' && $existing->snap_token && ($existing->expires_at === null || $existing->expires_at->isFuture())) {
             return $existing;
         }
@@ -235,8 +255,11 @@ class MidtransService
         $shouldDispatchTicket = false;
 
         $result = DB::transaction(function () use ($payment, $payload, $providerOrderId, $transactionStatus, $paid, $pending, $failed, $expired, &$shouldDispatchTicket): Payment {
-            $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->with('reservation')->firstOrFail();
+            // Urutan lock disamakan dengan PaymentService::verify (Reservation → Payment)
+            // untuk mencegah deadlock saat verifikasi admin berjalan bersamaan
+            // dengan webhook Midtrans untuk reservasi yang sama.
             $reservation = Reservation::query()->whereKey($payment->reservation_id)->lockForUpdate()->firstOrFail();
+            $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->with('reservation')->firstOrFail();
 
             $updates = [
                 'provider_transaction_id' => $payload['transaction_id'] ?? $payment->provider_transaction_id,
@@ -266,7 +289,7 @@ class MidtransService
                 $auditEvent = 'payment.gateway_notification_ignored';
                 $auditDesc = 'Notifikasi Midtrans non-paid diabaikan untuk pembayaran terverifikasi: '.$reservation->order_code;
             } elseif ($paid) {
-                if ($payment->status === 'verified' && $reservation->status === 'paid') {
+                if ($payment->status === 'verified' && in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
                     $payment->update($updates);
                     Log::info('Midtrans notifikasi duplikat/idempotent diabaikan', [
                         'order_id' => $providerOrderId,
@@ -301,25 +324,44 @@ class MidtransService
                     && $payment->provider === 'midtrans'
                     && data_get($payment->gateway_payload, 'cancellation_reason') === 'expired'
                 ) {
-                    $reservation->update(['status' => 'paid']);
-                    $reservation->ensureTicket();
-                    $shouldDispatchTicket = true;
+                    // Slot unit bisa saja sudah terisi reservasi lain selama
+                    // transaksi ini kedaluwarsa. Validasi ulang ketersediaan
+                    // (dengan lock) sebelum menghidupkan reservasi, jika tidak
+                    // akan terjadi double booking pada unit & jam yang sama.
+                    if ($this->expiredSlotStillAvailable($reservation)) {
+                        $reservation->update(['status' => 'paid']);
+                        $reservation->ensureTicket();
+                        $shouldDispatchTicket = true;
 
-                    foreach ($reservation->addons()->with('product')->get() as $addon) {
-                        if ($addon->product !== null) {
-                            $addon->product->decrement('stock', $addon->quantity);
+                        foreach ($reservation->addons()->with('product')->get() as $addon) {
+                            if ($addon->product !== null) {
+                                $addon->product->decrement('stock', $addon->quantity);
+                            }
                         }
-                    }
 
-                    Log::info('Pembayaran terlambat Midtrans dipulihkan untuk reservasi kedaluwarsa', [
-                        'order_id' => $providerOrderId,
-                        'payment_id' => $payment->id,
-                        'reservation_id' => $reservation->id,
-                        'transaction_status' => $transactionStatus,
-                        'payment_type' => $payment->payment_type,
-                    ]);
-                    $auditEvent = 'payment.gateway_paid_late';
-                    $auditDesc = 'Pembayaran terlambat Midtrans dipulihkan: '.$reservation->order_code;
+                        Log::info('Pembayaran terlambat Midtrans dipulihkan untuk reservasi kedaluwarsa', [
+                            'order_id' => $providerOrderId,
+                            'payment_id' => $payment->id,
+                            'reservation_id' => $reservation->id,
+                            'transaction_status' => $transactionStatus,
+                            'payment_type' => $payment->payment_type,
+                        ]);
+                        $auditEvent = 'payment.gateway_paid_late';
+                        $auditDesc = 'Pembayaran terlambat Midtrans dipulihkan: '.$reservation->order_code;
+                    } else {
+                        // Slot sudah penuh: jangan terbitkan e-ticket. Pembayaran
+                        // tetap dicatat verified (dana benar-benar masuk) namun
+                        // reservasi tetap cancelled — butuh refund manual admin.
+                        Log::error('Pembayaran terlambat Midtrans TIDAK dipulihkan: slot unit sudah penuh', [
+                            'order_id' => $providerOrderId,
+                            'payment_id' => $payment->id,
+                            'reservation_id' => $reservation->id,
+                            'unit_id' => $reservation->unit_id,
+                            'transaction_status' => $transactionStatus,
+                        ]);
+                        $auditEvent = 'payment.gateway_paid_late_slot_full';
+                        $auditDesc = 'Pembayaran terlambat Midtrans diterima namun slot penuh — perlu refund manual: '.$reservation->order_code;
+                    }
                 } else {
                     Log::error('Pembayaran Midtrans diterima untuk reservasi berstatus non-pending', [
                         'order_id' => $providerOrderId,
@@ -382,5 +424,35 @@ class MidtransService
         }
 
         return $result;
+    }
+
+    /**
+     * Pastikan slot unit masih tersedia sebelum memulihkan reservasi kedaluwarsa
+     * yang dibayar terlambat via webhook Midtrans. Mencegah double booking saat
+     * slot yang sama sudah terisi reservasi lain selama transaksi expired.
+     */
+    protected function expiredSlotStillAvailable(Reservation $reservation): bool
+    {
+        // Reservasi tanpa unit (hanya tiket/addon) tidak menahan slot unit.
+        if ($reservation->unit_id === null) {
+            return true;
+        }
+
+        $checkIn = $reservation->checkInAt();
+        $checkOut = $reservation->checkOutAt();
+
+        // Tanpa tanggal check-in/out lengkap, overlap tidak bisa dihitung —
+        // pertahankan perilaku pemulihan lama.
+        if ($checkIn === null || $checkOut === null) {
+            return true;
+        }
+
+        try {
+            $this->availability->lockUnitForStay((int) $reservation->unit_id, $checkIn, $checkOut, $reservation->id);
+
+            return true;
+        } catch (RuntimeException|ModelNotFoundException) {
+            return false;
+        }
     }
 }

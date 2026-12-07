@@ -2,12 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Image;
+use App\Models\Product;
+use App\Models\Reservation;
+use App\Models\Unit;
+use App\Models\Visitor;
+use App\Services\AulaPackageService;
+use App\Services\GlampingPackageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    /**
+     * Homepage publik — semua data agregat disiapkan di sini,
+     * view tidak boleh melakukan query sendiri.
+     */
+    public function home(): View
+    {
+        $menuCategories = [
+            'makanan' => Product::query()->where('category', 'makanan')->orderBy('name')->get(),
+            'minuman' => Product::query()->where('category', 'minuman')->orderBy('name')->get(),
+            'souvenir' => Product::query()->where('category', 'souvenir')->orderBy('name')->get(),
+            'produk_umkm' => Product::query()->where('category', 'produk_umkm')->orderBy('name')->get(),
+        ];
+
+        $galleryImages = Image::query()
+            ->where('imageable_type', 'App\Models\Unit')
+            ->with('imageable')
+            ->take(6)
+            ->get();
+
+        return view('home', [
+            'unitCount' => Unit::query()->count(),
+            'packageCount' => count(GlampingPackageService::all()) + count(AulaPackageService::all()),
+            'reservationCount' => Reservation::query()->count(),
+            'visitorCount' => Visitor::query()->count(),
+            'productCount' => Product::query()->count(),
+            'menuCategories' => $menuCategories,
+            'galleryImages' => $galleryImages,
+        ]);
+    }
+
     public function checkout(Request $request): View
     {
         return view('public.checkout', ['orderCode' => $request->input('order_code')]);

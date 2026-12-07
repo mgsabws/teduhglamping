@@ -35,6 +35,16 @@ class ProofController extends Controller
             $reservation->order_code
         );
 
-        return response()->file($path);
+        $response = response()->file($path);
+
+        // File di luar whitelist (mis. SVG dari upload lama) tidak boleh dirender
+        // inline di browser admin — paksa mode unduh agar tidak menjadi vektor XSS.
+        $extension = strtolower(pathinfo($payment->proof_image, PATHINFO_EXTENSION));
+
+        if (! in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
+            $response->headers->set('Content-Disposition', 'attachment; filename="bukti-pembayaran"');
+        }
+
+        return $response;
     }
 }

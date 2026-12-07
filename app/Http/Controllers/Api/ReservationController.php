@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\NotifyTelegramNewReservation;
 use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\ReservationAddon;
@@ -20,7 +21,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -48,6 +48,12 @@ class ReservationController extends Controller
             'check_in_time' => ['nullable', 'date_format:H:i'],
             'check_out_time' => ['nullable', 'date_format:H:i'],
             'addons' => ['nullable', 'array', 'max:50'],
+            // Data keluarga untuk penyewaan glamping/tenda
+            'ktp_number' => ['nullable', 'string', 'max:20'],
+            'ktp_name' => ['nullable', 'string', 'max:255'],
+            'marriage_certificate_number' => ['nullable', 'string', 'max:50'],
+            'marriage_date' => ['nullable', 'date'],
+            'is_family_booking' => ['nullable', 'boolean'],
             // total_price sengaja diabaikan; dihitung ulang dari harga DB
             'total_price' => ['nullable', 'numeric', 'min:0'],
         ], [
@@ -58,6 +64,39 @@ class ReservationController extends Controller
         // Nomor WhatsApp dinormalisasi ke format internasional 628xxxxxxxxx
         // agar e-tiket WhatsApp terkirim dan pengunjung tidak terdupe (08… vs 62…).
         $whatsapp = WhatsAppNumber::normalize($validated['visitor_whatsapp']);
+
+        // Validasi data keluarga untuk penyewaan glamping/tenda
+        $isFamilyBooking = $validated['is_family_booking'] ?? false;
+        $unitId = $validated['unit_id'] ?? null;
+
+        if ($unitId !== null) {
+            $unit = Unit::find($unitId);
+
+            // Jika booking glamping dan marked sebagai family booking,
+            // wajib isi KTP & surat nikah
+            if ($unit && $unit->type === 'glamping' && $isFamilyBooking) {
+                $errors = [];
+
+                if (empty($validated['ktp_number'])) {
+                    $errors[] = 'Nomor KTP wajib diisi untuk penyewaan glamping keluarga';
+                }
+
+                if (empty($validated['ktp_name'])) {
+                    $errors[] = 'Nama sesuai KTP wajib diisi';
+                }
+
+                if (empty($validated['marriage_certificate_number'])) {
+                    $errors[] = 'Nomor surat nikah wajib diisi untuk penyewaan glamping keluarga';
+                }
+
+                if (! empty($errors)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => implode('. ', $errors).'.',
+                    ], 422);
+                }
+            }
+        }
 
         // Anti-spam: tolak duplikasi pesanan identik/pending dalam waktu singkat dari nomor yang sama.
         $recentDuplicate = Reservation::query()
@@ -80,7 +119,9 @@ class ReservationController extends Controller
         $unitForPackage = null;
 
         if ($unitId !== null) {
-            $unitForPackage = Unit::query()->find($unitId);
+            // Pakai ulang hasil lookup validasi data keluarga di atas —
+            // hindari query Unit::find duplikat untuk id yang sama.
+            $unitForPackage = $unit;
             if ($unitForPackage && $unitForPackage->type === 'glamping') {
                 $package = GlampingPackageService::find($validated['package_id'] ?? null);
                 if ($package === null) {
@@ -172,13 +213,16 @@ class ReservationController extends Controller
         // saat dua pesanan bersamaan mengunci produk yang sama.
         usort($addonItems, fn (array $a, array $b): int => $a['product_id'] <=> $b['product_id']);
 
+        // Determine if this is a family booking (for glamping)
+        $isFamilyBooking = isset($validated['is_family_booking']) && $validated['is_family_booking'] === true;
+
         try {
-            $reservation = DB::transaction(function () use ($validated, $whatsapp, $unitId, $package, $checkIn, $checkOut, $addonItems, $nights): Reservation {
+            $reservation = DB::transaction(function () use ($validated, $whatsapp, $unitId, $package, $checkIn, $checkOut, $addonItems, $nights, $isFamilyBooking, $unitForPackage): Reservation {
                 $unit = null;
                 if ($unitId !== null) {
                     if ($package !== null) {
                         // Paket glamping/aula: alokasikan slot kosong dari unit bertipe sama (glamping 6 tenda, aula sesuai kapasitas).
-                        $type = Unit::query()->whereKey($unitId)->value('type');
+                        $type = $unitForPackage?->type;
                         $candidateIds = $type
                             ? Unit::query()->where('type', $type)->orderBy('id')->pluck('id')->all()
                             : [];
@@ -216,9 +260,7 @@ class ReservationController extends Controller
                     ],
                 );
 
-                do {
-                    $orderCode = 'SIRES-'.Str::upper(Str::random(8));
-                } while (Reservation::query()->where('order_code', $orderCode)->exists());
+                $orderCode = Reservation::generateUniqueOrderCode(Reservation::ORDER_CODE_PREFIX_ONLINE);
 
                 $reservation = Reservation::create([
                     'order_code' => $orderCode,
@@ -233,6 +275,12 @@ class ReservationController extends Controller
                     'check_out_time' => $checkOut->format('H:i:s'),
                     'total_price' => $total,
                     'status' => 'pending',
+                    // Data keluarga untuk penyewaan glamping/tenda
+                    'ktp_number' => $validated['ktp_number'] ?? null,
+                    'ktp_name' => $validated['ktp_name'] ?? null,
+                    'marriage_certificate_number' => $validated['marriage_certificate_number'] ?? null,
+                    'marriage_date' => $validated['marriage_date'] ?? null,
+                    'is_family_booking' => $isFamilyBooking,
                 ]);
 
                 $ticketQuantity = 0;
@@ -289,6 +337,9 @@ class ReservationController extends Controller
                 'check_out' => $reservation->checkOutAt()?->toDateTimeString(),
                 'source' => 'online',
             ]);
+
+            // Notify admin via Telegram about new reservation
+            NotifyTelegramNewReservation::dispatch($reservation->id);
 
             AuditLogger::log(
                 'reservation.created',

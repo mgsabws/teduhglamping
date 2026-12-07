@@ -7,13 +7,13 @@
     {{-- Header + filter --}}
     <div data-scroll-reveal class="flex flex-wrap items-end justify-between gap-3" style="--scroll-reveal-delay:0ms;">
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-green-700">Laporan Keuangan</p>
+            <p class="text-[11px] font-semibold text-green-700">Laporan Keuangan</p>
             <h1 class="mt-0.5 text-xl font-bold text-gray-900 sm:text-2xl">Laporan Terpadu</h1>
             <p class="text-xs text-gray-500 sm:text-sm">Pendapatan online dan POS mengikuti tanggal transaksi dibuat, seperti dasbor admin.</p>
         </div>
         <div class="flex items-center gap-2 print:hidden">
-            <button @click="exportCsv()" :disabled="transactions.length === 0" class="rounded-xl border border-green-200 bg-green-50 px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-100 disabled:opacity-50">⬇️ Export CSV</button>
-            <button @click="printReport()" class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">🖨️ Cetak</button>
+            <button @click="exportCsv()" :disabled="transactions.length === 0" class="rounded-xl border border-green-200 bg-green-50 px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-100 disabled:opacity-50 inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Export CSV</button>
+            <button @click="printReport()" class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Cetak</button>
         </div>
     </div>
 
@@ -34,7 +34,7 @@
                 <button type="button" @click="setDate('30days')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">30 Hari</button>
                 <button type="button" @click="setDate('month')" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-green-300 hover:text-green-700">Bulan Ini</button>
             </div>
-            <button @click="load()" :disabled="loading" class="rounded-xl bg-green-700 px-5 py-2 text-sm font-bold text-white transition hover:bg-green-800 disabled:opacity-60">🔍 Tampilkan</button>
+            <button @click="load()" :disabled="loading" class="rounded-xl bg-green-700 px-5 py-2 text-sm font-bold text-white transition hover:bg-green-800 disabled:opacity-60 inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg> Tampilkan</button>
             <span class="text-xs text-gray-400 sm:ml-auto" x-text="'Periode: ' + from + ' s/d ' + to"></span>
         </div>
     </div>
@@ -52,22 +52,22 @@
     {{-- Summary cards --}}
     <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <div data-scroll-reveal class="card-hover-lift rounded-xl border border-green-200 bg-green-50/70 p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:120ms;">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-green-700">Total Pendapatan</p>
+            <p class="text-[11px] font-semibold text-green-700">Total Pendapatan</p>
             <p class="mt-1 text-lg font-extrabold tabular-nums text-green-900 sm:text-2xl" x-text="formatIDR(summary.total_revenue)"></p>
             <p class="text-[11px] text-green-700/80"><span x-text="summary.total_transactions ?? 0"></span> transaksi</p>
         </div>
         <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:170ms;">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Online (Reservasi)</p>
+            <p class="text-[11px] font-semibold text-amber-700">Online (Reservasi)</p>
             <p class="mt-1 text-lg font-bold tabular-nums text-amber-800 sm:text-xl" x-text="formatIDR(summary.online_revenue)"></p>
             <p class="text-[11px] text-gray-400"><span x-text="summary.online_transactions ?? 0"></span> transaksi</p>
         </div>
         <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:220ms;">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-fuchsia-700">POS / Offline</p>
+            <p class="text-[11px] font-semibold text-fuchsia-700">POS / Offline</p>
             <p class="mt-1 text-lg font-bold tabular-nums text-fuchsia-800 sm:text-xl" x-text="formatIDR(summary.offline_revenue)"></p>
             <p class="text-[11px] text-gray-400"><span x-text="summary.pos_transactions ?? 0"></span> transaksi</p>
         </div>
         <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4" style="--scroll-reveal-delay:270ms;">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Jumlah Transaksi</p>
+            <p class="text-[11px] font-semibold text-gray-600">Jumlah Transaksi</p>
             <p class="mt-1 text-lg font-bold tabular-nums text-gray-900 sm:text-xl" x-text="(summary.total_transactions ?? 0).toLocaleString('id-ID')"></p>
             <p class="text-[11px] text-gray-400">dalam periode</p>
         </div>
@@ -144,12 +144,12 @@
             <svg class="h-6 w-6 animate-spin text-green-700" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
             Memuat laporan...
         </div>
-        <div x-show="!loading && filteredTransactions.length === 0" x-cloak class="py-14 text-center text-gray-400"><div class="mb-2 text-4xl">📭</div>Tidak ada transaksi yang cocok dengan pencarian dalam periode ini.</div>
+        <div x-show="!loading && filteredTransactions.length === 0" x-cloak class="py-14 text-center text-gray-400"><div class="mb-2"><x-icon name="inbox" class="w-10 h-10 mx-auto" /></div>Tidak ada transaksi yang cocok dengan pencarian dalam periode ini.</div>
 
-        <div x-show="!loading && filteredTransactions.length > 0" x-cloak class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel transaksi" x-show="!loading && filteredTransactions.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm min-w-270">
                 <thead>
-                    <tr class="border-b bg-gray-50/60 text-left text-xs uppercase tracking-wide text-gray-400">
+                    <tr class="border-b bg-gray-50/60 text-left text-xs font-semibold text-gray-500">
                         <th class="py-2.5 pl-4 sm:pl-5 pr-4 font-semibold">Tanggal</th>
                         <th class="py-2.5 pr-4 font-semibold">Sumber</th>
                         <th class="py-2.5 pr-4 font-semibold">ID Transaksi / Referensi</th>
@@ -175,14 +175,14 @@
                             <td data-label="Pelanggan/Kasir" class="py-2.5 pr-4 text-gray-700" x-text="t.customer ?? '-'"></td>
                             <td data-label="Deskripsi" class="max-w-56 truncate py-2.5 pr-4 text-gray-500" :title="t.description" x-text="t.description ?? '-'"></td>
                             <td data-label="Jenis / Metode" class="py-2.5 pr-4">
-                                <div class="mb-1 text-[10px] font-semibold uppercase text-gray-500" x-text="t.source === 'online' ? 'Reservasi Online' : 'Kasir POS'"></div>
-                                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase" :class="methodBadge(t.method)" x-text="methodLabel(t.method)"></span>
+                                <div class="mb-1 text-[10px] font-semibold text-gray-500" x-text="t.source === 'online' ? 'Reservasi Online' : 'Kasir POS'"></div>
+                                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold" :class="methodBadge(t.method)" x-text="methodLabel(t.method)"></span>
                                 <div class="mt-0.5 text-[10px] text-gray-400" x-show="t.payment_type" x-text="'Tipe: ' + t.payment_type"></div>
                             </td>
                             <td data-label="Status" class="py-2.5 pr-4">
-                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase text-green-800" x-text="t.payment_status || 'paid'"></span>
+                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-800" x-text="t.payment_status || 'paid'"></span>
                             </td>
-                            <td data-label="Jumlah" class="whitespace-nowrap py-2.5 pr-4 sm:pr-5 text-right font-semibold text-gray-800" x-text="formatIDR(t.amount)"></td>
+                            <td data-label="Jumlah" class="whitespace-nowrap py-2.5 pr-4 sm:pr-5 text-right font-semibold tabular-nums text-gray-800" x-text="formatIDR(t.amount)"></td>
                             <td data-label="Aksi" class="py-2.5 pr-4 print:hidden">
                                 <button type="button" x-show="t.can_void" @click="voidTransaction(t)" :disabled="voidingReference === (t.transaction_number || t.reference)"
                                         class="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
@@ -194,8 +194,8 @@
                 </tbody>
                 <tfoot>
                     <tr class="border-t-2 border-gray-200 bg-gray-50 font-extrabold">
-                        <td colspan="7" class="py-3 pl-4 sm:pl-5 pr-4 text-right text-xs uppercase tracking-wide text-gray-500">Total Periode</td>
-                        <td class="py-3 pr-4 sm:pr-5 text-right text-base text-green-800" x-text="formatIDR(summary.total_revenue)"></td>
+                        <td colspan="7" class="py-3 pl-4 sm:pl-5 pr-4 text-right text-xs text-gray-500">Total Periode</td>
+                        <td class="py-3 pr-4 sm:pr-5 text-right text-base tabular-nums text-green-800" x-text="formatIDR(summary.total_revenue)"></td>
                         <td class="print:hidden"></td>
                     </tr>
                 </tfoot>

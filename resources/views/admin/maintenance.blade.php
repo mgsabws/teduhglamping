@@ -12,30 +12,38 @@
     </div>
 
     {{-- Status banner --}}
-    <div data-scroll-reveal class="card-hover-lift rounded-2xl border p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
+    <div data-scroll-reveal class="card-hover-lift rounded-xl border p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
          :class="enabled ? 'bg-yellow-50 border-yellow-300' : 'bg-green-50 border-green-200'">
-        <div class="text-5xl sm:text-6xl" x-text="enabled ? '🛠️' : '✅'"></div>
+        <div class="shrink-0">
+            <svg x-show="enabled" x-cloak class="w-12 h-12 sm:w-14 sm:h-14 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <svg x-show="!enabled" x-cloak class="w-12 h-12 sm:w-14 sm:h-14 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
         <div>
-            <p class="text-xs uppercase tracking-widest font-bold text-gray-500">Status Sistem</p>
+            <p class="text-xs font-bold text-gray-500">Status Sistem</p>
             <p class="text-2xl font-extrabold" :class="enabled ? 'text-yellow-700' : 'text-green-800'" x-text="enabled ? 'SEDANG DALAM PERBAIKAN' : 'SISTEM AKTIF NORMAL'"></p>
             <p class="text-xs text-gray-500 mt-1" x-show="enabled">Hanya admin yang dapat login & mengakses aplikasi.</p>
         </div>
     </div>
 
     {{-- Toggle --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 class="font-bold text-gray-800">Aktifkan / Nonaktifkan</h2>
         <p class="text-xs text-gray-400 mt-1">Saat AKTIF, publik &amp; staf non-admin akan melihat halaman "Sedang dalam Perbaikan". Admin tetap bisa login dan bekerja penuh.</p>
         <button @click="toggle()" :disabled="saving"
                 :class="enabled ? 'bg-yellow-500 hover:bg-yellow-400 text-yellow-950' : 'bg-yellow-600 hover:bg-yellow-500 text-white'"
-                class="mt-4 w-full sm:w-auto font-extrabold px-8 py-4 rounded-2xl transition text-base">
-            <span x-show="!saving" x-text="enabled ? '🔓 Matikan Maintenance (Aktifkan Sistem)' : '🛠️ Aktifkan Maintenance'"></span>
+                class="mt-4 w-full sm:w-auto font-extrabold px-8 py-4 rounded-xl transition text-base">
+            <span x-show="!saving" x-text="enabled ? 'Matikan Maintenance (Aktifkan Sistem)' : 'Aktifkan Maintenance'"></span>
             <span x-show="saving" x-cloak>Menyimpan...</span>
         </button>
     </div>
 
     {{-- Message --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 class="font-bold text-gray-800">Pesan yang Ditampilkan</h2>
         <p class="text-xs text-gray-400 mt-1">Pesan ini yang tampil di halaman "Sedang dalam Perbaikan".</p>
         <textarea x-model="message" rows="3" maxlength="500"
@@ -44,12 +52,12 @@
             <p class="text-[11px] text-gray-400"><span x-text="message.length"></span>/500 karakter</p>
             <button @click="saveMessage()" :disabled="saving"
                     :class="saving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
-                    class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition">💾 Simpan Pesan</button>
+                    class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition">Simpan Pesan</button>
         </div>
     </div>
 
     {{-- Help --}}
-    <div data-scroll-reveal class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-sm text-blue-900">
+    <div data-scroll-reveal class="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-900">
         <p class="font-bold">ℹ️ Yang terjadi saat maintenance AKTIF:</p>
         <ul class="list-disc list-inside mt-2 space-y-1 text-blue-800">
             <li>Publik (home, checkout, pembayaran) melihat halaman "Sedang dalam Perbaikan"</li>
@@ -57,7 +65,7 @@
             <li>API publik mengembalikan <code>HTTP 503</code></li>
             <li>Halaman admin tetap bisa diakses admin dengan normal</li>
         </ul>
-        <a href="/" target="_blank" class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-blue-800 hover:underline">👁️ Pratinjau halaman publik (buka di tab baru) →</a>
+        <a href="{{ route('home') }}" target="_blank" class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-blue-800 hover:underline inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Pratinjau halaman publik (buka di tab baru)</a>
     </div>
 
 </div>

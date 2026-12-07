@@ -15,9 +15,9 @@
     <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
         <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-lg sm:text-xl shrink-0">📋</div>
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0"><x-icon name="clipboard" class="w-5 h-5 text-teal-600" /></div>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-700">Riwayat Operasional</p>
+                    <p class="text-[10px] font-semibold text-teal-700">Riwayat Operasional</p>
                     <h1 class="font-bold text-sm sm:text-lg text-gray-900 leading-tight truncate">Riwayat Check-in & Penjualan</h1>
                     <p class="text-[10px] sm:text-xs text-gray-500 truncate">SIRESTEDUH &middot; Petugas Check-in</p>
                 </div>
@@ -34,7 +34,7 @@
         {{-- Filter --}}
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[10px] uppercase font-bold text-gray-400 mr-0.5">Periode</span>
+                <span class="text-[10px] font-bold text-gray-400 mr-0.5">Periode</span>
                 <button type="button" @click="setPeriod(0)" class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition" :class="chipClass(isPeriod(0))">Hari Ini</button>
                 <button type="button" @click="setPeriod(6)" class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition" :class="chipClass(isPeriod(6))">7 Hari</button>
                 <button type="button" @click="setPeriod(29)" class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition" :class="chipClass(isPeriod(29))">30 Hari</button>
@@ -45,7 +45,7 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-gray-100">
-                <span class="text-[10px] uppercase font-bold text-gray-400 mr-0.5">Metode</span>
+                <span class="text-[10px] font-bold text-gray-400 mr-0.5">Metode</span>
                 <template x-for="m in ['all', 'cash', 'qris', 'transfer']" :key="m">
                     <button type="button" @click="methodFilter = m"
                             class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition"
@@ -64,7 +64,7 @@
                         <p class="mt-1 text-lg font-extrabold tabular-nums text-teal-900 sm:text-xl" x-text="scanStats.checked_in_today ?? 0"></p>
                         <p class="text-[10px] text-teal-700/80 mt-0.5">tiket tervalidasi scanner</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-teal-100 sm:h-10 sm:w-10">✅</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-teal-100 sm:h-10 sm:w-10"><x-icon name="check-circle" class="w-4 h-4 text-green-600" /></span>
                 </div>
             </div>
             <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 shadow-sm sm:p-4">
@@ -74,7 +74,7 @@
                         <p class="mt-1 text-lg font-extrabold tabular-nums text-emerald-900 sm:text-xl" x-text="scanStats.total_scanned ?? 0"></p>
                         <p class="text-[10px] text-emerald-700/80 mt-0.5">jumlah scan/check-in <span x-text="periodLabel()"></span></p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-emerald-100 sm:h-10 sm:w-10">📷</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-emerald-100 sm:h-10 sm:w-10"><x-icon name="camera" class="w-4 h-4 text-teal-600" /></span>
                 </div>
             </div>
             <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
@@ -84,7 +84,7 @@
                         <p class="mt-1 text-lg font-bold tabular-nums text-gray-900 sm:text-xl" x-text="formatIDR(summary.total_amount)"></p>
                         <p class="text-[10px] text-gray-400 mt-0.5"><span x-text="summary.total_transactions ?? 0"></span> transaksi penjualan</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-base ring-1 ring-gray-100 sm:h-10 sm:w-10">💰</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-base ring-1 ring-gray-100 sm:h-10 sm:w-10"><x-icon name="banknotes" class="w-4 h-4 text-emerald-600" /></span>
                 </div>
             </div>
             <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
@@ -94,7 +94,7 @@
                         <p class="mt-1 text-sm font-bold tabular-nums text-gray-800">T <span x-text="formatIDR(summary.cash?.total)"></span></p>
                         <p class="text-[10px] text-gray-500 mt-0.5">Q <span x-text="formatIDR(summary.qris?.total)"></span> · Tr <span x-text="formatIDR(summary.transfer?.total)"></span></p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-base ring-1 ring-gray-100 sm:h-10 sm:w-10">🧾</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-base ring-1 ring-gray-100 sm:h-10 sm:w-10"><x-icon name="document" class="w-4 h-4 text-gray-500" /></span>
                 </div>
             </div>
         </section>
@@ -160,7 +160,7 @@
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
-                        <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100 bg-gray-50/60">
+                        <tr class="text-left text-xs font-semibold text-gray-500 border-b border-gray-100 bg-gray-50/60">
                             <th class="py-2.5 pl-5 pr-4 font-semibold">Waktu</th>
                             <th class="py-2.5 pr-4 font-semibold">Item Terjual</th>
                             <th class="py-2.5 pr-4 text-center font-semibold">Metode</th>
@@ -178,7 +178,7 @@
                                     <ul class="space-y-1">
                                         <template x-for="(item, i) in trx.items" :key="i">
                                             <li class="flex items-center gap-1.5 text-xs text-gray-600 leading-snug">
-                                                <span x-text="itemIcon(item.kind)"></span>
+                                                <span class="inline-flex shrink-0" x-html="itemIcon(item.kind)"></span>
                                                 <span class="font-bold text-gray-700" x-text="item.quantity + '×'"></span>
                                                 <span class="truncate" x-text="item.name"></span>
                                                 <span class="text-gray-400 shrink-0" x-text="'· ' + formatIDR(item.subtotal)"></span>
@@ -195,8 +195,8 @@
                     </tbody>
                     <tfoot>
                         <tr class="border-t-2 border-gray-200 bg-gray-50 font-extrabold">
-                            <td colspan="3" class="py-3 pl-5 pr-4 text-right text-gray-500 text-xs uppercase tracking-wide" x-text="'Total ' + (methodFilter !== 'all' ? methodLabel(methodFilter) : 'Periode')"></td>
-                            <td class="py-3 pr-5 text-right text-teal-800 text-base" x-text="formatIDR(filteredTotal)"></td>
+                            <td colspan="3" class="py-3 pl-5 pr-4 text-right text-gray-500 text-xs" x-text="'Total ' + (methodFilter !== 'all' ? methodLabel(methodFilter) : 'Periode')"></td>
+                            <td class="py-3 pr-5 text-right text-teal-800 text-base tabular-nums" x-text="formatIDR(filteredTotal)"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -215,7 +215,7 @@
                         <ul class="space-y-1.5 mb-2">
                             <template x-for="(item, i) in trx.items" :key="i">
                                 <li class="flex items-center gap-1.5 text-xs">
-                                    <span x-text="itemIcon(item.kind)"></span>
+                                    <span class="inline-flex shrink-0" x-html="itemIcon(item.kind)"></span>
                                     <span class="font-bold text-gray-700" x-text="item.quantity + '×'"></span>
                                     <span class="text-gray-600 truncate" x-text="item.name"></span>
                                     <span class="ml-auto text-gray-400 shrink-0" x-text="formatIDR(item.subtotal)"></span>
@@ -223,7 +223,7 @@
                             </template>
                         </ul>
                         <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-                            <span class="text-[10px] uppercase font-bold text-gray-400">Total</span>
+                            <span class="text-[10px] font-bold text-gray-400">Total</span>
                             <span class="text-sm font-extrabold text-teal-800" x-text="formatIDR(trx.total_amount)"></span>
                         </div>
                     </div>
@@ -233,13 +233,13 @@
 
         {{-- Kosong --}}
         <div x-show="!loading && transactions.length === 0 && !error" x-cloak class="bg-white rounded-xl shadow-sm border border-gray-200 py-16 text-center">
-            <div class="text-5xl mb-2">📭</div>
+            <div class="mb-2"><x-icon name="inbox" class="w-12 h-12 mx-auto text-gray-300" /></div>
             <p class="font-semibold text-gray-700">Belum ada penjualan</p>
             <p class="text-sm text-gray-400 mt-1">Belum ada transaksi pada periode <span x-text="formatDay(from)"></span> – <span x-text="formatDay(to)"></span>.</p>
             <p class="text-xs text-gray-400 mt-3">Coba pilih periode 7 atau 30 hari.</p>
         </div>
         <div x-show="!loading && transactions.length > 0 && filtered.length === 0" x-cloak class="bg-white rounded-xl shadow-sm border border-gray-200 py-10 text-center">
-            <div class="text-4xl mb-2">🔍</div>
+            <div class="mb-2"><x-icon name="search" class="w-9 h-9 mx-auto text-gray-300" /></div>
             <p class="font-semibold text-gray-700 text-sm">Tidak ada transaksi dengan metode ini</p>
             <p class="text-xs text-gray-400 mt-1">Coba ganti filter metode pembayaran.</p>
         </div>
@@ -424,7 +424,7 @@ function riwayatPage() {
         },
 
         methodChipLabel(m) {
-            return { all: 'Semua', cash: '💵 Tunai', qris: '📱 QRIS', transfer: '🏦 Transfer' }[m] ?? m;
+            return { all: 'Semua', cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' }[m] ?? m;
         },
 
         methodChipActive(m) {
@@ -443,7 +443,8 @@ function riwayatPage() {
         },
 
         itemIcon(kind) {
-            return kind === 'sewa' ? '🏕️' : '🛍️';
+            const inner = kind === 'sewa' ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/>' : '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>';
+            return `<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${inner}</svg>`;
         },
     };
 }

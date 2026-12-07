@@ -29,7 +29,7 @@ class GuestStatusController extends Controller
         $reservation->loadMissing('ticket');
 
         // Jaminan: reservasi lunas selalu punya e-ticket QR meskipun dibuat sebelum fitur ini ada.
-        if ($reservation->status === 'paid' && $reservation->ticket === null) {
+        if (in_array($reservation->status, Reservation::PAID_STATUSES, true) && $reservation->ticket === null) {
             $reservation->setRelation('ticket', $reservation->ensureTicket());
         }
 

@@ -14,10 +14,36 @@ class Reservation extends Model
 {
     use HasFactory;
 
+    /**
+     * Status reservasi yang dianggap lunas (pembayaran selesai).
+     * Dipakai bersama oleh laporan, notifikasi kasir, e-ticket, void, dan
+     * tampilan status tamu — satu sumber kebenaran agar tidak ada file yang
+     * melenceng daftarnya.
+     */
+    public const PAID_STATUSES = ['paid', 'confirmed'];
+
+    public const ORDER_CODE_PREFIX_ONLINE = 'SIRES-';
+
+    public const ORDER_CODE_PREFIX_POS = 'POS-';
+
+    /**
+     * Generate order code unik ({PREFIX} + 8 karakter acak) dengan cek duplikat.
+     */
+    public static function generateUniqueOrderCode(string $prefix): string
+    {
+        do {
+            $orderCode = $prefix.Str::upper(Str::random(8));
+        } while (self::query()->where('order_code', $orderCode)->exists());
+
+        return $orderCode;
+    }
+
     protected $fillable = [
         'order_code', 'visitor_id', 'pos_transaction_id', 'unit_id', 'package_id', 'package_name', 'package_duration_hours',
         'check_in_date', 'check_in_time', 'check_out_date', 'check_out_time',
         'total_price', 'status', 'pos_prepared_at', 'pos_taken_at',
+        // Data keluarga untuk penyewaan glamping/tenda
+        'ktp_number', 'ktp_name', 'marriage_certificate_number', 'marriage_date', 'is_family_booking',
     ];
 
     protected function casts(): array

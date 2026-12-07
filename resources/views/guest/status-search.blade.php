@@ -81,7 +81,7 @@
     {{-- ===== Mascot robot + gelembung bicara ===== --}}
     <div class="flex items-center gap-3 mb-7">
         <div class="shrink-0 relative">
-            <div class="robot-float w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-green-600 to-teal-600 ring-2 ring-lime-300/50 shadow-lg shadow-green-700/30 flex items-center justify-center p-1.5">
+            <div class="robot-float w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-green-600 to-teal-600 ring-2 ring-lime-300/50 shadow-lg shadow-green-700/30 flex items-center justify-center p-1.5">
                 <div class="robot-face w-full h-full select-none" :class="searching ? 'robot-think' : ''">
                     <x-bot-mascot size="w-full h-full" />
                 </div>
@@ -90,7 +90,7 @@
         </div>
         <div class="flex-1 min-w-0">
             <template x-for="bubble in [robotMessage]" :key="bubble">
-                <div class="bubble-in inline-block max-w-full bg-white border border-green-100 rounded-2xl rounded-bl-md px-4 py-2.5 shadow-sm">
+                <div class="bubble-in inline-block max-w-full bg-white border border-green-100 rounded-xl rounded-bl-md px-4 py-2.5 shadow-sm">
                     <p class="text-sm text-gray-700 leading-snug" x-text="bubble"></p>
                 </div>
             </template>
@@ -103,7 +103,7 @@
     </div>
 
     <div data-scroll-reveal class="text-center mb-6">
-        <span class="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-green-700 bg-white ring-1 ring-green-100 rounded-full px-3 py-1.5 mb-3 shadow-sm">
+        <span class="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-bold text-green-700 bg-white ring-1 ring-green-100 rounded-full px-3 py-1.5 mb-3 shadow-sm">
             <span class="tech-dot w-2 h-2 rounded-full bg-green-500"></span>
             Lacak Order Code
         </span>
@@ -111,19 +111,19 @@
         <p class="text-gray-500 mt-1 text-sm">Cari order code untuk melihat status pembayaran &amp; check-in</p>
     </div>
 
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         {{-- ===== Form pencarian ===== --}}
         <div x-show="!found" x-cloak>
             <div class="mb-4">
-                <label for="order_code" class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Order Code *</label>
+                <label for="order_code" class="block text-xs font-semibold text-gray-500 mb-1">Order Code *</label>
                 <input id="order_code" type="text" x-model="orderCode" @keydown.enter="search()"
                        placeholder="Gunakan order code hasil checkout (mis. SIRES-XXXXX)"
                        class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-green-600 focus:outline-none text-sm">
             </div>
             <button @click="search()"
                     :disabled="!orderCode.trim() || searching"
-                    class="w-full bg-green-700 text-white font-semibold py-3 rounded-xl hover:bg-green-800 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                <span x-show="!searching">🔍 Cari Status</span>
+                    class="w-full bg-green-700 text-white font-semibold py-3 rounded-xl hover:bg-green-800 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <span x-show="!searching" class="inline-flex items-center gap-1.5"><x-icon name="search" class="w-4 h-4" /> Cari Status</span>
                 <template x-if="searching">
                     <span class="inline-flex items-center gap-1.5">
                         Mencari
@@ -140,7 +140,7 @@
         <div x-show="found" x-cloak class="space-y-5 border-t border-gray-100 pt-5">
 
             {{-- Timeline proses bergerak --}}
-            <div class="anim-rise" style="animation-delay: 40ms">
+            <div class="anim-rise anim-delay-40">
                 <div class="flex items-center">
                     <template x-for="(step, i) in steps" :key="step.label">
                         <div class="flex-1 flex flex-col items-center relative">
@@ -163,16 +163,16 @@
             </div>
 
             {{-- Badge status --}}
-            <div class="anim-rise flex flex-wrap items-center gap-x-3 gap-y-1.5" style="animation-delay: 120ms">
+            <div class="anim-rise flex flex-wrap items-center gap-x-3 gap-y-1.5 anim-delay-120">
                 <span class="inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-full" :class="statusBadgeClass">
-                    <span class="text-base" x-text="statusEmoji"></span>
+                    <span class="inline-flex items-center" x-html="statusIcon"></span>
                     <span x-text="statusLabel"></span>
                 </span>
                 <span class="text-xs text-gray-500">Update terakhir: <span class="font-semibold text-gray-700" x-text="statusAtHuman"></span></span>
             </div>
 
             {{-- Detail pesanan --}}
-            <div class="anim-rise grid gap-2.5 text-sm bg-gray-50 border border-gray-100 rounded-xl p-4" style="animation-delay: 200ms">
+            <div class="anim-rise grid gap-2.5 text-sm bg-gray-50 border border-gray-100 rounded-xl p-4 anim-delay-200">
                 <div class="flex justify-between"><span class="text-gray-500">Order Code</span><span class="font-mono font-semibold text-gray-800" x-text="reservation.order_code"></span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Nama Tamu</span><span class="text-gray-800 text-right" x-text="reservation.visitor?.name ?? '-'"></span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Unit</span><span class="text-gray-800 text-right" x-text="reservation.unit?.name ?? '-'"></span></div>
@@ -183,7 +183,7 @@
             </div>
 
             {{-- Bukti pembayaran --}}
-            <div x-show="proofUrl" class="anim-rise bg-white border border-gray-200 rounded-xl p-3" style="animation-delay: 280ms">
+            <div x-show="proofUrl" class="anim-rise bg-white border border-gray-200 rounded-xl p-3 anim-delay-280">
                 <img :src="proofUrl" class="max-w-full h-auto max-h-48 rounded border" alt="Bukti pembayaran">
             </div>
 
@@ -195,13 +195,13 @@
 
             <template x-if="payment?.status === 'verified' || reservation?.status === 'paid'">
                 <div class="space-y-3">
-                    <div class="anim-rise bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-sm text-green-800 glow-soft" style="animation-delay: 320ms">
-                        ✅ Pembayaran sudah diverifikasi. E-ticket dikirim ke WhatsApp &amp; QR di bawah bisa langsung dipakai.
+                    <div class="anim-rise bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-sm text-green-800 glow-soft anim-delay-320">
+                        <x-icon name="check-circle" class="w-4 h-4 inline-block align-[-3px] mr-0.5 text-green-600" /> Pembayaran sudah diverifikasi. E-ticket dikirim ke WhatsApp &amp; QR di bawah bisa langsung dipakai.
                     </div>
 
                     <template x-if="ticket && !ticket.is_used">
-                        <div class="anim-pop relative bg-white border-2 border-dashed border-green-300 rounded-2xl p-4 text-center overflow-hidden" style="animation-delay: 400ms">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-green-700 mb-2">🎟️ E-Ticket &middot; QR Check-in</p>
+                        <div class="anim-pop relative bg-white border-2 border-dashed border-green-300 rounded-xl p-4 text-center overflow-hidden anim-delay-400">
+                            <p class="text-[10px] font-bold text-green-700 mb-2"><x-icon name="ticket" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /> E-Ticket &middot; QR Check-in</p>
                             <div class="relative inline-block">
                                 <img :src="'/e-ticket/' + ticket.unique_hash_sha256 + '/qr.png'" alt="QR E-Ticket"
                                      class="mx-auto w-44 h-44 bg-white rounded-xl border border-green-200 p-1.5">
@@ -210,22 +210,22 @@
                             <p class="text-[11px] text-green-700 mt-2 leading-snug">Tunjukkan QR ini kepada petugas di gerbang check-in.</p>
                             <div class="grid grid-cols-2 gap-2 mt-3">
                                 <a :href="'/e-ticket/' + ticket.unique_hash_sha256 + '/qr.png?download=1'"
-                                   class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl hover:bg-green-800 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">⬇️ Unduh QR</a>
+                                   class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl hover:bg-green-800 active:scale-95 transition-all duration-200"><x-icon name="download" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /> Unduh QR</a>
                                 <a :href="'/e-ticket/' + ticket.unique_hash_sha256 + '/qr.png'" target="_blank"
-                                   class="border border-green-300 text-green-800 text-xs font-bold py-2.5 rounded-xl hover:bg-green-100 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">🔍 Perbesar</a>
+                                   class="border border-green-300 text-green-800 text-xs font-bold py-2.5 rounded-xl hover:bg-green-100 active:scale-95 transition-all duration-200"><x-icon name="eye" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /> Perbesar</a>
                             </div>
                         </div>
                     </template>
 
                     <template x-if="ticket && ticket.is_used">
-                        <div class="anim-rise bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600" style="animation-delay: 400ms">
-                            🎟️ Tiket sudah digunakan untuk check-in.
+                        <div class="anim-rise bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 anim-delay-400">
+                            <x-icon name="ticket" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Tiket sudah digunakan untuk check-in.
                         </div>
                     </template>
 
                     <template x-if="!ticket">
-                        <div class="anim-rise bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-sm text-yellow-800" style="animation-delay: 400ms">
-                            ⏳ E-ticket sedang diproses. Muat ulang pencarian beberapa saat lagi.
+                        <div class="anim-rise bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-sm text-yellow-800 anim-delay-400">
+                            <x-icon name="clock" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> E-ticket sedang diproses. Muat ulang pencarian beberapa saat lagi.
                         </div>
                     </template>
                 </div>
@@ -233,7 +233,7 @@
         </div>
     </div>
 
-    <p class="text-center text-xs text-gray-400 mt-8">Belum punya order code? <a href="/checkout" class="text-green-700 underline underline-offset-2">Kembali ke checkout</a></p>
+    <p class="text-center text-xs text-gray-400 mt-8">Belum punya order code? <a href="{{ route('checkout') }}" class="text-green-700 underline underline-offset-2">Kembali ke checkout</a></p>
 </div>
 
 <script>
@@ -317,16 +317,19 @@ function statusSearch() {
             return 'Menunggu konfirmasi';
         },
 
-        get statusEmoji() {
+        get statusIcon() {
+            const wrap = (inner) => `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${inner}</svg>`;
+            const CHECK = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+            const CLOCK = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+            const CARD = '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>';
+            const X = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 9l-6 6m0-6l6 6"/><circle cx="12" cy="12" r="9"/>';
+            const OUT = '<path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>';
             const s = this.reservation?.status ?? '';
-            if (s === 'paid') return '✅';
-            if (s === 'waiting_verification') return '⏳';
-            if (s === 'pending') return '💳';
-            if (s === 'cancelled') return '❌';
-            if (s === 'checked_in') return '✅';
-            if (s === 'checked_out') return '🚶';
-            if (s === 'confirmed') return '⏳';
-            return '⏸️';
+            if (s === 'paid' || s === 'checked_in') return wrap(CHECK);
+            if (s === 'pending') return wrap(CARD);
+            if (s === 'cancelled') return wrap(X);
+            if (s === 'checked_out') return wrap(OUT);
+            return wrap(CLOCK);
         },
 
         get statusBadgeClass() {

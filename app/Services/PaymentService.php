@@ -47,7 +47,12 @@ class PaymentService
                 ];
             }
 
-            if (in_array($reservation->status, ['paid', 'confirmed'], true)) {
+            // Whitelist status: hanya reservasi yang masih menunggu pembayaran
+            // yang boleh diverifikasi. Status paid/confirmed (sudah diproses)
+            // maupun cancelled (dibatalkan) tidak boleh "dihidupkan" kembali —
+            // sebelumnya reservasi cancelled bisa berubah jadi paid lewat jalur
+            // web admin (requirePayment=false).
+            if (! in_array($reservation->status, ['pending', 'waiting_verification'], true)) {
                 return [
                     'reservation' => $reservation->fresh(['payment', 'ticket']),
                     'already_processed' => true,

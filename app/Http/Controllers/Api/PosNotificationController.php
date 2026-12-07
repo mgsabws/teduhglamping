@@ -34,7 +34,7 @@ class PosNotificationController extends Controller
             ->pluck('id');
 
         $query = Reservation::query()
-            ->whereIn('status', ['paid', 'confirmed'])
+            ->whereIn('status', Reservation::PAID_STATUSES)
             ->whereNull('pos_prepared_at')
             ->whereNull('pos_taken_at')
             ->whereDate('check_in_date', '>', $today)
@@ -105,7 +105,7 @@ class PosNotificationController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        if (! in_array($reservation->status, ['paid', 'confirmed'], true)) {
+        if (! in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
             abort(409, 'Status pesanan tidak valid untuk ditandai.');
         }
 

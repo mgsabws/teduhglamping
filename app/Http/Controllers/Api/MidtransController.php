@@ -16,7 +16,7 @@ class MidtransController extends Controller
     public function create(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'order_code' => ['required', 'string', 'max:20'],
+            'order_code' => ['required', 'string', 'max:30', 'regex:/^(?:SIRES|POS)-[A-Za-z0-9]+$/'],
         ]);
 
         $reservation = Reservation::query()->where('order_code', $validated['order_code'])->first();

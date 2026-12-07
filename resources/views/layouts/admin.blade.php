@@ -12,40 +12,42 @@
 </head>
 <body class="bg-slate-100/80 text-gray-800 antialiased" data-layout="admin">
 
-@if(\App\Models\Setting::maintenanceEnabled())
-    <div class="bg-yellow-400 text-yellow-950 text-center text-[11px] sm:text-xs font-extrabold py-1.5 px-4 uppercase tracking-widest">
-        🛠️ MAINTENANCE AKTIF — Publik & staf melihat halaman perbaikan
-        <a href="{{ route('admin.maintenance') }}" class="underline">Nonaktifkan →</a>
+@if($maintenanceEnabled)
+    <div class="bg-yellow-400 text-yellow-950 text-center text-[11px] sm:text-xs font-extrabold py-1.5 px-4">
+        <x-icon name="cog" class="w-4 h-4 inline-block align-[-3px] mr-1" /> MAINTENANCE AKTIF — Publik & staf melihat halaman perbaikan
+        <a href="{{ route('admin.maintenance') }}" class="underline">Nonaktifkan</a>
     </div>
 @endif
 
 
 
 @php
+    $currentUser = auth()->user();
+
     $menuGroups = [
         [
             'label' => 'Utama',
             'items' => [
-                ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'icon' => '📊', 'label' => 'Dashboard'],
-                ['route' => 'admin.reservations.index', 'pattern' => 'admin.reservations.*', 'icon' => '📋', 'label' => 'Reservasi'],
-                ['route' => 'admin.verification', 'pattern' => 'admin.verification', 'icon' => '💳', 'label' => 'Verifikasi Pembayaran'],
+                ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Dashboard'],
+                ['route' => 'admin.reservations.index', 'pattern' => 'admin.reservations.*', 'label' => 'Reservasi'],
+                ['route' => 'admin.verification', 'pattern' => 'admin.verification', 'label' => 'Verifikasi Pembayaran'],
             ],
         ],
         [
             'label' => 'Manajemen',
             'items' => [
-                ['route' => 'admin.units', 'pattern' => 'admin.units', 'icon' => '🏕️', 'label' => 'Unit Sewa'],
-                ['route' => 'admin.products', 'pattern' => 'admin.products', 'icon' => '🛍️', 'label' => 'Produk'],
-                ['route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'icon' => '📈', 'label' => 'Laporan'],
-                ['route' => 'admin.users', 'pattern' => 'admin.users', 'icon' => '👥', 'label' => 'Pengguna'],
+                ['route' => 'admin.units', 'pattern' => 'admin.units', 'label' => 'Unit Sewa'],
+                ['route' => 'admin.products', 'pattern' => 'admin.products', 'label' => 'Produk'],
+                ['route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'label' => 'Laporan'],
+                ['route' => 'admin.users', 'pattern' => 'admin.users', 'label' => 'Pengguna'],
             ],
         ],
         [
             'label' => 'Sistem',
             'items' => [
-                ['route' => 'admin.maintenance', 'pattern' => 'admin.maintenance', 'icon' => '🛠️', 'label' => 'Maintenance'],
-                ['route' => 'admin.logs', 'pattern' => 'admin.logs', 'icon' => '🪵', 'label' => 'Log Aplikasi'],
-                ['route' => 'admin.activity', 'pattern' => 'admin.activity', 'icon' => '🗂️', 'label' => 'Aktivitas'],
+                ['route' => 'admin.maintenance', 'pattern' => 'admin.maintenance', 'label' => 'Maintenance'],
+                ['route' => 'admin.logs', 'pattern' => 'admin.logs', 'label' => 'Log Aplikasi'],
+                ['route' => 'admin.activity', 'pattern' => 'admin.activity', 'label' => 'Aktivitas'],
             ],
         ],
     ];
@@ -90,11 +92,11 @@
         <div class="relative h-16 px-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0" :class="(collapsed && !sidebarOpen) ? 'w-full justify-center' : ''">
                 <div class="shrink-0 bg-white/10 backdrop-blur-md ring-1 ring-lime-300/30 rounded-xl p-1 shadow-inner">
-                    <x-bot-mascot size="w-8 h-8" bubble="Halo, {{ auth()->user()->name }}! 👋" />
+                    <x-bot-mascot size="w-8 h-8" bubble="Halo, {{ $currentUser->name }}! 👋" />
                 </div>
                 <div class="min-w-0 leading-tight" x-show="!collapsed || sidebarOpen" x-cloak>
-                    <p class="text-base sm:text-lg font-extrabold tracking-wide bg-gradient-to-r from-white via-lime-100 to-emerald-100 bg-clip-text text-transparent">SIRESTEDUH</p>
-                    <p class="text-[10px] text-emerald-200/80 leading-snug tracking-wide">BUMDes Wisata Teduh</p>
+                    <p class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-white via-lime-100 to-emerald-100 bg-clip-text text-transparent">SIRESTEDUH</p>
+                    <p class="text-[10px] text-emerald-200/80 leading-snug">BUMDes Wisata Teduh</p>
                 </div>
             </div>
             <button type="button" @click="sidebarOpen = false" x-show="sidebarOpen" x-cloak class="lg:hidden p-2 rounded-xl text-emerald-100/80 hover:text-white hover:bg-white/10 shrink-0 transition" aria-label="Tutup menu">
@@ -103,10 +105,10 @@
         </div>
 
         {{-- Navigation --}}
-        <nav class="flex-1 py-3 overflow-y-auto overflow-x-hidden" :class="(collapsed && !sidebarOpen) ? 'px-2' : 'px-3'">
+        <nav class="flex-1 py-3 overflow-y-auto overscroll-contain overflow-x-hidden" :class="(collapsed && !sidebarOpen) ? 'px-2' : 'px-3'">
             @foreach($menuGroups as $group)
                 <div class="mb-3">
-                    <p class="px-3 mb-1.5 text-[10px] uppercase tracking-widest text-emerald-300/50 font-bold"
+                    <p class="px-3 mb-1.5 text-[10px] text-emerald-300/50 font-bold"
                        x-show="!collapsed || sidebarOpen" x-cloak>{{ $group['label'] }}</p>
                     <div class="space-y-1">
                         @foreach($group['items'] as $item)
@@ -119,8 +121,8 @@
                                           ? 'bg-gradient-to-r from-lime-400/20 to-emerald-400/5 border-lime-400 text-white shadow-[0_0_18px_rgba(163,230,53,0.12)]'
                                           : 'border-transparent text-emerald-100/90 hover:bg-white/5 hover:text-white hover:translate-x-1' }}">
                                 <span class="flex items-center justify-center w-9 h-9 rounded-lg text-base shrink-0 transition-all duration-200
-                                             {{ $active ? 'bg-lime-400/15 ring-1 ring-lime-300/25 shadow-[0_0_12px_rgba(163,230,53,0.15)]' : 'bg-white/5 group-hover:bg-white/10' }}">{{ $item['icon'] }}</span>
-                                <span class="truncate text-sm font-medium tracking-wide" x-show="!collapsed || sidebarOpen" x-cloak>{{ $item['label'] }}</span>
+                                             {{ $active ? 'bg-lime-400/15 ring-1 ring-lime-300/25 shadow-[0_0_12px_rgba(163,230,53,0.15)]' : 'bg-white/5 group-hover:bg-white/10' }}"><x-sidebar-icon :pattern="$item['pattern']" /></span>
+                                <span class="truncate text-sm font-medium" x-show="!collapsed || sidebarOpen" x-cloak>{{ $item['label'] }}</span>
                                 @if($active)
                                     <span class="ml-auto mr-1 w-1.5 h-1.5 rounded-full bg-lime-400 shadow-[0_0_10px_rgba(163,230,53,0.9)] shrink-0"
                                           x-show="!collapsed || sidebarOpen" x-cloak></span>
@@ -137,24 +139,24 @@
             <button type="button" @click="profileOpen = true"
                     class="w-full flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/5 transition text-left"
                     :class="(collapsed && !sidebarOpen) ? 'justify-center' : ''" title="Lihat profil">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-lime-300 to-emerald-400 text-emerald-950 flex items-center justify-center font-extrabold text-sm shrink-0 ring-2 ring-lime-300/40 shadow-lg">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-lime-300 to-emerald-400 text-emerald-950 flex items-center justify-center font-extrabold text-sm shrink-0 ring-2 ring-lime-300/40 shadow-lg">{{ strtoupper(substr($currentUser->name, 0, 1)) }}</div>
                 <div class="min-w-0 flex-1" x-show="!collapsed || sidebarOpen" x-cloak>
-                    <p class="text-sm font-semibold truncate text-white">{{ auth()->user()->name }}</p>
-                    <p class="text-[10px] uppercase tracking-widest text-lime-300/90 font-bold">Super Admin</p>
+                    <p class="text-sm font-semibold truncate text-white">{{ $currentUser->name }}</p>
+                    <p class="text-[10px] text-lime-300/90 font-bold">Super Admin</p>
                 </div>
             </button>
             <div class="mt-2 grid gap-2" :class="(collapsed && !sidebarOpen) ? 'grid-cols-1' : 'grid-cols-2'">
                 <a href="{{ url('/') }}" title="Lihat Situs Publik"
                    :class="(collapsed && !sidebarOpen) ? 'justify-center px-0' : 'justify-center gap-1.5 px-2'"
                    class="flex items-center text-[11px] font-semibold py-2 rounded-xl bg-white/10 hover:bg-white/15 ring-1 ring-white/10 transition-all duration-200">
-                    <span>🌐</span><span x-show="!collapsed || sidebarOpen" x-cloak>Situs</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.949M15.655 3.855A9 9 0 1112 3c.97 0 1.89.2 2.72.565M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span x-show="!collapsed || sidebarOpen" x-cloak>Situs</span>
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" title="Keluar"
                             :class="(collapsed && !sidebarOpen) ? 'justify-center px-0' : 'justify-center gap-1.5 px-2'"
                             class="w-full flex items-center text-[11px] font-semibold py-2 rounded-xl text-red-100 hover:text-white bg-red-500/10 hover:bg-red-500/20 ring-1 ring-red-400/20 hover:ring-red-400/40 transition-all duration-200">
-                        <span>🚪</span><span x-show="!collapsed || sidebarOpen" x-cloak>Keluar</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span x-show="!collapsed || sidebarOpen" x-cloak>Keluar</span>
                     </button>
                 </form>
             </div>
@@ -209,7 +211,7 @@
                              x-transition:leave-start="opacity-100 scale-100"
                              x-transition:leave-end="opacity-0 scale-95"
                              class="absolute left-1/2 top-[9vh] -translate-x-1/2 w-full max-w-xl px-4">
-                            <div class="bg-white rounded-2xl shadow-2xl border border-emerald-100 overflow-hidden">
+                            <div class="bg-white rounded-xl shadow-2xl border border-emerald-100 overflow-hidden">
                                 <div class="flex items-center gap-2.5 px-4 py-3 border-b border-gray-100">
                                     <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
@@ -229,22 +231,22 @@
                                     <template x-if="term.trim().length < 2">
                                         <div class="px-4 py-5">
                                             <div class="flex items-start gap-3 rounded-xl bg-emerald-50/80 ring-1 ring-emerald-100 px-3.5 py-3">
-                                                <span class="text-xl shrink-0">🤖</span>
+                                                <x-icon name="bot" class="w-5 h-5 shrink-0 text-emerald-600" />
                                                 <p class="text-xs text-emerald-800/80 leading-relaxed">Ketik minimal 2 huruf untuk mencari <b>apa saja</b> — reservasi, unit sewa, produk, pengguna, pembayaran tertunda, hingga log aktivitas.</p>
                                             </div>
-                                            <p class="mt-4 mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">Pintasan</p>
+                                            <p class="mt-4 mb-2 text-[10px] font-bold text-gray-400">Pintasan</p>
                                             <div class="grid grid-cols-2 gap-2">
-                                                <a href="{{ route('admin.reservations.index') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">📋 Reservasi</a>
-                                                <a href="{{ route('admin.verification') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">💳 Verifikasi</a>
-                                                <a href="{{ route('admin.users') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">👥 Pengguna</a>
-                                                <a href="{{ route('admin.activity') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">🗂️ Aktivitas</a>
+                                                <a href="{{ route('admin.reservations.index') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 active:scale-95 transition-all duration-200">Reservasi</a>
+                                                <a href="{{ route('admin.verification') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 active:scale-95 transition-all duration-200">Verifikasi</a>
+                                                <a href="{{ route('admin.users') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 active:scale-95 transition-all duration-200">Pengguna</a>
+                                                <a href="{{ route('admin.activity') }}" @click="close()" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/60 active:scale-95 transition-all duration-200">Aktivitas</a>
                                             </div>
                                         </div>
                                     </template>
 
                                     <template x-if="term.trim().length >= 2 && !loading && flat.length === 0">
                                         <div class="px-4 py-8 text-center">
-                                            <p class="text-3xl">🤖</p>
+                                            <x-icon name="bot" class="w-8 h-8 mx-auto text-gray-400" />
                                             <p class="text-sm font-semibold text-gray-600 mt-2">Tidak ada hasil untuk &ldquo;<span x-text="term"></span>&rdquo;</p>
                                             <p class="text-xs text-gray-400 mt-1">Coba kata kunci lain, mis. kode pesanan atau nama tamu.</p>
                                         </div>
@@ -252,7 +254,7 @@
 
                                     <template x-for="(group, gi) in groups" :key="group.key">
                                         <div class="py-1" :style="'animation: palette-group-in .25s ease-out both; animation-delay: ' + (gi * 60) + 'ms'">
-                                            <p class="px-4 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-400 flex items-center gap-1.5">
+                                            <p class="px-4 pt-2.5 pb-1 text-[10px] font-bold text-gray-400 flex items-center gap-1.5">
                                                 <span class="text-sm" x-text="group.icon"></span><span x-text="group.label"></span>
                                             </p>
                                             <template x-for="item in group.items" :key="item._i">
@@ -317,7 +319,7 @@
                         :aria-label="soundOn ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'"
                         class="inline-flex items-center justify-center w-9 h-9 rounded-xl text-lg leading-none hover:bg-slate-100 active:scale-95 transition"
                         :class="soundOn ? 'text-emerald-700' : 'text-slate-300 hover:text-slate-500'">
-                    <span x-text="soundOn ? '🔊' : '🔇'">🔊</span>
+                    <x-icon name="volume" x-show="soundOn" x-cloak class="w-4 h-4" /><x-icon name="volume-off" x-show="!soundOn" x-cloak class="w-4 h-4" />
                 </button>
 
                 {{-- Notification bell --}}
@@ -338,10 +340,10 @@
                     <div x-show="bellOpen" x-cloak x-transition
                          class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-30">
                         <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-100 bg-gray-50">
-                            <p class="text-xs font-bold text-gray-600 uppercase tracking-wide">Pembayaran Masuk</p>
+                            <p class="text-xs font-bold text-gray-600">Pembayaran Masuk</p>
                             <span class="text-[10px] font-bold bg-red-100 text-red-700 rounded-full px-2 py-0.5" x-text="count + ' pending'"></span>
                         </div>
-                        <div class="max-h-80 overflow-y-auto divide-y divide-gray-50">
+                        <div class="max-h-80 overflow-y-auto overscroll-contain divide-y divide-gray-50">
                             <template x-if="latest.length === 0">
                                 <p class="text-sm text-gray-400 text-center py-6">Tidak ada pembayaran menunggu verifikasi.</p>
                             </template>
@@ -371,35 +373,35 @@
                             class="flex items-center gap-2 sm:pl-1 rounded-xl hover:bg-slate-100/80 px-1.5 py-1 transition"
                             title="Lihat profil" aria-label="Profil admin">
                         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-emerald-600 to-lime-500 text-white flex items-center justify-center text-xs sm:text-sm font-bold ring-2 ring-emerald-100 shadow-sm">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            {{ strtoupper(substr($currentUser->name, 0, 1)) }}
                         </div>
                         <div class="hidden md:block leading-tight text-left">
-                            <p class="text-sm font-semibold text-slate-800 max-w-[140px] truncate">{{ auth()->user()->name }}</p>
-                            <span class="inline-flex items-center text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">Super Admin</span>
+                            <p class="text-sm font-semibold text-slate-800 max-w-[140px] truncate">{{ $currentUser->name }}</p>
+                            <span class="inline-flex items-center text-[10px] font-extraboldst text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">Super Admin</span>
                         </div>
                     </button>
 
                     <div x-show="profileOpen" x-cloak x-transition
                          class="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden z-40">
                         <div class="px-4 py-3 bg-gradient-to-r from-emerald-50 to-white border-b border-slate-100 flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-600 to-lime-500 text-white flex items-center justify-center font-extrabold ring-2 ring-emerald-100 shrink-0">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-600 to-lime-500 text-white flex items-center justify-center font-extrabold ring-2 ring-emerald-100 shrink-0">{{ strtoupper(substr($currentUser->name, 0, 1)) }}</div>
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-800 truncate">{{ auth()->user()->name }}</p>
-                                <p class="text-[11px] text-slate-500 truncate">{{ auth()->user()->email }}</p>
+                                <p class="text-sm font-bold text-slate-800 truncate">{{ $currentUser->name }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $currentUser->email }}</p>
                             </div>
                         </div>
                         <div class="px-4 py-3 space-y-2 text-xs">
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-slate-500">Role</span>
-                                <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5 uppercase tracking-wide">{{ auth()->user()->role ?? 'admin' }}</span>
+                                <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">{{ $currentUser->role ?? 'admin' }}</span>
                             </div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-slate-500">User ID</span>
-                                <span class="font-semibold text-slate-700">#{{ auth()->id() }}</span>
+                                <span class="font-semibold text-slate-700">#{{ $currentUser->id }}</span>
                             </div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-slate-500">Terdaftar</span>
-                                <span class="font-semibold text-slate-700">{{ optional(auth()->user()->created_at)->translatedFormat('d M Y') ?? '-' }}</span>
+                                <span class="font-semibold text-slate-700">{{ optional($currentUser->created_at)->translatedFormat('d M Y') ?? '-' }}</span>
                             </div>
                         </div>
                         <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
@@ -415,9 +417,9 @@
         <div x-show="newPayment" x-cloak x-transition
              class="fixed top-20 right-4 z-50 w-80 max-w-[calc(100vw-2rem)]">
             <a href="{{ route('admin.verification') }}"
-               class="block bg-white rounded-2xl shadow-2xl border border-emerald-200 overflow-hidden hover:shadow-emerald-200/40 hover:ring-2 hover:ring-emerald-500 transition">
+               class="block bg-white rounded-xl shadow-2xl border border-emerald-200 overflow-hidden hover:shadow-emerald-200/40 hover:ring-2 hover:ring-emerald-500 transition">
                 <div class="bg-emerald-700 text-white px-4 py-2 flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-widest">🔔 Pembayaran Baru</p>
+                    <p class="text-xs font-bold">Pembayaran Baru</p>
                     <button type="button" @click.prevent.stop="dismissToast()" class="text-white/80 hover:text-white text-lg leading-none px-1" aria-label="Tutup">×</button>
                 </div>
                 <div class="px-4 py-3">

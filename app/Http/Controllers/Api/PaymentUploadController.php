@@ -84,8 +84,12 @@ class PaymentUploadController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'order_code' => ['required', 'string', 'max:20'],
-            'proof_image' => ['required', 'image', 'max:2048'],
+            // Pola ketat: mencegah karakter path traversal saat order_code
+            // dipakai sebagai folder penyimpanan file bukti.
+            'order_code' => ['required', 'string', 'max:30', 'regex:/^(?:SIRES|POS)-[A-Za-z0-9]+$/'],
+            // mimes eksplisit: rule "image" saja mengizinkan SVG yang dapat
+            // berisi <script> (vektor XSS saat admin melihat bukti).
+            'proof_image' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
         ]);
 
         $file = $request->file('proof_image');
@@ -112,6 +116,19 @@ class PaymentUploadController extends Controller
                 ->where('reservation_id', $reservation->id)
                 ->lockForUpdate()
                 ->first();
+
+            // Jangan timpa transaksi gateway yang masih aktif: meng-upload bukti
+            // manual akan menghapus snap_token/provider_order_id Midtrans, sehingga
+            // webhook settlement berikutnya tidak bisa dicocokkan (uang masuk
+            // tetapi tidak tercatat).
+            $gatewayActive = $existing !== null
+                && $existing->provider === 'midtrans'
+                && $existing->status === 'pending'
+                && ($existing->expires_at === null || $existing->expires_at->isFuture());
+
+            if ($gatewayActive) {
+                return ['code' => 409, 'gateway_active' => true];
+            }
 
             $oldProofPath = $existing?->proof_image;
             $oldStatus = $reservation->status;
@@ -160,9 +177,13 @@ class PaymentUploadController extends Controller
         if ($outcome['code'] === 409) {
             Storage::disk('private')->delete($path);
 
+            $message = ($outcome['gateway_active'] ?? false)
+                ? 'Transaksi QRIS/VA otomatis masih aktif. Selesaikan pembayaran otomatis tersebut atau tunggu hingga kedaluwarsa sebelum mengunggah bukti transfer manual.'
+                : 'Reservasi tidak dapat menerima bukti pembayaran pada status saat ini.';
+
             return response()->json([
                 'success' => false,
-                'message' => 'Reservasi tidak dapat menerima bukti pembayaran pada status saat ini.',
+                'message' => $message,
             ], 409);
         }
 

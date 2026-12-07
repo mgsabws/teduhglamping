@@ -8,13 +8,13 @@
     <div x-show="toast.message" x-cloak x-transition
          :class="toast.isError ? 'bg-[var(--color-error)]' : 'bg-[var(--color-brand-primary)]'"
           class="fixed bottom-6 right-6 z-50 text-white text-sm font-semibold rounded-xl shadow-xl px-5 py-3.5 flex items-center gap-3">
-        <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
+        <x-icon name="alert-triangle" x-show="toast.isError" x-cloak class="w-5 h-5 shrink-0" /><x-icon name="check-circle" x-show="!toast.isError" x-cloak class="w-5 h-5 shrink-0 text-green-600" /><span x-text="toast.message"></span>
     </div>
 
     {{-- Toolbar --}}
-    <div data-scroll-reveal class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-200 p-4 mb-4 flex flex-wrap items-end gap-3">
+    <div data-scroll-reveal class="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-100 dark:border-gray-200 p-4 mb-4 flex flex-wrap items-end gap-3">
         <div>
-            <label class="text-[10px] uppercase font-bold text-gray-500">File Log</label>
+            <label class="text-[10px] font-bold text-gray-500">File Log</label>
             <select x-model="file" @change="load()" class="mt-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 max-w-full sm:max-w-56">
                 <template x-for="f in files" :key="f.name">
                     <option :value="f.name" x-text="f.name + ' (' + f.size_human + ')'"></option>
@@ -22,7 +22,7 @@
             </select>
         </div>
         <div>
-            <label class="text-[10px] uppercase font-bold text-gray-500">Level</label>
+            <label class="text-[10px] font-bold text-gray-500">Level</label>
             <select x-model="level" @change="load()" class="mt-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
                 <option value="all">Semua</option>
                 <option value="error">Error</option>
@@ -32,7 +32,7 @@
             </select>
         </div>
         <div>
-            <label class="text-[10px] uppercase font-bold text-gray-500">Hapus Otomatis</label>
+            <label class="text-[10px] font-bold text-gray-500">Hapus Otomatis</label>
             <select x-model.number="retention" @change="setRetention()" class="mt-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
                 <option :value="0">Nonaktif</option>
                 <option :value="3">3 hari</option>
@@ -43,28 +43,28 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <div>
-                <label class="text-[10px] uppercase font-bold text-gray-500">User</label>
+                <label class="text-[10px] font-bold text-gray-500">User</label>
                 <select x-model="filterUser" @change="load()" class="mt-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
                     <option value="">Semua User</option>
-                    @foreach(\App\Models\User::orderBy('name')->get() as $user)
+                    @foreach($users as $user)
                         <option value="{{ $user->id }}">{{ $user->name }}</option>
                     @endforeach
                 </select>
             </div>
             <div>
-                <label class="text-[10px] uppercase font-bold text-gray-500">Tanggal</label>
+                <label class="text-[10px] font-bold text-gray-500">Tanggal</label>
                 <input type="date" x-model="filterDate" @change="load()" class="mt-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
             </div>
         </div>
         <div class="flex-1 min-w-48">
-            <label class="text-[10px] uppercase font-bold text-gray-500">Cari</label>
+            <label class="text-[10px] font-bold text-gray-500">Cari</label>
             <input type="text" x-model="search" @keyup.enter="load()" placeholder="Ketik lalu Enter..."
                    class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
         </div>
         <div class="flex flex-wrap items-end gap-2">
             <button @click="load()" class="focus-visible:ring-2 focus-visible:ring-green-300 text-sm font-semibold text-green-800 bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl px-4 py-2.5 transition">↻ Muat</button>
-            <a :href="'/admin/logs/download?file=' + encodeURIComponent(file)" class="text-sm font-semibold text-gray-600 bg-white border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 transition">⬇️ Unduh</a>
-            <button @click="clearLog()" class="text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl px-4 py-2.5 transition">🗑️ Kosongkan</button>
+            <a :href="'/admin/logs/download?file=' + encodeURIComponent(file)" class="text-sm font-semibold text-gray-600 bg-white border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 transition inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Unduh</a>
+            <button @click="clearLog()" class="text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl px-4 py-2.5 transition inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Kosongkan</button>
         </div>
     </div>
 
@@ -77,7 +77,7 @@
     </div>
 
     {{-- Viewer --}}
-    <div data-scroll-reveal class="bg-gray-950 dark:bg-gray-900 rounded-2xl border border-gray-800 dark:border-gray-600 shadow max-h-[60vh] sm:max-h-[70vh] overflow-auto">
+    <div data-scroll-reveal class="bg-gray-950 dark:bg-gray-900 rounded-xl border border-gray-800 dark:border-gray-600 shadow max-h-[60vh] sm:max-h-[70vh] overflow-auto">
         <pre class="text-[11px] leading-relaxed p-4 font-mono dark:text-gray-100"><template x-for="(line, i) in lines" :key="i"><span class="block whitespace-pre-wrap break-all" :class="lineClass(line.level)" x-text="line.text"></span></template><template x-if="lines.length === 0"><span class="block py-16 text-center text-gray-500 dark:text-gray-400">Tidak ada baris yang cocok dengan filter.</span></template></pre>
     </div>
 

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
+use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +15,61 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        return view('admin.dashboard');
+        $pendingVerification = Reservation::where('status', 'waiting_verification')->count();
+        $todayStartUtc = now('Asia/Jakarta')->startOfDay()->utc();
+        $todayEndUtc = now('Asia/Jakarta')->endOfDay()->utc();
+        $todayReservations = Reservation::whereBetween('created_at', [$todayStartUtc, $todayEndUtc])->count();
+
+        $stats = [
+            [
+                'label' => 'Total Reservasi',
+                'value' => Reservation::count(),
+                'icon' => '📋',
+                'gradient' => 'from-emerald-100 to-emerald-50',
+                'ring' => 'ring-emerald-200/60',
+                'bar' => 'from-emerald-400 to-teal-400',
+                'note' => $todayReservations > 0 ? $todayReservations.' reservasi baru hari ini' : 'Belum ada reservasi hari ini',
+                'noteColor' => $todayReservations > 0 ? 'text-emerald-600' : 'text-gray-400',
+            ],
+            [
+                'label' => 'Menunggu Verifikasi',
+                'value' => $pendingVerification,
+                'icon' => '⏳',
+                'gradient' => 'from-amber-100 to-amber-50',
+                'ring' => 'ring-amber-200/60',
+                'bar' => 'from-amber-400 to-orange-400',
+                'note' => $pendingVerification > 0 ? 'Perlu tindakan segera' : 'Semua sudah diverifikasi',
+                'noteColor' => $pendingVerification > 0 ? 'text-amber-600' : 'text-emerald-600',
+            ],
+            [
+                'label' => 'Unit Sewa',
+                'value' => Unit::count(),
+                'icon' => '🏕️',
+                'gradient' => 'from-teal-100 to-cyan-50',
+                'ring' => 'ring-teal-200/60',
+                'bar' => 'from-teal-400 to-cyan-400',
+                'note' => 'Unit terdaftar & siap dikelola',
+                'noteColor' => 'text-teal-600',
+            ],
+            [
+                'label' => 'Pengguna Terdaftar',
+                'value' => User::count(),
+                'icon' => '👥',
+                'gradient' => 'from-indigo-100 to-violet-50',
+                'ring' => 'ring-indigo-200/60',
+                'bar' => 'from-indigo-400 to-violet-400',
+                'note' => 'Akun pengguna aktif di sistem',
+                'noteColor' => 'text-indigo-500',
+            ],
+        ];
+
+        $offlineMethods = [
+            ['key' => 'cash', 'label' => 'Tunai', 'icon' => '💵', 'text' => 'text-emerald-700', 'bar' => 'bg-emerald-500'],
+            ['key' => 'qris', 'label' => 'QRIS', 'icon' => '📱', 'text' => 'text-blue-700', 'bar' => 'bg-blue-500'],
+            ['key' => 'transfer', 'label' => 'Transfer', 'icon' => '🏦', 'text' => 'text-indigo-700', 'bar' => 'bg-indigo-500'],
+        ];
+
+        return view('admin.dashboard', compact('stats', 'offlineMethods', 'pendingVerification'));
     }
 
     public function analytics(Request $request): JsonResponse
@@ -57,7 +113,7 @@ class DashboardController extends Controller
             }
 
             $visitors[$index]++;
-            if (in_array($reservation->status, ['paid', 'confirmed'], true)) {
+            if (in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
                 $sales[$index]++;
                 $onlineRevenue[$index] += (float) $reservation->total_price;
             }

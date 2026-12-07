@@ -43,7 +43,13 @@
             <div class="navbar-shimmer h-[3px] {{ ($foodOnly ?? false) ? 'bg-gradient-to-r from-amber-400 via-orange-300 to-amber-400' : 'bg-gradient-to-r from-lime-400 via-emerald-300 to-teal-400' }}"></div>
             <div class="bg-white shadow-sm px-2.5 sm:px-6 py-1.5 sm:py-3 flex items-center justify-between gap-2">
                 <a href="{{ url(($foodOnly ?? false) ? '/kasir-makanan' : '/pos') }}" class="group flex items-center gap-2 sm:gap-3 min-w-0">
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 {{ ($foodOnly ?? false) ? 'bg-amber-800' : 'bg-green-800' }} rounded-xl flex items-center justify-center text-white text-base sm:text-lg shrink-0 transition-transform duration-300 group-hover:scale-110 group-active:scale-95">{{ ($foodOnly ?? false) ? '🍜' : '🏕️' }}</div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 {{ ($foodOnly ?? false) ? 'bg-amber-800' : 'bg-green-800' }} rounded-xl flex items-center justify-center text-white shrink-0">
+                            @if($foodOnly ?? false)
+                                <x-icon name="coffee" class="w-5 h-5" />
+                            @else
+                                <x-icon name="tent" class="w-5 h-5" />
+                            @endif
+                        </div>
                     <div class="min-w-0">
                         <h1 class="font-extrabold text-gray-800 text-[13px] sm:text-base leading-tight truncate">SIRESTEDUH{{ ($foodOnly ?? false) ? ' · Kasir Makanan' : '' }}</h1>
                         <p class="hidden sm:block text-[10px] sm:text-xs text-gray-400 truncate">{{ ($foodOnly ?? false) ? 'Khusus penjualan makanan' : 'BUMDes Wisata Teduh' }}</p>
@@ -55,7 +61,7 @@
                         <span class="w-6 h-6 rounded-full bg-green-700 text-white flex items-center justify-center text-[10px] font-bold">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                         {{ auth()->user()->name }}
                     </span>
-                    <a href="{{ ($foodOnly ?? false) ? route('kasir.makanan.riwayat') : route('pos.officer.riwayat') }}" class="text-[11px] sm:text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-gray-50 hover:-translate-y-0.5 hover:border-green-500 active:scale-95 transition-all duration-200" aria-label="Riwayat"><span class="sm:hidden">📋</span><span class="hidden sm:inline">📋 Riwayat</span></a>
+                    <a href="{{ ($foodOnly ?? false) ? route('kasir.makanan.riwayat') : route('pos.officer.riwayat') }}" class="text-[11px] sm:text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-gray-50 hover:-translate-y-0.5 hover:border-green-500 active:scale-95 transition-all duration-200" aria-label="Riwayat"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="hidden sm:inline">Riwayat</span></span></a>
                     {{-- Notifikasi pesanan yang perlu disiapkan (dari verifikasi pembayaran) --}}
                     <button type="button" @click="notifOpen = !notifOpen" @click.outside="notifOpen = false"
                             class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl text-green-700 hover:bg-green-50 active:scale-95 transition"
@@ -70,7 +76,7 @@
                     </button>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="text-[11px] sm:text-xs font-semibold text-red-500 border border-red-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-red-50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200" aria-label="Keluar"><span class="sm:hidden">🚪</span><span class="hidden sm:inline">🚪 Keluar</span></button>
+                        <button type="submit" class="text-[11px] sm:text-xs font-semibold text-red-500 border border-red-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-red-50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200" aria-label="Keluar"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span class="hidden sm:inline">Keluar</span></span></button>
                     </form>
                 </div>
             </div>
@@ -82,22 +88,22 @@
                 {{-- Ringkasan hari ini --}}
                 <section class="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div class="rounded-xl border border-green-200 bg-green-50/70 p-2 sm:p-3 shadow-sm min-w-0">
-                        <p class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-green-700 leading-tight">Omzet Hari Ini</p>
+                        <p class="text-[9px] sm:text-[10px] font-semibold text-green-700 leading-tight">Omzet Hari Ini</p>
                         <p class="mt-0.5 text-[12px] sm:text-sm lg:text-base font-extrabold tabular-nums text-green-900 leading-tight truncate" x-text="formatIDR(todaySummary.total_amount)">Rp 0</p>
                         <p class="text-[9px] sm:text-[10px] text-green-700/80 truncate"><span x-text="todaySummary.total_transactions || 0">0</span> trx</p>
                     </div>
                     <div class="rounded-xl border border-gray-200 bg-white p-2 sm:p-3 shadow-sm min-w-0">
-                        <p class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-gray-600 leading-tight">Tunai</p>
+                        <p class="text-[9px] sm:text-[10px] font-semibold text-gray-600 leading-tight">Tunai</p>
                         <p class="mt-0.5 text-[12px] sm:text-sm lg:text-base font-bold tabular-nums text-gray-900 leading-tight truncate" x-text="formatIDR(todaySummary.cash?.total)">Rp 0</p>
                         <p class="text-[9px] sm:text-[10px] text-gray-400 truncate"><span x-text="todaySummary.cash?.count || 0">0</span> trx</p>
                     </div>
                     <div class="rounded-xl border border-gray-200 bg-white p-2 sm:p-3 shadow-sm min-w-0">
-                        <p class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-blue-700 leading-tight">QRIS</p>
+                        <p class="text-[9px] sm:text-[10px] font-semibold text-blue-700 leading-tight">QRIS</p>
                         <p class="mt-0.5 text-[12px] sm:text-sm lg:text-base font-bold tabular-nums text-gray-900 leading-tight truncate" x-text="formatIDR(todaySummary.qris?.total)">Rp 0</p>
                         <p class="text-[9px] sm:text-[10px] text-gray-400 truncate"><span x-text="todaySummary.qris?.count || 0">0</span> trx</p>
                     </div>
                     <div class="rounded-xl border border-gray-200 bg-white p-2 sm:p-3 shadow-sm min-w-0">
-                        <p class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-indigo-700 leading-tight">Transfer</p>
+                        <p class="text-[9px] sm:text-[10px] font-semibold text-indigo-700 leading-tight">Transfer</p>
                         <p class="mt-0.5 text-[12px] sm:text-sm lg:text-base font-bold tabular-nums text-gray-900 leading-tight truncate" x-text="formatIDR(todaySummary.transfer?.total)">Rp 0</p>
                         <p class="text-[9px] sm:text-[10px] text-gray-400 truncate"><span x-text="todaySummary.transfer?.count || 0">0</span> trx</p>
                     </div>
@@ -106,7 +112,7 @@
                 {{-- Search + tabs --}}
                 <div class="flex items-center gap-2 mb-2">
                     <div class="relative flex-1 min-w-0">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg></span>
                         <input type="text" x-model="search" placeholder="Cari produk..."
                                class="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none bg-white">
                     </div>
@@ -135,7 +141,7 @@
                     </form>
                 </div>
                 <div x-show="!loading && !loadError && items.length === 0" x-cloak class="text-center text-gray-400 py-16">
-                    <div class="text-4xl mb-2">📦</div>
+                    <div class="mb-2"><x-icon name="package" class="w-10 h-10 mx-auto text-gray-400" /></div>
                     Tidak ada item pada kategori ini.
                 </div>
 
@@ -144,14 +150,14 @@
                     <template x-for="item in items" :key="item.key">
                         <button type="button" @click="addToCart(item)" :disabled="item.stock <= 0 && !(item.kind === 'unit' && (item.category === 'glamping' || item.category === 'aula'))"
                                 :class="item.stock <= 0 && !(item.kind === 'unit' && (item.category === 'glamping' || item.category === 'aula')) ? 'opacity-40 cursor-not-allowed' : 'hover:shadow-lg hover:-translate-y-0.5 cursor-pointer'"
-                                class="bg-white rounded-lg sm:rounded-2xl border border-gray-100 overflow-hidden text-left transition flex flex-col shadow-sm w-full min-w-0">
+                                class="bg-white rounded-lg sm:rounded-xl border border-gray-100 overflow-hidden text-left transition flex flex-col shadow-sm w-full min-w-0">
                             {{-- Foto / fallback --}}
                             <div class="relative w-full aspect-[4/3] bg-gray-50 overflow-hidden">
                                 <template x-if="item.images.length">
-                                    <img :src="item.images[0].url" :alt="item.name" class="w-full h-full object-cover" loading="lazy">
+                                    <img :src="item.images[0].url" :alt="item.name" class="w-full h-full object-cover outline outline-1 -outline-offset-1 outline-black/10" loading="lazy">
                                 </template>
                                 <div x-show="!item.images.length" x-cloak class="absolute inset-0 flex items-center justify-center">
-                                    <span class="text-3xl sm:text-5xl" x-text="item.emoji"></span>
+                                    <span class="inline-flex" x-html="svgIcon(item.icon, 'w-10 h-10 sm:w-14 sm:h-14 text-emerald-600 opacity-70')"></span>
                                 </div>
                                 {{-- Badge SEWA/PRODUK --}}
                                 <span class="absolute top-1 left-1 sm:top-2 sm:left-2 text-[7px] sm:text-[9px] font-extrabold px-1 sm:px-2 py-0.5 rounded-full shadow"
@@ -165,7 +171,7 @@
                             {{-- Nama + harga --}}
                             <div class="p-1.5 sm:p-2.5 flex flex-col flex-1 gap-0.5 min-w-0">
                                 <h3 class="text-[10px] sm:text-sm font-semibold text-gray-800 leading-tight line-clamp-2" x-text="item.name"></h3>
-                                <p class="text-green-700 font-extrabold text-[11px] sm:text-base mt-auto truncate" x-text="formatIDR(item.price)"></p>
+                                <p class="text-green-700 font-extrabold text-[11px] sm:text-base tabular-nums mt-auto truncate" x-text="formatIDR(item.price)"></p>
                             </div>
                         </button>
                     </template>
@@ -176,11 +182,11 @@
             <div x-show="notifOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" @keydown.escape.window="notifOpen = false">
                 <div class="absolute inset-0 bg-black/40" @click="notifOpen = false"></div>
                 <div x-show="notifOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0" x-transition:enter-end="opacity-100 translate-y-0"
-                     class="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[85vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+                     class="relative bg-white w-full sm:max-w-md rounded-xl shadow-2xl max-h-[85vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
                     <div class="flex justify-center pt-1 sm:hidden shrink-0"><div class="w-10 h-1 bg-gray-200 rounded-full"></div></div>
                     <div class="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100 shrink-0">
                         <div>
-                            <h2 class="font-extrabold text-gray-800 text-sm sm:text-base">🛎️ Notifikasi Pesanan</h2>
+                            <h2 class="font-extrabold text-gray-800 text-sm sm:text-base">Notifikasi Pesanan</h2>
                             <p class="text-[10px] text-gray-400">Produk &amp; produk sewa yang perlu disiapkan</p>
                         </div>
                         <button type="button" @click="notifOpen = false" class="p-1 rounded-full hover:bg-gray-100 text-gray-400 text-xl leading-none" aria-label="Tutup">×</button>
@@ -209,9 +215,9 @@
                                     </p>
                                     <div class="mt-2 flex flex-wrap gap-2">
                                         <button type="button" @click="markDone(item)"
-                                                class="rounded-full bg-green-700 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-green-800 active:scale-95">✅ Selesai</button>
+                                                class="rounded-full bg-green-700 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-green-800 active:scale-95"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Selesai</span></button>
                                         <button type="button" @click="markTaken(item)"
-                                                class="rounded-full border border-green-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-green-700 transition hover:bg-green-50 active:scale-95">🛒 Pesanan sudah diambil</button>
+                                                class="rounded-full border border-green-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-green-700 transition hover:bg-green-50 active:scale-95"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>Pesanan sudah diambil</span></button>
                                     </div>
                                 </div>
                             </div>
@@ -221,14 +227,14 @@
             </div>
 
             {{-- ============ Checkout modal ============ --}}
-            <div x-show="checkoutOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div x-show="checkoutOpen" x-cloak @keydown.escape.window="closeCheckout()" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
                 <div class="absolute inset-0 bg-black/50" @click="closeCheckout()"></div>
-                <div class="relative bg-white w-full max-w-[100vw] sm:w-[92%] sm:max-w-2xl lg:max-w-4xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] print:max-h-none print:overflow-visible sm:max-h-[90vh] overflow-hidden flex flex-col">
+                <div class="relative bg-white w-full max-w-[100vw] sm:w-[92%] sm:max-w-2xl lg:max-w-4xl rounded-xl sm:rounded-xl shadow-2xl max-h-[92vh] print:max-h-none print:overflow-visible sm:max-h-[90vh] overflow-hidden flex flex-col">
                     {{-- Handle bar (mobile) --}}
                     <div class="flex justify-center pt-1 sm:hidden shrink-0"><div class="w-10 h-1 bg-gray-200 rounded-full"></div></div>
-                    <div class="flex items-center justify-between px-3 sm:px-5 py-2 sm:py-4 border-b border-gray-100 sticky top-0 bg-white sm:rounded-t-3xl z-10 shrink-0">
+                    <div class="flex items-center justify-between px-3 sm:px-5 py-2 sm:py-4 border-b border-gray-100 sticky top-0 bg-white sm:rounded-xl z-10 shrink-0">
                         <div class="min-w-0">
-                            <h2 class="font-extrabold text-gray-800 text-sm sm:text-base leading-tight">🧾 Rincian Pembayaran</h2>
+                            <h2 class="font-extrabold text-gray-800 text-sm sm:text-base leading-tight">Rincian Pembayaran</h2>
                             <p class="text-[10px] text-gray-400 leading-tight"><span x-text="cartCount"></span> item · <span x-text="cart.length"></span> jenis</p>
                         </div>
                         <button @click="closeCheckout()" class="p-1 rounded-full hover:bg-gray-100 text-gray-400 text-xl leading-none shrink-0" aria-label="Tutup">×</button>
@@ -239,7 +245,7 @@
                         <div class="w-full min-w-0 px-2.5 sm:px-5 py-2 sm:py-4 space-y-2 sm:space-y-3 lg:flex-1 lg:flex-[1.1] lg:overflow-y-auto lg:min-h-0">
                             {{-- Pencarian produk untuk ditambah (langsung di dalam Rincian) --}}
                             <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg></span>
                                 <input type="text" x-model="modalSearch" placeholder="Tambah produk..."
                                        class="w-full border border-gray-200 rounded-xl pl-9 pr-8 py-2 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none bg-gray-50">
                                 <button type="button" x-show="modalSearch" @click="modalSearch = ''"
@@ -252,13 +258,13 @@
                                     <div class="flex items-center gap-2 px-2 py-1.5 hover:bg-green-50 transition">
                                         <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-gray-100">
                                             <template x-if="item.images?.length">
-                                                <img :src="item.images[0].url" :alt="item.name" class="w-full h-full object-cover">
+                                                <img :src="item.images[0].url" :alt="item.name" class="w-full h-full object-cover outline outline-1 -outline-offset-1 outline-black/10">
                                             </template>
-                                            <div x-show="!item.images?.length" x-cloak class="w-full h-full flex items-center justify-center text-sm sm:text-lg" x-text="item.emoji"></div>
+                                            <div x-show="!item.images?.length" x-cloak class="w-full h-full flex items-center justify-center" x-html="svgIcon(item.icon, 'w-6 h-6 sm:w-7 sm:h-7 text-emerald-600 opacity-70')"></div>
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <p class="text-[11px] sm:text-xs font-semibold text-gray-800 leading-snug truncate" x-text="item.name"></p>
-                                            <p class="text-[10px] text-gray-400">Sisa <span x-text="item.stock"></span> · <span class="font-bold text-green-800" x-text="formatIDR(item.price)"></span></p>
+                                            <p class="text-[10px] text-gray-400">Sisa <span x-text="item.stock"></span> · <span class="font-bold tabular-nums text-green-800" x-text="formatIDR(item.price)"></span></p>
                                         </div>
                                         <button type="button" @click="addToCart(item)" :disabled="item.stock <= 0 && !(item.kind === 'unit' && (item.category === 'glamping' || item.category === 'aula'))"
                                                 :class="item.stock <= 0 && !(item.kind === 'unit' && (item.category === 'glamping' || item.category === 'aula')) ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-green-700 text-white hover:bg-green-800'"
@@ -270,21 +276,21 @@
                                class="text-center text-xs text-gray-400 py-1.5">Produk tidak ditemukan.</p>
 
                             {{-- Item (full keranjang) - kartu ringkas responsif/portrait --}}
-                            <ul class="space-y-2 max-h-48 sm:max-h-60 lg:max-h-none overflow-y-auto lg:overflow-visible pr-0.5">
+                            <ul class="space-y-2 max-h-48 sm:max-h-60 lg:max-h-none overflow-y-auto overscroll-contain lg:overflow-visible pr-0.5">
                                 <template x-for="item in cart" :key="item.key">
                                     <li class="rounded-xl border border-gray-100 bg-white p-2 sm:p-2.5 shadow-sm">
                                         <div class="flex items-start gap-2 sm:gap-2.5">
                                             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden bg-gray-50 shrink-0 border border-gray-100">
                                                 <template x-if="item.images?.length">
-                                                    <img :src="item.images[0].url" :alt="item.name" class="w-full h-full object-cover">
+                                                    <img :src="item.images[0].url" :alt="item.name" class="w-full h-full object-cover outline outline-1 -outline-offset-1 outline-black/10">
                                                 </template>
-                                                <div x-show="!item.images?.length" x-cloak class="w-full h-full flex items-center justify-center text-lg sm:text-2xl" x-text="item.emoji"></div>
+                                                <div x-show="!item.images?.length" x-cloak class="w-full h-full flex items-center justify-center" x-html="svgIcon(item.icon, 'w-7 h-7 sm:w-8 sm:h-8 text-emerald-600 opacity-70')"></div>
                                             </div>
                                             <div class="flex-1 min-w-0">
                                                 <p class="text-xs sm:text-sm font-semibold text-gray-800 leading-snug line-clamp-2" x-text="item.name"></p>
-                                                <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5" x-text="formatIDR(item.price) + ' / item'"></p>
+                                                <p class="text-[11px] sm:text-xs text-gray-500 tabular-nums mt-0.5" x-text="formatIDR(item.price) + ' / item'"></p>
                                                 <p x-show="item.schedule_label" x-cloak class="text-[10px] text-amber-700 font-semibold mt-0.5" x-text="item.schedule_label"></p>
-                                                <p class="text-xs sm:text-sm font-extrabold text-green-800 mt-1">Subtotal: <span x-text="formatIDR(item.price * item.qty)"></span></p>
+                                                <p class="text-xs sm:text-sm font-extrabold text-green-800 tabular-nums mt-1">Subtotal: <span x-text="formatIDR(item.price * item.qty)"></span></p>
                                             </div>
                                         </div>
                                         <div class="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
@@ -311,21 +317,21 @@
                             {{-- Metode + Total ringkas --}}
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 items-stretch">
                                 <div>
-                                    <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">💳 Metode</p>
+                                    <p class="text-[9px] sm:text-[10px] font-bold text-gray-500 mb-1">Metode</p>
                                     <div class="grid grid-cols-3 gap-1.5">
                                         <template x-for="method in paymentMethods" :key="method.value">
                                             <button type="button" @click="paymentMethod = method.value"
                                                     :class="paymentMethod === method.value ? 'border-green-600 bg-green-50 text-green-800 ring-1 ring-green-500' : 'border-gray-200 text-gray-600 hover:border-green-400 bg-white'"
                                                     class="border rounded-lg py-2 sm:py-1.5 font-semibold transition text-center">
-                                                <span class="block text-base sm:text-sm lg:text-base leading-none" x-text="method.icon"></span>
+                                                <span class="block leading-none" x-html="svgIcon(method.icon, 'w-5 h-5 mx-auto')"></span>
                                                 <span class="text-[10px] sm:text-[9px]" x-text="method.label"></span>
                                             </button>
                                         </template>
                                     </div>
                                 </div>
                                 <div class="bg-white border border-gray-100 rounded-lg px-3 py-2 flex items-center justify-between gap-2 lg:block lg:text-right">
-                                    <p class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Total</p>
-                                    <p class="text-base sm:text-lg lg:text-xl font-extrabold text-green-800 leading-tight truncate" x-text="formatIDR(total)"></p>
+                                    <p class="text-[10px] font-semibold text-gray-500">Total</p>
+                                    <p class="text-base sm:text-lg lg:text-xl font-extrabold text-green-800 tabular-nums leading-tight truncate" x-text="formatIDR(total)"></p>
                                 </div>
                             </div>
 
@@ -333,51 +339,51 @@
                                 <div class="space-y-2">
                                     <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
                                         <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 min-w-0">
-                                            <p class="text-[9px] text-gray-400 uppercase tracking-wider">Diterima</p>
+                                            <p class="text-[9px] text-gray-400r">Diterima</p>
                                             <p class="text-sm sm:text-base font-extrabold text-gray-800 font-mono truncate" x-text="formatIDR(cashTender)"></p>
                                         </div>
                                         <div class="rounded-lg px-2.5 py-2 border min-w-0" :class="kembalian >= 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'">
-                                            <p class="text-[9px] uppercase tracking-wider" :class="kembalian >= 0 ? 'text-green-700' : 'text-red-600'">Kembalian</p>
+                                            <p class="text-[9px]r" :class="kembalian >= 0 ? 'text-green-700' : 'text-red-600'">Kembalian</p>
                                             <p class="text-sm sm:text-base font-extrabold font-mono truncate" :class="kembalian >= 0 ? 'text-green-800' : 'text-red-600'" x-text="(kembalian >= 0 ? '' : '− ') + formatIDR(Math.abs(kembalian))"></p>
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" @click="setExact()" class="flex-1 bg-teal-50 border border-teal-200 rounded-lg py-2 text-[11px] font-extrabold text-teal-700">Uang Pas</button>
-                                        <button type="button" @click="clearCash()" class="px-3 bg-red-50 border border-red-200 rounded-lg py-2 text-[11px] font-extrabold text-red-600">Reset</button>
-                                        <button type="button" @click="calcOpen = !calcOpen" class="flex-1 bg-white border border-gray-200 rounded-lg py-2 text-[11px] font-bold text-gray-700" x-text="calcOpen ? 'Tutup' : 'Kalkulator'"></button>
+                                        <button type="button" @click="setExact()" class="flex-1 bg-teal-50 border border-teal-200 rounded-lg py-2.5 text-[11px] font-extrabold text-teal-700">Uang Pas</button>
+                                        <button type="button" @click="clearCash()" class="px-3 bg-red-50 border border-red-200 rounded-lg py-2.5 text-[11px] font-extrabold text-red-600">Reset</button>
+                                        <button type="button" @click="calcOpen = !calcOpen" class="flex-1 bg-white border border-gray-200 rounded-lg py-2.5 text-[11px] font-bold text-gray-700" x-text="calcOpen ? 'Tutup' : 'Kalkulator'"></button>
                                     </div>
 
                                     <div x-show="calcOpen" x-cloak class="space-y-2 pt-0.5">
                                         <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-1.5">
                                             <template x-for="q in quickAmounts" :key="q">
                                                 <button type="button" @click="cashInput = String(q)"
-                                                        class="bg-white border border-slate-200 rounded-lg py-2 text-[11px] font-bold text-gray-700 hover:border-green-500 active:scale-95 transition"
+                                                        class="bg-white border border-slate-200 rounded-lg py-2.5 text-[11px] font-bold text-gray-700 hover:border-green-500 active:scale-95 transition"
                                                         x-text="'Rp ' + (q/1000) + 'rb'"></button>
                                             </template>
                                         </div>
                                         <div class="grid grid-cols-4 gap-1.5">
-                                            <button type="button" @click="pressKey('7')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">7</button>
-                                            <button type="button" @click="pressKey('8')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">8</button>
-                                            <button type="button" @click="pressKey('9')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">9</button>
-                                            <button type="button" @click="backspace()" class="bg-orange-50 rounded-lg py-2 text-sm sm:text-base font-bold text-orange-600 border border-orange-200 active:scale-95">⌫</button>
-                                            <button type="button" @click="pressKey('4')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">4</button>
-                                            <button type="button" @click="pressKey('5')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">5</button>
-                                            <button type="button" @click="pressKey('6')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">6</button>
+                                            <button type="button" @click="pressKey('7')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">7</button>
+                                            <button type="button" @click="pressKey('8')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">8</button>
+                                            <button type="button" @click="pressKey('9')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">9</button>
+                                            <button type="button" @click="backspace()" class="bg-orange-50 rounded-lg py-3 text-sm sm:text-base font-bold text-orange-600 border border-orange-200 active:scale-95">⌫</button>
+                                            <button type="button" @click="pressKey('4')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">4</button>
+                                            <button type="button" @click="pressKey('5')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">5</button>
+                                            <button type="button" @click="pressKey('6')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">6</button>
                                             <button type="button" @click="clearCash()" class="bg-red-50 rounded-lg py-2 text-xs sm:text-sm font-extrabold text-red-600 border border-red-200 active:scale-95">C</button>
-                                            <button type="button" @click="pressKey('1')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">1</button>
-                                            <button type="button" @click="pressKey('2')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">2</button>
-                                            <button type="button" @click="pressKey('3')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">3</button>
+                                            <button type="button" @click="pressKey('1')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">1</button>
+                                            <button type="button" @click="pressKey('2')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">2</button>
+                                            <button type="button" @click="pressKey('3')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">3</button>
                                             <button type="button" @click="setExact()" class="bg-teal-50 rounded-lg py-2 text-[10px] sm:text-[11px] font-extrabold text-teal-700 border border-teal-200 active:scale-95 leading-tight">PAS</button>
-                                            <button type="button" @click="pressKey('0')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">0</button>
-                                            <button type="button" @click="pressKey('00')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95 col-span-2">00</button>
-                                            <button type="button" @click="pressKey('000')" class="bg-white rounded-lg py-2 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">000</button>
+                                            <button type="button" @click="pressKey('0')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">0</button>
+                                            <button type="button" @click="pressKey('00')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95 col-span-2">00</button>
+                                            <button type="button" @click="pressKey('000')" class="bg-white rounded-lg py-3 text-sm sm:text-base font-bold text-gray-800 border border-slate-200 active:scale-95">000</button>
                                         </div>
                                     </div>
                                 </div>
                             </template>
 
                             <div x-show="paymentMethod !== 'cash'" x-cloak class="flex flex-col items-center justify-center text-center py-3">
-                                <div class="text-3xl mb-1" x-text="paymentMethods.find(m => m.value === paymentMethod)?.icon ?? '💳'"></div>
+                                <div class="mb-1 flex justify-center" x-html="svgIcon(paymentMethods.find(m => m.value === paymentMethod)?.icon ?? 'credit-card', 'w-8 h-8')"></div>
                                 <p class="font-bold text-gray-700 text-sm" x-text="paymentMethods.find(m => m.value === paymentMethod)?.label ?? 'Non-Tunai'"></p>
                                 <p class="text-[11px] text-gray-400">Tidak perlu kembalian.</p>
                             </div>
@@ -385,34 +391,34 @@
                     </div>
 
                     {{-- Sticky confirm --}}
-                    <div class="sticky bottom-0 bg-white border-t border-gray-100 px-3 sm:px-5 py-2.5 sm:py-4 sm:rounded-b-3xl shrink-0 z-10">
+                    <div class="sticky bottom-0 bg-white border-t border-gray-100 px-3 sm:px-5 py-2.5 sm:py-4 sm:rounded-xl shrink-0 z-10">
                         <button type="button" @click="checkout()" :disabled="!canCheckout"
                                 :class="!canCheckout ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-green-700 text-white hover:bg-green-800 shadow-lg shadow-green-700/20'"
-                                class="w-full font-extrabold py-3 sm:py-4 rounded-xl sm:rounded-2xl transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                                class="w-full font-extrabold py-3 sm:py-4 rounded-xl sm:rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base">
                             <svg x-show="sending" x-cloak class="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                             </svg>
-                            <span x-text="sending ? 'Memproses...' : '💳 Bayar Sekarang'"></span>
+                            <span x-text="sending ? 'Memproses...' : 'Bayar Sekarang'"></span>
                         </button>
                     </div>
                 </div>
             </div>
 
             {{-- ============ Glamping/Aula schedule modal ============ --}}
-            <div x-show="scheduleOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+            <div x-show="scheduleOpen" x-cloak @keydown.escape.window="closeSchedule()" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
                 <div class="absolute inset-0 bg-black/50" @click="closeSchedule()"></div>
-                <div class="relative bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+                <div class="relative bg-white w-full max-w-lg rounded-xl sm:rounded-xl shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto overscroll-contain">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="font-extrabold text-gray-800">📅 Jadwal & Paket Sewa</h3>
+                            <h3 class="font-extrabold text-gray-800">Jadwal &amp; Paket Sewa</h3>
                             <p class="text-[11px] text-gray-500" x-text="scheduleItem?.name"></p>
                         </div>
                         <button @click="closeSchedule()" class="text-gray-400 text-2xl leading-none">×</button>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
-                            <label class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Paket</label>
+                            <label class="text-[11px] font-semibold text-gray-500">Paket</label>
                             <select x-model="scheduleForm.package_id" class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none">
                                 <template x-for="pkg in (scheduleItem?.category === 'aula' ? aulaPackages : glampingPackages)" :key="pkg.id">
                                     <option :value="pkg.id" x-text="pkg.name + ' · ' + pkg.duration_hours + ' jam · ' + formatIDR(pkg.price)"></option>
@@ -420,15 +426,15 @@
                             </select>
                         </div>
                         <div>
-                            <label class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Nama Tamu (opsional)</label>
+                            <label class="text-[11px] font-semibold text-gray-500">Nama Tamu (opsional)</label>
                             <input type="text" x-model="scheduleForm.name" class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none" placeholder="Walk-in (POS)">
                         </div>
                         <div>
-                            <label class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Tanggal Mulai</label>
+                            <label class="text-[11px] font-semibold text-gray-500">Tanggal Mulai</label>
                             <input type="date" x-model="scheduleForm.date" :min="todayJakarta()" class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-green-600 focus:outline-none">
                         </div>
                         <div class="rounded-xl border border-green-100 bg-green-50/70 p-3">
-                            <p class="text-[11px] font-semibold uppercase tracking-wide text-green-800">Jam Mulai (otomatis)</p>
+                            <p class="text-[11px] font-semibold text-green-800">Jam Mulai (otomatis)</p>
                             <p class="mt-1 text-sm font-semibold text-green-900" x-text="scheduleForm.date === todayJakarta() ? 'Sekarang (saat cek slot/transaksi)' : '08:00 (otomatis)'"></p>
                             <p class="mt-1 text-[11px] text-green-700">Selesai mengikuti durasi paket sistem; cek slot memperhitungkan tenda/glamping yang masih aktif terisi.</p>
                         </div>
@@ -453,11 +459,11 @@
             </div>
 
             {{-- ============ Receipt modal ============ --}}
-            <div x-show="showReceipt" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div x-show="showReceipt" x-cloak @keydown.escape.window="closeReceipt()" class="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div class="absolute inset-0 bg-black/60" @click="closeReceipt()"></div>
-                <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl">
+                <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto overscroll-contain rounded-xl shadow-2xl">
                     <div class="bg-green-700 text-white text-center px-6 pt-5 pb-4">
-                        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl mx-auto mb-1.5">✅</div>
+                        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl mx-auto mb-1.5"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
                         <h2 class="text-lg font-extrabold">Transaksi Berhasil</h2>
                         <p class="text-green-100 text-[11px] mt-0.5">Struk tersimpan &middot; siap dicetak</p>
                     </div>
@@ -465,9 +471,9 @@
                     {{-- Struk (area yang ikut tercetak) --}}
                     <div id="struk-print" x-show="receipt" class="bg-white text-gray-900 px-5 py-4 font-mono text-[11px] leading-relaxed">
                         <div class="text-center">
-                            <p class="text-base font-extrabold tracking-widest">SIRESTEDUH</p>
+                            <p class="text-base font-extraboldst">SIRESTEDUH</p>
                             <p class="text-[10px]">BUMDes Wisata Teduh</p>
-                            <p class="text-[10px] mt-1 tracking-widest">--- STRUK PENJUALAN ---</p>
+                            <p class="text-[10px] mt-1">--- STRUK PENJUALAN ---</p>
                         </div>
 
                         <div class="mt-3 space-y-0.5 text-[10px]">
@@ -483,7 +489,7 @@
                                 <li>
                                     <div class="flex justify-between gap-2">
                                         <span class="truncate"><span class="font-bold" x-text="d.quantity + '×'"></span> <span x-text="d.name"></span></span>
-                                        <span class="font-bold shrink-0" x-text="formatIDR(d.subtotal)"></span>
+                                        <span class="font-bold tabular-nums shrink-0" x-text="formatIDR(d.subtotal)"></span>
                                     </div>
                                     <p class="text-[9px] text-gray-400 pl-4" x-text="'@ ' + formatIDR(Number(d.subtotal) / Math.max(1, d.quantity))"></p>
                                 </li>
@@ -493,9 +499,9 @@
                         <div class="border-t border-dashed border-gray-300 my-2.5"></div>
 
                         <div class="space-y-0.5">
-                            <div class="flex justify-between font-bold"><span>TOTAL</span><span x-text="formatIDR(receipt?.total_amount)"></span></div>
-                            <div x-show="receipt?.cash_received != null" class="flex justify-between"><span class="text-gray-500">TUNAI</span><span x-text="formatIDR(receipt?.cash_received)"></span></div>
-                            <div x-show="receipt?.change_amount != null" class="flex justify-between"><span class="text-gray-500">KEMBALIAN</span><span class="font-bold" x-text="formatIDR(receipt?.change_amount)"></span></div>
+                            <div class="flex justify-between font-bold"><span>TOTAL</span><span class="tabular-nums" x-text="formatIDR(receipt?.total_amount)"></span></div>
+                            <div x-show="receipt?.cash_received != null" class="flex justify-between"><span class="text-gray-500">TUNAI</span><span class="tabular-nums" x-text="formatIDR(receipt?.cash_received)"></span></div>
+                            <div x-show="receipt?.change_amount != null" class="flex justify-between"><span class="text-gray-500">KEMBALIAN</span><span class="font-bold tabular-nums" x-text="formatIDR(receipt?.change_amount)"></span></div>
                             <div class="flex justify-between"><span class="text-gray-500">METODE</span><span class="font-bold" x-text="methodLabel(receipt?.payment_method)"></span></div>
                         </div>
 
@@ -511,11 +517,13 @@
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" @click="printReceipt()"
                                     class="border-2 border-green-700 text-green-800 font-extrabold py-3 rounded-xl hover:bg-green-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
-                                🖨️ Cetak
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                Cetak
                             </button>
                             <button type="button" @click="shareReceipt()"
                                     class="border-2 border-blue-700 text-blue-800 font-extrabold py-3 rounded-xl hover:bg-blue-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
-                                📤 Bagikan
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                Bagikan
                             </button>
                         </div>
                         <p class="text-[10px] text-gray-500 text-center leading-snug">Cetak: pilih printer WiFi/Bluetooth di dialog. Bagikan: kirim teks struk ke aplikasi printer Bluetooth.</p>
@@ -531,12 +539,12 @@
             <div x-show="cart.length > 0" x-cloak
                  class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur px-3 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-1 text-center shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
                 <div class="min-w-0">
-                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-tight">🧾 Rincian &middot; <span x-text="cartCount"></span> item</p>
+                    <p class="text-[10px] font-bold text-gray-400 leading-tight">Rincian &middot; <span x-text="cartCount"></span> item</p>
                     <p class="text-base sm:text-lg font-extrabold text-green-800 leading-tight" x-text="formatIDR(total)"></p>
                 </div>
                 <button type="button" @click="openCheckout()"
-                        class="w-full max-w-md bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm sm:text-base rounded-xl sm:rounded-2xl px-6 py-2.5 sm:py-3.5 shadow-lg shadow-green-700/20 active:scale-95 transition">
-                    Rincian &amp; Bayar →
+                        class="w-full max-w-md bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm sm:text-base rounded-xl px-6 py-3 sm:py-3.5 shadow-lg shadow-green-700/20 active:scale-95 transition">
+                    Rincian &amp; Bayar
                 </button>
             </div>
             {{-- Spacer agar konten tidak tertutup sticky footer --}}
@@ -618,9 +626,9 @@ function posKasir() {
         })(),
 
         paymentMethods: [
-            { value: 'cash', label: 'Tunai', icon: '💵' },
-            { value: 'qris', label: 'QRIS', icon: '📱' },
-            { value: 'transfer', label: 'Transfer', icon: '🏦' },
+            { value: 'cash', label: 'Tunai', icon: 'banknotes' },
+            { value: 'qris', label: 'QRIS', icon: 'device-phone' },
+            { value: 'transfer', label: 'Transfer', icon: 'bank' },
         ],
 
         async loadTodaySummary() {
@@ -723,21 +731,42 @@ function posKasir() {
             }
         },
 
-        emojiFor(item) {
+        iconFor(item) {
             if (item.kind === 'unit') {
-                return { glamping: '🏕️', aula: '🏛️', alat_wisata: '🥾' }[item.type] ?? '📦';
+                return { glamping: 'tent', aula: 'building', alat_wisata: 'mountain' }[item.type] ?? 'package';
             }
             return {
-                tiket_masuk: '🎫', makanan: '🍜', minuman: '🥤',
-                souvenir: '🎁', baju_merchandise: '👕', produk_umkm: '☕',
-            }[item.category] ?? '🛍️';
+                tiket_masuk: 'ticket', makanan: 'utensils', minuman: 'coffee',
+                souvenir: 'gift', baju_merchandise: 'shirt', produk_umkm: 'store',
+            }[item.category] ?? 'shopping-bag';
+        },
+
+        svgIcon(name, size = 'w-5 h-5') {
+            const icons = {
+                tent: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/>',
+                building: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 22V4a1 1 0 011-1h10a1 1 0 011 1v18"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 6h4m-4 4h4m-4 4h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 22h20"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 22v-4h4v4"/>',
+                mountain: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 8 5-5 5 15H2L8 3z"/>',
+                package: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
+                ticket: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>',
+                utensils: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v20"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+                coffee: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 2v2m4-2v2m4-2v2"/>',
+                gift: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 7h20v5H2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 22V7"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>',
+                shirt: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.38 3.46 16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.3l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.3z"/>',
+                store: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.8-5.4A1 1 0 015.73 3h12.54a1 1 0 01.93.6L21 9"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 9v11a1 1 0 001 1h14a1 1 0 001-1V9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 21v-6h6v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 9h18"/>',
+                'shopping-bag': '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
+                banknotes: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>',
+                'device-phone': '<path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>',
+                bank: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 22h18"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 18v-7m4 7v-7m4 7v-7m4 7v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l8 5H4l8-5z"/>',
+                'credit-card': '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>',
+            };
+            return `<svg class="${size}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || icons['credit-card']}</svg>`;
         },
 
         get items() {
             let list = [
                 ...this.products.map(p => ({
                     key: 'p-' + p.id, id: p.id, name: p.name, category: p.category,
-                    price: Number(p.price), stock: p.stock, kind: 'product', emoji: this.emojiFor({ kind: 'product', category: p.category }),
+                    price: Number(p.price), stock: p.stock, kind: 'product', icon: this.iconFor({ kind: 'product', category: p.category }),
                     images: p.images ?? [],
                 })),
             ];
@@ -745,7 +774,7 @@ function posKasir() {
             if (!this.foodOnly) {
                 list.push(...this.units.map(u => ({
                     key: 'u-' + u.id, id: u.id, name: 'Sewa: ' + u.name, category: u.type,
-                    price: Number(u.price), stock: u.stock, kind: 'unit', emoji: this.emojiFor({ kind: 'unit', type: u.type }),
+                    price: Number(u.price), stock: u.stock, kind: 'unit', icon: this.iconFor({ kind: 'unit', type: u.type }),
                     images: u.images ?? [],
                 })));
             }

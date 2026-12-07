@@ -18,6 +18,10 @@ class AuditLogger
         '_token', 'csrf_token', 'token', 'api_token', 'access_token', 'refresh_token',
         'secret', 'client_secret', 'server_key', 'signature_key', 'signature',
         'authorization', 'cookie', 'cookies', 'session', 'remember_token',
+        // PII tamu (dicocokkan substring): ktp_number, ktp_name, visitor_whatsapp,
+        // visitor_email, whatsapp_number, marriage_certificate_number, dsb.
+        // Email staf tetap terbaca di subject_label/description audit user.
+        'ktp', 'whatsapp', 'marriage', 'email',
     ];
 
     /**

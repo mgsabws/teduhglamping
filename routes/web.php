@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityPageController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LogPageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
-use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\GuestETicketController;
 use App\Http\Controllers\GuestStatusController;
 use App\Http\Controllers\PageController;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 // -------------------------------------------------------------------------
 // Public
 // -------------------------------------------------------------------------
-Route::view('/', 'home')->name('home');
+Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/checkout', [PageController::class, 'checkout'])->name('checkout');
 Route::get('/pembayaran/{orderCode}', [PageController::class, 'payment'])->name('payments.show');
 Route::redirect('/tiket', '/checkout?tab=tiket')->name('ticket.index');
@@ -29,7 +29,7 @@ require __DIR__.'/auth.php';
 // Admin
 // -------------------------------------------------------------------------
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Reservasi
     Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
@@ -54,9 +54,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Laporan
     Route::view('/reports', 'admin.reports')->name('reports.index');
     Route::get('/reports/data', [ReportController::class, 'data'])->name('reports.data');
-
-    // Check-in (admin view)
-    Route::get('/checkin', [CheckInController::class, 'index'])->name('checkin.index');
 
     // Bukti pembayaran (private disk, hanya role admin)
     Route::get('/proofs/{reservation}', [AdminProofController::class, 'show'])->name('proofs.show');

@@ -1,8 +1,71 @@
+# Stack Simateduh — app frankenphp + MySQL.
+#
+# Catatan arsitektur (penting):
+#  - App pakai network_mode: host karena host saat ini net.ipv4.ip_forward=0,
+#    yang mematikan NAT bridge Docker (container di bridge tidak bisa akses
+#    internet — DNS/TCP timeout). Dengan host networking app bisa akses internet
+#    (Midtrans dkk) dan listen di port 80 (setcap CAP_NET_BIND_SERVICE sudah ada
+#    di Dockerfile). Kalau ip_forward diperbaiki nanti (sudo sysctl -w
+#    net.ipv4.ip_forward=1 && sudo systemctl restart docker), boleh balik ke
+#    bridge — tapi host networking tetap aman dipakai.
+#  - MySQL tetap di bridge, dipublikasikan ke 127.0.0.1:3307 saja (tidak terekspos
+#    ke LAN). App mengaksesnya lewat 127.0.0.1:3307 — trafik lokal host→container
+#    tidak butuh ip_forward.
+#  - Tunnel TIDAK dikelola compose: cloudflared terpasang native (apt) +
+#    systemd service /etc/systemd/system/cloudflared.service (token-file
+#    /etc/cloudflared/token). Saat token valid ada:
+#      echo '<TOKEN>' | sudo tee /etc/cloudflared/token >/dev/null
+#      sudo chmod 600 /etc/cloudflared/token
+#      sudo systemctl enable --now cloudflared
+#    Lalu di dashboard Cloudflare: Public hostname -> http://localhost:80 (app ini).
+
 services:
   simateduh:
     image: simateduh
     build:
       context: .
       dockerfile: ./Dockerfile
+      network: host # build butuh internet (composer & npm); bridge NAT sedang rusak
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env # APP_KEY dkk
+    environment:
+      - PORT=80
+      # TODO: ganti APP_URL saat domain tunnel jadi (mis. https://texample.com)
+      - APP_URL=http://localhost
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_CONNECTION=mysql
+      - DB_HOST=127.0.0.1
+      - DB_PORT=3307
+      - DB_DATABASE=laravel
+      - DB_USERNAME=sail
+      - DB_PASSWORD=password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./docker/8.5/php.ini:/usr/local/etc/php/conf.d/99-sail.ini:ro
+      - storage_data:/app/storage # upload, cache, log — persisten antar recreate
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      - MYSQL_DATABASE=laravel
+      - MYSQL_USER=sail
+      - MYSQL_PASSWORD=password
+      - MYSQL_ROOT_PASSWORD=password
     ports:
-      - 3000:3000
+      - "127.0.0.1:3307:3306" # localhost-only; app container pakai alamat ini
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  storage_data:

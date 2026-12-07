@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureNotUnderMaintenance;
 use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Percayai header X-Forwarded-* HANYA dari loopback: cloudflared berjalan
+        // native di host yang sama dan meneruskan request ke 127.0.0.1:80.
+        // Trust '*' mengizinkan klien mana pun memalsukan X-Forwarded-For untuk
+        // menembus rate limiting berbasis IP dan memalsukan IP di audit log.
+        $middleware->trustProxies(at: '127.0.0.1,::1');
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
@@ -35,11 +42,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsureNotUnderMaintenance::class,
             LogActivity::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->api(append: [
             EnsureNotUnderMaintenance::class,
             LogActivity::class,
+            SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

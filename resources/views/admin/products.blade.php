@@ -9,11 +9,11 @@
     <div x-show="toast.message" x-cloak x-transition
          :class="toast.isError ? 'bg-rose-700' : 'bg-emerald-700'"
          class="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-xl sm:bottom-6 sm:right-6">
-        <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
+        <x-icon name="alert-triangle" x-show="toast.isError" x-cloak class="w-5 h-5 shrink-0" /><x-icon name="check-circle" x-show="!toast.isError" x-cloak class="w-5 h-5 shrink-0 text-green-600" /><span x-text="toast.message"></span>
     </div>
 
     {{-- Hero --}}
-    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -21,9 +21,9 @@
 
         <div class="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div class="flex min-w-0 items-center gap-3.5">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14">🛍️</span>
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14"><x-icon name="shopping-bag" class="w-6 h-6 sm:w-7 sm:h-7" /></span>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Katalog &amp; Stok</p>
+                    <p class="text-[10px] font-bold text-lime-200">Katalog &amp; Stok</p>
                     <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Produk</h1>
                     <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">F&amp;B, souvenir, merchandise, UMKM, dan tiket masuk dalam satu katalog.</p>
                 </div>
@@ -31,30 +31,30 @@
 
             <div class="flex flex-wrap items-stretch gap-2">
                 <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">📦</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><x-icon name="package" class="w-4 h-4" /></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Total Produk</span>
+                        <span class="block text-[9px] font-bold text-emerald-100/70">Total Produk</span>
                         <span class="block text-sm font-extrabold tabular-nums" x-text="products.length">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-300/30 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-amber-100/80">F&amp;B</span>
+                        <span class="block text-[9px] font-bold text-amber-100/80">F&amp;B</span>
                         <span class="block text-sm font-extrabold tabular-nums text-amber-100" x-text="fnbCount">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-fuchsia-400/10 px-3 py-2 ring-1 ring-fuchsia-300/25 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-fuchsia-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-fuchsia-100/80">Merchandise</span>
+                        <span class="block text-[9px] font-bold text-fuchsia-100/80">Merchandise</span>
                         <span class="block text-sm font-extrabold tabular-nums text-fuchsia-100" x-text="merchCount">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-lime-400/10 px-3 py-2 ring-1 ring-lime-300/25 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-lime-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-lime-100/80">UMKM</span>
+                        <span class="block text-[9px] font-bold text-lime-100/80">UMKM</span>
                         <span class="block text-sm font-extrabold tabular-nums text-lime-100" x-text="umkmCount">0</span>
                     </span>
                 </span>
@@ -63,7 +63,7 @@
     </section>
 
     {{-- Toolbar --}}
-    <div data-scroll-reveal class="card-hover-lift rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
+    <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="relative w-full lg:max-w-md">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
@@ -86,7 +86,7 @@
                 <button type="button" @click="activeTab = tab.value"
                         :class="activeTab === tab.value ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-700'"
                         class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all duration-200">
-                    <span x-text="tab.icon"></span>
+                    <span x-html="svgIcon(tab.icon, 'w-3.5 h-3.5')"></span>
                     <span x-text="tab.label"></span>
                     <span class="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold"
                           :class="activeTab === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
@@ -97,10 +97,10 @@
     </div>
 
     {{-- Data card --}}
-    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
+    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
             <div class="flex items-center gap-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-sm ring-1 ring-emerald-100">🗂️</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-100"><svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg></span>
                 <div>
                     <p class="text-sm font-bold text-gray-800">Daftar Produk</p>
                     <p class="text-[10px] text-gray-400">Kelola harga, stok, dan akses kasir makanan.</p>
@@ -127,16 +127,16 @@
 
         {{-- Empty --}}
         <div x-show="!loading && filteredProducts.length === 0" x-cloak class="px-4 py-16 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl ring-1 ring-emerald-100">🛍️</span>
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="shopping-bag" class="w-8 h-8 text-emerald-600" /></span>
             <p class="mt-3 font-bold text-gray-800" x-text="products.length === 0 ? 'Belum ada produk' : 'Produk tidak ditemukan'"></p>
             <p class="mt-1 text-sm text-gray-400" x-text="products.length === 0 ? 'Tambahkan produk pertama untuk mulai berjualan.' : 'Coba ubah kata kunci atau kategori produk.'"></p>
         </div>
 
         {{-- Table --}}
-        <div x-show="!loading && filteredProducts.length > 0" x-cloak class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel produk" x-show="!loading && filteredProducts.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm">
                 <thead>
-                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-xs font-semibold text-gray-500">
                         <th class="px-4 py-3 pl-5">Nama</th>
                         <th class="px-4 py-3">Kategori</th>
                         <th class="px-4 py-3 text-right">Harga</th>
@@ -155,7 +155,7 @@
                                         <img :src="product.images?.[0]?.url" :alt="product.name" class="h-11 w-11 shrink-0 rounded-xl border border-gray-100 object-cover shadow-sm">
                                     </template>
                                     <template x-if="!product.images?.length">
-                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-text="categoryEmoji(product.category)"></span>
+                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-html="categoryIcon(product.category, 'w-5 h-5 text-emerald-600')"></span>
                                     </template>
                                     <div class="min-w-0">
                                         <p class="break-words font-semibold leading-snug text-gray-800" x-text="product.name"></p>
@@ -165,7 +165,7 @@
                             </td>
                             <td data-label="Kategori" class="px-4 py-3">
                                 <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1" :class="categoryBadge(product.category)">
-                                    <span x-text="categoryEmoji(product.category)"></span>
+                                    <span x-html="categoryIcon(product.category, 'w-4 h-4 text-emerald-600')"></span>
                                     <span x-text="categoryLabel(product.category)"></span>
                                 </span>
                             </td>
@@ -218,14 +218,14 @@
     </div>
 
     {{-- Add/Edit modal --}}
-    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div x-show="isModalOpen" x-cloak @keydown.escape.window="closeModal()" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
         <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeModal()"></div>
-        <form @submit.prevent="save()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+        <form @submit.prevent="save()" class="relative w-full max-w-md overflow-hidden rounded-t-xl bg-white shadow-2xl sm:rounded-xl">
             <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🛍️</span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><x-icon name="shopping-bag" class="w-5 h-5" /></span>
                         <h3 class="font-bold" x-text="form.id ? 'Edit Produk' : 'Tambah Produk'"></h3>
                     </div>
                     <button type="button" @click="closeModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
@@ -233,7 +233,7 @@
                     </button>
                 </div>
             </div>
-            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain p-5">
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Nama Produk</label>
                     <input type="text" x-model="form.name" required maxlength="255" placeholder="Nasi Goreng / Americano"
@@ -261,7 +261,7 @@
                     </div>
                 </div>
                 <p x-show="form.category === 'tiket_masuk'" x-cloak class="rounded-xl bg-sky-50 px-3 py-2 text-[11px] text-sky-800 ring-1 ring-sky-100">
-                    🎫 <span class="font-semibold">Addon (Online)</span> = dijual di checkout web &middot; <span class="font-semibold">POS (Kasir)</span> = dijual petugas loket/check-in.
+                    <x-icon name="ticket" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /><span class="font-semibold">Addon (Online)</span> = dijual di checkout web &middot; <span class="font-semibold">POS (Kasir)</span> = dijual petugas loket/check-in.
                 </p>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -285,7 +285,7 @@
                     <div class="mt-2 grid grid-cols-3 gap-2">
                         <template x-for="(img, i) in form.images" :key="img.id">
                             <div class="group relative aspect-square overflow-hidden rounded-xl border border-gray-200">
-                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto produk'" class="h-full w-full object-cover">
+                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto produk'" class="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10">
                                 <button type="button" @click="removeImage(img)"
                                         class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[11px] leading-none text-white transition hover:bg-rose-600">✕</button>
                                 <span class="absolute bottom-1 left-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-white" x-text="'#' + (i + 1)"></span>
@@ -296,7 +296,7 @@
                             </div>
                         </template>
                         <label class="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200 text-[11px] font-semibold text-gray-400 transition hover:border-emerald-400 hover:text-emerald-700">
-                            <span class="text-2xl">📷</span>
+                            <x-icon name="camera" class="w-6 h-6 text-gray-400" />
                             <span>Tambah Foto</span>
                             <input type="file" accept="image/*" multiple class="hidden" @change="uploadImages($event)">
                         </label>
@@ -305,7 +305,7 @@
                     <p x-show="uploadError" x-cloak class="mt-2 text-xs text-rose-600" x-text="uploadError"></p>
                 </div>
                 <div x-show="!form.id" x-cloak class="rounded-xl bg-gray-50 px-3 py-2 text-[11px] text-gray-400">
-                    💾 Simpan produk dulu untuk menambahkan foto.
+                    Simpan produk dulu untuk menambahkan foto.
                 </div>
             </div>
             <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
@@ -313,7 +313,7 @@
                 <button type="submit" :disabled="saving"
                         :class="saving ? 'cursor-wait bg-gray-300' : 'bg-emerald-700 hover:bg-emerald-800'"
                         class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
-                        x-text="saving ? 'Menyimpan...' : '💾 Simpan'"></button>
+                        x-text="saving ? 'Menyimpan...' : 'Simpan'"></button>
             </div>
         </form>
     </div>
@@ -336,13 +336,13 @@ function productsPage() {
         uploadError: '',
 
         tabs: [
-            { value: 'all', label: 'Semua', icon: '📦' },
-            { value: 'makanan', label: 'Makanan', icon: '🍜' },
-            { value: 'minuman', label: 'Minuman', icon: '🥤' },
-            { value: 'souvenir', label: 'Souvenir', icon: '🎁' },
-            { value: 'baju_merchandise', label: 'Baju', icon: '👕' },
-            { value: 'produk_umkm', label: 'UMKM', icon: '☕' },
-            { value: 'tiket_masuk', label: 'Tiket Masuk', icon: '🎫' },
+            { value: 'all', label: 'Semua', icon: 'package' },
+            { value: 'makanan', label: 'Makanan', icon: 'utensils' },
+            { value: 'minuman', label: 'Minuman', icon: 'coffee' },
+            { value: 'souvenir', label: 'Souvenir', icon: 'gift' },
+            { value: 'baju_merchandise', label: 'Baju', icon: 'shirt' },
+            { value: 'produk_umkm', label: 'UMKM', icon: 'store' },
+            { value: 'tiket_masuk', label: 'Tiket Masuk', icon: 'ticket' },
         ],
 
         categoryOptions: [
@@ -401,11 +401,21 @@ function productsPage() {
             }
         },
 
-        categoryEmoji(category) {
-            return {
-                tiket_masuk: '🎫', makanan: '🍜', minuman: '🥤',
-                souvenir: '🎁', baju_merchandise: '👕', produk_umkm: '☕',
-            }[category] ?? '🛍️';
+        categoryIcon(category, cls = 'w-5 h-5') {
+            const icons = {
+                tiket_masuk: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>', makanan: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v20"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>', minuman: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 2v2m4-2v2m4-2v2"/>',
+                souvenir: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 7h20v5H2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 22V7"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>', baju_merchandise: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.38 3.46 16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.3l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.3z"/>', produk_umkm: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.8-5.4A1 1 0 015.73 3h12.54a1 1 0 01.93.6L21 9"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 9v11a1 1 0 001 1h14a1 1 0 001-1V9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 21v-6h6v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 9h18"/>',
+            };
+            const inner = icons[category] || '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>';
+            return `<svg class="${cls}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${inner}</svg>`;
+        },
+
+        svgIcon(name, cls = 'w-5 h-5') {
+            const icons = {
+                package: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>', utensils: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v20"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>', coffee: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 2v2m4-2v2m4-2v2"/>', gift: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 7h20v5H2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 22V7"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>',
+                shirt: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.38 3.46 16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.3l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.3z"/>', store: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.8-5.4A1 1 0 015.73 3h12.54a1 1 0 01.93.6L21 9"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 9v11a1 1 0 001 1h14a1 1 0 001-1V9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 21v-6h6v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 9h18"/>', ticket: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>', 'shopping-bag': '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
+            };
+            return `<svg class="${cls}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || icons['shopping-bag']}</svg>`;
         },
 
         categoryLabel(category) {

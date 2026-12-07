@@ -52,6 +52,8 @@ Route::post('/telegram/webhook', [TelegramWebhookController::class, 'handle'])
 Route::middleware('throttle:60,1')->group(function (): void {
     Route::get('/units', [UnitController::class, 'index'])->name('api.units.index');
     Route::get('/tickets', [UnitController::class, 'tickets'])->name('api.tickets.index');
+    Route::get('/glamping-packages', [UnitController::class, 'glampingPackages'])->name('api.glamping-packages.index');
+    Route::get('/aula-packages', [UnitController::class, 'aulaPackages'])->name('api.aula-packages.index');
     Route::get('/availability', [AvailabilityController::class, 'index'])->name('api.availability.index');
     Route::get('/products', [ProductController::class, 'index'])->name('api.products.index');
     Route::post('/reservations', [ReservationController::class, 'store'])

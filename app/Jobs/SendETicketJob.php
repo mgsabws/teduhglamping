@@ -59,7 +59,12 @@ class SendETicketJob implements ShouldQueue
                 'exception' => $e,
             ]);
 
-            throw $e; // error tak terduga — biarkan queue retry
+            // Sengaja TIDAK di-throw ulang: job ini di-dispatch synchronous dari
+            // alur yang state-nya sudah ter-commit (verifikasi pembayaran,
+            // webhook Midtrans, upload bukti). Melempar exception di sini akan
+            // membuat caller menerima 500 padahal aksi inti sukses — kegagalan
+            // notifikasi dicatat di log untuk tindak lanjut manual / re-send
+            // oleh admin (ETicketSendController).
         }
     }
 

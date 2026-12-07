@@ -1,363 +1,1050 @@
 @extends('layouts.app')
-@section('title', 'Beranda')
+@section('title', 'Beranda — SIRESTEDUH')
 
 @section('content')
-<div x-data="unitList()" x-init="load()" class="space-y-12 sm:space-y-16">
+<div class="space-y-16 sm:space-y-20">
 
     {{-- ================= HERO ================= --}}
-    <section data-scroll-reveal class="relative overflow-hidden rounded-3xl bg-emerald-950 text-white shadow-xl shadow-emerald-950/20">
-        <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1600"
-             alt="Suasana alam BUMDes Wisata Teduh" class="absolute inset-0 h-full w-full object-cover opacity-60" loading="eager">
-        <div class="absolute inset-0 bg-gradient-to-br from-emerald-950/95 via-emerald-900/85 to-emerald-800/55"></div>
-        <div class="tech-grid pointer-events-none absolute inset-0 opacity-40"></div>
-        <div class="tech-scan pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-lime-300/25 to-transparent"></div>
-        <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-lime-400/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-teal-300/10 blur-3xl"></div>
-
-        <div class="relative z-10 grid gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 lg:px-12 lg:py-16">
-            <div class="text-center lg:text-left">
-                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-lime-200 ring-1 ring-lime-300/30 backdrop-blur sm:text-xs">
-                    <span class="tech-dot h-2 w-2 rounded-full bg-lime-400"></span>
-                    Sistem Reservasi Online
-                </span>
-
-                <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight drop-shadow sm:text-4xl lg:text-5xl">
+    <section class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-2xl">
+        {{-- Background Image --}}
+        <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1600&q=80"
+             alt="Suasana alam BUMDes Wisata Teduh" 
+             class="absolute inset-0 h-full w-full object-cover opacity-40" 
+             loading="eager">
+        
+        {{-- Overlay Gradient --}}
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-950/90 via-emerald-900/70 to-transparent"></div>
+        
+        {{-- Decorative Elements --}}
+        <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-lime-400/10 blur-3xl"></div>
+        <div class="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl"></div>
+        
+        {{-- Content --}}
+        <div class="relative z-10 px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+            <div class="mx-auto max-w-4xl text-center">
+                {{-- Badge --}}
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-lime-200 ring-1 ring-lime-300/30 backdrop-blur-sm">
+                    <span class="relative flex h-2 w-2">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-75"></span>
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-lime-400"></span>
+                    </span>
+                    Sistem Reservasi Online 24/7
+                </div>
+                
+                {{-- Main Heading --}}
+                <h1 class="mb-6 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                     Liburan ke Teduh,<br>
-                    <span class="text-tech">tanpa ribet.</span>
+                    <span class="bg-gradient-to-r from-lime-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent">
+                        tanpa ribet.
+                    </span>
                 </h1>
-                <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base lg:mx-0 lg:text-lg">
-                    Pesan glamping, aula, alat wisata, dan tiket masuk dalam satu alur. Check-in cukup scan e-ticket QR.
+                
+                {{-- Subheading --}}
+                <p class="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-emerald-100/90 sm:text-lg">
+                    Pesan glamping, aula, alat wisata, dan tiket masuk dalam satu alur yang mudah. 
+                    Check-in cukup scan e-ticket QR — tanpa antre, tanpa drama.
                 </p>
-
-                <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+                
+                {{-- CTA Buttons --}}
+                <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
                     <a href="{{ route('checkout') }}"
-                       class="button-hover-grow inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-6 py-3 text-sm font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition hover:-translate-y-0.5 hover:bg-lime-300 active:translate-y-0 sm:text-base">
-                        🏕️ Reservasi Menginap
+                       class="group inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-8 py-4 text-base font-bold text-emerald-950 shadow-xl shadow-lime-500/30 transition-all duration-200 hover:bg-lime-300 hover:shadow-2 hover:shadow-lime-400/40 active:translate-y-0">
+                        <x-icon name="tent" class="w-5 h-5" />
+                        Reservasi Menginap
+                        <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
                     </a>
                     <a href="{{ route('ticket.index') }}"
-                       class="button-hover-grow inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-extrabold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20 active:translate-y-0 sm:text-base">
-                        🎫 Beli Tiket Masuk
+                       class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/30 bg-white/10 px-8 py-4 text-base font-bold text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 hover:border-white/50 active:translate-y-0">
+                        <x-icon name="ticket" class="w-5 h-5" />
+                        Beli Tiket Masuk
                     </a>
                 </div>
-
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold text-emerald-100/80 sm:text-xs lg:justify-start">
-                    <span class="inline-flex items-center gap-1.5"><span class="text-lime-300">⚡</span> Konfirmasi cepat</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="text-lime-300">🎫</span> E-ticket QR</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="text-lime-300">🔒</span> Pembayaran aman</span>
-                </div>
-            </div>
-
-            {{-- Kartu info live --}}
-            <div data-scroll-reveal class="card-hover-lift mx-auto w-full max-w-md rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-md sm:p-5 lg:mx-0">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Katalog Unit</p>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/40 px-2 py-0.5 text-[10px] font-bold text-emerald-100 ring-1 ring-white/10">
-                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-lime-400"></span> Live
+                
+                {{-- Trust Badges --}}
+                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-semibold text-emerald-100/80">
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                        </svg>
+                        Konfirmasi Cepat
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/>
+                        </svg>
+                        E-ticket QR
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                        </svg>
+                        Pembayaran Aman
                     </span>
                 </div>
-                <div class="mt-3 grid grid-cols-3 gap-2">
-                    <div class="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                        <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-100/70">Unit</p>
-                        <p class="mt-0.5 text-lg font-extrabold tabular-nums" x-text="loading ? '…' : units.length"></p>
-                    </div>
-                    <div class="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                        <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-100/70">Tipe</p>
-                        <p class="mt-0.5 text-lg font-extrabold tabular-nums" x-text="loading ? '…' : availableTypes.length"></p>
-                    </div>
-                    <div class="rounded-xl bg-lime-400/15 px-3 py-2.5 ring-1 ring-lime-300/30">
-                        <p class="text-[9px] font-bold uppercase tracking-wider text-lime-100/80">Mulai</p>
-                        <p class="mt-0.5 text-sm font-extrabold leading-6 text-lime-200" x-text="loading ? '…' : (units.length ? formatIDR(minPrice) : '—')"></p>
+            </div>
+        </div>
+        
+        {{-- Bottom Wave --}}
+        <div class="absolute bottom-0 left-0 right-0">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H0Z" fill="rgb(249 250 251)"/>
+            </svg>
+        </div>
+    </section>
+
+    {{-- ================= STATS ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                {{-- Stat 1: Units --}}
+                <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-100">
+                            <x-icon name="tent" class="w-7 h-7 text-emerald-600" />
+                        </div>
+                        <p class="mb-1 text-3xl font-extrabold text-emerald-950">{{ $unitCount }}</p>
+                        <p class="text-sm font-semibold text-gray-600">Unit Tersedia</p>
+                        <p class="mt-2 text-xs text-gray-500">Glamping, Aula, Alat Wisata</p>
                     </div>
                 </div>
-                <div class="mt-3 flex items-center gap-2 rounded-xl bg-emerald-950/30 px-3 py-2.5 text-[11px] leading-snug text-emerald-100/80 ring-1 ring-white/10">
-                    <span class="text-base">💡</span>
-                    <span>Harga transparan. Pilih tanggal di halaman checkout untuk melihat ketersediaan real-time.</span>
+                
+                {{-- Stat 2: Packages --}}
+                <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-lime-300 hover:shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-lime-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-lime-100">
+                            <x-icon name="package" class="w-7 h-7 text-lime-600" />
+                        </div>
+                        <p class="mb-1 text-3xl font-extrabold text-emerald-950">{{ $packageCount }}</p>
+                        <p class="text-sm font-semibold text-gray-600">Paket Sewa</p>
+                        <p class="mt-2 text-xs text-gray-500">Berbagai durasi & fasilitas</p>
+                    </div>
                 </div>
-                <a href="#unit-tersedia"
-                   class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-emerald-900 transition hover:bg-lime-50">
-                    Lihat Unit Tersedia
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                
+                {{-- Stat 3: Bookings --}}
+                <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-100">
+                            <x-icon name="clipboard" class="w-7 h-7 text-blue-600" />
+                        </div>
+                        <p class="mb-1 text-3xl font-extrabold text-emerald-950">{{ $reservationCount }}</p>
+                        <p class="text-sm font-semibold text-gray-600">Total Booking</p>
+                        <p class="mt-2 text-xs text-gray-500">Reservasi telah dibuat</p>
+                    </div>
+                </div>
+                
+                {{-- Stat 4: Customers --}}
+                <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-purple-300 hover:shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-purple-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-purple-100">
+                            <x-icon name="users" class="w-7 h-7 text-purple-600" />
+                        </div>
+                        <p class="mb-1 text-3xl font-extrabold text-emerald-950">{{ $visitorCount }}</p>
+                        <p class="text-sm font-semibold text-gray-600">Total Customers</p>
+                        <p class="mt-2 text-xs text-gray-500">Pengunjung terdaftar</p>
+                    </div>
+                </div>
+                
+                {{-- Stat 5: Products --}}
+                <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-amber-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-amber-100">
+                            <x-icon name="utensils" class="w-7 h-7 text-amber-600" />
+                        </div>
+                        <p class="mb-1 text-3xl font-extrabold text-emerald-950">{{ $productCount }}</p>
+                        <p class="text-sm font-semibold text-gray-600">Menu & Produk</p>
+                        <p class="mt-2 text-xs text-gray-500">Makanan, minuman, tiket</p>
+                    </div>
+                </div>
+                
+                {{-- Stat 6: Support --}}
+                <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-teal-300 hover:shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-teal-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-teal-100">
+                            <x-icon name="chat-bubble" class="w-7 h-7 text-teal-600" />
+                        </div>
+                        <p class="mb-1 text-3xl font-extrabold text-emerald-950">24/7</p>
+                        <p class="text-sm font-semibold text-gray-600">Dukungan</p>
+                        <p class="mt-2 text-xs text-gray-500">WhatsApp & Email</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ================= FEATURES ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-10 text-center">
+                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    Fitur Unggulan
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Sistem reservasi yang dirancang untuk pengalaman terbaik Anda
+                </p>
+            </div>
+            
+            <div class="grid gap-6 md:grid-cols-3">
+                {{-- Feature 1 --}}
+                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-xl">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100">
+                        <x-icon name="calendar" class="w-6 h-6 text-emerald-600" />
+                    </div>
+                    <h3 class="mb-2 text-lg font-bold text-gray-900">Ketersediaan Real-time</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        Slot unit dan paket dihitung otomatis sesuai tanggal & jam kunjungan. Tidak ada double booking.
+                    </p>
+                </div>
+                
+                {{-- Feature 2 --}}
+                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-lime-300 hover:shadow-xl">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-lime-100">
+                        <x-icon name="ticket" class="w-6 h-6 text-lime-600" />
+                    </div>
+                    <h3 class="mb-2 text-lg font-bold text-gray-900">E-Ticket QR Instan</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        Tiket dikirim ke WhatsApp dan dipindai saat check-in. Tanpa antre, tanpa cetak kertas.
+                    </p>
+                </div>
+                
+                {{-- Feature 3 --}}
+                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-xl">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100">
+                        <x-icon name="credit-card" class="w-6 h-6 text-amber-600" />
+                    </div>
+                    <h3 class="mb-2 text-lg font-bold text-gray-900">Pembayaran Fleksibel</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        Transfer manual dengan unggah bukti, atau pembayaran instan via Midtrans (QRIS, VA, E-Wallet).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ================= UNITS ================= --}}
+    <section id="unit-tersedia" class="scroll-mt-24 px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 class="mb-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                        Unit Tersedia
+                    </h2>
+                    <p class="max-w-2xl text-base text-gray-600">
+                        Glamping, aula, dan alat wisata untuk pengalaman terbaik di Teduh
+                    </p>
+                </div>
+                <a href="{{ route('checkout') }}"
+                   class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md">
+                    Cek Ketersediaan
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+            </div>
+
+            {{-- Filter Tabs --}}
+            <div class="mb-6 flex gap-2 overflow-x-auto pb-2" x-data="{ activeFilter: 'all' }">
+                <template x-for="filter in [
+                    { value: 'all', label: 'Semua', icon: 'sparkles' },
+                    { value: 'glamping', label: 'Glamping', icon: 'tent' },
+                    { value: 'aula', label: 'Aula', icon: 'building' },
+                    { value: 'alat_wisata', label: 'Alat Wisata', icon: 'mountain' }
+                ]" :key="filter.value">
+                    <button 
+                        type="button"
+                        @click="activeFilter = filter.value"
+                        :class="activeFilter === filter.value 
+                            ? 'border-emerald-600 bg-emerald-600 text-white shadow-md' 
+                            : 'border-gray-300 bg-white text-gray-700 hover:border-emerald-400 hover:text-emerald-600'"
+                        class="inline-flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all duration-200"
+                    >
+                        <span x-html="filterIcon(filter.icon)"></span>
+                        <span x-text="filter.label"></span>
+                    </button>
+                </template>
+            </div>
+
+            {{-- Unit Grid --}}
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" x-data="unitList()" x-init="load()">
+                <template x-for="(unit, index) in filteredUnits" :key="unit.id">
+                    <article 
+                        class="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-2xl"
+                        :style="'animation-delay: ' + (index * 100) + 'ms'"
+                    >
+                        {{-- Unit Image --}}
+                        <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-100 via-emerald-50 to-amber-50">
+                            <template x-if="unit.images?.length">
+                                <img 
+                                    loading="lazy" 
+                                    :src="unit.images[0].url" 
+                                    :alt="unit.name"
+                                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 outline outline-1 -outline-offset-1 outline-black/10"
+                                >
+                            </template>
+                            <template x-if="!unit.images?.length">
+                                <div class="flex h-full w-full items-center justify-center opacity-60" x-html="typeIcon(unit.type, 'w-16 h-16')"></div>
+                            </template>
+                            
+                            {{-- Type Badge --}}
+                            <div class="absolute left-3 top-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-emerald-900 shadow-md backdrop-blur-sm">
+                                    <span x-html="typeIcon(unit.type, 'w-3.5 h-3.5')"></span>
+                                    <span x-text="typeLabel(unit.type)"></span>
+                                </span>
+                            </div>
+                            
+                            {{-- Stock Badge --}}
+                            <div class="absolute right-3 top-3" x-show="Number(unit.stock) <= 0">
+                                <span class="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-md">
+                                    Stok Habis
+                                </span>
+                            </div>
+                            
+                            {{-- Capacity Badge --}}
+                            <div class="absolute bottom-3 left-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+                                    <x-icon name="users" class="w-3.5 h-3.5" /> <span x-text="unit.capacity"></span> orang
+                                </span>
+                            </div>
+                        </div>
+
+                        {{-- Unit Info --}}
+                        <div class="flex flex-1 flex-col p-5">
+                            <h3 class="mb-2 text-lg font-bold leading-snug text-gray-900 transition-colors group-hover:text-emerald-700" x-text="unit.name"></h3>
+                            
+                            <p x-show="unit.description" class="mb-3 line-clamp-2 text-sm leading-relaxed text-gray-600" x-text="unit.description"></p>
+                            
+                            <div class="mb-4 flex items-baseline gap-2">
+                                <span class="text-2xl font-extrabold text-emerald-700" x-text="formatIDR(unit.price)"></span>
+                                <span class="text-sm font-semibold text-gray-500" x-text="priceSuffix(unit.type)"></span>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <a 
+                                    :href="'{{ route('checkout') }}?unit_id=' + encodeURIComponent(unit.id)"
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-lg active:translate-y-0"
+                                >
+                                    Reservasi Sekarang
+                                    <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </template>
+                
+                {{-- Empty State --}}
+                <div x-show="!loading && units.length === 0" class="col-span-full rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-16 text-center">
+                    <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-xl bg-white shadow-sm">
+                        <x-icon name="tent" class="w-10 h-10 text-emerald-600" />
+                    </div>
+                    <p class="mb-2 text-lg font-bold text-gray-700">Katalog unit belum tersedia</p>
+                    <p class="mx-auto max-w-md text-sm text-gray-500">
+                        Belum ada unit yang ditampilkan saat ini. Silakan hubungi pengelola atau coba lagi nanti.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ================= MENU MAKANAN & MINUMAN ================= --}}
+    <section id="menu" class="px-4" x-data="{ menuOpen: true, activeCategory: 'makanan' }">
+        <div class="mx-auto max-w-6xl">
+            {{-- Toggle Button --}}
+            <div class="mb-4 text-center">
+                <button 
+                    @click="menuOpen = !menuOpen"
+                    class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:bg-emerald-100 hover:shadow-md"
+                >
+                    <span x-text="menuOpen ? '▲ Tutup Menu' : '▼ Lihat Menu Makanan & Minuman'"></span>
+                </button>
+            </div>
+
+            {{-- Collapsible Content --}}
+            <div x-show="menuOpen" x-cloak>
+                <div class="mb-8 text-center">
+                    <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                        Menu Makanan & Minuman
+                    </h2>
+                    <p class="mx-auto max-w-2xl text-base text-gray-600">
+                        Nikmati berbagai menu makanan dan minuman segar di BUMDes Wisata Teduh
+                    </p>
+                </div>
+
+                {{-- Filter Tabs --}}
+                <div class="mb-6 flex flex-wrap justify-center gap-2">
+                <button 
+                    type="button"
+                    @click="activeCategory = 'makanan'"
+                    :class="activeCategory === 'makanan' 
+                        ? 'border-emerald-600 bg-emerald-600 text-white shadow-md' 
+                        : 'border-gray-300 bg-white text-gray-700 hover:border-emerald-400 hover:text-emerald-600'"
+                    class="inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all duration-200"
+                >
+                    <x-icon name="utensils" class="w-4 h-4" /> Makanan ({{ $menuCategories['makanan']->count() }})
+                </button>
+                <button 
+                    type="button"
+                    @click="activeCategory = 'minuman'"
+                    :class="activeCategory === 'minuman' 
+                        ? 'border-blue-600 bg-blue-600 text-white shadow-md' 
+                        : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600'"
+                    class="inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all duration-200"
+                >
+                    <x-icon name="coffee" class="w-4 h-4" /> Minuman ({{ $menuCategories['minuman']->count() }})
+                </button>
+                <button 
+                    type="button"
+                    @click="activeCategory = 'souvenir'"
+                    :class="activeCategory === 'souvenir' 
+                        ? 'border-purple-600 bg-purple-600 text-white shadow-md' 
+                        : 'border-gray-300 bg-white text-gray-700 hover:border-purple-400 hover:text-purple-600'"
+                    class="inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all duration-200"
+                >
+                    <x-icon name="gift" class="w-4 h-4" /> Souvenir ({{ $menuCategories['souvenir']->count() }})
+                </button>
+                <button 
+                    type="button"
+                    @click="activeCategory = 'produk_umkm'"
+                    :class="activeCategory === 'produk_umkm' 
+                        ? 'border-amber-600 bg-amber-600 text-white shadow-md' 
+                        : 'border-gray-300 bg-white text-gray-700 hover:border-amber-400 hover:text-amber-600'"
+                    class="inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all duration-200"
+                >
+                    <x-icon name="store" class="w-4 h-4" /> UMKM ({{ $menuCategories['produk_umkm']->count() }})
+                </button>
+            </div>
+
+            {{-- Makanan Grid --}}
+            <div x-show="activeCategory === 'makanan'" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($menuCategories['makanan'] as $product)
+                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-2xl">
+                            <x-icon name="utensils" class="w-6 h-6 text-emerald-600" />
+                        </div>
+                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                        <p class="mb-3 text-lg font-extrabold text-emerald-700">
+                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            Stok: {{ $product->stock }} tersedia
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Minuman Grid --}}
+            <div x-show="activeCategory === 'minuman'" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($menuCategories['minuman'] as $product)
+                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-2xl">
+                            <x-icon name="coffee" class="w-6 h-6 text-blue-600" />
+                        </div>
+                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                        <p class="mb-3 text-lg font-extrabold text-blue-700">
+                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            Stok: {{ $product->stock }} tersedia
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Souvenir Grid --}}
+            <div x-show="activeCategory === 'souvenir'" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($menuCategories['souvenir'] as $product)
+                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-purple-300 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
+                            <x-icon name="gift" class="w-6 h-6 text-purple-600" />
+                        </div>
+                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                        <p class="mb-3 text-lg font-extrabold text-purple-700">
+                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            Stok: {{ $product->stock }} tersedia
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- UMKM Grid --}}
+            <div x-show="activeCategory === 'produk_umkm'" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($menuCategories['produk_umkm'] as $product)
+                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100">
+                            <x-icon name="store" class="w-6 h-6 text-amber-600" />
+                        </div>
+                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                        <p class="mb-3 text-lg font-extrabold text-amber-700">
+                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            Stok: {{ $product->stock }} tersedia
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+                {{-- Info --}}
+                <div class="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+                    <p class="mb-2 text-sm font-semibold text-emerald-900">
+                        <x-icon name="light-bulb" class="w-4 h-4 inline-block align-[-3px] mr-0.5 text-emerald-600" /> Menu dapat dipesan saat check-in atau melalui WhatsApp
+                    </p>
+                    <p class="text-xs text-emerald-700">
+                        Semua makanan dan minuman dibuat segar setiap hari dengan bahan lokal berkualitas
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ================= GALLERY ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-8 text-center">
+                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    Suasana di Teduh
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Lihat keindahan alam dan fasilitas yang tersedia di BUMDes Wisata Teduh
+                </p>
+            </div>
+            
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($galleryImages as $image)
+                    <div class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-xl">
+                        <img src="{{ asset('storage/' . $image->path) }}" 
+                             alt="{{ $image->imageable->name ?? 'Wisata Teduh' }}"
+                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 outline outline-1 -outline-offset-1 outline-black/10"
+                             loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full transition-transform duration-300 group-hover:translate-y-0">
+                            <p class="text-sm font-bold text-white">{{ $image->imageable->name ?? 'Wisata Teduh' }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            
+            <div class="mt-6 text-center">
+                <a href="{{ route('checkout') }}" 
+                   class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md">
+                    Lihat Semua Unit
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
                 </a>
             </div>
         </div>
     </section>
 
-    {{-- ================= KEUNGGULAN ================= --}}
-    <section class="grid gap-3 sm:grid-cols-3">
-        <div data-scroll-reveal class="card-hover-lift flex items-start gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xl ring-1 ring-emerald-100">📅</span>
-            <div>
-                <p class="text-sm font-bold text-gray-800">Ketersediaan Real-time</p>
-                <p class="mt-0.5 text-xs leading-relaxed text-gray-500">Slot unit dan paket dihitung otomatis sesuai tanggal &amp; jam kunjungan.</p>
+    {{-- ================= TESTIMONI (Placeholder) ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-8 text-center">
+                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    Testimoni Pengunjung
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Testimoni akan ditampilkan setelah sistem review aktif
+                </p>
             </div>
-        </div>
-        <div data-scroll-reveal class="card-hover-lift flex items-start gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-xl ring-1 ring-lime-100">🎫</span>
-            <div>
-                <p class="text-sm font-bold text-gray-800">E-Ticket QR</p>
-                <p class="mt-0.5 text-xs leading-relaxed text-gray-500">Tiket dikirim ke WhatsApp dan dipindai saat check-in — tanpa antre.</p>
-            </div>
-        </div>
-        <div data-scroll-reveal class="card-hover-lift flex items-start gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl ring-1 ring-amber-100">🏦</span>
-            <div>
-                <p class="text-sm font-bold text-gray-800">Bayar Fleksibel</p>
-                <p class="mt-0.5 text-xs leading-relaxed text-gray-500">Transfer manual dengan unggah bukti, atau pembayaran instan saat aktif.</p>
+            
+            <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-16 text-center">
+                <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-xl bg-white shadow-sm">
+                    <x-icon name="star" class="w-10 h-10 text-amber-400" />
+                </div>
+                <p class="mb-2 text-lg font-bold text-gray-700">Belum ada testimoni</p>
+                <p class="mx-auto max-w-md text-sm text-gray-500">
+                    Jadilah yang pertama memberikan review setelah kunjungan Anda! 
+                    Sistem review sedang dalam pengembangan.
+                </p>
             </div>
         </div>
     </section>
 
-    {{-- ================= UNIT ================= --}}
-    <section id="unit-tersedia" class="scroll-mt-24">
-        <div data-scroll-reveal class="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-600">Pilihan Menginap</p>
-                <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl">Unit Tersedia</h2>
-                <p class="mt-1 text-sm text-gray-500">Glamping, aula, dan alat wisata untuk pengalaman terbaik di Teduh.</p>
+    {{-- ================= LOCATION & MAP ================= --}}
+    <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-8 text-center">
+                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    Bagaimana Cara ke Sana?
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Lokasi strategis dengan akses mudah dari pusat kota
+                </p>
             </div>
-            <a x-show="units.length > 0" x-cloak href="{{ route('checkout') }}"
-               class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100">
-                Cek ketersediaan
-                <span aria-hidden="true">→</span>
-            </a>
-        </div>
-
-        {{-- Filter tipe --}}
-        <div class="mb-5 flex gap-1.5 overflow-x-auto pb-1">
-            <template x-for="filter in typeFilters" :key="filter.value">
-                <button type="button" @click="typeFilter = filter.value"
-                        :class="typeFilter === filter.value ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-700'"
-                        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition">
-                    <span x-text="filter.icon"></span>
-                    <span x-text="filter.label"></span>
-                    <span class="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold"
-                          :class="typeFilter === filter.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
-                          x-text="loading ? '…' : countByType(filter.value)"></span>
-                </button>
-            </template>
-        </div>
-
-        {{-- Skeleton --}}
-        <div x-show="loading" x-cloak class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <template x-for="i in 6" :key="i">
-                <div class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-                    <div class="aspect-[16/10] animate-pulse bg-gray-100"></div>
-                    <div class="space-y-3 p-5">
-                        <div class="h-4 w-2/3 animate-pulse rounded bg-gray-100"></div>
-                        <div class="h-3 w-1/3 animate-pulse rounded bg-gray-50"></div>
-                        <div class="h-8 w-full animate-pulse rounded-lg bg-gray-100"></div>
+            
+            <div class="grid gap-8 lg:grid-cols-2">
+                {{-- Map --}}
+                <div class="overflow-hidden rounded-xl border border-emerald-200 shadow-lg">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.
+518999999999!2d112.
+6289999999999!3d-7.
+949999999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwNTcnMDAuMSJTIDExMsKwMzcnNDQuNCJF!5e0!3m2!1sen!2sid!4v1234567890123!5m2!1sen!2sid" 
+                        width="100%" 
+                        height="400" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+                
+                {{-- Address & Info --}}
+                <div class="space-y-6">
+                    {{-- Address --}}
+                    <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                        <div class="mb-3 flex items-center gap-3">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100">
+                                <x-icon name="map-pin" class="w-5 h-5 text-emerald-600" />
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">Alamat</h3>
+                        </div>
+                        <p class="text-sm leading-relaxed text-gray-600">
+                            <strong>BUMDes Wisata Teduh</strong><br>
+                            Desa Teduh, Kecamatan Teduh<br>
+                            Kabupaten Malang, Jawa Timur 65151<br>
+                            Indonesia
+                        </p>
+                    </div>
+                    
+                    {{-- Directions --}}
+                    <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                        <div class="mb-3 flex items-center gap-3">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-100">
+                                <x-icon name="car" class="w-5 h-5 text-lime-600" />
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">Cara Menuju Lokasi</h3>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex items-start gap-2">
+                                <span class="mt-0.5 text-emerald-600">•</span>
+                                <span>Dari Kota Malang: 30 menit (20 km) via Jl. Raya Tumpang</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="mt-0.5 text-emerald-600">•</span>
+                                <span>Dari Kota Batu: 45 menit (25 km) via Jl. Raya Batu-Tumpang</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="mt-0.5 text-emerald-600">•</span>
+                                <span>Transportasi: Motor/Mobil pribadi</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="mt-0.5 text-emerald-600">•</span>
+                                <span>Fasilitas: Parkir luas, toilet, musholla</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    {{-- Operating Hours --}}
+                    <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                        <div class="mb-3 flex items-center gap-3">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100">
+                                <x-icon name="clock" class="w-5 h-5 text-amber-600" />
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">Jam Operasional</h3>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex justify-between">
+                                <span>Senin - Jumat</span>
+                                <span class="font-semibold text-gray-900">08.00 - 22.00 WIB</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Sabtu - Minggu</span>
+                                <span class="font-semibold text-gray-900">07.00 - 23.00 WIB</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Check-in</span>
+                                <span class="font-semibold text-gray-900">14.00 WIB</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Check-out</span>
+                                <span class="font-semibold text-gray-900">12.00 WIB</span>
+                            </li>
+                        </ul>
                     </div>
                 </div>
-            </template>
-        </div>
-
-        {{-- Error --}}
-        <div x-show="!loading && error" x-cloak class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <p class="text-3xl">📡</p>
-            <p class="mt-2 text-sm font-bold text-rose-900">Gagal memuat unit</p>
-            <p class="mt-1 text-xs text-rose-700" x-text="error"></p>
-            <button type="button" @click="load()" class="mt-4 rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-800">Coba Lagi</button>
-        </div>
-
-        {{-- Cards --}}
-        <div x-show="!loading && !error" x-cloak class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <template x-for="(unit, index) in filteredUnits" :key="unit.id">
-                <article data-scroll-reveal class="card-hover-lift group flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/5"
-                         :style="'--scroll-reveal-delay:' + (Math.min(index, 6) * 55) + 'ms'">
-                    <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-100 via-emerald-50 to-amber-50">
-                        <template x-if="unit.images?.length">
-                            <img loading="lazy" :src="unit.images[0].url" :alt="unit.name"
-                                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-                        </template>
-                        <template x-if="!unit.images?.length">
-                            <div class="flex h-full w-full items-center justify-center text-5xl opacity-80" x-text="typeEmoji(unit.type)"></div>
-                        </template>
-                        <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-900 shadow-sm backdrop-blur">
-                                <span x-text="typeEmoji(unit.type)"></span>
-                                <span x-text="typeLabel(unit.type)"></span>
-                            </span>
-                            <span x-show="Number(unit.stock) <= 0" x-cloak class="rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">Stok habis</span>
-                        </div>
-                        <div class="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-emerald-950/70 to-transparent p-3 pt-8">
-                            <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white ring-1 ring-white/20 backdrop-blur">
-                                👥 <span x-text="unit.capacity"></span> orang
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-1 flex-col p-5">
-                        <h3 class="text-base font-bold leading-snug text-gray-900" x-text="unit.name"></h3>
-                        <p x-show="unit.description" x-cloak class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-500" x-text="unit.description"></p>
-
-                        <div class="mt-3 flex items-baseline gap-1">
-                            <span class="text-lg font-extrabold text-emerald-800" x-text="formatIDR(unit.price)"></span>
-                            <span class="text-[11px] font-semibold text-gray-400" x-text="priceSuffix(unit.type)"></span>
-                        </div>
-
-                        <div class="mt-auto pt-4">
-                            <a :href="'{{ route('checkout') }}?unit_id=' + encodeURIComponent(unit.id)"
-                               class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white transition group-hover:bg-emerald-900 hover:bg-emerald-950">
-                                Reservasi Sekarang
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        </div>
-                    </div>
-                </article>
-            </template>
-        </div>
-
-        {{-- Empty --}}
-        <div x-show="!loading && !error && units.length === 0" x-cloak class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-14 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm ring-1 ring-gray-100">🏕️</span>
-            <p class="mt-3 text-sm font-bold text-gray-700">Katalog unit belum tersedia</p>
-            <p class="mx-auto mt-1 max-w-md text-xs leading-relaxed text-gray-500">Belum ada unit yang ditampilkan saat ini. Silakan hubungi pengelola atau coba lagi nanti.</p>
-            <button type="button" @click="load()" class="mt-4 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800">Muat Ulang</button>
-        </div>
-
-        <div x-show="!loading && !error && units.length > 0 && filteredUnits.length === 0" x-cloak class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-14 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm ring-1 ring-gray-100">🏕️</span>
-            <p class="mt-3 text-sm font-bold text-gray-700">Belum ada unit untuk kategori ini</p>
-            <p class="mt-1 text-xs text-gray-500">Pilih kategori lain untuk melihat unit yang tersedia.</p>
-            <button type="button" @click="typeFilter = 'all'" class="mt-4 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800">Lihat Semua Unit</button>
+            </div>
         </div>
     </section>
 
-    {{-- ================= CARA PESAN ================= --}}
-    <section>
-        <div data-scroll-reveal class="mb-6 text-center">
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-600">Mudah &amp; Cepat</p>
-            <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl">Cara Pesan</h2>
-            <p class="mx-auto mt-1 max-w-xl text-sm text-gray-500">Tiga langkah sederhana, liburan Anda siap.</p>
+    {{-- ================= HOW IT WORKS ================= --}}
+    <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-12 text-center">
+                <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                    Cara Pesan
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Tiga langkah sederhana, liburan Anda siap
+                </p>
+            </div>
+            
+            <div class="grid gap-8 md:grid-cols-3">
+                {{-- Step 1 --}}
+                <div class="relative">
+                    <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-emerald-600 text-2xl font-bold text-white shadow-lg">
+                        1
+                    </div>
+                    <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+                        <x-icon name="calendar" class="w-7 h-7 text-emerald-600" />
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Pilih Tanggal & Unit</h3>
+                        <p class="text-sm leading-relaxed text-gray-600">
+                            Tentukan tanggal kunjungan, pilih tipe unit (glamping, aula, atau alat wisata) yang tersedia.
+                        </p>
+                    </div>
+                    {{-- Arrow --}}
+                    <div class="absolute -right-4 top-1/2 hidden -translate-y-1/2 md:block">
+                        <svg class="h-8 w-8 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                {{-- Step 2 --}}
+                <div class="relative">
+                    <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-lime-600 text-2xl font-bold text-white shadow-lg">
+                        2
+                    </div>
+                    <div class="rounded-xl border border-lime-200 bg-white p-6 shadow-sm">
+                        <x-icon name="user" class="w-7 h-7 text-lime-600" />
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Isi Data Pemesan</h3>
+                        <p class="text-sm leading-relaxed text-gray-600">
+                            Masukkan nama lengkap dan nomor WhatsApp aktif untuk pengiriman e-ticket.
+                        </p>
+                    </div>
+                    {{-- Arrow --}}
+                    <div class="absolute -right-4 top-1/2 hidden -translate-y-1/2 md:block">
+                        <svg class="h-8 w-8 text-lime-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                {{-- Step 3 --}}
+                <div>
+                    <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-amber-600 text-2xl font-bold text-white shadow-lg">
+                        3
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-white p-6 shadow-sm">
+                        <x-icon name="credit-card" class="w-7 h-7 text-amber-600" />
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Bayar & Terima Tiket</h3>
+                        <p class="text-sm leading-relaxed text-gray-600">
+                            Transfer manual atau bayar instan, lalu e-ticket QR dikirim otomatis ke WhatsApp Anda.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="grid gap-4 sm:grid-cols-3">
-            <div data-scroll-reveal class="card-hover-lift relative rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
-                <span class="absolute right-4 top-4 text-4xl font-black text-emerald-50">01</span>
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl ring-1 ring-emerald-100">🗓️</span>
-                <h3 class="mt-3 text-sm font-bold text-gray-800">Pilih tanggal &amp; unit</h3>
-                <p class="mt-1 text-xs leading-relaxed text-gray-500">Tentukan tanggal kunjungan, tipe unit, dan paket yang tersedia.</p>
-            </div>
-            <div data-scroll-reveal class="card-hover-lift relative rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
-                <span class="absolute right-4 top-4 text-4xl font-black text-emerald-50">02</span>
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-lime-50 text-xl ring-1 ring-lime-100">👤</span>
-                <h3 class="mt-3 text-sm font-bold text-gray-800">Isi data pemesan</h3>
-                <p class="mt-1 text-xs leading-relaxed text-gray-500">Nama dan nomor WhatsApp aktif untuk pengiriman e-ticket.</p>
-            </div>
-            <div data-scroll-reveal class="card-hover-lift relative rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
-                <span class="absolute right-4 top-4 text-4xl font-black text-emerald-50">03</span>
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-xl ring-1 ring-amber-100">💳</span>
-                <h3 class="mt-3 text-sm font-bold text-gray-800">Bayar &amp; terima tiket</h3>
-                <p class="mt-1 text-xs leading-relaxed text-gray-500">Transfer manual atau bayar instan, lalu tiket dikirim otomatis.</p>
+    </section>
+
+    {{-- ================= CONTACT ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-4xl">
+            <div class="rounded-xl border border-emerald-200 bg-white p-8 shadow-lg sm:p-12">
+                <div class="mb-8 text-center">
+                    <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+                        Ada Pertanyaan?
+                    </h2>
+                    <p class="mx-auto max-w-2xl text-base text-gray-600">
+                        Tim kami siap membantu Anda. Hubungi via WhatsApp, Email, atau Telepon.
+                    </p>
+                </div>
+                
+                <div class="grid gap-6 sm:grid-cols-3">
+                    {{-- WhatsApp --}}
+                    <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" 
+                       target="_blank" rel="noopener"
+                       class="group rounded-xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center transition-all duration-200 hover:border-emerald-400 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md">
+                            <x-icon name="chat-bubble" class="w-6 h-6" />
+                        </div>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">WhatsApp</h3>
+                        <p class="mb-3 text-sm text-gray-600">Respon cepat & ramah</p>
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                            Chat Sekarang
+                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </span>
+                    </a>
+                    
+                    {{-- Email --}}
+                    <a href="mailto:info@teduh.com" 
+                       class="group rounded-xl border-2 border-lime-200 bg-lime-50 p-6 text-center transition-all duration-200 hover:border-lime-400 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-lime-600 text-white shadow-md">
+                            <x-icon name="mail" class="w-6 h-6" />
+                        </div>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Email</h3>
+                        <p class="mb-3 text-sm text-gray-600">info@teduh.com</p>
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-lime-700">
+                            Kirim Email
+                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </span>
+                    </a>
+                    
+                    {{-- Phone --}}
+                    <a href="tel:+6281234567890" 
+                       class="group rounded-xl border-2 border-amber-200 bg-amber-50 p-6 text-center transition-all duration-200 hover:border-amber-400 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-amber-600 text-white shadow-md">
+                            <x-icon name="phone" class="w-6 h-6" />
+                        </div>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Telepon</h3>
+                        <p class="mb-3 text-sm text-gray-600">0812-3456-7890</p>
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700">
+                            Telepon Sekarang
+                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+                
+                {{-- Social Media (Optional) --}}
+                <div class="mt-8 border-t border-gray-200 pt-8">
+                    <p class="mb-4 text-center text-sm font-semibold text-gray-700">Follow Social Media Kami</p>
+                    <div class="flex justify-center gap-4">
+                        <a href="#" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-600" aria-label="Instagram">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.012 3.252 0 4.771 1.699 4.872 4.75.096 1.265.012 4.85.012 4.85 0 3.252-1.699 4.771-4.75 4.872-1.265.096-4.85.012-4.85.012-3.252 0-4.771-1.699-4.872-4.75-.096-1.265-.012-4.85-.012-4.85 0-3.252 1.699-4.771 4.75-4.872 1.265-.096 4.85-.012 4.85-.012zM12 0c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98 1.281.059 1.689.073 4.948.073s3.667-.014 4.947-.072c4.358-.2 6.78-2.618 6.98-6.98.059-1.281.073-1.689.073-4.948s-.014-3.667-.072-4.947c-.2-4.358-2.618-6.78-6.98-6.98C15.667.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-600" aria-label="Facebook">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.128 11.854v-8.385H7.078v-3.47h3.05V9.356c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-600" aria-label="TikTok">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     {{-- ================= CTA ================= --}}
-    <section data-scroll-reveal class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 px-5 py-10 text-center text-white shadow-xl shadow-emerald-900/20 sm:px-8 sm:py-12">
-        <div class="tech-grid pointer-events-none absolute inset-0 opacity-30"></div>
-        <div class="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-lime-400/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
-        <div class="relative mx-auto max-w-2xl">
-            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-lime-300">Siap Berangkat?</p>
-            <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Mulai rencanakan liburan Anda hari ini.</h2>
-            <p class="mx-auto mt-2 max-w-xl text-sm text-emerald-100/85">Pilih unit favorit, isi data, dan selesaikan pembayaran dalam satu alur.</p>
-            <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="{{ route('checkout') }}" class="button-hover-grow inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-6 py-3 text-sm font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition hover:bg-lime-300">
-                    Mulai Reservasi
-                </a>
-                <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" target="_blank" rel="noopener"
-                   class="button-hover-grow inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
-                    💬 Hubungi Kami
-                </a>
+    <section class="px-4">
+        <div class="mx-auto max-w-4xl">
+            <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 px-8 py-12 text-center text-white shadow-2xl sm:px-12 sm:py-16">
+                {{-- Decorative Elements --}}
+                <div class="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
+                <div class="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <h2 class="mb-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                        Mulai Rencanakan Liburan Anda
+                    </h2>
+                    <p class="mx-auto mb-8 max-w-2xl text-base text-emerald-100/90">
+                        Pilih unit favorit, isi data, dan selesaikan pembayaran dalam satu alur yang mudah. 
+                        E-ticket langsung dikirim ke WhatsApp Anda.
+                    </p>
+                    
+                    <div class="flex flex-col justify-center gap-4 sm:flex-row">
+                        <a href="{{ route('checkout') }}" 
+                           class="inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-8 py-4 text-base font-bold text-emerald-950 shadow-xl shadow-lime-500/30 transition-all duration-200 hover:bg-lime-300 hover:shadow-2xl">
+                            <x-icon name="tent" class="w-5 h-5" /> Mulai Reservasi
+                        </a>
+                        <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" 
+                           target="_blank" rel="noopener"
+                           class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/30 bg-white/10 px-8 py-4 text-base font-bold text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 hover:border-white/50">
+                            <x-icon name="chat-bubble" class="w-5 h-5" /> Hubungi Kami
+                        </a>
+                    </div>
+                    
+                    <p class="mt-6 text-sm text-emerald-200/70">
+                        <x-icon name="check" class="w-4 h-4 inline-block align-[-3px] text-lime-300" /> Konfirmasi cepat &nbsp;&nbsp; <x-icon name="check" class="w-4 h-4 inline-block align-[-3px] text-lime-300" /> E-ticket QR &nbsp;&nbsp; <x-icon name="check" class="w-4 h-4 inline-block align-[-3px] text-lime-300" /> Pembayaran aman
+                    </p>
+                </div>
             </div>
         </div>
     </section>
 
+
+    {{-- ================= FOOTER ================= --}}
+    <footer class="border-t border-gray-200 bg-white px-4 py-12">
+        <div class="mx-auto max-w-6xl">
+            <div class="grid gap-8 md:grid-cols-4">
+                {{-- Brand --}}
+                <div class="md:col-span-2">
+                    <div class="mb-4 flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                            <x-icon name="tent" class="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">SIRESTEDUH</h3>
+                            <p class="text-sm text-gray-600">BUMDes Wisata Teduh</p>
+                        </div>
+                    </div>
+                    <p class="mb-4 text-sm leading-relaxed text-gray-600">
+                        Sistem reservasi online untuk glamping, aula, alat wisata, dan tiket masuk. 
+                        Pesan mudah, bayar aman, e-ticket instan.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-emerald-100 hover:text-emerald-600" aria-label="Instagram">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.012 3.252 0 4.771 1.699 4.872 4.75.096 1.265.012 4.85.012 4.85 0 3.252-1.699 4.771-4.75 4.872-1.265.096-4.85.012-4.85.012-3.252 0-4.771-1.699-4.872-4.75-.096-1.265-.012-4.85-.012-4.85 0-3.252 1.699-4.771 4.75-4.872 1.265-.096 4.85-.012 4.85-.012zM12 0c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98 1.281.059 1.689.073 4.948.073s3.667-.014 4.947-.072c4.358-.2 6.78-2.618 6.98-6.98.059-1.281.073-1.689.073-4.948s-.014-3.667-.072-4.947c-.2-4.358-2.618-6.78-6.98-6.98C15.667.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-emerald-100 hover:text-emerald-600" aria-label="Facebook">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.128 11.854v-8.385H7.078v-3.47h3.05V9.356c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-emerald-100 hover:text-emerald-600" aria-label="TikTok">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                {{-- Quick Links --}}
+                <div>
+                    <h4 class="mb-4 text-sm font-bold text-gray-900">Menu</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/" class="text-gray-600 transition hover:text-emerald-600">Beranda</a></li>
+                        <li><a href="{{ route('checkout') }}" class="text-gray-600 transition hover:text-emerald-600">Reservasi</a></li>
+                        <li><a href="{{ route('ticket.index') }}" class="text-gray-600 transition hover:text-emerald-600">Tiket Masuk</a></li>
+                        <li><a href="{{ route('status.search') }}" class="text-gray-600 transition hover:text-emerald-600">Cek Status</a></li>
+                    </ul>
+                </div>
+                
+                {{-- Contact --}}
+                <div>
+                    <h4 class="mb-4 text-sm font-bold text-gray-900">Kontak</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <x-icon name="map-pin" class="w-4 h-4 shrink-0 text-emerald-600" />
+                            <span>Desa Teduh, Kec. Teduh, Kab. Malang</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <x-icon name="phone" class="w-4 h-4 shrink-0 text-emerald-600" />
+                            <span>0812-3456-7890</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <x-icon name="mail" class="w-4 h-4 shrink-0 text-emerald-600" />
+                            <span>info@teduh.com</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <x-icon name="clock" class="w-4 h-4 shrink-0 text-emerald-600" />
+                            <span>08.00 - 22.00 WIB</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            {{-- Bottom Bar --}}
+            <div class="mt-8 border-t border-gray-200 pt-8">
+                <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                    <p class="text-sm text-gray-600">
+                        &copy; {{ date('Y') }} SIRESTEDUH — BUMDes Wisata Teduh. All rights reserved.
+                    </p>
+                    <div class="flex gap-6 text-sm">
+                        <a href="#" class="text-gray-600 transition hover:text-emerald-600">Privacy Policy</a>
+                        <a href="#" class="text-gray-600 transition hover:text-emerald-600">Terms of Service</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
 </div>
 
 <script>
+function filterIcon(name) {
+    const icons = {
+        sparkles: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>',
+        tent: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/>',
+        building: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 22V4a1 1 0 011-1h10a1 1 0 011 1v18"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 6h4m-4 4h4m-4 4h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 22h20"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 22v-4h4v4"/>',
+        mountain: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 8 5-5 5 15H2L8 3z"/>'
+    };
+    return `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || ''}</svg>`;
+}
+
 function unitList() {
     return {
         units: [],
         loading: true,
         error: '',
         typeFilter: 'all',
-        requestController: null,
-
-        typeFilters: [
-            { value: 'all', label: 'Semua', icon: '✨' },
-            { value: 'glamping', label: 'Glamping', icon: '🏕️' },
-            { value: 'aula', label: 'Aula', icon: '🏛️' },
-            { value: 'alat_wisata', label: 'Alat Wisata', icon: '🥾' },
-        ],
 
         async load() {
-            this.requestController?.abort();
-            const controller = new AbortController();
-            this.requestController = controller;
-            const timeoutId = setTimeout(() => controller.abort(), 10000);
             this.loading = true;
             this.error = '';
+            
             try {
-                const res = await fetch('/api/units', {
-                    headers: { 'Accept': 'application/json' },
-                    signal: controller.signal,
-                });
-                if (!res.ok) throw new Error(`Server mengembalikan status ${res.status}.`);
-                const json = await res.json();
-                if (this.requestController !== controller) return;
-                if (!Array.isArray(json.data)) throw new Error('Format katalog tidak valid.');
-                this.units = json.data;
-            } catch (error) {
-                if (controller.signal.aborted && this.requestController !== controller) return;
-                this.units = [];
-                this.error = error.name === 'AbortError'
-                    ? 'Permintaan katalog terlalu lama. Silakan coba lagi.'
-                    : 'Katalog tidak dapat dimuat. Periksa koneksi lalu coba lagi.';
-            } finally {
-                clearTimeout(timeoutId);
-                if (this.requestController === controller) {
-                    this.requestController = null;
-                    this.loading = false;
+                const response = await fetch('/api/units');
+                
+                if (!response.ok) {
+                    throw new Error('Gagal memuat data unit');
                 }
+                
+                const data = await response.json();
+                this.units = data.data || [];
+                
+            } catch (error) {
+                console.error('Error loading units:', error);
+                this.error = error.message;
+            } finally {
+                this.loading = false;
             }
         },
 
         get filteredUnits() {
-            if (this.typeFilter === 'all') return this.units;
-            return this.units.filter(u => u.type === this.typeFilter);
+            if (this.typeFilter === 'all') {
+                return this.units;
+            }
+            return this.units.filter(unit => unit.type === this.typeFilter);
         },
 
-        get availableTypes() {
-            return [...new Set(this.units.map(u => u.type))];
-        },
-
-        get minPrice() {
-            if (!this.units.length) return 0;
-            return Math.min(...this.units.map(u => Number(u.price) || 0));
-        },
-
-        countByType(type) {
-            if (type === 'all') return this.units.length;
-            return this.units.filter(u => u.type === type).length;
-        },
-
-        typeEmoji(type) {
-            return { glamping: '🏕️', aula: '🏛️', alat_wisata: '🥾' }[type] ?? '📦';
+        typeIcon(type, size = 'w-5 h-5') {
+            const icons = {
+                'glamping': '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/>',
+                'aula': '<path stroke-linecap="round" stroke-linejoin="round" d="M6 22V4a1 1 0 011-1h10a1 1 0 011 1v18"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 6h4m-4 4h4m-4 4h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 22h20"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 22v-4h4v4"/>',
+                'alat_wisata': '<path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 8 5-5 5 15H2L8 3z"/>'
+            };
+            const inner = icons[type] || '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>';
+            return `<svg class="${size}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${inner}</svg>`;
         },
 
         typeLabel(type) {
-            return { glamping: 'Glamping', aula: 'Aula', alat_wisata: 'Alat Wisata' }[type] ?? type;
+            const labels = {
+                'glamping': 'Glamping',
+                'aula': 'Aula',
+                'alat_wisata': 'Alat Wisata'
+            };
+            return labels[type] || type;
         },
 
         priceSuffix(type) {
-            return { glamping: '/ malam', aula: '/ paket', alat_wisata: '/ hari' }[type] ?? '';
+            const suffixes = {
+                'glamping': '/malam',
+                'aula': '/paket',
+                'alat_wisata': '/hari'
+            };
+            return suffixes[type] || '';
         },
 
         formatIDR(value) {
-            return 'Rp ' + Math.round(Number(value) || 0).toLocaleString('id-ID');
-        },
-    };
+            return 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
+        }
+    }
 }
 </script>
 @endsection

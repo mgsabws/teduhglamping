@@ -34,11 +34,14 @@ class ReservationCancellationService
                 return false;
             }
 
+            $statusBefore = $locked->status;
+            $payment = $locked->payment()->first();
+            $paymentStatusBefore = $payment?->status;
+
             $locked->update(['status' => 'cancelled']);
 
             // Tandai pembayaran terkait sebagai ditolak agar tidak lagi muncul
             // di antrean verifikasi (bell badge & halaman verifikasi).
-            $payment = $locked->payment()->first();
             $locked->payment()->update([
                 'status' => 'rejected',
                 'gateway_payload' => array_merge(
@@ -52,6 +55,25 @@ class ReservationCancellationService
                     $addon->product->increment('stock', $addon->quantity);
                 }
             }
+
+            // Jejak audit eksplisit: status sebelum/sesudah + status pembayaran
+            // (mis. verified → rejected saat pembatalan reservasi paid) supaya
+            // tidak ada jejak yang "kabur" saat auditTrail ditelaah admin.
+            AuditLogger::log(
+                'reservation.cancelled',
+                'Reservasi dibatalkan (alasan: '.$reason.'): '.$locked->order_code,
+                $locked,
+                [
+                    'order_code' => $locked->order_code,
+                    'reservation_id' => $locked->id,
+                    'reason' => $reason,
+                    'from_status' => $statusBefore,
+                    'to_status' => 'cancelled',
+                    'payment_id' => $payment?->id,
+                    'payment_status_before' => $paymentStatusBefore,
+                    'payment_status_after' => 'rejected',
+                ],
+            );
 
             return true;
         });

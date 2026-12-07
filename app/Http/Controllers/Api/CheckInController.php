@@ -115,6 +115,12 @@ class CheckInController extends Controller
                     $reservation->update($updates);
                 }
 
+                // Lifecycle: kedatangan tamu (check-in) menyelesaikan reservasi
+                // online — paid → confirmed, sejajar dengan semantik POS walk-in.
+                if ($reservation !== null && $reservation->status === 'paid') {
+                    $reservation->update(['status' => 'confirmed']);
+                }
+
                 return ['ok' => true, 'ticket' => $ticket->fresh(['reservation.visitor', 'reservation.unit']), 'conflict' => false];
             });
         } catch (\Throwable $e) {

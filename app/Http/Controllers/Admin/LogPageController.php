@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\LogPruneService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -19,6 +20,8 @@ class LogPageController extends Controller
             Cache::put('logs_pruned_at', now(), now()->addHour());
         }
 
-        return view('admin.logs');
+        $users = User::orderBy('name')->get(['id', 'name']);
+
+        return view('admin.logs', compact('users'));
     }
 }

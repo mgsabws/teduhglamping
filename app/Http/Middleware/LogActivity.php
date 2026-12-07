@@ -148,7 +148,12 @@ class LogActivity
     /** @return array<int, string> */
     protected static function redactInputKeys(): array
     {
-        return ['password', 'password_confirmation', '_token', 'token', 'proof_image', 'images'];
+        return [
+            'password', 'password_confirmation', '_token', 'token', 'proof_image', 'images',
+            // PII tamu — tidak boleh tersimpan di activity log (NIK, nomor WA, email)
+            'ktp_number', 'ktp_name', 'marriage_certificate_number', 'marriage_date',
+            'visitor_whatsapp', 'visitor_email', 'whatsapp_number', 'email', 'phone',
+        ];
     }
 
     protected function shouldSkip(Request $request): bool

@@ -20,14 +20,14 @@ class ReportController extends Controller
         $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
         $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
 
-        $reservations = Reservation::whereIn('status', ['paid', 'confirmed'])
+        $reservations = Reservation::whereIn('status', Reservation::PAID_STATUSES)
             ->whereBetween('created_at', [$startAt, $endAt]);
 
         $posTotal = PosTransaction::whereBetween('created_at', [$startAt, $endAt])
             ->sum('total_amount');
 
         $daily = Reservation::query()
-            ->whereIn('status', ['paid', 'confirmed'])
+            ->whereIn('status', Reservation::PAID_STATUSES)
             ->whereBetween('created_at', [$startAt, $endAt])
             ->get(['created_at', 'total_price'])
             ->groupBy(fn (Reservation $reservation): string => $reservation->created_at->copy()->timezone('Asia/Jakarta')->toDateString())

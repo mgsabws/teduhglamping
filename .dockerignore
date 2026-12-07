@@ -22,6 +22,7 @@
 **/compose.*.yml
 **/Dockerfile*
 **/node_modules
+vendor
 **/npm-debug.log
 **/obj
 **/secrets.dev.yaml
@@ -31,3 +32,4 @@
 /tests
 LICENSE
 README.md
+bootstrap/cache/*.php

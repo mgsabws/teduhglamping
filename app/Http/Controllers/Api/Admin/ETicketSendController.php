@@ -17,7 +17,7 @@ class ETicketSendController extends Controller
      */
     public function send(Reservation $reservation, ETicketWhatsappService $service): JsonResponse
     {
-        if (! in_array($reservation->status, ['paid', 'confirmed'], true)) {
+        if (! in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Barcode hanya bisa dikirim untuk reservasi yang sudah diverifikasi (status paid/confirmed).',

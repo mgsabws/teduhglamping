@@ -39,10 +39,10 @@
     {{-- Top bar --}}
     <header class="bg-teal-900 border-b border-teal-800 px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sticky top-0 z-30">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-teal-500 text-teal-950 rounded-xl flex items-center justify-center text-lg sm:text-xl shrink-0">🎟️</div>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-teal-500 text-teal-950 rounded-xl flex items-center justify-center shrink-0"><x-icon name="ticket" class="w-5 h-5 sm:w-6 sm:h-6" /></div>
             <div class="min-w-0">
                 <p class="font-extrabold leading-tight truncate">Jual Tiket Masuk</p>
-                <p class="text-[10px] sm:text-xs text-teal-300 uppercase tracking-widest truncate">SIRESTEDUH &middot; Petugas Check-in</p>
+                <p class="text-[10px] sm:text-xs text-teal-300 truncate">SIRESTEDUH &middot; Petugas Check-in</p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -59,22 +59,22 @@
         {{-- Ringkasan penjualan tiket hari ini --}}
         <section class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             <div class="rounded-xl border border-teal-700/60 bg-teal-900/50 p-2.5 shadow-sm sm:p-3">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-300">Omzet Hari Ini</p>
+                <p class="text-[10px] font-semibold text-teal-300">Omzet Hari Ini</p>
                 <p class="mt-0.5 text-sm font-extrabold tabular-nums text-green-400 sm:text-base" x-text="formatIDR(todaySummary.total_amount)">Rp 0</p>
                 <p class="text-[10px] text-teal-400"><span x-text="todaySummary.total_transactions || 0">0</span> transaksi</p>
             </div>
             <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-2.5 shadow-sm sm:p-3">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-300">Tiket Terjual</p>
+                <p class="text-[10px] font-semibold text-teal-300">Tiket Terjual</p>
                 <p class="mt-0.5 text-sm font-extrabold tabular-nums text-white sm:text-base" x-text="ticketsSoldToday">0</p>
                 <p class="text-[10px] text-teal-500">hari ini</p>
             </div>
             <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-2.5 shadow-sm sm:p-3">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-green-300">Tunai</p>
+                <p class="text-[10px] font-semibold text-green-300">Tunai</p>
                 <p class="mt-0.5 text-sm font-bold tabular-nums text-white sm:text-base" x-text="formatIDR(todaySummary.cash?.total)">Rp 0</p>
                 <p class="text-[10px] text-teal-500"><span x-text="todaySummary.cash?.count || 0">0</span> trx</p>
             </div>
             <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-2.5 shadow-sm sm:p-3">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-sky-300">QRIS</p>
+                <p class="text-[10px] font-semibold text-sky-300">QRIS</p>
                 <p class="mt-0.5 text-sm font-bold tabular-nums text-white sm:text-base" x-text="formatIDR(todaySummary.qris?.total)">Rp 0</p>
                 <p class="text-[10px] text-teal-500"><span x-text="todaySummary.qris?.count || 0">0</span> trx</p>
             </div>
@@ -93,9 +93,9 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                     <template x-for="ticket in tickets" :key="ticket.id">
-                        <div class="bg-teal-900/40 border border-teal-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                        <div class="bg-teal-900/40 border border-teal-800 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                             <div class="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
-                                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-teal-800/50 border border-teal-700 flex items-center justify-center text-2xl sm:text-4xl shrink-0">🎫</div>
+                                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-teal-800/50 border border-teal-700 flex items-center justify-center shrink-0"><x-icon name="ticket" class="w-7 h-7 sm:w-9 sm:h-9 text-teal-100" /></div>
                                 <div class="min-w-0 flex-1">
                                     <h3 class="font-extrabold text-white leading-snug break-words" x-text="ticket.name"></h3>
                                     <p class="text-[10px] sm:text-xs text-teal-300 mt-0.5">Sisa stok: <span x-text="ticket.stock"></span></p>
@@ -122,14 +122,14 @@
 
             {{-- Kolom kanan: Panel ringkasan (desktop) --}}
             <aside class="hidden lg:block lg:col-span-4">
-                <div class="sticky top-6 bg-teal-900/50 border border-teal-800 rounded-2xl p-4 shadow-xl">
+                <div class="sticky top-6 bg-teal-900/50 border border-teal-800 rounded-xl p-4 shadow-xl">
                     <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-teal-800">
                         <h2 class="font-extrabold text-white">Ringkasan Pesanan</h2>
                         <span class="text-xs font-bold bg-teal-800 text-teal-100 rounded-full px-2.5 py-1" x-text="cartCount + ' tiket'"></span>
                     </div>
 
                     <div x-show="cartCount === 0" class="text-center text-teal-400 py-8">
-                        <div class="text-4xl mb-2">🧾</div>
+                        <div class="mb-2"><x-icon name="document" class="w-10 h-10 mx-auto text-gray-300" /></div>
                         <p class="font-semibold text-teal-200">Belum ada tiket dipilih</p>
                         <p class="text-xs mt-1">Pilih tiket di kiri untuk memulai transaksi.</p>
                     </div>
@@ -154,7 +154,7 @@
                         </ul>
 
                         <div class="border-t border-teal-800 pt-3">
-                            <p class="text-[11px] uppercase font-bold text-teal-300">Total Pembayaran</p>
+                            <p class="text-[11px] font-bold text-teal-300">Total Pembayaran</p>
                             <p class="text-2xl font-extrabold text-green-400" x-text="formatIDR(total)"></p>
                             <p class="text-xs text-teal-400 mt-0.5"><span x-text="cartCount"></span> tiket dipilih</p>
                         </div>
@@ -162,11 +162,11 @@
                         <div class="grid grid-cols-1 gap-2 pt-1">
                             <button type="button" @click="pay('cash')" :disabled="sending || cartCount === 0"
                                     class="w-full bg-green-600 text-white font-extrabold rounded-xl py-3.5 hover:bg-green-500 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                                <span>💵</span><span x-text="sending ? 'Memproses...' : 'Bayar Tunai'"></span>
+                                <x-icon name="banknotes" class="w-4 h-4" /><span x-text="sending ? 'Memproses...' : 'Bayar Tunai'"></span>
                             </button>
                             <button type="button" @click="pay('qris')" :disabled="sending || cartCount === 0"
                                     class="w-full bg-blue-600 text-white font-extrabold rounded-xl py-3.5 hover:bg-blue-500 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                                <span>📱</span><span x-text="sending ? 'Memproses...' : 'Bayar QRIS'"></span>
+                                <x-icon name="device-phone" class="w-4 h-4" /><span x-text="sending ? 'Memproses...' : 'Bayar QRIS'"></span>
                             </button>
                         </div>
                     </div>
@@ -178,18 +178,18 @@
         <div x-show="cartCount > 0" x-cloak
              class="fixed inset-x-0 bottom-16 z-40 bg-teal-900 border-t border-teal-800 shadow-[0_-4px_20px_rgba(0,0,0,0.4)] px-3 sm:px-4 py-2 flex items-center gap-2 lg:hidden">
             <div class="min-w-0 flex-1">
-                <p class="text-[10px] uppercase font-bold text-teal-300">Total &middot; <span x-text="cartCount"></span> tiket</p>
+                <p class="text-[10px] font-bold text-teal-300">Total &middot; <span x-text="cartCount"></span> tiket</p>
                 <p class="text-lg sm:text-2xl font-extrabold text-green-400" x-text="formatIDR(total)"></p>
             </div>
             <button type="button" @click="pay('cash')" :disabled="sending"
-                    class="shrink-0 bg-green-600 text-white font-extrabold rounded-xl sm:rounded-2xl px-3 sm:px-5 py-3 sm:py-3.5 hover:bg-green-500 transition flex flex-col items-center leading-tight disabled:opacity-50">
-                <span class="text-lg">💵</span>
-                <span class="text-[9px] sm:text-[10px] uppercase tracking-wide">TUNAI</span>
+                    class="shrink-0 bg-green-600 text-white font-extrabold rounded-xl sm:rounded-xl px-3 sm:px-5 py-3 sm:py-3.5 hover:bg-green-500 transition flex flex-col items-center leading-tight disabled:opacity-50">
+                <x-icon name="banknotes" class="w-5 h-5" />
+                <span class="text-[9px] sm:text-[10px]">TUNAI</span>
             </button>
             <button type="button" @click="pay('qris')" :disabled="sending"
-                    class="shrink-0 bg-blue-600 text-white font-extrabold rounded-xl sm:rounded-2xl px-3 sm:px-5 py-3 sm:py-3.5 hover:bg-blue-500 transition flex flex-col items-center leading-tight disabled:opacity-50">
-                <span class="text-lg">📱</span>
-                <span class="text-[9px] sm:text-[10px] uppercase tracking-wide">QRIS</span>
+                    class="shrink-0 bg-blue-600 text-white font-extrabold rounded-xl sm:rounded-xl px-3 sm:px-5 py-3 sm:py-3.5 hover:bg-blue-500 transition flex flex-col items-center leading-tight disabled:opacity-50">
+                <x-icon name="device-phone" class="w-5 h-5" />
+                <span class="text-[9px] sm:text-[10px]">QRIS</span>
             </button>
         </div>
     </main>
@@ -197,9 +197,9 @@
     {{-- Struk sukses (modal overlay) --}}
     <div x-show="receipt" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="absolute inset-0 bg-teal-950/70 backdrop-blur-sm" @click="closeReceipt()"></div>
-        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-2xl overflow-hidden border border-green-700/40 shadow-2xl print:max-h-none print:overflow-visible">
+        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto overscroll-contain rounded-xl overflow-hidden border border-green-700/40 shadow-2xl print:max-h-none print:overflow-visible">
             <div class="bg-green-700 text-white text-center px-6 pt-4 pb-3">
-                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl mx-auto mb-1.5">✅</div>
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl mx-auto mb-1.5"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
                 <h2 class="text-lg font-extrabold">Transaksi Berhasil</h2>
                 <p class="text-green-100 text-[11px] mt-0.5">Struk tersimpan &middot; siap dicetak</p>
             </div>
@@ -207,9 +207,9 @@
             {{-- Struk (area yang ikut tercetak) --}}
             <div id="struk-print" x-show="receipt" class="bg-white text-gray-900 px-5 py-4 font-mono text-[11px] leading-relaxed">
                 <div class="text-center">
-                    <p class="text-base font-extrabold tracking-widest">SIRESTEDUH</p>
+                    <p class="text-base font-extraboldst">SIRESTEDUH</p>
                     <p class="text-[10px]">BUMDes Wisata Teduh</p>
-                    <p class="text-[10px] mt-1 tracking-widest">--- STRUK TIKET MASUK ---</p>
+                    <p class="text-[10px] mt-1">--- STRUK TIKET MASUK ---</p>
                 </div>
 
                 <div class="mt-3 space-y-0.5 text-[10px]">
@@ -252,11 +252,13 @@
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="printReceipt()"
                             class="border-2 border-teal-600 text-teal-800 font-extrabold py-3 rounded-xl hover:bg-teal-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
-                        🖨️ Cetak
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Cetak
                     </button>
                     <button type="button" @click="shareReceipt()"
                             class="border-2 border-blue-600 text-blue-800 font-extrabold py-3 rounded-xl hover:bg-blue-50 active:scale-95 transition flex items-center justify-center gap-1.5 text-sm">
-                        📤 Bagikan
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        Bagikan
                     </button>
                 </div>
                 <p class="text-[10px] text-gray-500 text-center leading-snug">Cetak: pilih printer WiFi/Bluetooth di dialog. Bagikan: kirim teks struk ke aplikasi printer Bluetooth.</p>

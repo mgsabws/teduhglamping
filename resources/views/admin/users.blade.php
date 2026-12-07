@@ -8,14 +8,14 @@
     <div x-show="toast.message" x-cloak x-transition
          :class="toast.isError ? 'bg-red-700' : 'bg-green-700'"
          class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-[calc(100vw-2rem)] text-white text-sm font-semibold rounded-xl shadow-xl px-5 py-3.5 flex items-center gap-3">
-        <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
+        <x-icon name="alert-triangle" x-show="toast.isError" x-cloak class="w-5 h-5 shrink-0" /><x-icon name="check-circle" x-show="!toast.isError" x-cloak class="w-5 h-5 shrink-0 text-green-600" /><span x-text="toast.message"></span>
     </div>
 
-    <div data-scroll-reveal class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div data-scroll-reveal class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         {{-- Header --}}
         <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="font-bold text-gray-800">👥 Manajemen Pengguna</h2>
+                <h2 class="font-bold text-gray-800">Manajemen Pengguna</h2>
                 <p class="text-xs text-gray-400">Akun staf SIRESTEDUH: Admin, Kasir, Kasir Makanan, dan Petugas Check-in.</p>
             </div>
             <button @click="openModal()" class="button-hover-grow bg-green-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-green-800 transition shadow">
@@ -29,17 +29,17 @@
                 <button type="button" @click="activeTab = tab.value"
                         :class="activeTab === tab.value ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
                         class="px-3.5 py-2 rounded-full font-semibold transition">
-                    <span x-text="tab.icon + ' ' + tab.label"></span>
+                    <span class="inline-flex items-center gap-1"><span x-html="svgIcon(tab.icon, 'w-3.5 h-3.5')"></span><span x-text="tab.label"></span></span>
                     <span class="text-[10px] opacity-80" x-text="' (' + countByRole(tab.value) + ')'"></span>
                 </button>
             </template>
         </div>
 
         {{-- Table --}}
-        <div class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel pengguna" class="overflow-x-auto">
             <table class="rtable w-full text-sm min-w-[640px]">
                 <thead>
-                    <tr class="text-left text-gray-400 text-xs uppercase tracking-wide border-b">
+                    <tr class="text-left text-xs font-semibold text-gray-500 border-b">
                         <th class="pb-3 pr-4 pl-4 sm:pl-6">Nama</th>
                         <th class="pb-3 pr-4">Email</th>
                         <th class="pb-3 pr-4 text-center">Role</th>
@@ -63,7 +63,7 @@
                                          x-text="user.name.charAt(0).toUpperCase()"></div>
                                     <div>
                                         <p class="font-semibold text-gray-800" x-text="user.name"></p>
-                                        <span x-show="user.id === currentUserId" x-cloak class="text-[10px] font-bold text-green-700 uppercase tracking-wide">Anda</span>
+                                        <span x-show="user.id === currentUserId" x-cloak class="text-[10px] font-bold text-green-700">Anda</span>
                                     </div>
                                 </div>
                             </td>
@@ -74,11 +74,11 @@
                             <td data-label="Dibuat" class="py-3 pr-4 text-xs text-gray-500" x-text="formatDate(user.created_at)"></td>
                             <td class="py-3 pr-4 sm:pr-6">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <button @click="openPasswordModal(user)" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg px-3 py-1.5 transition">🔑 Password</button>
-                                    <button @click="openModal(user)" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">✏️ Edit</button>
+                                    <button @click="openPasswordModal(user)" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg px-3 py-1.5 transition">Password</button>
+                                    <button @click="openModal(user)" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-1.5 transition">Edit</button>
                                     <button @click="destroy(user)" :disabled="user.id === currentUserId"
                                             :class="user.id === currentUserId ? 'text-gray-300 bg-gray-50 cursor-not-allowed' : 'text-red-700 bg-red-50 hover:bg-red-100'"
-                                            class="text-xs font-semibold rounded-lg px-3 py-1.5 transition">🗑️</button>
+                                            class="text-xs font-semibold rounded-lg px-3 py-1.5 transition inline-flex items-center"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
                                 </div>
                             </td>
                         </tr>
@@ -89,11 +89,11 @@
     </div>
 
     {{-- Add/Edit modal --}}
-    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div x-show="isModalOpen" x-cloak @keydown.escape.window="closeModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/50" @click="closeModal()"></div>
-        <form @submit.prevent="save()" class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <form @submit.prevent="save()" class="relative bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h3 class="font-bold text-gray-800" x-text="form.id ? '✏️ Edit Pengguna' : '👥 Tambah Pengguna'"></h3>
+                <h3 class="font-bold text-gray-800" x-text="form.id ? 'Edit Pengguna' : 'Tambah Pengguna'"></h3>
                 <button type="button" @click="closeModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
             </div>
             <div class="p-6 space-y-3">
@@ -130,17 +130,17 @@
                 <button type="submit" :disabled="saving"
                         :class="saving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
                         class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition"
-                        x-text="saving ? 'Menyimpan...' : '💾 Simpan'"></button>
+                        x-text="saving ? 'Menyimpan...' : 'Simpan'"></button>
             </div>
         </form>
     </div>
 
     {{-- Reset password modal --}}
-    <div x-show="passwordModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div x-show="passwordModalOpen" x-cloak @keydown.escape.window="passwordModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/50" @click="passwordModalOpen = false"></div>
-        <form @submit.prevent="resetPassword()" class="relative bg-white rounded-2xl shadow-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto">
+        <form @submit.prevent="resetPassword()" class="relative bg-white rounded-xl shadow-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="px-4 sm:px-6 py-4 border-b border-gray-100">
-                <h3 class="font-bold text-gray-800">🔑 Reset Password</h3>
+                <h3 class="font-bold text-gray-800">Reset Password</h3>
                 <p class="text-xs text-gray-400 mt-0.5" x-text="passwordUser?.name + ' (' + passwordUser?.email + ')'"></p>
             </div>
             <div class="p-6">
@@ -153,7 +153,7 @@
                 <button type="submit" :disabled="saving"
                         :class="saving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
                         class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition"
-                        x-text="saving ? 'Menyimpan...' : '🔑 Reset'"></button>
+                        x-text="saving ? 'Menyimpan...' : 'Reset'"></button>
             </div>
         </form>
     </div>
@@ -176,16 +176,24 @@ function usersPage(currentUserId) {
         toast: { message: '', isError: false },
 
         tabs: [
-            { value: 'all', label: 'Semua', icon: '👥' },
-            { value: 'admin', label: 'Admin', icon: '🛡️' },
-            { value: 'kasir', label: 'Kasir', icon: '🛒' },
-            { value: 'kasir_makanan', label: 'Kasir Makanan', icon: '🍜' },
-            { value: 'checkin', label: 'Check-in', icon: '📷' },
+            { value: 'all', label: 'Semua', icon: 'users' },
+            { value: 'admin', label: 'Admin', icon: 'shield-check' },
+            { value: 'kasir', label: 'Kasir', icon: 'shopping-bag' },
+            { value: 'kasir_makanan', label: 'Kasir Makanan', icon: 'utensils' },
+            { value: 'checkin', label: 'Check-in', icon: 'camera' },
         ],
 
         get filteredUsers() {
             if (this.activeTab === 'all') return this.users;
             return this.users.filter(u => u.role === this.activeTab);
+        },
+
+        svgIcon(name, cls = 'w-4 h-4') {
+            const icons = {
+                users: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>', 'shield-check': '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 4.5-3.2 8.2-8 9.5-4.8-1.3-8-5-8-9.5V7l8-4z"/>', 'shopping-bag': '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
+                utensils: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v20"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>', camera: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>',
+            };
+            return `<svg class="${cls}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || icons['users']}</svg>`;
         },
 
         countByRole(role) {

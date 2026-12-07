@@ -64,7 +64,8 @@ class PaymentPageTest extends TestCase
 
         $this->get('/checkout?order_code='.$reservation->order_code)
             ->assertOk()
-            ->assertSee('Langkah 3 · Pembayaran', false);
+            ->assertSee('Metode Pembayaran', false)
+            ->assertSee('Detail Pesanan', false);
     }
 
     public function test_api_payment_show_order_details(): void

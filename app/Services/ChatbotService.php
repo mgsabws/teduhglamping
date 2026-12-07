@@ -552,7 +552,7 @@ TEXT;
 
             if ($reservation->ticket !== null) {
                 $lines[] = 'E-tiket QR: tersedia ('.($reservation->ticket->is_used ? 'sudah dipakai' : 'belum dipakai').')';
-            } elseif (in_array($reservation->status, ['paid', 'confirmed'], true)) {
+            } elseif (in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
                 $lines[] = 'E-tiket QR: akan tersedia setelah diverifikasi admin';
             }
 
@@ -563,7 +563,7 @@ TEXT;
                 $lines[] = "Silakan transfer sesuai nominal lalu unggah bukti di pembayaran {$reservation->order_code}. 💳";
             } elseif ($reservation->status === 'waiting_verification') {
                 $lines[] = 'Bukti sedang diverifikasi admin. E-tiket QR akan dikirim ke WhatsApp setelah terverifikasi. ⏳';
-            } elseif (in_array($reservation->status, ['paid', 'confirmed'], true)) {
+            } elseif (in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
                 $lines[] = 'Pembayaran terverifikasi. Tunjukkan QR e-tiket saat check-in di gerbang. ✅';
             } elseif ($reservation->status === 'cancelled') {
                 $lines[] = 'Pesanan ini telah dibatalkan. Hubungi WhatsApp pengelola untuk info lebih lanjut. 🙏';

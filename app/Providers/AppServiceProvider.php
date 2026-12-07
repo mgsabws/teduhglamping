@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -23,6 +26,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Paksa semua URL yang di-generate memakai HTTPS.
+        // Diperlukan karena cloudflared meneruskan request ke origin via HTTP.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
+        View::composer('layouts.admin', function ($view): void {
+            $view->with('maintenanceEnabled', Setting::maintenanceEnabled());
+        });
+
         RateLimiter::for('reservations-store', function (Request $request): array {
             $ip = (string) $request->ip();
 

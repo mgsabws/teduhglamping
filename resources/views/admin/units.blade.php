@@ -9,11 +9,11 @@
     <div x-show="toast.message" x-cloak x-transition
          :class="toast.isError ? 'bg-rose-700' : 'bg-emerald-700'"
          class="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-xl sm:bottom-6 sm:right-6">
-        <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
+        <x-icon name="alert-triangle" x-show="toast.isError" x-cloak class="w-5 h-5 shrink-0" /><x-icon name="check-circle" x-show="!toast.isError" x-cloak class="w-5 h-5 shrink-0 text-green-600" /><span x-text="toast.message"></span>
     </div>
 
     {{-- Hero --}}
-    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -21,9 +21,9 @@
 
         <div class="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div class="flex min-w-0 items-center gap-3.5">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14">🏕️</span>
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14"><x-icon name="tent" class="w-6 h-6 sm:w-7 sm:h-7" /></span>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Manajemen Aset Wisata</p>
+                    <p class="text-[10px] font-bold text-lime-200">Manajemen Aset Wisata</p>
                     <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Unit Sewa &amp; Paket</h1>
                     <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">Kelola glamping, aula, alat wisata, serta harga paket untuk pemesanan online dan POS.</p>
                 </div>
@@ -31,30 +31,30 @@
 
             <div class="flex flex-wrap items-stretch gap-2">
                 <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">📦</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><x-icon name="package" class="w-4 h-4" /></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Total Unit</span>
+                        <span class="block text-[9px] font-bold text-emerald-100/70">Total Unit</span>
                         <span class="block text-sm font-extrabold tabular-nums" x-text="units.length">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-3 py-2 ring-1 ring-emerald-300/30 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/80">Glamping</span>
+                        <span class="block text-[9px] font-bold text-emerald-100/80">Glamping</span>
                         <span class="block text-sm font-extrabold tabular-nums text-emerald-100" x-text="glampingUnitsCount">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-sky-400/10 px-3 py-2 ring-1 ring-sky-300/25 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-sky-100/80">Aula</span>
+                        <span class="block text-[9px] font-bold text-sky-100/80">Aula</span>
                         <span class="block text-sm font-extrabold tabular-nums text-sky-100" x-text="aulaUnitsCount">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-300/30 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-amber-100/80">Alat Wisata</span>
+                        <span class="block text-[9px] font-bold text-amber-100/80">Alat Wisata</span>
                         <span class="block text-sm font-extrabold tabular-nums text-amber-100" x-text="alatUnitsCount">0</span>
                     </span>
                 </span>
@@ -63,12 +63,12 @@
     </section>
 
     {{-- Tabs --}}
-    <div data-scroll-reveal class="rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm" style="--scroll-reveal-delay: 80ms;">
+    <div data-scroll-reveal class="rounded-xl border border-gray-200/80 bg-white p-1.5 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="grid grid-cols-1 gap-1 sm:grid-cols-3">
             <button type="button" @click="activeTab = 'units'"
                     :class="activeTab === 'units' ? 'bg-emerald-700 text-white shadow-sm' : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-700'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200">
-                <span class="text-base">🏕️</span>
+                    class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all duration-200">
+                <x-icon name="tent" class="w-4 h-4" />
                 <span>Unit Sewa</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
                       :class="activeTab === 'units' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
@@ -76,8 +76,8 @@
             </button>
             <button type="button" @click="activeTab = 'glamping'"
                     :class="activeTab === 'glamping' ? 'bg-amber-600 text-white shadow-sm' : 'text-gray-600 hover:bg-amber-50 hover:text-amber-700'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200">
-                <span class="text-base">💰</span>
+                    class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all duration-200">
+                <x-icon name="banknotes" class="w-4 h-4" />
                 <span>Paket Glamping</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
                       :class="activeTab === 'glamping' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
@@ -85,8 +85,8 @@
             </button>
             <button type="button" @click="activeTab = 'aula'"
                     :class="activeTab === 'aula' ? 'bg-blue-700 text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200">
-                <span class="text-base">🏛️</span>
+                    class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all duration-200">
+                <x-icon name="building" class="w-4 h-4" />
                 <span>Paket Aula</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
                       :class="activeTab === 'aula' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'"
@@ -96,10 +96,10 @@
     </div>
 
     {{-- Units tab --}}
-    <div x-show="activeTab === 'units'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
+    <div x-show="activeTab === 'units'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-col gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-base ring-1 ring-emerald-100">🏕️</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="tent" class="w-4 h-4 text-emerald-600" /></span>
                 <div>
                     <p class="text-sm font-bold text-gray-800">Daftar Unit</p>
                     <p class="text-[10px] text-gray-400">Glamping, aula, dan alat wisata — kelola harga &amp; stok.</p>
@@ -142,16 +142,16 @@
 
         {{-- Empty --}}
         <div x-show="!loading && filteredUnits.length === 0" x-cloak class="px-4 py-16 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl ring-1 ring-emerald-100">🏕️</span>
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="tent" class="w-8 h-8 text-emerald-600" /></span>
             <p class="mt-3 font-bold text-gray-800" x-text="units.length === 0 ? 'Belum ada unit' : 'Unit tidak ditemukan'"></p>
             <p class="mt-1 text-sm text-gray-400" x-text="units.length === 0 ? 'Tambahkan unit pertama untuk mulai mengelola aset wisata.' : 'Coba ubah kata kunci atau filter tipe unit.'"></p>
         </div>
 
         {{-- Table --}}
-        <div x-show="!loading && filteredUnits.length > 0" x-cloak class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel unit sewa" x-show="!loading && filteredUnits.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm">
                 <thead>
-                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-xs font-semibold text-gray-500">
                         <th class="px-4 py-3 pl-5">Nama</th>
                         <th class="px-4 py-3">Tipe</th>
                         <th class="px-4 py-3 text-right">Harga</th>
@@ -170,7 +170,7 @@
                                         <img :src="unit.images?.[0]?.url" :alt="unit.name" class="h-11 w-11 shrink-0 rounded-xl border border-gray-100 object-cover shadow-sm">
                                     </template>
                                     <template x-if="!unit.images?.length">
-                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-text="typeIcon(unit.type)"></span>
+                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-html="typeIcon(unit.type)"></span>
                                     </template>
                                     <div class="min-w-0">
                                         <p class="break-words font-semibold leading-snug text-gray-800" x-text="unit.name"></p>
@@ -219,10 +219,10 @@
     </div>
 
     {{-- Glamping packages tab --}}
-    <div x-show="activeTab === 'glamping'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
+    <div x-show="activeTab === 'glamping'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-amber-50/80 to-white px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-base ring-1 ring-amber-200/60">💰</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 ring-1 ring-amber-200/60"><x-icon name="banknotes" class="w-4 h-4 text-amber-600" /></span>
                 <div>
                     <p class="text-sm font-bold text-gray-800">Harga Paket Glamping</p>
                     <p class="text-[10px] text-gray-400">Atur paket &amp; harga sewa glamping per jam/jadwal.</p>
@@ -241,15 +241,15 @@
         </div>
 
         <div x-show="!loading && glampingPackages.length === 0" x-cloak class="px-4 py-16 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-3xl ring-1 ring-amber-100">💰</span>
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-amber-50 ring-1 ring-amber-100"><x-icon name="banknotes" class="w-8 h-8 text-amber-600" /></span>
             <p class="mt-3 font-bold text-gray-800">Belum ada paket glamping</p>
             <p class="mt-1 text-sm text-gray-400">Tambahkan paket untuk menentukan harga sewa glamping.</p>
         </div>
 
-        <div x-show="!loading && glampingPackages.length > 0" x-cloak class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel paket glamping" x-show="!loading && glampingPackages.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm">
                 <thead>
-                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-xs font-semibold text-gray-500">
                         <th class="px-4 py-3 pl-5">Paket</th>
                         <th class="px-4 py-3">Kode</th>
                         <th class="px-4 py-3 text-center">Durasi</th>
@@ -264,10 +264,10 @@
                             <td data-label="Paket" class="px-4 py-3.5 pl-5">
                                 <p class="font-semibold text-gray-800" x-text="pkg.name"></p>
                                 <div class="mt-1 space-y-0.5 text-[11px]">
-                                    <p class="text-emerald-700" x-show="(pkg.includes||[]).length" x-text="'✅ ' + (pkg.includes||[]).join(' · ')"></p>
-                                    <p class="text-gray-500" x-show="(pkg.facilities||[]).length" x-text="'🏕️ ' + (pkg.facilities||[]).join(' · ')"></p>
-                                    <p class="text-amber-700" x-show="pkg.requirements" x-text="'📄 ' + pkg.requirements"></p>
-                                    <p class="text-gray-400" x-show="pkg.notes" x-text="'📝 ' + pkg.notes"></p>
+                                    <p class="text-emerald-700" x-show="(pkg.includes||[]).length" x-text="(pkg.includes||[]).join(' · ')"></p>
+                                    <p class="text-gray-500" x-show="(pkg.facilities||[]).length" x-text="(pkg.facilities||[]).join(' · ')"></p>
+                                    <p class="text-amber-700" x-show="pkg.requirements" x-text="pkg.requirements"></p>
+                                    <p class="text-gray-400" x-show="pkg.notes" x-text="pkg.notes"></p>
                                 </div>
                             </td>
                             <td data-label="Kode" class="px-4 py-3.5 font-mono text-xs text-gray-500" x-text="pkg.code"></td>
@@ -304,10 +304,10 @@
     </div>
 
     {{-- Aula packages tab --}}
-    <div x-show="activeTab === 'aula'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
+    <div x-show="activeTab === 'aula'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-base ring-1 ring-blue-200/60">🏛️</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 ring-1 ring-blue-200/60"><x-icon name="building" class="w-4 h-4 text-blue-600" /></span>
                 <div>
                     <p class="text-sm font-bold text-gray-800">Harga Paket Aula</p>
                     <p class="text-[10px] text-gray-400">Atur paket &amp; harga sewa aula per jam/jadwal.</p>
@@ -326,15 +326,15 @@
         </div>
 
         <div x-show="!loading && aulaPackages.length === 0" x-cloak class="px-4 py-16 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-3xl ring-1 ring-blue-100">🏛️</span>
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-blue-50 ring-1 ring-blue-100"><x-icon name="building" class="w-8 h-8 text-blue-600" /></span>
             <p class="mt-3 font-bold text-gray-800">Belum ada paket aula</p>
             <p class="mt-1 text-sm text-gray-400">Tambahkan paket untuk menentukan harga sewa aula.</p>
         </div>
 
-        <div x-show="!loading && aulaPackages.length > 0" x-cloak class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel paket aula" x-show="!loading && aulaPackages.length > 0" x-cloak class="overflow-x-auto">
             <table class="rtable w-full text-sm">
                 <thead>
-                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    <tr class="border-b border-gray-100 bg-gray-50/80 text-left text-xs font-semibold text-gray-500">
                         <th class="px-4 py-3 pl-5">Paket</th>
                         <th class="px-4 py-3">Kode</th>
                         <th class="px-4 py-3 text-center">Durasi</th>
@@ -381,14 +381,14 @@
     </div>
 
     {{-- Unit modal --}}
-    <div x-show="isModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div x-show="isModalOpen" x-cloak @keydown.escape.window="closeModal()" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
         <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeModal()"></div>
-        <form @submit.prevent="save()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+        <form @submit.prevent="save()" class="relative w-full max-w-md overflow-hidden rounded-t-xl bg-white shadow-2xl sm:rounded-xl">
             <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🏕️</span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><x-icon name="tent" class="w-5 h-5" /></span>
                         <h3 class="font-bold" x-text="form.id ? 'Edit Unit' : 'Tambah Unit'"></h3>
                     </div>
                     <button type="button" @click="closeModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
@@ -396,7 +396,7 @@
                     </button>
                 </div>
             </div>
-            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain p-5">
                 <div>
                     <label class="text-xs font-semibold text-gray-500">Nama Unit</label>
                     <input type="text" x-model="form.name" required maxlength="255" placeholder="Tenda Premium Glamping"
@@ -438,7 +438,7 @@
                     <div class="mt-2 grid grid-cols-3 gap-2">
                         <template x-for="(img, i) in form.images" :key="img.id">
                             <div class="group relative aspect-square overflow-hidden rounded-xl border border-gray-200">
-                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto unit'" class="h-full w-full object-cover">
+                                <img :src="img.url" loading="lazy" :alt="img.alt || 'foto unit'" class="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10">
                                 <button type="button" @click="removeImage(img)"
                                         class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[11px] leading-none text-white transition hover:bg-rose-600">✕</button>
                                 <span class="absolute bottom-1 left-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-white" x-text="'#' + (i + 1)"></span>
@@ -449,7 +449,7 @@
                             </div>
                         </template>
                         <label class="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200 text-[11px] font-semibold text-gray-400 transition hover:border-emerald-400 hover:text-emerald-700">
-                            <span class="text-2xl">📷</span>
+                            <x-icon name="camera" class="w-6 h-6 text-gray-400" />
                             <span>Tambah Foto</span>
                             <input type="file" accept="image/*" multiple class="hidden" @change="uploadImages($event)">
                         </label>
@@ -458,7 +458,7 @@
                     <p x-show="uploadError" x-cloak class="mt-2 text-xs text-rose-600" x-text="uploadError"></p>
                 </div>
                 <div x-show="!form.id" x-cloak class="rounded-xl bg-gray-50 px-3 py-2 text-[11px] text-gray-400">
-                    💾 Simpan unit dulu untuk menambahkan foto.
+                    Simpan unit dulu untuk menambahkan foto.
                 </div>
             </div>
             <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
@@ -466,20 +466,20 @@
                 <button type="submit" :disabled="saving"
                         :class="saving ? 'cursor-wait bg-gray-300' : 'bg-emerald-700 hover:bg-emerald-800'"
                         class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
-                        x-text="saving ? 'Menyimpan...' : '💾 Simpan'"></button>
+                        x-text="saving ? 'Menyimpan...' : 'Simpan'"></button>
             </div>
         </form>
     </div>
 
     {{-- Glamping package modal --}}
-    <div x-show="isPackageModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div x-show="isPackageModalOpen" x-cloak @keydown.escape.window="closePackageModal()" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
         <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closePackageModal()"></div>
-        <form @submit.prevent="savePackage()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+        <form @submit.prevent="savePackage()" class="relative w-full max-w-md overflow-hidden rounded-t-xl bg-white shadow-2xl sm:rounded-xl">
             <div class="relative overflow-hidden bg-gradient-to-br from-amber-600 via-amber-700 to-amber-900 px-5 py-4 text-white">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">💰</span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><x-icon name="banknotes" class="w-5 h-5" /></span>
                         <h3 class="font-bold" x-text="packageForm.id ? 'Edit Paket Glamping' : 'Tambah Paket Glamping'"></h3>
                     </div>
                     <button type="button" @click="closePackageModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
@@ -487,7 +487,7 @@
                     </button>
                 </div>
             </div>
-            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain p-5">
                 <div x-show="!packageForm.id">
                     <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
                     <input type="text" x-model="packageForm.code" :required="!packageForm.id" maxlength="50" placeholder="glamping_harian_6jam"
@@ -547,20 +547,20 @@
                 <button type="submit" :disabled="packageSaving"
                         :class="packageSaving ? 'cursor-wait bg-gray-300' : 'bg-amber-600 hover:bg-amber-700'"
                         class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
-                        x-text="packageSaving ? 'Menyimpan...' : '💾 Simpan Paket'"></button>
+                        x-text="packageSaving ? 'Menyimpan...' : 'Simpan Paket'"></button>
             </div>
         </form>
     </div>
 
     {{-- Aula package modal --}}
-    <div x-show="isAulaPackageModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div x-show="isAulaPackageModalOpen" x-cloak @keydown.escape.window="closeAulaPackageModal()" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
         <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeAulaPackageModal()"></div>
-        <form @submit.prevent="saveAulaPackage()" class="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+        <form @submit.prevent="saveAulaPackage()" class="relative w-full max-w-md overflow-hidden rounded-t-xl bg-white shadow-2xl sm:rounded-xl">
             <div class="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-800 to-blue-950 px-5 py-4 text-white">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-sky-300/20 blur-2xl"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🏛️</span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><x-icon name="building" class="w-5 h-5" /></span>
                         <h3 class="font-bold" x-text="aulaPackageForm.id ? 'Edit Paket Aula' : 'Tambah Paket Aula'"></h3>
                     </div>
                     <button type="button" @click="closeAulaPackageModal()" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white" aria-label="Tutup modal">
@@ -568,7 +568,7 @@
                     </button>
                 </div>
             </div>
-            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain p-5">
                 <div x-show="!aulaPackageForm.id">
                     <label class="text-xs font-semibold text-gray-500">Kode (unik, tanpa spasi)</label>
                     <input type="text" x-model="aulaPackageForm.code" :required="!aulaPackageForm.id" maxlength="50" placeholder="aula_seharian"
@@ -608,7 +608,7 @@
                 <button type="submit" :disabled="aulaPackageSaving"
                         :class="aulaPackageSaving ? 'cursor-wait bg-gray-300' : 'bg-blue-700 hover:bg-blue-800'"
                         class="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition"
-                        x-text="aulaPackageSaving ? 'Menyimpan...' : '💾 Simpan Paket'"></button>
+                        x-text="aulaPackageSaving ? 'Menyimpan...' : 'Simpan Paket'"></button>
             </div>
         </form>
     </div>
@@ -699,7 +699,13 @@ function unitsPage() {
         },
 
         typeIcon(type) {
-            return { glamping: '⛺', aula: '🏛️', alat_wisata: '🛶' }[type] ?? '📦';
+            const icons = {
+                glamping: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/>',
+                aula: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 22V4a1 1 0 011-1h10a1 1 0 011 1v18"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 6h4m-4 4h4m-4 4h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 22h20"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 22v-4h4v4"/>',
+                alat_wisata: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 8 5-5 5 15H2L8 3z"/>'
+            };
+            const inner = icons[type] || '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>';
+            return `<svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${inner}</svg>`;
         },
 
         typeDot(type) {

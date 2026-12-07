@@ -1,1924 +1,1450 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout')
+@section('title', 'Booking — SIRESTEDUH')
 
 @section('content')
-@php
-    $payment = config('services.payment');
-@endphp
+<div class="mx-auto max-w-4xl px-4 py-8">
+    
+    {{-- Header --}}
+    <header class="mb-6 text-center">
+        <h1 class="text-2xl font-bold text-slate-800 sm:text-3xl">Booking & Tiket</h1>
+        <p class="mt-2 text-sm text-slate-600 sm:text-base">Pilih unit atau tiket, isi data, dan konfirmasi</p>
+    </header>
 
-<div x-data="checkoutPage(@js($orderCode ?? ''), @js(request()->query('unit_id')), @js(request()->query('tab')))" x-init="init()" class="mx-auto max-w-6xl">
-
-    {{-- ============ SUCCESS STATE ============ --}}
-    <div x-show="success" x-cloak data-scroll-reveal class="mx-auto max-w-3xl">
-        <div class="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-xl shadow-emerald-900/5">
-            <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-8 text-center text-white sm:px-8 sm:py-10">
-                <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.15]"></div>
-                <div class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime-400/20 blur-3xl"></div>
-                <div class="pointer-events-none absolute -bottom-24 left-0 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
-                <div class="relative">
-                    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-lime-400/15 text-3xl ring-1 ring-lime-300/40">✅</span>
-                    <p class="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-lime-200">Pemesanan Berhasil</p>
-                    <h1 class="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">Pesanan Berhasil Dibuat!</h1>
-                    <p class="mx-auto mt-2 max-w-md text-sm text-emerald-100/85">Selesaikan pembayaran dan unggah bukti transfer. Anda akan diarahkan otomatis ke halaman pembayaran.</p>
-
-                    <div class="mx-auto mt-5 inline-block min-w-[16rem] rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-left backdrop-blur sm:min-w-[20rem]">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Kode Pesanan</p>
-                        <p class="mt-1 font-mono text-xl font-extrabold tracking-wide sm:text-2xl" x-text="success?.order_code"></p>
-                        <p class="mt-3 text-[10px] font-semibold uppercase tracking-widest text-emerald-100/70">Total yang harus dibayar</p>
-                        <p class="mt-0.5 text-xl font-extrabold text-lime-200 sm:text-2xl" x-text="formatIDR(lastTotal)"></p>
-                    </div>
-                </div>
+    {{-- Step Indicator (untuk unit booking) --}}
+    <div id="step-indicator" class="mb-6 hidden">
+        <div class="flex items-center justify-center gap-2">
+            <div id="step-1-indicator" class="flex items-center gap-2">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">1</div>
+                <span class="hidden text-sm font-medium text-slate-700 sm:inline">Pilih Unit</span>
             </div>
-
-            <div class="p-5 sm:p-7">
-                <div class="flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-100">
-                    <svg class="h-4 w-4 animate-spin text-amber-600" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                    Mengarahkan ke halaman pembayaran...
-                </div>
-
-                <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div class="rounded-2xl border border-gray-200/80 bg-gray-50/60 p-4">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Metode Pembayaran</p>
-                        <p class="mt-1 text-sm font-bold text-gray-800">Transfer ke rekening berikut</p>
-                        <dl class="mt-3 space-y-2">
-                            <div>
-                                <dt class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Atas Nama</dt>
-                                <dd class="text-sm font-bold text-gray-900">{{ config('services.payment.account_name') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Nomor Rekening</dt>
-                                <dd class="font-mono text-lg font-extrabold tracking-wider text-gray-900">{{ config('services.payment.account_number') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Bank</dt>
-                                <dd class="text-sm font-semibold text-gray-700">{{ config('services.payment.bank') }}</dd>
-                            </div>
-                        </dl>
-                    </div>
-                    <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-700">Konfirmasi &amp; Bantuan</p>
-                        <p class="mt-1 text-sm leading-relaxed text-gray-700">Setelah transfer, unggah bukti dan/atau konfirmasi via WhatsApp:</p>
-                        <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" target="_blank" rel="noopener"
-                           class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">
-                            💬 WhatsApp {{ config('services.payment.whatsapp') }}
-                        </a>
-                        <p class="mt-3 text-[11px] leading-relaxed text-gray-500">Simpan <span class="font-mono font-bold text-gray-700">Kode Pesanan</span> untuk cek status pesanan.</p>
-                    </div>
-                </div>
-
-                <div class="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
-                    <a :href="'/pembayaran/' + success?.order_code" @click="cancelAutoRedirect()"
-                       class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">
-                        Ke Halaman Pembayaran <span aria-hidden="true">→</span>
-                    </a>
-                    <button type="button" @click="resetAll()"
-                            class="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
-                        Buat Pesanan Lain
-                    </button>
-                </div>
+            <div class="h-px w-4 bg-slate-300 sm:w-8"></div>
+            <div id="step-2-indicator" class="flex items-center gap-2 opacity-50">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-white">2</div>
+                <span class="hidden text-sm font-medium text-slate-700 sm:inline">Jadwal</span>
+            </div>
+            <div class="h-px w-4 bg-slate-300 sm:w-8"></div>
+            <div id="step-3-indicator" class="flex items-center gap-2 opacity-50">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-white">3</div>
+                <span class="hidden text-sm font-medium text-slate-700 sm:inline">Data</span>
             </div>
         </div>
     </div>
 
-    {{-- ============ MAIN FLOW ============ --}}
-    <div x-show="!success && !showPayment" x-cloak class="space-y-5 sm:space-y-6">
+    {{-- Tab Switcher --}}
+    <div class="mb-6 flex gap-1 rounded-xl bg-slate-100 p-1 sm:gap-2">
+        <button 
+            type="button"
+            id="tab-unit"
+            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'text-slate-600 hover:text-slate-800' : 'bg-white text-emerald-700 shadow-sm' }}"
+        >
+            <x-icon name="tent" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Unit
+        </button>
+        <button 
+            type="button"
+            id="tab-tiket"
+            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }}"
+        >
+            <x-icon name="ticket" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Tiket
+        </button>
+    </div>
 
-        {{-- Header --}}
-        <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6">
-            <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
-            <div class="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-lime-400/20 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-teal-300/10 blur-3xl"></div>
-            <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-300/60 to-transparent"></div>
+    {{-- UNIT BOOKING FORM --}}
+    <div id="unit-form" class="{{ request('tab') === 'tiket' ? 'hidden' : '' }}">
+        <form id="booking-form" class="space-y-6">
+            
+            {{-- Pilih Unit --}}
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <h2 class="mb-4 text-lg font-semibold text-slate-800">1. Pilih Unit</h2>
+                
+                <div id="unit-grid" class="grid gap-4 sm:grid-cols-2">
+                    <div class="col-span-full flex items-center justify-center py-8">
+                        <div class="text-center">
+                            <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
+                            <p class="mt-3 text-sm text-slate-600">Memuat unit...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <div class="relative">
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            {{-- Jadwal (conditional based on unit type) --}}
+            <div id="schedule-section" class="rounded-xl border border-slate-200 bg-white p-5 hidden">
+                <h2 class="mb-4 text-lg font-semibold text-slate-800">2. Jadwal</h2>
+                
+                <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-lime-200 ring-1 ring-lime-300/30 backdrop-blur">
-                            <span class="tech-dot h-2 w-2 rounded-full bg-lime-400"></span>
-                            Pemesanan Real-time
-                        </span>
-                        <h1 class="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl" x-text="ticketOnlyMode ? 'Tiket Masuk Teduh' : 'Checkout'"></h1>
-                        <p class="mt-1 max-w-2xl text-sm leading-relaxed text-emerald-100/85" x-text="ticketOnlyMode ? 'Pilih tanggal kunjungan dan satu tiket masuk Teduh.' : 'Pilih unit atau tiket, isi data pemesan, lalu konfirmasi pesanan.'"></p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 text-[10px] font-semibold text-emerald-100/85">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15 backdrop-blur"><span class="text-lime-300">⚡</span> Ketersediaan live</span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15 backdrop-blur"><span class="text-lime-300">🎫</span> E-ticket QR</span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15 backdrop-blur"><span class="text-lime-300">🔒</span> Aman</span>
-                    </div>
-                </div>
-
-                <div class="mt-5 grid grid-cols-3 gap-2">
-                    <div class="flex items-center gap-2 rounded-xl bg-white/10 px-2.5 py-2 ring-1 ring-white/15 backdrop-blur sm:px-3">
-                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime-400 text-[11px] font-extrabold text-emerald-950">1</span>
-                        <span class="text-[10px] font-bold leading-tight sm:text-xs">Pilih item</span>
-                    </div>
-                    <div class="flex items-center gap-2 rounded-xl bg-white/10 px-2.5 py-2 ring-1 ring-white/15 backdrop-blur sm:px-3">
-                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-extrabold">2</span>
-                        <span class="text-[10px] font-bold leading-tight sm:text-xs">Data pemesan</span>
-                    </div>
-                    <div class="flex items-center gap-2 rounded-xl bg-emerald-950/30 px-2.5 py-2 ring-1 ring-white/10 sm:px-3">
-                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-emerald-100/70">3</span>
-                        <span class="text-[10px] font-bold leading-tight text-emerald-100/60 sm:text-xs">Pembayaran</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Tabs --}}
-        <div x-show="!ticketOnlyMode" x-cloak class="grid grid-cols-2 gap-2 rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm">
-            <button type="button" @click="switchTab('unit')"
-                    :class="tab === 'unit' ? 'bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-sm' : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-800'"
-                    class="flex items-center justify-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition sm:py-3">
-                <span class="text-xl leading-none">🏕️</span>
-                <span class="leading-tight">
-                    <span class="block text-sm font-bold sm:text-base">Unit / Sewa</span>
-                    <span class="block text-[10px] font-medium opacity-70">Glamping, aula, alat</span>
-                </span>
-            </button>
-            <button type="button" @click="switchTab('tiket')"
-                    :class="tab === 'tiket' ? 'bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-sm' : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-800'"
-                    class="flex items-center justify-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition sm:py-3">
-                <span class="text-xl leading-none">🎫</span>
-                <span class="leading-tight">
-                    <span class="block text-sm font-bold sm:text-base">Tiket Masuk</span>
-                    <span class="block text-[10px] font-medium opacity-70">Kunjungan harian</span>
-                </span>
-            </button>
-        </div>
-
-        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-            {{-- ============ LEFT COLUMN ============ --}}
-            <div class="lg:col-span-7 flex flex-col gap-5">
-
-                {{-- ============ TAB: UNIT / SEWA ============ --}}
-                <div x-show="tab === 'unit'" x-cloak class="space-y-5">
-                    <section data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-                        <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg ring-1 ring-emerald-100">🗓️</span>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Langkah 1</p>
-                                <h2 class="text-sm font-bold text-gray-900 sm:text-base">Pilih Tanggal &amp; Unit</h2>
-                            </div>
-                            <span class="hidden rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-100 sm:inline-flex">Real-time</span>
-                        </div>
-
-                        <div class="space-y-4 p-4 sm:p-5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-semibold text-gray-500">Pilih cepat:</span>
-                                <button type="button" @click="setStayToday()" :class="(checkIn === todayStr) ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-300 hover:text-emerald-700'" class="rounded-full border px-3 py-1 text-xs font-semibold transition">Hari ini</button>
-                                <button type="button" @click="setStayTomorrow()" :class="(checkIn === addDaysStr(todayStr, 1)) ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-300 hover:text-emerald-700'" class="rounded-full border px-3 py-1 text-xs font-semibold transition">Besok</button>
-                                <button type="button" @click="setStayWeekend()" class="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-700 transition hover:border-emerald-300 hover:text-emerald-700">Akhir pekan</button>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Check-in *</label>
-                                    <input type="date" x-model="checkIn" :min="todayStr" @change="onCheckInChange()"
-                                           class="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
-                                </div>
-                                <div x-show="!isPackagedUnit() || !selectedPackage" x-cloak>
-                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Check-out *</label>
-                                    <input type="date" x-model="checkOut" :min="minCheckout" @change="ensureDatesValid(); fetchAvailability()"
-                                           :class="dateInvalid ? 'border-rose-300 bg-rose-50/30 focus:border-rose-400 focus:ring-rose-400/30' : 'border-gray-200 bg-gray-50/60 focus:border-emerald-400 focus:bg-white focus:ring-emerald-400/30'"
-                                           class="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2">
-                                </div>
-                                <div x-show="isPackagedUnit() && selectedPackage" x-cloak class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Otomatis</p>
-                                    <p class="mt-0.5 text-sm font-semibold leading-snug text-emerald-900">Mulai saat check-in/scan</p>
-                                    <p class="mt-0.5 text-xs text-emerald-700">Durasi <span class="font-semibold" x-text="selectedPackage?.duration_hours"></span> jam (sesuai paket).</p>
-                                </div>
-
-                                <div x-show="!isPackagedUnit() || !selectedPackage" x-cloak>
-                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Jam Mulai <span class="font-normal text-gray-400">(estimasi)</span></label>
-                                    <input type="time" x-model="checkInTime" @change="ensureDatesValid(); fetchAvailability()"
-                                           class="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
-                                    <p class="mt-1 text-[11px] text-gray-400">Aktual saat scan.</p>
-                                </div>
-                                <div x-show="!isPackagedUnit() || !selectedPackage" x-cloak>
-                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Jam Selesai <span class="font-normal text-gray-400">(estimasi)</span></label>
-                                    <input type="time" x-model="checkOutTime" @change="ensureDatesValid(); fetchAvailability()"
-                                           class="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
-                                </div>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <p x-show="dateInvalid" x-cloak class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-100">Jam/tanggal selesai harus setelah mulai.</p>
-                                <p x-show="nights > 0 && !dateInvalid && !isPackagedUnit()" x-cloak class="text-xs text-gray-600">Durasi: <span class="font-bold text-emerald-800" x-text="nights"></span> malam (ketersediaan sesuai waktu aktual/paket).</p>
-                                <p x-show="isPackagedUnit() && selectedPackage" x-cloak class="text-xs text-emerald-800">Paket: <span class="font-bold" x-text="selectedPackage?.name"></span> · <span class="font-bold" x-text="selectedPackage?.duration_hours"></span> jam, mulai saat scan.</p>
-                            </div>
-
-                            <div class="border-t border-gray-100 pt-4">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="mr-1 text-xs font-semibold text-gray-500">Tipe unit:</span>
-                                    <template x-for="type in unitTypeFilters" :key="type.value">
-                                        <button type="button" @click="setUnitType(type.value)"
-                                                :class="unitType === type.value ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-700'"
-                                                class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
-                                                x-text="type.label"></button>
-                                    </template>
-                                </div>
-
-                                <div class="mt-4">
-                                <div x-show="loadingUnits" x-cloak class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                    <template x-for="i in 4" :key="i">
-                                        <div class="animate-pulse rounded-2xl border border-gray-100 p-4">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <div class="h-9 w-9 rounded-xl bg-gray-100"></div>
-                                                <div class="h-5 w-20 rounded-full bg-gray-100"></div>
-                                            </div>
-                                            <div class="mt-3 h-4 w-2/3 rounded bg-gray-100"></div>
-                                            <div class="mt-2 h-3 w-1/3 rounded bg-gray-50"></div>
-                                            <div class="mt-4 h-4 w-1/2 rounded bg-gray-100"></div>
-                                        </div>
-                                    </template>
-                                </div>
-                                <div x-show="unitsError" x-cloak class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                                    <span>⚠️</span><span x-text="unitsError"></span>
-                                </div>
-                                <div x-show="unitPrefillNotice" x-cloak class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">
-                                    <span>ℹ️</span><span x-text="unitPrefillNotice"></span>
-                                </div>
-
-                                <div x-show="!loadingUnits && !unitsError" x-cloak class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                    <template x-for="unit in filteredUnits" :key="unit.id">
-                                        <button type="button" @click="selectUnit(unit)"
-                                                :disabled="(unit.available_slots ?? 0) <= 0"
-                                                :class="[
-                                                    (unit.available_slots ?? 0) <= 0 ? 'opacity-60 cursor-not-allowed' : '',
-                                                    selectedUnit?.id === unit.id ? 'border-emerald-600 ring-2 ring-emerald-200 bg-emerald-50/60' : 'border-gray-200 bg-white hover:border-emerald-300 hover:shadow-sm'
-                                                ]"
-                                                class="relative rounded-2xl border-2 p-4 text-left transition">
-                                            <div class="flex items-start justify-between gap-2">
-                                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-lg ring-1 ring-emerald-100" x-text="typeEmoji(unit.type)"></span>
-                                                <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                                                      :class="unit.available_slots > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
-                                                      x-text="(unit.type === 'glamping' || unit.type === 'aula') ? ((unit.available_slots > 0) ? (unit.available_slots + ' slot tersedia') : 'Penuh/terpakai') : (unit.available_slots > 0 ? (unit.available_slots + ' slot') : 'Penuh')"></span>
-                                            </div>
-                                            <h3 class="mt-2 pr-6 font-bold leading-snug text-gray-800" x-text="unit.name"></h3>
-                                            <p class="mt-1 text-xs text-gray-500">Kapasitas <span x-text="unit.capacity"></span> orang</p>
-                                            <p class="mt-3 font-extrabold text-emerald-700" x-show="unit.type !== 'glamping' && unit.type !== 'aula'" x-text="formatIDR(unit.price)"></p>
-                                            <p class="mt-3 text-xs font-semibold text-emerald-800" x-show="unit.type === 'glamping' || unit.type === 'aula'" x-cloak>Harga mengikuti paket (jam mulai otomatis)</p>
-                                            <span x-show="selectedUnit?.id === unit.id" x-cloak class="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white shadow-sm">✓</span>
-                                        </button>
-                                    </template>
-                                </div>
-
-                                <template x-if="selectedUnit && (selectedUnit.type === 'glamping' || selectedUnit.type === 'aula')">
-                                    <div class="mt-4 space-y-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
-                                        <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <h3 class="flex items-center gap-1.5 text-sm font-bold text-emerald-900">
-                                                <span>📦</span>
-                                                <span x-text="selectedUnit.type === 'aula' ? 'Pilih Paket Sewa Aula' : 'Pilih Paket Sewa Glamping'"></span>
-                                            </h3>
-                                            <span class="text-xs font-semibold" :class="(selectedUnit.type === 'glamping' ? glampingRemainingSlots : aulaRemainingSlots) > 0 ? 'text-emerald-800' : 'text-rose-700'"
-                                                  x-text="(selectedUnit.type === 'glamping' ? glampingRemainingSlots : aulaRemainingSlots) !== null ? ('Sisa slot: ' + (selectedUnit.type === 'glamping' ? glampingRemainingSlots : aulaRemainingSlots)) : ''"></span>
-                                        </div>
-                                        <div>
-                                            <label class="mb-1.5 block text-xs font-semibold text-gray-600">Paket</label>
-                                            <select x-model="selectedPackageId" @change="onPackageChange()" class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30">
-                                                <template x-for="pkg in (selectedUnit.type === 'aula' ? aulaPackages : glampingPackages)" :key="pkg.id">
-                                                    <option :value="pkg.id" x-text="pkg.name + ' · ' + pkg.duration_hours + ' jam · ' + formatIDR(pkg.price)"></option>
-                                                </template>
-                                            </select>
-                                        </div>
-                                        <template x-if="selectedPackage && selectedUnit?.type === 'glamping' && ((selectedPackage.includes||[]).length || (selectedPackage.facilities||[]).length || selectedPackage.requirements || selectedPackage.notes)">
-                                            <div class="space-y-1.5 rounded-xl border border-emerald-100 bg-white/80 p-3 text-[11px] text-gray-700">
-                                                <p x-show="(selectedPackage.includes||[]).length"><span class="font-semibold text-emerald-900">Include:</span> <span x-text="(selectedPackage.includes||[]).join(', ')"></span></p>
-                                                <p x-show="(selectedPackage.facilities||[]).length"><span class="font-semibold text-emerald-900">Fasilitas:</span> <span x-text="(selectedPackage.facilities||[]).join(', ')"></span></p>
-                                                <p x-show="selectedPackage.requirements"><span class="font-semibold text-emerald-900">Syarat:</span> <span x-text="selectedPackage.requirements"></span></p>
-                                                <p x-show="selectedPackage.notes"><span class="font-semibold text-emerald-900">NB:</span> <span x-text="selectedPackage.notes"></span></p>
-                                            </div>
-                                        </template>
-                                        <p class="text-[11px] leading-relaxed text-emerald-800">Jam mulai/selesai otomatis mengikuti waktu check-in (scan tiket) dan durasi paket.</p>
-                                    </div>
-                                </template>
-
-                                <div x-show="!loadingUnits && !unitsError && checkIn && checkOut && !dateInvalid && filteredUnits.length === 0" x-cloak class="mt-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center">
-                                    <p class="text-2xl">🏕️</p>
-                                    <p class="mt-2 text-sm font-semibold text-gray-600">Tidak ada unit tersedia untuk tipe &amp; tanggal ini.</p>
-                                    <p class="mt-1 text-xs text-gray-400">Coba ubah tanggal atau pilih tipe unit lain.</p>
-                                </div>
-                                <div x-show="!loadingUnits && !unitsError && (!checkIn || !checkOut)" x-cloak class="mt-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center">
-                                    <p class="text-2xl">🗓️</p>
-                                    <p class="mt-2 text-sm font-semibold text-gray-600">Pilih tanggal untuk melihat ketersediaan unit.</p>
-                                </div>
-                            </div>
-                        </div>
-                        </div>
-                    </section>
-                </div>
-
-                {{-- ============ TAB: TIKET MASUK ============ --}}
-                <div x-show="tab === 'tiket'" x-cloak class="space-y-5">
-                    <section data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-                        <div class="flex flex-col gap-3 border-b border-gray-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                            <div class="flex items-center gap-3">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg ring-1 ring-amber-100">🎫</span>
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-amber-600">Kunjungan Harian</p>
-                                    <h2 class="text-sm font-bold text-gray-900 sm:text-base">Tiket Masuk</h2>
-                                </div>
-                            </div>
-                            <div class="flex w-full items-center gap-2 sm:w-auto">
-                                <label for="visit_date" class="shrink-0 text-xs font-semibold text-gray-600">Tanggal:</label>
-                                <input id="visit_date" type="date" x-model="checkIn" :min="todayStr" @change="onVisitDateChange()"
-                                       class="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30 sm:w-auto">
-                            </div>
-                        </div>
-
-                        <div class="space-y-4 p-4 sm:p-5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-semibold text-gray-500">Pilih cepat:</span>
-                                <button type="button" @click="setVisitOffset(0)" :class="(checkIn === todayStr) ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-300 hover:text-emerald-700'" class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition">Hari ini</button>
-                                <button type="button" @click="setVisitOffset(1)" :class="(checkIn === addDaysStr(todayStr, 1)) ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-300 hover:text-emerald-700'" class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition">Besok</button>
-                                <button type="button" @click="setVisitWeekend()" class="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:border-emerald-300 hover:text-emerald-700">Akhir pekan ini</button>
-                            </div>
-
-                            <p x-show="checkIn" x-cloak class="rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-                                Untuk kunjungan: <span class="font-bold" x-text="formatDateLong(checkIn)"></span> (berlaku 1 hari penuh).
-                            </p>
-
-                            <div x-show="loadingTickets" x-cloak class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <template x-for="i in 2" :key="i">
-                                    <div class="animate-pulse overflow-hidden rounded-2xl border border-gray-100">
-                                        <div class="h-28 bg-gray-100"></div>
-                                        <div class="space-y-2 p-4">
-                                            <div class="h-4 w-2/3 rounded bg-gray-100"></div>
-                                            <div class="h-3 w-1/3 rounded bg-gray-50"></div>
-                                            <div class="h-9 w-full rounded-lg bg-gray-100"></div>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" x-show="!loadingTickets">
-                                <template x-for="ticket in tickets" :key="ticket.id">
-                                    <div data-scroll-reveal class="card-hover-lift flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition hover:border-emerald-300 hover:shadow-md">
-                                        <div class="relative h-32 cursor-pointer overflow-hidden bg-gradient-to-br from-amber-100 via-amber-50 to-emerald-50" @click="openDetail(ticket, 'tiket')" title="Lihat detail tiket">
-                                            <template x-if="ticket.images?.length">
-                                                <img :src="ticket.images?.[0]?.url" :alt="ticket.name" class="h-full w-full object-cover transition duration-500 hover:scale-105">
-                                            </template>
-                                            <div x-show="!ticket.images?.length" x-cloak class="absolute inset-0 flex items-center justify-center text-4xl">🎫</div>
-                                            <span x-show="ticket.images?.length > 1" x-cloak class="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-bold text-white">📷 <span x-text="ticket.images.length"></span></span>
-                                        </div>
-                                        <div class="flex flex-1 flex-col p-4">
-                                            <h3 class="cursor-pointer font-bold leading-snug text-gray-800 hover:text-emerald-700" @click="openDetail(ticket, 'tiket')" x-text="ticket.name"></h3>
-                                            <button type="button" @click="openDetail(ticket, 'tiket')" class="mt-1 self-start text-[11px] font-semibold text-emerald-700 hover:underline">🔍 Detail &amp; Foto</button>
-                                            <div class="mt-2 flex items-center justify-between gap-2">
-                                                <p class="text-base font-extrabold text-emerald-700" x-text="formatIDR(ticket.price)"></p>
-                                                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                                                      :class="ticket.stock > 0 ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-100'"
-                                                      x-text="ticket.stock > 0 ? ('Stok: ' + ticket.stock) : 'Habis'"></span>
-                                            </div>
-                                            <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-                                                <span class="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">1 tiket masuk</span>
-                                                <button type="button" @click="addTicket(ticket)" :disabled="ticket.stock <= 0"
-                                                        :class="ticket.stock <= 0 ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-emerald-700 text-white shadow-sm hover:bg-emerald-800'"
-                                                        class="rounded-lg px-4 py-2.5 text-xs font-bold transition">
-                                                    Tambah
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-                            <div x-show="!loadingTickets && tickets.length === 0" x-cloak class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center">
-                                <p class="text-2xl">🎫</p>
-                                <p class="mt-2 text-sm font-semibold text-gray-600">Belum ada tiket masuk tersedia.</p>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-
-                {{-- UMKM / Add-on --}}
-                <section x-show="tab === 'unit'" x-cloak data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-                    <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-3.5 sm:px-5">
-                        <div class="flex items-center gap-3">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lg ring-1 ring-lime-100">🛒</span>
-                            <div>
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-lime-600">Pelengkap Liburan</p>
-                                <h2 class="text-sm font-bold text-gray-900 sm:text-base">UMKM &amp; Add-on</h2>
-                            </div>
-                        </div>
-                        <span class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-500">Opsional</span>
+                        <label for="check-in-date" class="mb-1 block text-sm font-medium text-slate-700">
+                            Tanggal check-in <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="date" 
+                            id="check-in-date" 
+                            required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        >
                     </div>
 
-                    <div class="p-4 sm:p-5">
-                        <div x-show="loadingAddons" x-cloak class="flex gap-3 overflow-hidden">
-                            <template x-for="i in 3" :key="i">
-                                <div class="w-40 shrink-0 animate-pulse rounded-2xl border border-gray-100 sm:w-44">
-                                    <div class="h-20 rounded-t-2xl bg-gray-100"></div>
-                                    <div class="space-y-2 p-3">
-                                        <div class="h-3 w-3/4 rounded bg-gray-100"></div>
-                                        <div class="h-3 w-1/3 rounded bg-gray-50"></div>
-                                        <div class="h-8 w-full rounded-lg bg-gray-100"></div>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
-                        <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-                            <template x-for="addon in addons" :key="addon.id">
-                                <div data-scroll-reveal class="card-hover-lift flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition hover:border-emerald-300 hover:shadow-md sm:w-44">
-                                    <div class="relative h-20 cursor-pointer overflow-hidden bg-gradient-to-br from-amber-100 via-amber-50 to-emerald-50" @click="openDetail(addon, 'addon')" title="Lihat detail produk">
-                                        <template x-if="addon.images?.length">
-                                            <img :src="addon.images?.[0]?.url" :alt="addon.name" class="h-full w-full object-cover">
-                                        </template>
-                                        <div x-show="!addon.images?.length" x-cloak class="absolute inset-0 flex items-center justify-center text-2xl" x-text="categoryEmoji(addon.category)"></div>
-                                        <span x-show="addon.images?.length > 1" x-cloak class="absolute bottom-1 right-1 rounded-full bg-black/55 px-1.5 py-0.5 text-[9px] font-bold text-white">📷 <span x-text="addon.images.length"></span></span>
-                                    </div>
-                                    <div class="flex flex-1 flex-col p-3">
-                                        <h3 class="line-clamp-2 min-h-[2.5rem] cursor-pointer text-sm font-semibold leading-snug text-gray-800 hover:text-emerald-700" @click="openDetail(addon, 'addon')" x-text="addon.name"></h3>
-                                        <button type="button" @click="openDetail(addon, 'addon')" class="mt-0.5 self-start text-left text-[11px] font-semibold text-emerald-700 hover:underline">🔍 Detail &amp; Foto</button>
-                                        <p class="mt-1.5 text-sm font-bold text-emerald-700" x-text="formatIDR(addon.price)"></p>
-                                        <button type="button" @click="addToCart(addon)" :disabled="addon.stock <= 0"
-                                                :class="addon.stock <= 0 ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
-                                                class="mt-2 w-full rounded-lg py-2.5 text-xs font-bold transition">
-                                            <span x-text="addon.stock <= 0 ? 'Habis' : '+ Tambah'"></span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </template>
-                            <p x-show="!loadingAddons && addons.length === 0" x-cloak class="py-6 text-sm text-gray-400">Belum ada produk UMKM.</p>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            {{-- ============ RIGHT COLUMN: Ringkasan & Pembayaran ============ --}}
-                <aside class="space-y-4 lg:col-span-5 lg:sticky lg:top-[72px]">
-                <section class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-                    <div class="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 px-4 py-4 text-white sm:px-5">
-                        <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
-                        <div class="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-lime-400/20 blur-2xl"></div>
-                        <div class="relative flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-white/15">🧾</span>
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Langkah 2</p>
-                                    <h2 class="text-base font-extrabold leading-tight">Ringkasan Pesanan</h2>
-                                </div>
-                            </div>
-                            <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-white ring-1 ring-white/15 backdrop-blur" x-text="itemCount + ' item'"></span>
-                        </div>
-                    </div>
-
-                    <div class="p-4 sm:p-5">
-                        <div x-show="itemCount === 0" x-cloak class="px-2 py-8 text-center">
-                            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl ring-1 ring-emerald-100">🧺</span>
-                            <p class="mt-3 text-sm font-bold text-gray-700">Belum ada item dipilih</p>
-                            <p class="mt-1 text-xs leading-relaxed text-gray-500" x-text="ticketOnlyMode ? 'Pilih satu tiket masuk untuk melanjutkan.' : 'Pilih unit, tiket, atau add-on UMKM untuk melanjutkan pemesanan.'"></p>
-                        </div>
-
-                        <div x-show="itemCount > 0" x-cloak class="space-y-4">
-                            <template x-if="tab === 'unit' && selectedUnit">
-                                <div class="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3.5">
-                                    <span class="mt-0.5 shrink-0 text-2xl leading-none" x-text="typeEmoji(selectedUnit.type)"></span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="text-sm font-bold leading-snug text-gray-800" x-text="selectedUnit.name"></p>
-                                        <p class="mt-0.5 text-xs leading-relaxed text-gray-600" x-show="!(isPackagedUnit() && selectedPackage)"><span x-text="nights"></span> malam × <span x-text="formatIDR(selectedUnit.price)"></span></p>
-                                        <p class="mt-0.5 text-xs leading-relaxed text-gray-600" x-show="isPackagedUnit() && selectedPackage" x-cloak x-text="selectedPackage ? (selectedPackage.name + ' · ' + selectedPackage.duration_hours + ' jam') : ''"></p>
-                                    </div>
-                                    <div class="shrink-0 text-right">
-                                        <p class="text-sm font-bold text-emerald-800" x-text="formatIDR(unitSubtotal)"></p>
-                                        <button type="button" @click="selectedUnit = null" class="mt-1 text-xs font-medium text-rose-500 hover:text-rose-700">Hapus</button>
-                                    </div>
-                                </div>
-                            </template>
-
-                            <ul class="space-y-3">
-                                <template x-for="item in visibleCart" :key="item.id">
-                                    <li class="flex items-start gap-3 border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                                        <span class="mt-0.5 shrink-0 text-xl leading-none" x-text="categoryEmoji(item.category)"></span>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="text-sm font-semibold leading-snug text-gray-800" x-text="item.name"></p>
-                                            <p class="mt-0.5 text-xs text-gray-500" x-text="formatIDR(item.price) + ' / item'"></p>
-                                            <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                                                <span x-show="item.category === 'tiket_masuk'" x-cloak class="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">1 tiket</span>
-                                                <div x-show="item.category !== 'tiket_masuk'" class="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 text-xs">
-                                                    <button type="button" class="h-8 w-8 text-gray-600 transition hover:text-emerald-700" @click="decCart(item)" aria-label="Kurangi">−</button>
-                                                    <span class="w-7 text-center font-semibold text-gray-800" x-text="item.qty"></span>
-                                                    <button type="button" class="h-8 w-8 text-gray-600 transition hover:text-emerald-700" @click="incCart(item)" aria-label="Tambah">+</button>
-                                                </div>
-                                                <button type="button" @click="removeCart(item)" class="px-1 text-xs font-semibold text-rose-500 hover:text-rose-700">Hapus</button>
-                                            </div>
-                                        </div>
-                                        <div class="shrink-0 pt-0.5 text-right">
-                                            <p class="text-sm font-bold text-gray-800" x-text="formatIDR(item.price * item.qty)"></p>
-                                        </div>
-                                    </li>
-                                </template>
-                            </ul>
-
-                            <div class="space-y-2 border-t border-gray-100 pt-4 text-sm">
-                                <div x-show="tab === 'unit'" class="flex justify-between gap-3 text-gray-600"><span>Subtotal Unit</span><span class="font-medium tabular-nums text-gray-800" x-text="formatIDR(unitSubtotal)"></span></div>
-                                <div class="flex justify-between gap-3 text-gray-600"><span x-text="ticketOnlyMode ? 'Subtotal Tiket Masuk' : 'Subtotal Tiket & Add-on'"></span><span class="font-medium tabular-nums text-gray-800" x-text="formatIDR(cartSubtotal)"></span></div>
-                            </div>
-
-                            <div class="rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-4 py-3 text-white shadow-sm">
-                                <div class="flex items-baseline justify-between gap-3">
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-100/80">Total Pembayaran</span>
-                                    <span class="text-xl font-extrabold tabular-nums text-lime-200 sm:text-2xl" x-text="formatIDR(grandTotal)"></span>
-                                </div>
-                                <p class="mt-1 text-[10px] text-emerald-100/60" x-text="ticketOnlyMode ? 'Harga untuk satu tiket masuk Teduh.' : 'Sudah mencakup unit, tiket, dan add-on yang dipilih.'"></p>
-                            </div>
-                        </div>
-
-                        <button type="button" @click="openPayModal()" :disabled="!canOpenPayModal"
-                                :class="!canOpenPayModal ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 hover:bg-emerald-800 active:bg-emerald-900'"
-                                class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold transition sm:text-base">
-                            <span x-text="itemCount > 0 ? 'Lanjut ke Pembayaran — ' + formatIDR(grandTotal) : 'Lanjut ke Pembayaran'"></span>
-                        </button>
-                        <p x-show="!canOpenPayModal" x-cloak class="mt-2.5 px-1 text-center text-[11px] font-medium leading-relaxed text-amber-700">
-                            <span x-text="tab === 'unit' ? ((selectedUnit && (selectedUnit.type === 'glamping' || selectedUnit.type === 'aula')) ? 'Pilih tanggal, paket, dan unit terlebih dahulu.' : 'Pilih tanggal dan unit terlebih dahulu.') : 'Pilih tanggal kunjungan dan item terlebih dahulu.'"></span>
-                        </p>
-                        <p class="mt-2 text-center text-[11px] leading-relaxed text-gray-500">Isi data pemesan &amp; pilih metode bayar pada langkah berikutnya.</p>
-
-                        <div class="mt-4 flex items-center justify-center gap-3 border-t border-gray-100 pt-3 text-[10px] font-semibold text-gray-400">
-                            <span>🔒 Pembayaran aman</span>
-                            <span class="h-1 w-1 rounded-full bg-gray-300"></span>
-                            <span>🎫 E-ticket QR</span>
-                            <span class="h-1 w-1 rounded-full bg-gray-300"></span>
-                            <span>⚡ Real-time</span>
-                        </div>
-                    </div>
-                </section>
-
-                <div class="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-sm ring-1 ring-emerald-100">💬</span>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-emerald-900">Butuh bantuan?</p>
-                        <p class="mt-0.5 text-[11px] leading-relaxed text-emerald-800/80">Tim kami siap membantu proses reservasi Anda.</p>
-                        <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" target="_blank" rel="noopener"
-                           class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
-                            Chat WhatsApp →
-                        </a>
+                    <div id="check-out-date-container">
+                        <label for="check-out-date" class="mb-1 block text-sm font-medium text-slate-700">
+                            Tanggal check-out <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="date" 
+                            id="check-out-date"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        >
                     </div>
                 </div>
-            </aside>
-        </div>
-    </div>
 
-    {{-- ============ LANGKAH 3: PEMBAYARAN (dipadukan dari halaman /pembayaman) ============ --}}
-    <div x-show="showPayment" x-cloak class="space-y-5 sm:space-y-6">
-
-        {{-- Hero Langkah 3 --}}
-        <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6">
-            <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.15]"></div>
-            <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-lime-200 ring-1 ring-lime-300/30">
-                        Langkah 3 · Pembayaran
-                    </span>
-                    <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Pembayaran</h1>
-                    <p class="mt-1 max-w-xl text-sm text-emerald-100/85">Pilih metode bayar, unggah bukti transfer, dan selesaikan pemesanan.</p>
-                </div>
-                <div class="flex flex-wrap items-stretch gap-2">
-                    <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
-                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">🧾</span>
-                        <span class="leading-tight">
-                            <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Status</span>
-                            <span class="block text-sm font-extrabold tabular-nums" x-text="statusLabel(status)"></span>
-                        </span>
-                    </span>
-                </div>
-            </div>
-        </section>
-
-        {{-- Ringkasan pesanan --}}
-        <section data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-            <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg ring-1 ring-emerald-100">🧾</span>
-                <div>
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Ringkasan Pesanan</p>
-                    <h2 class="text-sm font-bold text-gray-900 sm:text-base">Data &amp; Detail</h2>
-                </div>
-            </div>
-            <div class="space-y-3 p-4 sm:p-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 px-3 py-2.5">
-                    <div class="flex min-w-0 items-center gap-3">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Kode Pesanan</span>
-                        <span class="truncate font-mono text-sm font-extrabold text-emerald-800" x-text="reservation?.order_code"></span>
-                    </div>
-                    <button type="button" @click="copyCode()"
-                            class="shrink-0 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50">
-                        <span x-text="copied ? '✓ Tersalin' : '📋 Salin'"></span>
-                    </button>
-                </div>
-                <div class="grid grid-cols-2 gap-3 text-sm">
-                    <div><p class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Nama Tamu</p><p class="font-semibold text-gray-800" x-text="reservation?.visitor_name || '-'"></p></div>
-                    <div><p class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">WhatsApp</p><p class="text-gray-800" x-text="formatWa(reservation?.visitor_whatsapp)"></p></div>
-                    <div><p class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Unit / Tiket</p><p class="font-semibold text-gray-800" x-text="reservation?.unit_name || 'Tiket Masuk'"></p></div>
-                    <div><p class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Total</p><p class="text-xl font-extrabold text-emerald-800" x-text="formatIDR(reservation?.total_price)"></p></div>
-                </div>
-                <ul class="divide-y divide-gray-100">
-                    <template x-for="addon in reservation?.addons ?? []" :key="addon.product_name">
-                        <li class="flex justify-between gap-3 py-2 text-sm">
-                            <span class="text-gray-600"><span x-text="addon.quantity"></span>× <span x-text="addon.product_name"></span></span>
-                            <span class="text-gray-800" x-text="formatIDR(addon.price * addon.quantity)"></span>
-                        </li>
-                    </template>
-                </ul>
-            </div>
-        </section>
-
-        {{-- Status: waiting_verification --}}
-        <section x-show="status === 'waiting_verification'" x-cloak data-scroll-reveal class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
-            <p class="font-bold">Bukti pembayaran sudah dikirim</p>
-            <p class="mt-0.5">Admin sedang memverifikasi. E-tiket dikirim ke WhatsApp setelah disetujui.</p>
-        </section>
-
-        {{-- Status: paid/confirmed --}}
-        <section x-show="status === 'paid' || status === 'confirmed'" x-cloak data-scroll-reveal class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
-            <p class="font-bold">Pembayaran Terverifikasi!</p>
-            <p class="mt-0.5">E-tiket akan dikirim ke WhatsApp. Simpan kode pesanan ini untuk check-in.</p>
-        </section>
-
-        {{-- Status: expired/failed --}}
-        <section x-show="status === 'expired' || status === 'failed'" x-cloak data-scroll-reveal class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
-            <p class="font-bold">Pembayaran Belum Berhasil / Kedaluwarsa</p>
-            <p class="mt-0.5">Anda tetap dapat melanjutkan dengan Transfer Manual (unggah bukti) sebagai fallback.</p>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <button type="button" @click="setPayMode('manual')" class="rounded-full border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">Transfer Manual</button>
-                <button type="button" @click="loadOrder()" class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50">Muat Ulang</button>
-            </div>
-        </section>
-
-        {{-- Status: cancelled --}}
-        <section x-show="status === 'cancelled'" x-cloak data-scroll-reveal class="rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
-            <p class="font-bold">Reservasi Dibatalkan</p>
-            <p class="mt-0.5">Silakan buat pesanan baru dari halaman utama.</p>
-        </section>
-
-        {{-- Pay error --}}
-        <div x-show="payError" x-cloak data-scroll-reveal class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            <span class="shrink-0">⚠️</span><span x-text="payError"></span>
-        </div>
-
-        {{-- Metode: Transfer Manual + Upload Bukti --}}
-        <section x-show="!isPaid() && status !== 'cancelled' && status !== 'expired' && status !== 'failed'" x-cloak data-scroll-reveal class="space-y-4">
-            <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="text-xs font-bold uppercase tracking-widest text-emerald-600">Pilih Metode Pembayaran</p>
-                    <span class="rounded-full bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-500 ring-1 ring-gray-100">1</span>
-                </div>
-                <div class="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" @click="setPayMode('manual')"
-                            :class="payMode === 'manual' ? 'bg-emerald-700 text-white ring-2 ring-emerald-200' : 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-emerald-50'"
-                            class="flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-3 text-xs font-bold transition">🏦 Transfer Manual</button>
-                    <button type="button" @click="setPayMode('instant')" :disabled="!gateway.enabled"
-                            :class="!gateway.enabled ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : (payMode === 'instant' ? 'bg-emerald-700 text-white ring-2 ring-emerald-200' : 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-emerald-50')"
-                            class="flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-3 text-xs font-bold transition">⚡ Instan (Midtrans)</button>
-                </div>
-                <p x-show="!gateway.enabled" x-cloak class="mt-2 text-[11px] text-amber-700">Pembayaran instan (QRIS/e‑wallet/VA) akan tersedia saat Midtrans diaktifkan. Silakan gunakan Transfer Manual sekarang.</p>
-            </div>
-
-            <div x-show="payMode === 'manual'" x-cloak class="rounded-2xl border border-gray-200/80 bg-white p-4">
-                <div class="flex items-center gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg ring-1 ring-emerald-100">🏦</span>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs text-gray-400">Bank</p>
-                        <p class="font-extrabold text-gray-900" x-text="manualInfo.bank"></p>
-                        <p class="text-[10px] text-gray-500 mt-0.5">a.n.</p>
-                        <p class="font-mono font-extrabold tracking-wider text-gray-900" x-text="manualInfo.account_number"></p>
-                        <a :href="'https://wa.me/' + String(manualInfo.whatsapp||'').replace(/\D/g,'')" target="_blank" rel="noopener"
-                           class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
-                            💬 Konfirmasi via WhatsApp
-                        </a>
-                    </div>
-                    <button type="button" @click="copyAccount(manualInfo.account_number)"
-                            class="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-600 transition hover:bg-gray-50">
-                        <span x-text="copiedAccount ? '✓ Tersalin' : '📋 Salin'"></span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/60 p-4" :class="filePreview ? 'border-solid' : ''">
-                <template x-if="filePreview">
-                    <img :src="filePreview" alt="Bukti transfer" class="w-full max-h-56 object-contain bg-gray-50">
-                </template>
-                <template x-if="!filePreview">
-                    <label class="flex flex-col items-center justify-center gap-2 py-8 cursor-pointer transition hover:bg-gray-50">
-                        <span class="text-3xl">🧾</span>
-                        <span class="text-sm font-semibold text-gray-600">Klik untuk pilih foto bukti</span>
-                        <span class="text-xs text-gray-400">Format JPG/PNG, maksimal 2 MB (diverifikasi admin)</span>
-                        <input type="file" accept="image/*" class="sr-only" @change="pickFile($event)">
+                {{-- Package selection for glamping/aula --}}
+                <div id="package-section" class="mt-4 hidden">
+                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                        Pilih paket <span class="text-red-500">*</span>
                     </label>
-                </template>
-            </div>
-            <div x-show="filePreview" class="mt-3 flex items-center justify-between gap-2">
-                <span class="text-xs text-gray-600 truncate" x-text="fileName"></span>
-                <button type="button" @click="clearFile()" class="text-xs font-semibold text-rose-500 hover:text-rose-700">Ganti</button>
-            </div>
-            <p x-show="uploadError" x-cloak class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600" x-text="uploadError"></p>
-            <button type="button" @click="upload()" :disabled="!selectedFile || uploading"
-                    :class="!selectedFile || uploading ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 hover:bg-emerald-800'"
-                    class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold transition">
-                <svg x-show="uploading" x-cloak class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                <span x-text="uploading ? 'Mengirim...' : '📤 Kirim Bukti Sekarang'"></span>
-            </button>
-        </section>
-
-        {{-- Instan (Midtrans) --}}
-        <section x-show="payMode === 'instant' && gateway.enabled && status === 'pending'" x-cloak data-scroll-reveal class="space-y-3">
-            <div class="rounded-2xl border border-gray-200/80 bg-white p-4">
-                <p class="text-sm font-bold text-gray-900">Bayar Otomatis</p>
-                <p class="text-xs text-gray-500 mt-1">QRIS, GoPay, ShopeePay, atau Virtual Account. Konfirmasi instan.</p>
-            </div>
-            <button @click="payInstant()" :disabled="paying"
-                    :class="paying ? 'bg-gray-200 text-gray-400 cursor-wait' : 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/20'"
-                    class="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold transition">
-                <svg x-show="paying" x-cloak class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                <span x-text="paying ? 'Memproses...' : '⚡ Bayar Sekarang (QRIS/VA/E-Wallet)'"></span>
-            </button>
-            <p class="text-[11px] text-gray-400 text-center">Setelah bayar, status diperbarui otomatis (muat ulang halaman bila perlu).</p>
-        </section>
-    </div>
-
-    {{-- ===== Detail produk publik: galeri foto (mendukung 3+ gambar) ===== --}}
-    <div x-show="detailOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" @keydown.escape.window="closeDetail()">
-        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeDetail()"></div>
-        <div x-show="detailOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
-             class="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl">
-            <div class="relative shrink-0 overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
-                <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
-                <div class="relative flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200" x-text="categoryLabel(detailProduct?.category)"></p>
-                        <h3 class="mt-0.5 font-extrabold leading-snug" x-text="detailProduct?.name ?? ''"></h3>
+                    <select 
+                        id="package-select"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    >
+                        <option value="">-- Pilih paket --</option>
+                    </select>
+                    <div id="package-info" class="mt-2 hidden rounded-lg bg-emerald-50 border border-emerald-200 p-3">
+                        <p class="text-sm text-emerald-800">
+                            <span class="font-medium">Durasi:</span> <span id="package-duration">-</span> jam
+                            <br>
+                            <span class="text-xs text-emerald-600">Mulai saat check-in/scan tiket</span>
+                        </p>
                     </div>
-                    <button type="button" @click="closeDetail()" aria-label="Tutup detail"
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
                 </div>
             </div>
 
-            <div class="overflow-y-auto">
-                <div class="relative bg-gradient-to-br from-amber-50 to-emerald-50">
-                    <div class="relative flex aspect-[4/3] items-center justify-center overflow-hidden">
-                        <template x-if="detailImages.length">
-                            <img :src="detailImages[detailImageIndex]?.url" :alt="detailProduct?.name"
-                                 class="h-full w-full object-contain">
-                        </template>
-                        <div x-show="detailImages.length === 0" x-cloak class="text-6xl" x-text="categoryEmoji(detailProduct?.category)"></div>
+            {{-- Data Pemesan --}}
+            <div id="data-section" class="rounded-xl border border-slate-200 bg-white p-5 hidden">
+                <h2 class="mb-4 text-lg font-semibold text-slate-800">3. Data Pemesan</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="nama" class="mb-1 block text-sm font-medium text-slate-700">
+                            Nama lengkap <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="nama" 
+                            required
+                            autocomplete="name"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            placeholder="Contoh: Budi Santoso"
+                        >
                     </div>
 
-                    <button type="button" x-show="detailImages.length > 1" x-cloak @click.stop="prevDetailImage()" aria-label="Foto sebelumnya"
-                            class="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl leading-none text-gray-700 shadow-md transition hover:bg-white">‹</button>
-                    <button type="button" x-show="detailImages.length > 1" x-cloak @click.stop="nextDetailImage()" aria-label="Foto berikutnya"
-                            class="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl leading-none text-gray-700 shadow-md transition hover:bg-white">›</button>
-
-                    <span x-show="detailImages.length > 1" x-cloak
-                          class="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-white"
-                          x-text="(detailImageIndex + 1) + ' / ' + detailImages.length"></span>
-                </div>
-
-                <div x-show="detailImages.length > 1" x-cloak class="flex gap-2 overflow-x-auto border-b border-gray-100 px-5 py-3">
-                    <template x-for="(img, i) in detailImages" :key="img.id">
-                        <button type="button" @click="detailImageIndex = i"
-                                :class="i === detailImageIndex ? 'border-transparent opacity-100 ring-2 ring-emerald-600' : 'border-gray-200 opacity-60 hover:opacity-100'"
-                                class="h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-gray-50 transition">
-                            <img :src="img.url" :alt="img.alt || detailProduct?.name" class="h-full w-full object-cover">
-                        </button>
-                    </template>
-                </div>
-
-                <div class="space-y-3 px-5 py-4">
-                    <div class="flex items-center justify-between gap-3">
-                        <p class="text-xl font-extrabold text-emerald-800" x-text="formatIDR(detailProduct?.price)"></p>
-                        <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold"
-                              :class="(detailProduct?.stock ?? 0) > 0 ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-100'"
-                              x-text="(detailProduct?.stock ?? 0) > 0 ? ('Stok: ' + detailProduct.stock) : 'Habis'"></span>
+                    <div>
+                        <label for="whatsapp" class="mb-1 block text-sm font-medium text-slate-700">
+                            Nomor WhatsApp <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="tel" 
+                            id="whatsapp" 
+                            required
+                            autocomplete="tel"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            placeholder="081234567890"
+                            pattern="08[0-9]{8,11}"
+                        >
+                        <p class="mt-1 text-xs text-slate-500">Untuk konfirmasi & e-ticket</p>
                     </div>
 
-                    <div x-show="detailKind === 'tiket'" class="flex items-center justify-between rounded-xl border border-gray-200/80 bg-gray-50/60 px-3 py-2.5">
-                        <span class="text-sm text-gray-600">Jumlah tiket</span>
-                        <div class="flex items-center rounded-lg border border-gray-200 bg-white">
-                            <span class="px-3 py-1.5 font-semibold text-emerald-800">1 tiket</span>
+                    <div>
+                        <label for="email" class="mb-1 block text-sm font-medium text-slate-700">
+                            Email <span class="text-slate-400">(opsional)</span>
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email"
+                            autocomplete="email"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            placeholder="nama@email.com"
+                        >
+                    </div>
+
+                    {{-- Family Booking (hanya untuk glamping) --}}
+                    <div id="family-booking-section" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-4">
+                        <div class="flex items-start gap-3">
+                            <input 
+                                type="checkbox" 
+                                id="is-family-booking"
+                                class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
+                            >
+                            <div class="flex-1">
+                                <label for="is-family-booking" class="font-medium text-amber-900">
+                                    Penyewaan untuk keluarga (berkeluarga)
+                                </label>
+                                <p class="mt-1 text-xs text-amber-700">
+                                    Wajib mengisi data KTP & surat nikah untuk penyewaan glamping keluarga
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Family booking details (shown when checkbox is checked) --}}
+                        <div id="family-booking-details" class="mt-4 hidden space-y-4 border-t border-amber-200 pt-4">
+                            <div class="rounded-lg bg-white p-4">
+                                <h4 class="mb-3 font-semibold text-slate-800">Data KTP (Suami)</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label for="ktp-number" class="mb-1 block text-sm font-medium text-slate-700">
+                                            Nomor KTP <span class="text-red-500">*</span>
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            id="ktp-number"
+                                            maxlength="16"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            placeholder="16 digit nomor KTP"
+                                            pattern="[0-9]{16}"
+                                        >
+                                        <p id="ktp-number-error" class="mt-1 hidden text-xs text-red-600">Nomor KTP harus 16 digit angka</p>
+                                    </div>
+                                    <div>
+                                        <label for="ktp-name" class="mb-1 block text-sm font-medium text-slate-700">
+                                            Nama sesuai KTP <span class="text-red-500">*</span>
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            id="ktp-name"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            placeholder="Nama lengkap sesuai KTP"
+                                        >
+                                        <p id="ktp-name-error" class="mt-1 hidden text-xs text-red-600">Nama sesuai KTP wajib diisi</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-lg bg-white p-4">
+                                <h4 class="mb-3 font-semibold text-slate-800">Data Surat Nikah</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label for="marriage-cert-number" class="mb-1 block text-sm font-medium text-slate-700">
+                                            Nomor Surat Nikah <span class="text-red-500">*</span>
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            id="marriage-cert-number"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            placeholder="Nomor surat nikah"
+                                        >
+                                        <p id="marriage-cert-error" class="mt-1 hidden text-xs text-red-600">Nomor surat nikah wajib diisi</p>
+                                    </div>
+                                    <div>
+                                        <label for="marriage-date" class="mb-1 block text-sm font-medium text-slate-700">
+                                            Tanggal Nikah <span class="text-red-500">*</span>
+                                        </label>
+                                        <input 
+                                            type="date" 
+                                            id="marriage-date"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        >
+                                        <p id="marriage-date-error" class="mt-1 hidden text-xs text-red-600">Tanggal nikah wajib diisi</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-lg bg-blue-50 border border-blue-200 p-3">
+                                <p class="text-xs text-blue-800">
+                                    <span class="font-medium"><x-icon name="document" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" />Penting:</span> 
+                                    Data ini wajib diisi untuk penyewaan glamping keluarga. 
+                                    Pastikan data sesuai dengan dokumen asli.
+                                </p>
+                            </div>
                         </div>
                     </div>
-
-                    <p x-show="detailImages.length > 1" class="text-xs text-gray-500">📷 <span x-text="detailImages.length"></span> foto tersedia — klik thumbnail atau tombol ‹ › untuk melihat sisanya.</p>
-                    <p x-show="detailImages.length === 1" class="text-xs text-gray-500">📷 Hanya 1 foto tersedia untuk produk ini.</p>
-                    <p x-show="detailImages.length === 0" x-cloak class="text-xs text-gray-500">Belum ada foto untuk produk ini.</p>
                 </div>
             </div>
 
-            <div class="flex shrink-0 gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
-                <button type="button" @click="closeDetail()"
-                        class="flex-1 rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-100">Tutup</button>
-                <button type="button" @click="detailAdd()" :disabled="(detailProduct?.stock ?? 0) <= 0"
-                        :class="(detailProduct?.stock ?? 0) <= 0 ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-emerald-700 text-white hover:bg-emerald-800'"
-                        class="flex-[2] rounded-xl py-3 text-sm font-bold transition"
-                        x-text="(detailProduct?.stock ?? 0) <= 0 ? 'Stok Habis' : 'Tambah ke Keranjang'"></button>
+            {{-- Submit --}}
+            <button 
+                type="submit"
+                id="submit-btn"
+                disabled
+                class="w-full rounded-lg bg-emerald-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300"
+            >
+                Konfirmasi Booking
+            </button>
+        </form>
+    </div>
+
+    {{-- TIKET BOOKING FORM --}}
+    <div id="tiket-form" class="{{ request('tab') === 'tiket' ? '' : 'hidden' }}">
+        <form id="ticket-form" class="space-y-6">
+            
+            {{-- Pilih Tiket --}}
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <h2 class="mb-4 text-lg font-semibold text-slate-800">Pilih Tiket</h2>
+                
+                <div id="tiket-grid" class="grid gap-4 sm:grid-cols-2">
+                    <div class="col-span-full flex items-center justify-center py-8">
+                        <div class="text-center">
+                            <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
+                            <p class="mt-3 text-sm text-slate-600">Memuat tiket...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Data Cepat --}}
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <h2 class="mb-4 text-lg font-semibold text-slate-800">Data & Tanggal</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="tiket-date" class="mb-1 block text-sm font-medium text-slate-700">
+                            Tanggal kunjungan <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="date" 
+                            id="tiket-date"
+                            required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="tiket-nama" class="mb-1 block text-sm font-medium text-slate-700">
+                            Nama lengkap <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="tiket-nama" 
+                            required
+                            autocomplete="name"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            placeholder="Nama sesuai KTP"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="tiket-whatsapp" class="mb-1 block text-sm font-medium text-slate-700">
+                            Nomor WhatsApp <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="tel" 
+                            id="tiket-whatsapp" 
+                            required
+                            autocomplete="tel"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            placeholder="081234567890"
+                            pattern="08[0-9]{8,11}"
+                        >
+                        <p class="mt-1 text-xs text-slate-500">E-ticket akan dikirim ke nomor ini</p>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">
+                            Jumlah tiket
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <button 
+                                type="button"
+                                id="qty-minus"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-50"
+                            >
+                                −
+                            </button>
+                            <span id="qty-display" class="min-w-[3rem] text-center text-xl font-bold text-slate-800">1</span>
+                            <button 
+                                type="button"
+                                id="qty-plus"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-50"
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Info Harga --}}
+            <div id="tiket-summary" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-emerald-800">Total:</span>
+                    <span id="tiket-total" class="text-xl font-bold text-emerald-700">Rp 0</span>
+                </div>
+            </div>
+
+            {{-- Submit --}}
+            <button 
+                type="submit"
+                id="tiket-submit-btn"
+                disabled
+                class="w-full rounded-lg bg-emerald-600 px-6 py-4 text-base font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300"
+            >
+                Bayar Sekarang
+            </button>
+
+            <p class="text-center text-xs text-slate-500">
+                E-ticket langsung dikirim setelah pembayaran terverifikasi
+            </p>
+        </form>
+    </div>
+
+    {{-- Success State --}}
+    <div id="success-state" class="hidden">
+        <div class="rounded-xl bg-white border border-emerald-200 p-8 text-center">
+            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+                <svg class="h-8 w-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="mb-2 text-2xl font-bold text-slate-800">Booking Berhasil!</h3>
+            <p class="mb-6 text-slate-600">Booking berhasil dibuat! Anda akan diarahkan ke halaman pembayaran...</p>
+            <div class="space-y-3">
+                <a href="#" id="payment-link" class="block w-full rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700">
+                    Lanjut ke Pembayaran
+                </a>
+                <a href="/" class="block w-full rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50">
+                    Kembali ke Beranda
+                </a>
             </div>
         </div>
     </div>
 
-    {{-- Modal Konfirmasi & Data Pemesan --}}
-    <div x-show="payModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" @keydown.escape.window="closePayModal()">
-        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closePayModal()"></div>
-        <div x-show="payModalOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
-             class="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl">
-            <div class="relative shrink-0 overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
-                <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
-                <div class="relative flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Langkah 2 · Konfirmasi</p>
-                        <h3 class="mt-0.5 font-extrabold leading-snug">Data Pemesan &amp; Ringkasan</h3>
-                    </div>
-                    <button type="button" @click="closePayModal()" aria-label="Tutup" :disabled="sending"
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white disabled:opacity-50">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="space-y-4 overflow-y-auto px-5 py-4">
-                <div class="space-y-2 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-800">Ringkasan Pesanan</p>
-                    <template x-if="tab === 'unit' && selectedUnit">
-                        <div class="flex items-start justify-between gap-3 text-sm">
-                            <div class="min-w-0">
-                                <p class="font-semibold leading-snug text-gray-800"><span x-text="typeEmoji(selectedUnit.type)"></span> <span x-text="selectedUnit.name"></span></p>
-                                <p class="mt-0.5 text-xs text-gray-600" x-show="!(isPackagedUnit() && selectedPackage)" x-text="nights + ' malam × ' + formatIDR(selectedUnit.price)"></p>
-                                <p class="mt-0.5 text-xs text-gray-600" x-show="isPackagedUnit() && selectedPackage" x-cloak x-text="selectedPackage ? (selectedPackage.name + ' · ' + selectedPackage.duration_hours + ' jam') : ''"></p>
-                            </div>
-                            <span class="shrink-0 font-bold text-gray-800" x-text="formatIDR(unitSubtotal)"></span>
-                        </div>
-                    </template>
-                    <template x-for="item in visibleCart" :key="'m'+item.id">
-                        <div class="flex items-start justify-between gap-3 text-sm">
-                            <div class="min-w-0">
-                                <p class="font-medium leading-snug text-gray-800" x-text="item.name"></p>
-                                <p class="text-xs text-gray-500" x-text="item.qty + ' × ' + formatIDR(item.price)"></p>
-                            </div>
-                            <span class="shrink-0 font-semibold text-gray-800" x-text="formatIDR(item.price * item.qty)"></span>
-                        </div>
-                    </template>
-                    <div class="mt-1 space-y-1 border-t border-emerald-200/70 pt-2 text-sm">
-                        <div x-show="tab === 'unit'" class="flex justify-between text-gray-600"><span>Subtotal Unit</span><span class="tabular-nums" x-text="formatIDR(unitSubtotal)"></span></div>
-                        <div class="flex justify-between text-gray-600"><span x-text="ticketOnlyMode ? 'Subtotal Tiket Masuk' : 'Subtotal Tiket & Add-on'"></span><span class="tabular-nums" x-text="formatIDR(cartSubtotal)"></span></div>
-                        <div class="flex items-baseline justify-between rounded-lg bg-white/70 px-3 py-2 ring-1 ring-emerald-100">
-                            <span class="font-bold text-gray-900">Total Bayar</span>
-                            <span class="text-xl font-extrabold tabular-nums text-emerald-800" x-text="formatIDR(grandTotal)"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="mb-3 flex items-center justify-between gap-3">
-                        <h4 class="flex items-center gap-2 text-sm font-bold text-gray-900"><span>👤</span><span>Data Pemesan</span></h4>
-                        <span class="rounded-full border border-amber-100 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">Wajib diisi</span>
-                    </div>
-                    <div class="grid grid-cols-1 gap-3">
-                        <div>
-                            <label for="m_visitor_name" class="mb-1 block text-xs font-semibold text-gray-600">Nama Lengkap *</label>
-                            <input id="m_visitor_name" type="text" x-model="visitorName" placeholder="Budi Santoso"
-                                   class="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
-                        </div>
-                        <div>
-                            <label for="m_visitor_whatsapp" class="mb-1 block text-xs font-semibold text-gray-600">No. WhatsApp *</label>
-                            <input id="m_visitor_whatsapp" type="tel" inputmode="numeric" x-model="visitorWhatsapp" @input="sanitizeWhatsapp()"
-                                   placeholder="081234567890"
-                                   class="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2"
-                                   :class="visitorWhatsapp && !whatsappValid ? 'border-rose-300 bg-rose-50/30 focus:border-rose-400 focus:ring-rose-400/30' : 'border-gray-200 bg-gray-50/60 focus:border-emerald-400 focus:bg-white focus:ring-emerald-400/30'">
-                            <p class="mt-1 text-[11px] leading-snug text-gray-500" x-show="!visitorWhatsapp || whatsappValid">E-tiket QR dikirim ke nomor ini.</p>
-                            <p class="mt-1 text-[11px] font-medium leading-snug text-rose-600" x-show="visitorWhatsapp && !whatsappValid" x-cloak x-text="whatsappError()"></p>
-                        </div>
-                        <div>
-                            <label for="m_visitor_email" class="mb-1 block text-xs font-semibold text-gray-600">Email <span class="font-normal text-gray-400">(opsional)</span></label>
-                            <input id="m_visitor_email" type="email" x-model="visitorEmail" placeholder="nama@email.com"
-                                   class="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
-                        </div>
-                    </div>
-                </div>
-
-                <div x-show="errorMessage" x-cloak class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-relaxed text-rose-700">
-                    <span class="shrink-0">⚠️</span><span x-text="errorMessage"></span>
-                </div>
-                <p class="text-[11px] leading-relaxed text-gray-500">Setelah ini Anda memilih metode bayar (instan atau transfer manual &amp; unggah bukti). E-tiket QR keluar setelah pembayaran terverifikasi.</p>
-            </div>
-
-            <div class="flex shrink-0 flex-col gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4 sm:flex-row">
-                <button type="button" @click="closePayModal()" :disabled="sending"
-                        class="rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50 sm:flex-1">Batal</button>
-                <button type="button" @click="submit()" :disabled="!canSubmit || sending"
-                        :class="!canSubmit || sending ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 hover:bg-emerald-800 active:bg-emerald-900'"
-                        class="flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition sm:flex-[2] sm:text-base">
-                    <svg x-show="sending" x-cloak class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+    {{-- ================= PAYMENT SECTION (In-Page) ================= --}}
+    <div id="payment-section" class="hidden">
+        <div class="mx-auto max-w-3xl">
+            {{-- Header --}}
+            <div class="mb-6 text-center">
+                <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+                    <svg class="h-8 w-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
-                    <span x-text="sending ? 'Memproses...' : 'Bayar Sekarang — ' + formatIDR(grandTotal)"></span>
-                </button>
+                </div>
+                <h2 class="mb-2 text-2xl font-bold text-slate-800">Booking Berhasil!</h2>
+                <p class="text-slate-600">Silakan lakukan pembayaran untuk konfirmasi booking Anda</p>
             </div>
-            <p x-show="!canSubmit && !sending" x-cloak class="-mt-1 px-5 pb-4 text-center text-[11px] font-medium leading-relaxed text-amber-700">Lengkapi Nama &amp; nomor WhatsApp yang valid untuk melanjutkan.</p>
+
+            {{-- Order Summary --}}
+            <div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h3 class="mb-4 text-lg font-bold text-slate-800">Detail Pesanan</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Kode Booking:</span>
+                        <span id="payment-order-code" class="font-mono font-bold text-slate-800">SIRES-XXXX</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Unit/Tiket:</span>
+                        <span id="payment-unit" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Tanggal Kunjungan:</span>
+                        <span id="payment-date" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-200 pt-3">
+                        <span class="text-slate-600">Total Pembayaran:</span>
+                        <span id="payment-total" class="text-xl font-bold text-emerald-700">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Payment Methods --}}
+            <div class="mb-6">
+                <h3 class="mb-4 text-lg font-bold text-slate-800">Metode Pembayaran</h3>
+                
+                {{-- Midtrans (Instant Payment) --}}
+                @if(config('services.midtrans.enabled'))
+                <div class="mb-4 rounded-xl border-2 border-purple-300 bg-gradient-to-br from-purple-50 to-blue-50 p-6 shadow-md">
+                    <div class="mb-4 flex items-center gap-3">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-600 text-white shadow-lg">
+                            <x-icon name="credit-card" class="w-6 h-6" />
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-purple-900">Bayar Instant dengan Midtrans</h4>
+                            <p class="text-sm text-purple-700">VA, E-Wallet, QRIS — Auto verify & instant!</p>
+                        </div>
+                        <span class="rounded-full bg-green-500 px-3 py-1 text-xs font-bold text-white">RECOMMENDED</span>
+                    </div>
+                    
+                    <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <div class="rounded-lg bg-white/80 p-2 text-center">
+                            <div class="flex justify-center"><x-icon name="bank" class="w-6 h-6 text-purple-600" /></div>
+                            <p class="mt-1 text-xs font-semibold text-slate-700">Virtual Account</p>
+                            <p class="text-[10px] text-slate-500">BCA, BNI, BRI, Permata</p>
+                        </div>
+                        <div class="rounded-lg bg-white/80 p-2 text-center">
+                            <div class="flex justify-center"><x-icon name="device-phone" class="w-6 h-6 text-blue-600" /></div>
+                            <p class="mt-1 text-xs font-semibold text-slate-700">E-Wallet</p>
+                            <p class="text-[10px] text-slate-500">GoPay, ShopeePay</p>
+                        </div>
+                        <div class="rounded-lg bg-white/80 p-2 text-center">
+                            <div class="flex justify-center"><x-icon name="qr-code" class="w-6 h-6 text-slate-700" /></div>
+                            <p class="mt-1 text-xs font-semibold text-slate-700">QRIS</p>
+                            <p class="text-[10px] text-slate-500">Scan QR code</p>
+                        </div>
+                        <div class="rounded-lg bg-white/80 p-2 text-center">
+                            <div class="flex justify-center"><x-icon name="activity" class="w-6 h-6 text-amber-500" /></div>
+                            <p class="mt-1 text-xs font-semibold text-slate-700">Instant</p>
+                            <p class="text-[10px] text-slate-500">Auto verify</p>
+                        </div>
+                    </div>
+                    
+                    <button type="button" 
+                            id="midtrans-pay-btn"
+                            class="w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4 text-base font-bold text-white shadow-lg transition-all duration-200 hover:from-purple-700 hover:to-blue-700 hover:shadow-xl active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
+                        <x-icon name="credit-card" class="w-5 h-5 inline-block align-[-4px] mr-1" /> Bayar Sekarang (Instant & Auto Verify)
+                    </button>
+                    
+                    <p class="mt-3 text-center text-xs text-slate-600">
+                        <x-icon name="lock" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /> Pembayaran aman & terenkripsi oleh Midtrans
+                    </p>
+                </div>
+                @endif
+                
+                {{-- Divider --}}
+                @if(config('services.midtrans.enabled'))
+                <div class="relative mb-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-300"></div>
+                    </div>
+                    <div class="relative flex justify-center">
+                        <span class="bg-white px-4 text-sm text-slate-500">atau transfer manual</span>
+                    </div>
+                </div>
+                @endif
+                
+                {{-- Transfer Bank --}}
+                <div class="mb-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="mb-4 flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100">
+                            <x-icon name="bank" class="w-5 h-5 text-blue-600" />
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Transfer Bank</h4>
+                            <p class="text-sm text-slate-600">Transfer manual lalu upload bukti</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="rounded-xl bg-slate-50 p-4">
+                            <p class="text-sm text-slate-600">Transfer ke rekening:</p>
+                            <p class="mt-2 font-mono text-lg font-bold text-slate-800">{{ config('services.payment.account_number', '1234567890') }}</p>
+                            <p class="mt-1 text-sm text-slate-600">a.n. {{ config('services.payment.account_name', 'BUMDes Wisata Teduh') }}</p>
+                            <p class="mt-1 text-sm text-slate-600">{{ config('services.payment.bank', 'BCA') }}</p>
+                        </div>
+                        
+                        <button type="button" 
+                                data-copy="{{ config('services.payment.account_number', '1234567890') }}"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            <x-icon name="document" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Salin Nomor Rekening
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Upload Bukti --}}
+                <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="mb-4 flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100">
+                            <x-icon name="upload" class="w-5 h-5 text-emerald-600" />
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Upload Bukti Transfer</h4>
+                            <p class="text-sm text-slate-600">Upload bukti pembayaran Anda</p>
+                        </div>
+                    </div>
+                    
+                    <form id="upload-proof-form" class="space-y-4">
+                        <div>
+                            <label class="block">
+                                <span class="sr-only">Pilih file bukti transfer</span>
+                                <input type="file" 
+                                       id="proof-file"
+                                       accept="image/*"
+                                       class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                            </label>
+                            <p class="mt-1 text-xs text-slate-500">Format: JPG, PNG (max 2MB)</p>
+                        </div>
+                        
+                        <div id="upload-preview" class="hidden">
+                            <img id="preview-image" class="max-h-48 rounded-lg border border-slate-200" alt="Preview">
+                        </div>
+                        
+                        <button type="submit" 
+                                id="upload-btn"
+                                disabled
+                                class="w-full rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                            <x-icon name="upload" class="w-4 h-4 inline-block align-[-3px] mr-1" /><span id="upload-btn-label">Upload Bukti Pembayaran</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {{-- WhatsApp Confirmation --}}
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-6">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+                        <x-icon name="chat-bubble" class="w-5 h-5" />
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-blue-900">Konfirmasi via WhatsApp</h4>
+                        <p class="mt-1 text-sm text-blue-800">
+                            Setelah transfer, konfirmasi via WhatsApp untuk proses verifikasi yang lebih cepat.
+                        </p>
+                        <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp', '6281234567890')) }}?text=Halo, saya ingin konfirmasi pembayaran untuk booking SIRES-XXXX" 
+                           target="_blank"
+                           class="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+                            <x-icon name="chat-bubble" class="w-4 h-4" /> Konfirmasi WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Back to Home --}}
+            <div class="mt-6 text-center">
+                <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-800">
+                    ← Kembali ke Beranda
+                </a>
+            </div>
         </div>
     </div>
 
-    {{-- Modal checkout lama dipertahankan (tidak dipakai oleh alur utama baru) agar state/fungsi tetap kompatibel --}}
-    <div x-show="checkoutOpen" x-cloak class="hidden"></div>
 </div>
 
 <script>
-function checkoutPage(orderCode = '', preferredUnitId = '', preferredTab = '') {
-    return {
-        ticketOnlyMode: preferredTab === 'tiket',
-        preferredUnitId: Number.isSafeInteger(Number(preferredUnitId)) && Number(preferredUnitId) > 0 ? Number(preferredUnitId) : null,
-        unitPrefillNotice: '',
-        tab: preferredTab === 'tiket' ? 'tiket' : 'unit',
-        todayStr: '',
-        checkIn: '',
-        checkOut: '',
-        checkInTime: '14:00',
-        checkOutTime: '12:00',
-        unitType: 'all',
-        availableUnits: [],
-        selectedUnit: null,
-        selectedPackageId: '',
-        glampingPackages: [],
-        aulaPackages: [],
-        glampingRemainingSlots: null,
-        aulaRemainingSlots: null,
-        loadingUnits: false,
-        unitsError: '',
-        tickets: [],
-        ticketQuantities: {},
-        loadingTickets: false,
-        addons: [],
-        loadingAddons: false,
-        cart: [],
-        visitorName: '',
-        visitorWhatsapp: '',
-        visitorEmail: '',
-        sending: false,
-        errorMessage: '',
-        success: null,
-        lastTotal: 0,
-        redirectTimer: null,
-        detailOpen: false,
-        detailProduct: null,
-        detailKind: 'addon',
-        detailImageIndex: 0,
-        checkoutOpen: false,
-        payModalOpen: false,
-
-        // Merged payment state (dipadukan dari halaman /pembayaman)
-        orderCode: orderCode,
-        reservation: null,
-        status: '',
-        payment: null,
-        gateway: { enabled: false, client_key: '', snap_js_url: '', methods: [] },
-        manualInfo: {
-            bank: @js($payment['bank'] ?? ''),
-            account_number: @js($payment['account_number'] ?? ''),
-            account_name: @js($payment['account_name'] ?? ''),
-            whatsapp: @js($payment['whatsapp'] ?? ''),
-        },
-        payMode: 'manual',
-        paying: false,
-        payError: '',
-        uploadError: '',
-        filePreview: null,
-        selectedFile: null,
-        fileName: '',
-        uploading: false,
-        showPayment: false,
-        loading: false,
-        loadError: '',
-        snapLoaded: false,
-        copied: false,
-        copiedAccount: false,
-
-        unitTypeFilters: [
-            { value: 'all', label: 'Semua' },
-            { value: 'glamping', label: 'Glamping' },
-            { value: 'aula', label: 'Aula' },
-            { value: 'alat_wisata', label: 'Alat Wisata' },
-        ],
-
-        init() {
-            this.refreshToday();
-            if (this.orderCode) {
-                this.showPayment = true;
-                this.loadOrder();
-                return;
-            }
-            if (this.ticketOnlyMode) {
-                this.switchTab('tiket');
-            } else {
-                this.loadAddons();
-                this.preloadPackages().then(() => {
-                    if (this.preferredUnitId) this.preloadPreferredUnit();
-                });
-            }
-        },
-
-        async preloadPreferredUnit() {
-            const preferredUnitId = this.preferredUnitId;
-            this.preferredUnitId = null;
-
-            try {
-                const res = await fetch('/api/units', { headers: { 'Accept': 'application/json' } });
-                if (!res.ok) throw new Error('Gagal memuat katalog unit.');
-
-                const data = await res.json();
-                const unit = Array.isArray(data.data)
-                    ? data.data.find((candidate) => Number(candidate.id) === preferredUnitId)
-                    : null;
-
-                if (!unit) {
-                    this.unitPrefillNotice = 'Unit pilihan dari beranda sudah tidak tersedia. Silakan pilih unit lain.';
-
-                    return;
-                }
-
-                this.selectUnit(unit);
-            } catch (error) {
-                this.unitPrefillNotice = 'Unit pilihan belum dapat dimuat. Silakan pilih unit dari daftar.';
-            }
-        },
-
-        async preloadPackages() {
-            try {
-                this.refreshToday();
-                const d = this.todayStr;
-                const res = await fetch(`/api/availability?check_in=${d}&check_out=${d}&check_in_time=08:00&check_out_time=09:00`);
-                const data = await res.json();
-                if (Array.isArray(data.glamping_packages)) this.glampingPackages = data.glamping_packages;
-                if (Array.isArray(data.aula_packages)) this.aulaPackages = data.aula_packages;
-            } catch (e) {}
-        },
-
-        refreshToday() {
-            this.todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
-        },
-
-        ensureDatesValid() {
-            this.refreshToday();
-            if (this.tab === 'unit') {
-                if (this.checkIn && this.checkIn < this.todayStr) this.checkIn = this.todayStr;
-                if (this.isPackagedUnit() && this.selectedPackageId) {
-                    const end = this.computePackageEnd();
-                    if (end) { this.checkOut = end.date; this.checkOutTime = end.time; }
-                } else {
-                    if (!this.checkOut || this.checkOut < this.checkIn) this.checkOut = this.checkIn || '';
-                    if (this.checkIn && this.checkOut) {
-                        const inDT = this.dateTimeValue(this.checkIn, this.checkInTime);
-                        let outDT = this.dateTimeValue(this.checkOut, this.checkOutTime);
-                        if (outDT <= inDT) {
-                            if (this.checkOut === this.checkIn) {
-                                this.checkOutTime = this.addHourStr(this.checkInTime, 1);
-                            } else {
-                                this.checkOut = this.checkIn;
-                                this.checkOutTime = this.addHourStr(this.checkInTime, 1);
-                            }
-                        }
-                    }
-                }
-            } else {
-                if (this.checkIn && this.checkIn < this.todayStr) this.checkIn = this.todayStr;
-                this.checkOut = this.checkIn || '';
-                this.checkInTime = '00:00';
-                this.checkOutTime = '23:59';
-            }
-        },
-
-        dateTimeValue(d, t) {
-            return new Date(`${d}T${(t || '00:00')}:00`).getTime();
-        },
-
-        addHourStr(t, h) {
-            const [hh, mm] = (t || '00:00').split(':').map(Number);
-            const dt = new Date(2000, 0, 1, hh + h, mm || 0);
-            const H = String(Math.min(dt.getHours(), 23)).padStart(2, '0');
-            const M = String(dt.getMinutes()).padStart(2, '0');
-            return `${H}:${M}`;
-        },
-
-        dateFromStr(str) {
-            const [y, m, d] = str.split('-').map(Number);
-            return new Date(y, m - 1, d);
-        },
-
-        strFromDate(date) {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, '0');
-            const d = String(date.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        },
-
-        addDaysStr(str, days) {
-            const dt = this.dateFromStr(str);
-            dt.setDate(dt.getDate() + days);
-            return this.strFromDate(dt);
-        },
-
-        formatDateShort(str) {
-            if (!str) return '';
-            return this.dateFromStr(str).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-        },
-
-        formatDateLong(str) {
-            if (!str) return '';
-            return this.dateFromStr(str).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        },
-
-        get minCheckout() {
-            return this.checkIn || this.todayStr;
-        },
-
-        onCheckInChange() {
-            this.ensureDatesValid();
-            this.fetchAvailability();
-        },
-
-        setStayDates(inStr, outStr) {
-            this.checkIn = inStr;
-            this.checkOut = outStr;
-            this.ensureDatesValid();
-            this.fetchAvailability();
-        },
-
-        setStayToday() {
-            this.setStayDates(this.todayStr, this.addDaysStr(this.todayStr, 1));
-        },
-
-        setStayTomorrow() {
-            const inStr = this.addDaysStr(this.todayStr, 1);
-            this.setStayDates(inStr, this.addDaysStr(inStr, 1));
-        },
-
-        setStayWeekend() {
-            const base = this.dateFromStr(this.todayStr);
-            const day = base.getDay();
-            let daysToSat = (6 - day + 7) % 7;
-            if (daysToSat === 0 && day === 6) daysToSat = 7;
-            const sat = this.addDaysStr(this.todayStr, daysToSat);
-            this.setStayDates(sat, this.addDaysStr(sat, 1));
-        },
-
-        onVisitDateChange() {
-            this.ensureDatesValid();
-        },
-
-        setVisitOffset(days) {
-            this.refreshToday();
-            this.checkIn = this.addDaysStr(this.todayStr, days);
-            this.ensureDatesValid();
-        },
-
-        setVisitWeekend() {
-            const base = this.dateFromStr(this.todayStr);
-            const day = base.getDay();
-            let daysToSat = (6 - day + 7) % 7;
-            if (daysToSat === 0 && day === 6) daysToSat = 7;
-            this.setVisitOffset(daysToSat);
-        },
-
-        async switchTab(name) {
-            this.tab = name;
-            this.errorMessage = '';
-            if (name === 'tiket') {
-                this.checkInTime = '00:00';
-                this.checkOutTime = '23:59';
-                if (!this.checkIn) {
-                    this.setVisitOffset(0);
-                } else {
-                    this.checkOut = this.checkIn;
-                    this.ensureDatesValid();
-                }
-                if (this.tickets.length === 0) {
-                    await this.loadTickets();
-                }
-            } else {
-                if (this.checkInTime === '00:00') this.checkInTime = '14:00';
-                if (this.checkOutTime === '23:59') this.checkOutTime = '12:00';
-                this.ensureDatesValid();
-            }
-        },
-
-        setUnitType(value) {
-            this.unitType = value;
-            if (value === 'glamping' || value === 'aula') {
-                if (this.selectedUnit && this.selectedUnit.type !== value) this.selectedUnit = null;
-                const pkgs = value === 'aula' ? this.aulaPackages : this.glampingPackages;
-                if (!this.selectedPackageId || !pkgs.find(p => p.id === this.selectedPackageId)) {
-                    this.selectedPackageId = pkgs[0]?.id || '';
-                }
-            } else if (value === 'alat_wisata') {
-                this.selectedPackageId = '';
-            }
-            this.ensureDatesValid();
-            this.fetchAvailability();
-        },
-
-        get filteredUnits() {
-            if (this.unitType === 'all') return this.availableUnits;
-            return this.availableUnits.filter(u => u.type === this.unitType);
-        },
-
-        isPackagedUnit() {
-            return this.selectedUnit?.type === 'glamping' || this.selectedUnit?.type === 'aula';
-        },
-
-        currentPackages() {
-            if (this.selectedUnit?.type === 'aula') return this.aulaPackages;
-            if (this.selectedUnit?.type === 'glamping') return this.glampingPackages;
-            if (this.unitType === 'aula') return this.aulaPackages;
-            if (this.unitType === 'glamping') return this.glampingPackages;
-            return [...(this.glampingPackages || []), ...(this.aulaPackages || [])];
-        },
-
-        get selectedPackage() {
-            return this.currentPackages().find(p => p.id === this.selectedPackageId) || null;
-        },
-
-        computePackageEnd() {
-            if (!this.checkIn || !this.checkInTime || !this.selectedPackage) return null;
-            const start = new Date(`${this.checkIn}T${this.checkInTime}:00`);
-            start.setHours(start.getHours() + Number(this.selectedPackage.duration_hours || 0));
-            const y = start.getFullYear();
-            const m = String(start.getMonth() + 1).padStart(2, '0');
-            const d = String(start.getDate()).padStart(2, '0');
-            const hh = String(start.getHours()).padStart(2, '0');
-            const mm = String(start.getMinutes()).padStart(2, '0');
-            return { date: `${y}-${m}-${d}`, time: `${hh}:${mm}` };
-        },
-
-        get nights() {
-            if (this.isPackagedUnit() && this.selectedPackage) return 1;
-            if (!this.checkIn || !this.checkOut) return 0;
-            const diff = (new Date(this.checkOut) - new Date(this.checkIn)) / 86400000;
-            return diff > 0 ? Math.ceil(diff) : 1;
-        },
-
-        get dateInvalid() {
-            if (!this.checkIn || !this.checkInTime) return false;
-            if (this.tab === 'unit' && this.isPackagedUnit() && this.selectedPackage) return false;
-            if (!this.checkOut || !this.checkOutTime) return !!(this.checkIn && this.checkOut);
-            return this.dateTimeValue(this.checkOut, this.checkOutTime) <= this.dateTimeValue(this.checkIn, this.checkInTime);
-        },
-
-        get unitSubtotal() {
-            if (this.tab !== 'unit' || !this.selectedUnit) return 0;
-            if (this.isPackagedUnit() && this.selectedPackage) return Number(this.selectedPackage.price);
-            if (this.nights <= 0) return 0;
-            return Number(this.selectedUnit.price) * this.nights;
-        },
-
-        get visibleCart() {
-            return this.tab === 'tiket'
-                ? this.cart.filter(item => item.category === 'tiket_masuk')
-                : this.cart;
-        },
-
-        get cartSubtotal() {
-            return this.visibleCart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
-        },
-
-        get grandTotal() {
-            return this.unitSubtotal + this.cartSubtotal;
-        },
-
-        get itemCount() {
-            const unitCount = this.tab === 'unit' && this.selectedUnit ? 1 : 0;
-            return unitCount + this.visibleCart.reduce((sum, item) => sum + item.qty, 0);
-        },
-
-        get detailImages() {
-            return this.detailProduct?.images ?? [];
-        },
-
-        sanitizeWhatsapp() {
-            const plus = this.visitorWhatsapp.trim().startsWith('+');
-            let digits = this.visitorWhatsapp.replace(/\D/g, '');
-            if (digits.length > 16) digits = digits.slice(0, 16);
-            this.visitorWhatsapp = (plus ? '+' : '') + digits;
-        },
-
-        normalizeWhatsapp(raw) {
-            let digits = String(raw ?? '').replace(/\D/g, '');
-            if (!digits) return null;
-            if (digits.startsWith('62')) {
-            } else if (digits.startsWith('0')) {
-                digits = '62' + digits.slice(1);
-            } else if (digits.startsWith('8')) {
-                digits = '62' + digits;
-            }
-            if (!digits.startsWith('628')) return null;
-            if (digits.length < 10 || digits.length > 15) return null;
-            return digits;
-        },
-
-        get whatsappValid() {
-            return this.normalizeWhatsapp(this.visitorWhatsapp) !== null;
-        },
-
-        whatsappError() {
-            const digits = this.visitorWhatsapp.replace(/\D/g, '');
-            if (!digits) return 'Nomor WhatsApp wajib diisi (contoh: 081234567890).';
-            if (!digits.startsWith('0') && !digits.startsWith('62') && !digits.startsWith('8')) {
-                return 'Nomor WhatsApp harus diawali 08 atau 62 (contoh: 081234567890).';
-            }
-            return 'Nomor WhatsApp tidak valid. Gunakan 10–15 digit angka, diawali 08 atau 62 (contoh: 081234567890).';
-        },
-
-        get canOpenPayModal() {
-            this.refreshToday();
-            if (this.itemCount <= 0 || this.grandTotal <= 0) return false;
-            if (this.tab === 'unit') {
-                const packaged = this.isPackagedUnit();
-                return !!this.selectedUnit && (!packaged || !!this.selectedPackageId) && !!this.checkIn && !!this.checkOut && !this.dateInvalid && this.checkIn >= this.todayStr;
-            }
-            return this.visibleCart.length > 0 && !!this.checkIn && this.checkIn >= this.todayStr;
-        },
-
-        openPayModal() {
-            this.ensureDatesValid();
-            if (!this.canOpenPayModal) return;
-            this.errorMessage = '';
-            this.payModalOpen = true;
-        },
-
-        closePayModal() {
-            if (this.sending) return;
-            this.payModalOpen = false;
-        },
-
-        // ------------------------------------------------------------------
-        // Pembayaran (dipadukan dari halaman /pembayaman)
-        // ------------------------------------------------------------------
-
-        async loadOrder() {
-            if (!this.orderCode) {
-                this.showPayment = false;
-                return;
-            }
-            this.loading = true;
-            this.loadError = '';
-            this.payError = '';
-            this.uploadError = '';
-            try {
-                const res = await fetch('/api/reservations/' + encodeURIComponent(this.orderCode) + '/payment', { headers: { 'Accept': 'application/json' } });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    this.reservation = data.reservation;
-                    this.payment = data.payment;
-                    this.status = data.reservation?.status ?? this.payment?.status ?? '';
-                    this.gateway = data.gateway || this.gateway;
-                    if (data.manual) this.manualInfo = data.manual;
-                    this.payMode = this.payment?.method === 'gateway' && this.gateway.enabled ? 'instant' : 'manual';
-                    this.showPayment = true;
-                } else {
-                    this.loadError = data.message ?? 'Pesanan tidak ditemukan.';
-                    this.showPayment = false;
-                    this.errorMessage = this.loadError;
-                }
-            } catch (e) {
-                this.loadError = 'Gagal terhubung ke server.';
-                this.showPayment = false;
-                this.errorMessage = this.loadError;
-            } finally {
-                this.loading = false;
-            }
-        },
-
-        isPaid() {
-            return ['paid', 'confirmed'].includes(this.status);
-        },
-
-        isWaitingManual() {
-            return this.status === 'waiting_verification' && (this.payment?.method || 'manual_transfer') === 'manual_transfer';
-        },
-
-        statusLabel(status) {
-            return {
-                pending: 'Menunggu Pembayaran',
-                waiting_verification: 'Menunggu Verifikasi',
-                paid: 'Lunas',
-                confirmed: 'Terverifikasi',
-                cancelled: 'Dibatalkan',
-                expired: 'Kedaluwarsa',
-                failed: 'Gagal',
-            }[status] ?? status;
-        },
-
-        statusBadge(status) {
-            return {
-                pending: 'bg-yellow-100 text-yellow-800',
-                waiting_verification: 'bg-blue-100 text-blue-800',
-                paid: 'bg-green-100 text-green-800',
-                confirmed: 'bg-green-100 text-green-800',
-                cancelled: 'bg-red-100 text-red-800',
-            }[status] ?? 'bg-gray-100 text-gray-600';
-        },
-
-        formatWa(raw) {
-            const digits = String(raw ?? '').replace(/\D/g, '');
-            if (digits.startsWith('62')) return '0' + digits.slice(2);
-            return String(raw ?? '');
-        },
-
-        async copyText(text) {
-            try {
-                await navigator.clipboard.writeText(text);
-                return true;
-            } catch (e) {
-                const el = document.createElement('textarea');
-                el.value = text;
-                document.body.appendChild(el);
-                el.select();
-                try { document.execCommand('copy'); return true; } catch (_) { return false; }
-                finally { document.body.removeChild(el); }
-            }
-        },
-
-        async copyCode() {
-            this.copied = await this.copyText(this.reservation?.order_code ?? this.orderCode ?? '');
-            setTimeout(() => { this.copied = false; }, 2000);
-        },
-
-        async copyAccount(number) {
-            this.copiedAccount = await this.copyText(number);
-            setTimeout(() => { this.copiedAccount = false; }, 2000);
-        },
-
-        setPayMode(mode) {
-            this.payMode = mode;
-            this.payError = '';
-        },
-
-        pickFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                this.uploadError = 'Ukuran file maksimal 2 MB.';
-                return;
-            }
-            if (!file.type.startsWith('image/')) {
-                this.uploadError = 'Hanya file gambar yang diizinkan.';
-                return;
-            }
-            this.selectedFile = file;
-            this.fileName = file.name;
-            this.uploadError = '';
-            const reader = new FileReader();
-            reader.onload = (e) => { this.filePreview = e.target.result; };
-            reader.readAsDataURL(file);
-        },
-
-        clearFile() {
-            this.selectedFile = null;
-            this.fileName = '';
-            this.filePreview = null;
-            this.uploadError = '';
-        },
-
-        async upload() {
-            if (!this.selectedFile || !this.reservation) return;
-            this.uploading = true;
-            this.uploadError = '';
-
-            const form = new FormData();
-            form.append('order_code', this.reservation.order_code ?? this.orderCode);
-            form.append('proof_image', this.selectedFile);
-
-            try {
-                const res = await fetch('/api/payments/upload', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': this.csrfToken(),
-                    },
-                    body: form,
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    await this.loadOrder();
-                    this.clearFile();
-                } else {
-                    this.uploadError = data.message ?? 'Gagal mengirim bukti. Coba lagi.';
-                }
-            } catch (e) {
-                this.uploadError = 'Koneksi gagal. Periksa jaringan Anda.';
-            } finally {
-                this.uploading = false;
-            }
-        },
-
-        ensureSnap() {
-            if (!this.gateway.enabled || !this.gateway.client_key) return false;
-            if (window.snap && this.snapLoaded) return true;
-            if (document.getElementById('midtrans-snap')) { this.snapLoaded = !!window.snap; return this.snapLoaded; }
-            const s = document.createElement('script');
-            s.id = 'midtrans-snap';
-            s.src = this.gateway.snap_js_url || 'https://app.sandbox.midtrans.com/snap/snap.js';
-            s.setAttribute('data-client-key', this.gateway.client_key);
-            s.onload = () => { this.snapLoaded = true; };
-            document.head.appendChild(s);
-            this.snapLoaded = !!window.snap;
-            return true;
-        },
-
-        async payInstant() {
-            if (!this.gateway.enabled) { this.payError = 'Pembayaran otomatis belum dikonfigurasi. Gunakan transfer manual.'; return; }
-            this.paying = true; this.payError = '';
-            try {
-                const res = await fetch('/api/payments/midtrans/create', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body: JSON.stringify({ order_code: this.reservation?.order_code || this.orderCode }),
-                });
-                const data = await res.json();
-                if (!res.ok || !data.success || !data.snap_token) {
-                    this.payError = data.message || 'Gagal memulai pembayaran otomatis.';
-                    return;
-                }
-                this.ensureSnap();
-                const open = () => window.snap.pay(data.snap_token, {
-                    onSuccess: () => this.loadOrder(),
-                    onPending: () => this.loadOrder(),
-                    onError: () => { this.payError = 'Pembayaran gagal. Silakan coba lagi.'; },
-                    onClose: () => this.loadOrder(),
-                });
-                if (window.snap) open(); else setTimeout(open, 800);
-            } catch (e) {
-                this.payError = 'Koneksi gagal. Coba lagi.';
-            } finally { this.paying = false; }
-        },
-
-        get canSubmit() {
-            if (this.tab === 'unit' && this.selectedUnit && (this.selectedUnit.type === 'glamping' || this.selectedUnit.type === 'aula') && this.checkIn) {
-                this.ensureDatesValid();
-            }
-            if (this.sending || !this.visitorName.trim() || !this.whatsappValid) return false;
-            if (this.tab === 'unit') {
-                const packaged = this.isPackagedUnit();
-                return !!this.selectedUnit && (!packaged || !!this.selectedPackageId) && this.unitSubtotal > 0 && !!this.checkIn && !!this.checkOut && !this.dateInvalid && this.checkIn >= this.todayStr;
-            }
-            return this.cart.length > 0 && !!this.checkIn && this.checkIn >= this.todayStr;
-        },
-
-        typeEmoji(type) {
-            return { glamping: '🏕️', aula: '🏛️', alat_wisata: '🥾' }[type] ?? '📦';
-        },
-
-        typeLabel(type) {
-            return { glamping: 'Glamping', aula: 'Aula', alat_wisata: 'Alat Wisata' }[type] ?? type;
-        },
-
-        categoryEmoji(category) {
-            return {
-                tiket_masuk: '🎫', makanan: '🍜', minuman: '🥤',
-                souvenir: '🎁', baju_merchandise: '👕', produk_umkm: '☕',
-            }[category] ?? '🛍️';
-        },
-
-        formatIDR(value) {
-            return 'Rp ' + Math.round(Number(value) || 0).toLocaleString('id-ID');
-        },
-
-        csrfToken() {
-            return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
-        },
-
-        async fetchAvailability() {
-            this.ensureDatesValid();
-            if (!this.checkIn) return;
-            if (this.checkIn < this.todayStr) return;
-            const packaged = (this.isPackagedUnit() || this.unitType === 'glamping' || this.unitType === 'aula') && this.selectedPackageId;
-            if (!packaged && (!this.checkOut || this.dateInvalid)) return;
-
-            const prevSelected = this.selectedUnit ? { ...this.selectedUnit } : null;
-            this.loadingUnits = true;
-            this.unitsError = '';
-            try {
-                const params = new URLSearchParams({
-                    check_in: this.checkIn,
-                    check_in_time: this.checkInTime || (packaged ? '08:00' : '14:00'),
-                });
-                if (packaged) {
-                    params.set('package_id', this.selectedPackageId);
-                    const t = this.selectedUnit?.type || (this.unitType === 'aula' ? 'aula' : (this.unitType === 'glamping' ? 'glamping' : null));
-                    if (t) params.set('type', t);
-                } else {
-                    params.set('check_out', this.checkOut);
-                    params.set('check_out_time', this.checkOutTime || '12:00');
-                }
-                const res = await fetch(`/api/availability?${params.toString()}`);
-                const data = await res.json();
-                if (!res.ok) {
-                    this.unitsError = data.message || 'Gagal memuat ketersediaan.';
-                    this.availableUnits = [];
-                    this.glampingRemainingSlots = null;
-                    this.aulaRemainingSlots = null;
-                    if (!(prevSelected && (prevSelected.type === 'glamping' || prevSelected.type === 'aula'))) {
-                        this.selectedUnit = null;
-                    }
-                    return;
-                }
-                this.availableUnits = data.data || [];
-                if (Array.isArray(data.glamping_packages)) this.glampingPackages = data.glamping_packages;
-                if (Array.isArray(data.aula_packages)) this.aulaPackages = data.aula_packages;
-                if (!Array.isArray(data.glamping_packages) && Array.isArray(data.packages)) this.glampingPackages = data.packages;
-                this.glampingRemainingSlots = (data.glamping_remaining_slots ?? null);
-                this.aulaRemainingSlots = (data.aula_remaining_slots ?? null);
-
-                if (prevSelected) {
-                    const found = this.availableUnits.find(u => u.id === prevSelected.id);
-                    if (found) {
-                        this.selectedUnit = found;
-                    } else if ((prevSelected.type === 'glamping' || prevSelected.type === 'aula') && this.selectedPackageId) {
-                        const slots = prevSelected.type === 'glamping' ? this.glampingRemainingSlots : this.aulaRemainingSlots;
-                        this.selectedUnit = (slots === null || slots > 0) ? prevSelected : null;
-                    } else {
-                        this.selectedUnit = null;
-                    }
-                } else {
-                    this.selectedUnit = null;
-                }
-
-                if (this.selectedUnit && (this.selectedUnit.type === 'glamping' || this.selectedUnit.type === 'aula')) {
-                    const pkgs = this.selectedUnit.type === 'aula' ? this.aulaPackages : this.glampingPackages;
-                    if (!this.selectedPackageId || !pkgs.find(p => p.id === this.selectedPackageId)) {
-                        this.selectedPackageId = pkgs[0]?.id || '';
-                    }
-                }
-            } catch (e) {
-                this.unitsError = 'Gagal memuat ketersediaan. Periksa koneksi Anda.';
-                if (!(prevSelected && (prevSelected.type === 'glamping' || prevSelected.type === 'aula') && this.selectedPackageId)) {
-                    this.selectedUnit = null;
-                }
-            } finally {
-                this.loadingUnits = false;
-            }
-        },
-
-        selectUnit(unit) {
-            this.selectedUnit = unit;
-            this.errorMessage = '';
-            this.unitPrefillNotice = '';
-            if (unit.type === 'glamping' || unit.type === 'aula') {
-                const pkgs = unit.type === 'aula' ? this.aulaPackages : this.glampingPackages;
-                if (!this.selectedPackageId || !pkgs.find(p => p.id === this.selectedPackageId)) {
-                    this.selectedPackageId = pkgs[0]?.id || '';
-                }
-                if (!this.checkIn) this.checkIn = this.todayStr;
-                this.checkInTime = '08:00';
-            } else {
-                this.selectedPackageId = '';
-                if (!this.checkIn) this.checkIn = this.todayStr;
-                if (!this.checkInTime) this.checkInTime = '14:00';
-            }
-            this.ensureDatesValid();
-            if (this.checkIn) this.fetchAvailability();
-        },
-
-        onPackageChange() {
-            this.errorMessage = '';
-            if (this.selectedUnit && !this.isPackagedUnit()) this.selectedUnit = null;
-            if ((this.selectedUnit?.type === 'glamping' || this.selectedUnit?.type === 'aula' || this.unitType === 'glamping' || this.unitType === 'aula') && this.selectedPackageId) {
-                if (!this.checkIn) this.checkIn = this.todayStr;
-                this.checkInTime = '08:00';
-            }
-            this.ensureDatesValid();
-            if (this.checkIn) this.fetchAvailability();
-        },
-
-        async loadTickets() {
-            this.loadingTickets = true;
-            try {
-                const res = await fetch('/api/products?category=tiket_masuk&type=addon');
-                const data = await res.json();
-                const availableTickets = data.data || [];
-                const entranceTicket = availableTickets.find(ticket => ticket.name?.trim().toLowerCase() === 'tiket masuk')
-                    ?? availableTickets[0];
-                this.tickets = entranceTicket ? [entranceTicket] : [];
-                this.tickets.forEach(t => { this.ticketQuantities[t.id] = 1; });
-            } catch (e) {
-                this.errorMessage = 'Gagal memuat Tiket Masuk.';
-            } finally {
-                this.loadingTickets = false;
-            }
-        },
-
-        async loadAddons() {
-            this.loadingAddons = true;
-            try {
-                const res = await fetch('/api/products?type=addon');
-                const data = await res.json();
-                this.addons = (data.data || []).filter(p => p.category !== 'tiket_masuk');
-            } catch (e) {
-            } finally {
-                this.loadingAddons = false;
-            }
-        },
-
-        ticketQty(id) {
-            return this.ticketQuantities[id] ?? 1;
-        },
-
-        incTicketQty(ticket) {
-            const current = this.ticketQty(ticket.id);
-            if (current < (ticket.stock || 1)) this.ticketQuantities[ticket.id] = current + 1;
-        },
-
-        decTicketQty(ticket) {
-            const current = this.ticketQty(ticket.id);
-            if (current > 1) this.ticketQuantities[ticket.id] = current - 1;
-        },
-
-        addTicket(ticket) {
-            const existing = this.cart.find(i => i.id === ticket.id);
-            if (!existing) {
-                this.cart.push({ id: ticket.id, name: ticket.name, price: Number(ticket.price), qty: 1, category: 'tiket_masuk' });
-            }
-            this.errorMessage = '';
-        },
-
-        addToCart(product) {
-            const existing = this.cart.find(i => i.id === product.id);
-            if (existing) {
-                if (existing.qty < product.stock) existing.qty += 1;
-            } else {
-                this.cart.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1, category: product.category });
-            }
-            this.errorMessage = '';
-        },
-
-        openDetail(product, kind = 'addon') {
-            this.detailProduct = product;
-            this.detailKind = kind;
-            this.detailImageIndex = 0;
-            this.detailOpen = true;
-        },
-
-        closeDetail() {
-            this.detailOpen = false;
-        },
-
-        prevDetailImage() {
-            const n = this.detailImages.length;
-            if (!n) return;
-            this.detailImageIndex = (this.detailImageIndex - 1 + n) % n;
-        },
-
-        nextDetailImage() {
-            const n = this.detailImages.length;
-            if (!n) return;
-            this.detailImageIndex = (this.detailImageIndex + 1) % n;
-        },
-
-        detailAdd() {
-            if (!this.detailProduct || (this.detailProduct.stock ?? 0) <= 0) return;
-            if (this.detailKind === 'tiket') this.addTicket(this.detailProduct);
-            else this.addToCart(this.detailProduct);
-            this.closeDetail();
-        },
-
-        openCheckout() {
-            if (this.itemCount === 0) return;
-            this.errorMessage = '';
-            this.checkoutOpen = true;
-        },
-
-        closeCheckout() {
-            this.checkoutOpen = false;
-        },
-
-        categoryLabel(category) {
-            return {
-                tiket_masuk: 'Tiket Masuk', makanan: 'Makanan', minuman: 'Minuman',
-                souvenir: 'Souvenir', baju_merchandise: 'Baju & Merchandise', produk_umkm: 'Produk UMKM',
-            }[category] ?? 'Produk';
-        },
-
-        incCart(item) {
-            if (item.category === 'tiket_masuk') return;
-            const max = item.category === 'tiket_masuk'
-                ? this.tickets.find(t => t.id === item.id)?.stock ?? 99
-                : this.addons.find(a => a.id === item.id)?.stock ?? 99;
-            if (item.qty < max) item.qty += 1;
-        },
-
-        decCart(item) {
-            if (item.category === 'tiket_masuk') return;
-            if (item.qty > 1) item.qty -= 1;
-        },
-
-        removeCart(item) {
-            this.cart = this.cart.filter(i => i.id !== item.id);
-        },
-
-        cancelAutoRedirect() {
-            if (this.redirectTimer) {
-                clearTimeout(this.redirectTimer);
-                this.redirectTimer = null;
-            }
-        },
-
-        resetAll() {
-            this.cancelAutoRedirect();
-            this.tab = 'unit';
-            this.checkIn = '';
-            this.checkOut = '';
-            this.checkInTime = '14:00';
-            this.checkOutTime = '12:00';
-            this.unitType = 'all';
-            this.availableUnits = [];
-            this.selectedUnit = null;
-            this.selectedPackageId = '';
-            this.tickets = [];
-            this.ticketQuantities = {};
-            this.cart = [];
-            this.visitorName = '';
-            this.visitorWhatsapp = '';
-            this.detailOpen = false;
-            this.detailProduct = null;
-            this.detailImageIndex = 0;
-            this.checkoutOpen = false;
-            this.payModalOpen = false;
-            this.visitorEmail = '';
-            this.errorMessage = '';
-            this.success = null;
-            this.orderCode = '';
-            this.reservation = null;
-            this.status = '';
-            this.payment = null;
-            this.payMode = 'manual';
-            this.showPayment = false;
-            this.copied = false;
-            this.copiedAccount = false;
-            this.filePreview = null;
-            this.selectedFile = null;
-            this.fileName = '';
-            this.uploadError = '';
-            this.payError = '';
-            this.loading = false;
-            this.loadError = '';
-        },
-
-        async submit() {
-            this.ensureDatesValid();
-            if (!this.canSubmit) return;
-            this.sending = true;
-            this.errorMessage = '';
-            this.lastTotal = this.grandTotal;
-
-            const unitCheckOut = this.tab === 'unit' ? this.checkOut : null;
-            const payload = {
-                visitor_name: this.visitorName,
-                visitor_whatsapp: this.normalizeWhatsapp(this.visitorWhatsapp) ?? this.visitorWhatsapp,
-                visitor_email: this.visitorEmail || null,
-                unit_id: this.tab === 'unit' ? this.selectedUnit?.id ?? null : null,
-                package_id: (this.tab === 'unit' && this.isPackagedUnit()) ? (this.selectedPackageId || null) : null,
-                check_in_date: this.checkIn,
-                check_in_time: this.checkInTime,
-                check_out_date: unitCheckOut,
-                check_out_time: this.checkOutTime,
-                addons: this.visibleCart.map(item => ({ product_id: item.id, quantity: item.qty })),
-                total_price: this.grandTotal,
-            };
-
-            try {
-                const res = await fetch('/api/reservations', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': this.csrfToken(),
-                    },
-                    body: JSON.stringify(payload),
-                });
-                const data = await res.json();
-
-                if (res.ok && data.success) {
-                    this.cancelAutoRedirect();
-                    this.closePayModal();
-                    this.orderCode = data.order_code;
-                    this.success = null;
-                    this.clearFile();
-                    await this.loadOrder();
-                    if (!this.showPayment) {
-                        this.errorMessage = this.loadError || 'Gagal memuat halaman pembayaran.';
-                    }
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else {
-                    this.errorMessage = data.errors?.visitor_whatsapp?.[0]
-                        || (data.errors ? Object.values(data.errors).flat()[0] : null)
-                        || data.message
-                        || 'Gagal membuat pesanan. Coba lagi.';
-                }
-            } catch (e) {
-                this.errorMessage = 'Koneksi gagal. Periksa jaringan Anda.';
-            } finally {
-                this.sending = false;
-            }
-        },
-    };
+// State
+const state = {
+    selectedUnit: null,
+    selectedTiket: null,
+    units: [],
+    tikets: [],
+    ticketQty: 1,
+    currentTab: '{{ request('tab', 'unit') }}',
+    currentOrderCode: null
+};
+
+// DOM elements
+const unitGrid = document.getElementById('unit-grid');
+const tiketGrid = document.getElementById('tiket-grid');
+const scheduleSection = document.getElementById('schedule-section');
+const packageSection = document.getElementById('package-section');
+const checkOutContainer = document.getElementById('check-out-date-container');
+const submitBtn = document.getElementById('submit-btn');
+const tiketSubmitBtn = document.getElementById('tiket-submit-btn');
+const successState = document.getElementById('success-state');
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    initializeDates();
+    loadUnits();
+    loadTikets();
+    setupEventListeners();
+    
+    // Check if there's an order_code parameter (from /pembayaran/{orderCode} redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderCode = urlParams.get('order_code');
+    
+    if (orderCode) {
+        // Automatically show payment section
+        state.currentOrderCode = orderCode;
+        loadPaymentInfo(orderCode);
+        
+        // Hide forms and show payment section
+        document.getElementById('unit-form').classList.add('hidden');
+        document.getElementById('tiket-form').classList.add('hidden');
+        document.getElementById('payment-section').classList.remove('hidden');
+    }
+});
+
+// Tab switching
+function switchTab(tab) {
+    state.currentTab = tab;
+    
+    const unitForm = document.getElementById('unit-form');
+    const tiketForm = document.getElementById('tiket-form');
+    const unitTab = document.getElementById('tab-unit');
+    const tiketTab = document.getElementById('tab-tiket');
+    
+    if (tab === 'unit') {
+        unitForm.classList.remove('hidden');
+        tiketForm.classList.add('hidden');
+        unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
+        tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-slate-600 hover:text-slate-800';
+    } else {
+        unitForm.classList.add('hidden');
+        tiketForm.classList.remove('hidden');
+        unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-slate-600 hover:text-slate-800';
+        tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
+    }
+    
+    // Update URL without reload
+    const url = new URL(window.location);
+    url.searchParams.set('tab', tab);
+    window.history.pushState({}, '', url);
 }
+
+// Initialize dates
+function initializeDates() {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const checkInInput = document.getElementById('check-in-date');
+    const checkOutInput = document.getElementById('check-out-date');
+    const tiketDateInput = document.getElementById('tiket-date');
+    
+    checkInInput.value = formatDate(today);
+    checkInInput.min = formatDate(today);
+    checkOutInput.value = formatDate(tomorrow);
+    checkOutInput.min = formatDate(tomorrow);
+    
+    tiketDateInput.value = formatDate(today);
+    tiketDateInput.min = formatDate(today);
+    
+    checkInInput.addEventListener('change', validateDates);
+    checkOutInput.addEventListener('change', validateDates);
+}
+
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function validateDates() {
+    const checkIn = document.getElementById('check-in-date').value;
+    const checkOut = document.getElementById('check-out-date').value;
+    
+    if (checkIn && checkOut) {
+        const checkInDate = new Date(checkIn);
+        const checkOutDate = new Date(checkOut);
+        
+        if (checkOutDate <= checkInDate) {
+            const newCheckOut = new Date(checkInDate);
+            newCheckOut.setDate(newCheckOut.getDate() + 1);
+            document.getElementById('check-out-date').value = formatDate(newCheckOut);
+        }
+    }
+    
+    updateStepIndicators();
+    updateSubmitButton();
+}
+
+// Load units
+async function loadUnits() {
+    try {
+        const response = await fetch('/api/units');
+        const data = await response.json();
+        state.units = data.data || [];
+        renderUnits();
+    } catch (error) {
+        console.error('Failed to load units:', error);
+        unitGrid.innerHTML = '<div class="col-span-full text-center py-8 text-red-600">Gagal memuat unit</div>';
+    }
+}
+
+function renderUnits() {
+    unitGrid.innerHTML = state.units.map(unit => `
+        <button 
+            type="button"
+            data-unit-id="${unit.id}"
+            class="unit-card rounded-xl border-2 border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-md ${state.selectedUnit?.id === unit.id ? 'border-emerald-500 bg-emerald-50' : ''}"
+        >
+            <div class="mb-3 aspect-video overflow-hidden rounded-lg bg-slate-100">
+                ${unit.images?.[0]?.url 
+                    ? `<img src="${unit.images[0].url}" alt="${unit.name}" class="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10" loading="lazy">`
+                    : '<div class="flex h-full items-center justify-center"><svg class="w-12 h-12 text-emerald-600 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/></svg></div>'
+                }
+            </div>
+            <h3 class="mb-1 font-semibold text-slate-800">${unit.name}</h3>
+            <p class="mb-2 text-sm text-slate-600">${unit.capacity} orang</p>
+            <p class="text-lg font-bold text-emerald-600">Rp ${formatPrice(unit.price)}</p>
+        </button>
+    `).join('');
+
+    document.querySelectorAll('.unit-card').forEach(card => {
+        card.addEventListener('click', () => selectUnit(parseInt(card.dataset.unitId)));
+    });
+}
+
+function selectUnit(unitId) {
+    state.selectedUnit = state.units.find(u => u.id === unitId);
+    renderUnits();
+    
+    const isPackaged = ['glamping', 'aula'].includes(state.selectedUnit.type);
+    const isGlamping = state.selectedUnit.type === 'glamping';
+    
+    // Show step indicator
+    document.getElementById('step-indicator').classList.remove('hidden');
+    
+    // Update step indicators
+    updateStepIndicators();
+    
+    // Show schedule section
+    scheduleSection.classList.remove('hidden');
+    
+    if (isPackaged) {
+        packageSection.classList.remove('hidden');
+        checkOutContainer.classList.add('hidden');
+        loadPackages();
+    } else {
+        packageSection.classList.add('hidden');
+        checkOutContainer.classList.remove('hidden');
+        // Show data section immediately for non-packaged units
+        document.getElementById('data-section').classList.remove('hidden');
+        updateStepIndicators();
+    }
+    
+    // Show family booking section only for glamping
+    const familySection = document.getElementById('family-booking-section');
+    if (isGlamping) {
+        familySection.classList.remove('hidden');
+    } else {
+        familySection.classList.add('hidden');
+        // Reset family booking fields
+        document.getElementById('is-family-booking').checked = false;
+        document.getElementById('family-booking-details').classList.add('hidden');
+    }
+    
+    updateSubmitButton();
+}
+
+// Update step indicators
+function updateStepIndicators() {
+    const step1 = document.getElementById('step-1-indicator');
+    const step2 = document.getElementById('step-2-indicator');
+    const step3 = document.getElementById('step-3-indicator');
+    
+    // Step 1: Unit selected
+    if (state.selectedUnit) {
+        step1.classList.remove('opacity-50');
+        step1.querySelector('div').classList.remove('bg-slate-300');
+        step1.querySelector('div').classList.add('bg-emerald-600');
+    }
+    
+    // Step 2: Package/dates selected
+    const isPackaged = state.selectedUnit && ['glamping', 'aula'].includes(state.selectedUnit.type);
+    const packageSelected = isPackaged && document.getElementById('package-select').value;
+    const datesSelected = !isPackaged && document.getElementById('check-out-date').value;
+    
+    if (packageSelected || datesSelected) {
+        step2.classList.remove('opacity-50');
+        step2.querySelector('div').classList.remove('bg-slate-300');
+        step2.querySelector('div').classList.add('bg-emerald-600');
+    }
+    
+    // Step 3: Data section visible
+    if (!document.getElementById('data-section').classList.contains('hidden')) {
+        step3.classList.remove('opacity-50');
+        step3.querySelector('div').classList.remove('bg-slate-300');
+        step3.querySelector('div').classList.add('bg-emerald-600');
+    }
+}
+
+async function loadPackages() {
+    if (!state.selectedUnit) return;
+    
+    try {
+        const endpoint = state.selectedUnit.type === 'glamping' 
+            ? '/api/glamping-packages' 
+            : '/api/aula-packages';
+        
+        const response = await fetch(endpoint);
+        const data = await response.json();
+        const packages = data.data || [];
+        
+        const select = document.getElementById('package-select');
+        select.innerHTML = '<option value="">-- Pilih paket --</option>';
+        
+        packages.forEach(pkg => {
+            const option = document.createElement('option');
+            option.value = pkg.id;
+            option.textContent = `${pkg.name} - Rp ${formatPrice(pkg.price)} (${pkg.duration_hours} jam)`;
+            option.dataset.duration = pkg.duration_hours;
+            select.appendChild(option);
+        });
+        
+        select.addEventListener('change', () => {
+            const selected = select.options[select.selectedIndex];
+            if (selected.dataset.duration) {
+                document.getElementById('package-duration').textContent = selected.dataset.duration;
+                document.getElementById('package-info').classList.remove('hidden');
+            }
+            
+            // Show data section when package is selected
+            if (select.value) {
+                document.getElementById('data-section').classList.remove('hidden');
+            }
+            
+            updateStepIndicators();
+            updateSubmitButton();
+        });
+    } catch (error) {
+        console.error('Failed to load packages:', error);
+    }
+}
+
+// Load tickets
+async function loadTikets() {
+    try {
+        const response = await fetch('/api/tickets');
+        const data = await response.json();
+        state.tikets = data.data || [];
+        renderTikets();
+    } catch (error) {
+        console.error('Failed to load tickets:', error);
+        tiketGrid.innerHTML = '<div class="col-span-full text-center py-8 text-red-600">Gagal memuat tiket</div>';
+    }
+}
+
+function renderTikets() {
+    if (state.tikets.length === 0) {
+        tiketGrid.innerHTML = '<div class="col-span-full text-center py-8 text-slate-600">Belum ada tiket tersedia</div>';
+        return;
+    }
+    
+    tiketGrid.innerHTML = state.tikets.map(tiket => `
+        <button 
+            type="button"
+            data-tiket-id="${tiket.id}"
+            class="tiket-card rounded-xl border-2 border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-md ${state.selectedTiket?.id === tiket.id ? 'border-emerald-500 bg-emerald-50' : ''}"
+        >
+            <div class="mb-3 aspect-video overflow-hidden rounded-lg bg-slate-100">
+                ${tiket.images?.[0]?.url 
+                    ? `<img src="${tiket.images[0].url}" alt="${tiket.name}" class="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10" loading="lazy">`
+                    : '<div class="flex h-full items-center justify-center"><svg class="w-12 h-12 text-emerald-600 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg></div>'
+                }
+            </div>
+            <h3 class="mb-1 font-semibold text-slate-800">${tiket.name}</h3>
+            <p class="text-lg font-bold text-emerald-600">Rp ${formatPrice(tiket.price)}</p>
+            <p class="mt-1 text-xs text-slate-500">Stok: ${tiket.stock}</p>
+        </button>
+    `).join('');
+
+    document.querySelectorAll('.tiket-card').forEach(card => {
+        card.addEventListener('click', () => selectTiket(parseInt(card.dataset.tiketId)));
+    });
+}
+
+function selectTiket(tiketId) {
+    state.selectedTiket = state.tikets.find(t => t.id === tiketId);
+    renderTikets();
+    updateTiketSummary();
+    updateTiketSubmitButton();
+}
+
+// Update ticket summary
+function updateTiketSummary() {
+    const summary = document.getElementById('tiket-summary');
+    const totalEl = document.getElementById('tiket-total');
+    
+    if (state.selectedTiket) {
+        const total = state.selectedTiket.price * state.ticketQty;
+        totalEl.textContent = `Rp ${formatPrice(total)}`;
+        summary.classList.remove('hidden');
+    } else {
+        summary.classList.add('hidden');
+    }
+}
+
+// Quantity controls
+function setupEventListeners() {
+    document.getElementById('qty-minus').addEventListener('click', () => {
+        if (state.ticketQty > 1) {
+            state.ticketQty--;
+            document.getElementById('qty-display').textContent = state.ticketQty;
+            updateTiketSummary();
+        }
+    });
+    
+    document.getElementById('qty-plus').addEventListener('click', () => {
+        // Backend limit: 1 tiket per order
+        if (state.selectedTiket && state.ticketQty < 1) {
+            state.ticketQty++;
+            document.getElementById('qty-display').textContent = state.ticketQty;
+            updateTiketSummary();
+        }
+    });
+
+    // Form submissions
+    document.getElementById('booking-form').addEventListener('submit', submitBooking);
+    document.getElementById('ticket-form').addEventListener('submit', submitTicket);
+
+    // Input listeners
+    document.getElementById('nama').addEventListener('input', updateSubmitButton);
+    document.getElementById('whatsapp').addEventListener('input', updateSubmitButton);
+    document.getElementById('tiket-nama').addEventListener('input', updateTiketSubmitButton);
+    document.getElementById('tiket-whatsapp').addEventListener('input', updateTiketSubmitButton);
+    document.getElementById('tiket-date').addEventListener('input', updateTiketSubmitButton);
+    
+    // Family booking checkbox
+    document.getElementById('is-family-booking').addEventListener('change', (e) => {
+        const details = document.getElementById('family-booking-details');
+        if (e.target.checked) {
+            details.classList.remove('hidden');
+            // Add validation listeners to family booking fields
+            setupFamilyBookingValidation();
+        } else {
+            details.classList.add('hidden');
+        }
+        updateSubmitButton();
+    });
+}
+
+// Setup family booking field validation
+function setupFamilyBookingValidation() {
+    const ktpNumber = document.getElementById('ktp-number');
+    const ktpName = document.getElementById('ktp-name');
+    const marriageCertNumber = document.getElementById('marriage-cert-number');
+    const marriageDate = document.getElementById('marriage-date');
+    
+    // KTP Number validation
+    ktpNumber.addEventListener('input', () => {
+        const value = ktpNumber.value.trim();
+        const errorEl = document.getElementById('ktp-number-error');
+        
+        if (value && !/^[0-9]{16}$/.test(value)) {
+            errorEl.classList.remove('hidden');
+            ktpNumber.classList.add('border-red-500');
+        } else {
+            errorEl.classList.add('hidden');
+            ktpNumber.classList.remove('border-red-500');
+        }
+        updateSubmitButton();
+    });
+    
+    // KTP Name validation
+    ktpName.addEventListener('input', () => {
+        const value = ktpName.value.trim();
+        const errorEl = document.getElementById('ktp-name-error');
+        
+        if (!value) {
+            errorEl.classList.remove('hidden');
+            ktpName.classList.add('border-red-500');
+        } else {
+            errorEl.classList.add('hidden');
+            ktpName.classList.remove('border-red-500');
+        }
+        updateSubmitButton();
+    });
+    
+    // Marriage Certificate Number validation
+    marriageCertNumber.addEventListener('input', () => {
+        const value = marriageCertNumber.value.trim();
+        const errorEl = document.getElementById('marriage-cert-error');
+        
+        if (!value) {
+            errorEl.classList.remove('hidden');
+            marriageCertNumber.classList.add('border-red-500');
+        } else {
+            errorEl.classList.add('hidden');
+            marriageCertNumber.classList.remove('border-red-500');
+        }
+        updateSubmitButton();
+    });
+    
+    // Marriage Date validation
+    marriageDate.addEventListener('change', () => {
+        const value = marriageDate.value;
+        const errorEl = document.getElementById('marriage-date-error');
+        
+        if (!value) {
+            errorEl.classList.remove('hidden');
+            marriageDate.classList.add('border-red-500');
+        } else {
+            errorEl.classList.add('hidden');
+            marriageDate.classList.remove('border-red-500');
+        }
+        updateSubmitButton();
+    });
+}
+
+function updateSubmitButton() {
+    const nama = document.getElementById('nama').value.trim();
+    const whatsapp = document.getElementById('whatsapp').value.trim();
+    const checkIn = document.getElementById('check-in-date').value;
+    
+    const isPackaged = state.selectedUnit && ['glamping', 'aula'].includes(state.selectedUnit.type);
+    const isGlamping = state.selectedUnit && state.selectedUnit.type === 'glamping';
+    const isFamilyBooking = document.getElementById('is-family-booking')?.checked || false;
+    
+    let isValid = false;
+    
+    if (isPackaged) {
+        const packageId = document.getElementById('package-select').value;
+        isValid = nama && whatsapp && checkIn && packageId;
+        
+        // Validate family booking fields if required
+        if (isGlamping && isFamilyBooking && isValid) {
+            const ktpNumber = document.getElementById('ktp-number').value.trim();
+            const ktpName = document.getElementById('ktp-name').value.trim();
+            const marriageCertNumber = document.getElementById('marriage-cert-number').value.trim();
+            const marriageDate = document.getElementById('marriage-date').value;
+            
+            isValid = ktpNumber && ktpName && marriageCertNumber && marriageDate;
+        }
+    } else {
+        const checkOut = document.getElementById('check-out-date').value;
+        if (checkIn && checkOut) {
+            const checkInDate = new Date(checkIn);
+            const checkOutDate = new Date(checkOut);
+            isValid = nama && whatsapp && checkOutDate > checkInDate;
+        }
+    }
+    
+    submitBtn.disabled = !isValid;
+}
+
+function updateTiketSubmitButton() {
+    const nama = document.getElementById('tiket-nama').value.trim();
+    const whatsapp = document.getElementById('tiket-whatsapp').value.trim();
+    const date = document.getElementById('tiket-date').value;
+    
+    tiketSubmitBtn.disabled = !(state.selectedTiket && nama && whatsapp && date);
+}
+
+function formatPrice(price) {
+    return new Intl.NumberFormat('id-ID').format(price);
+}
+
+// Submit booking
+async function submitBooking(e) {
+    e.preventDefault();
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Memproses...';
+
+    const isPackaged = ['glamping', 'aula'].includes(state.selectedUnit.type);
+    const isGlamping = state.selectedUnit.type === 'glamping';
+    const isFamilyBooking = document.getElementById('is-family-booking')?.checked || false;
+    const checkIn = document.getElementById('check-in-date').value;
+    
+    const requestBody = {
+        unit_id: state.selectedUnit.id,
+        visitor_name: document.getElementById('nama').value,
+        visitor_whatsapp: document.getElementById('whatsapp').value,
+        visitor_email: document.getElementById('email').value || null,
+        check_in_date: checkIn,
+        quantity: 1
+    };
+    
+    if (isPackaged) {
+        requestBody.package_id = document.getElementById('package-select').value;
+    } else {
+        requestBody.check_out_date = document.getElementById('check-out-date').value;
+    }
+    
+    // Add family booking data if applicable
+    if (isGlamping && isFamilyBooking) {
+        requestBody.is_family_booking = true;
+        requestBody.ktp_number = document.getElementById('ktp-number').value;
+        requestBody.ktp_name = document.getElementById('ktp-name').value;
+        requestBody.marriage_certificate_number = document.getElementById('marriage-cert-number').value;
+        requestBody.marriage_date = document.getElementById('marriage-date').value;
+    }
+
+    try {
+        const response = await fetch('/api/reservations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify(requestBody)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showSuccess(data.order_code);
+        } else {
+            throw new Error(data.message || 'Gagal membuat booking');
+        }
+    } catch (error) {
+        alert('Gagal: ' + error.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Konfirmasi Booking';
+    }
+}
+
+// Submit ticket
+async function submitTicket(e) {
+    e.preventDefault();
+    
+    tiketSubmitBtn.disabled = true;
+    tiketSubmitBtn.textContent = 'Memproses...';
+
+    try {
+        // Tiket sebagai addons, bukan product_id langsung
+        const response = await fetch('/api/reservations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                // Tidak ada unit_id untuk tiket saja
+                addons: [
+                    { 
+                        product_id: state.selectedTiket.id, 
+                        quantity: state.ticketQty 
+                    }
+                ],
+                visitor_name: document.getElementById('tiket-nama').value,
+                visitor_whatsapp: document.getElementById('tiket-whatsapp').value,
+                check_in_date: document.getElementById('tiket-date').value
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showSuccess(data.order_code);
+        } else {
+            throw new Error(data.message || 'Gagal membeli tiket');
+        }
+    } catch (error) {
+        alert('Gagal: ' + error.message);
+        tiketSubmitBtn.disabled = false;
+        tiketSubmitBtn.textContent = 'Bayar Sekarang';
+    }
+}
+
+function showSuccess(orderCode) {
+    // Hide forms
+    document.getElementById('unit-form').classList.add('hidden');
+    document.getElementById('tiket-form').classList.add('hidden');
+    document.getElementById('success-state').classList.add('hidden');
+    
+    // Show payment section
+    const paymentSection = document.getElementById('payment-section');
+    paymentSection.classList.remove('hidden');
+    
+    // Store order code
+    state.currentOrderCode = orderCode;
+    
+    // Load payment info
+    loadPaymentInfo(orderCode);
+}
+
+async function loadPaymentInfo(orderCode) {
+    try {
+        const response = await fetch(`/api/reservations/${orderCode}/payment`, {
+            headers: { 'Accept': 'application/json' }
+        });
+        
+        if (!response.ok) {
+            throw new Error('Gagal memuat info pembayaran');
+        }
+        
+        const data = await response.json();
+        
+        // Update payment section with order details
+        document.getElementById('payment-order-code').textContent = orderCode;
+        document.getElementById('payment-total').textContent = `Rp ${formatPrice(data.reservation.total_price)}`;
+        document.getElementById('payment-unit').textContent = data.reservation.unit?.name || 'Tiket Masuk';
+        document.getElementById('payment-date').textContent = data.reservation.check_in_date;
+        
+    } catch (error) {
+        console.error('Error loading payment info:', error);
+    }
+}
+
+// ================= PAYMENT SECTION FUNCTIONS =================
+
+// Copy to clipboard
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Nomor rekening disalin: ' + text);
+    }).catch(() => {
+        alert('Gagal menyalin nomor rekening');
+    });
+}
+
+// Setup upload proof form
+document.addEventListener('DOMContentLoaded', () => {
+    const proofFileInput = document.getElementById('proof-file');
+    const uploadBtn = document.getElementById('upload-btn');
+    const uploadLabel = document.getElementById('upload-btn-label');
+    const preview = document.getElementById('upload-preview');
+    const previewImage = document.getElementById('preview-image');
+    const uploadForm = document.getElementById('upload-proof-form');
+    
+    if (proofFileInput) {
+        proofFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                // Validate file size (2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Ukuran file maksimal 2MB');
+                    proofFileInput.value = '';
+                    return;
+                }
+                
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImage.src = e.target.result;
+                    preview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+                
+                // Enable upload button
+                uploadBtn.disabled = false;
+            }
+        });
+    }
+    
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const file = proofFileInput.files[0];
+            if (!file || !state.currentOrderCode) return;
+            
+            uploadBtn.disabled = true;
+            uploadLabel.textContent = 'Mengupload...';
+            
+            try {
+                const formData = new FormData();
+                formData.append('proof_image', file);
+                formData.append('order_code', state.currentOrderCode);
+                
+                const response = await fetch('/api/payments/upload', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Bukti pembayaran berhasil diupload! Tim kami akan memverifikasi pembayaran Anda.');
+                    
+                    // Update UI
+                    uploadForm.reset();
+                    preview.classList.add('hidden');
+                    uploadLabel.textContent = 'Bukti Terupload';
+                    
+                    // Update WhatsApp link with actual order code
+                    const waLink = document.querySelector('a[href*="wa.me"]');
+                    if (waLink) {
+                        const waText = `Halo, saya ingin konfirmasi pembayaran untuk booking ${state.currentOrderCode}`;
+                        waLink.href = `https://wa.me/${waLink.href.split('?')[1].split('=')[1]}?text=${encodeURIComponent(waText)}`;
+                    }
+                } else {
+                    throw new Error(data.message || 'Gagal mengupload bukti pembayaran');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Gagal mengupload: ' + error.message);
+                uploadBtn.disabled = false;
+                uploadLabel.textContent = 'Upload Bukti Pembayaran';
+            }
+        });
+    }
+});
+
+
+// ================= MIDTRANS PAYMENT =================
+
+async function payWithMidtrans() {
+    if (!state.currentOrderCode) {
+        alert('Order code tidak ditemukan. Silakan refresh halaman.');
+        return;
+    }
+    
+    const btn = document.getElementById('midtrans-pay-btn');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Memproses...';
+    
+    try {
+        const response = await fetch('/api/payments/midtrans/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                order_code: state.currentOrderCode
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Gagal membuat transaksi Midtrans');
+        }
+        
+        // Load Midtrans Snap JS dynamically
+        await loadSnapScript(data.snap_js_url);
+        
+        // Open Midtrans Snap popup
+        window.snap.pay(data.snap_token, {
+            onSuccess: function(result) {
+                alert('Pembayaran berhasil!\n\nE-ticket akan dikirim ke WhatsApp Anda dalam beberapa saat.');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                
+                // Refresh payment info
+                setTimeout(() => {
+                    loadPaymentInfo(state.currentOrderCode);
+                }, 1000);
+            },
+            onPending: function(result) {
+                alert('Pembayaran sedang diproses...\n\nKami akan mengirim notifikasi setelah pembayaran terverifikasi.');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            },
+            onError: function(result) {
+                alert('Pembayaran gagal: ' + (result.status_message || 'Silakan coba lagi atau gunakan metode lain.'));
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            },
+            onClose: function() {
+                console.log('User closed the Midtrans popup');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+        
+    } catch (error) {
+        console.error('Midtrans error:', error);
+        alert(error.message);
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+
+function loadSnapScript(url) {
+    return new Promise((resolve, reject) => {
+        // Check if already loaded
+        if (window.snap) {
+            resolve();
+            return;
+        }
+        
+        const script = document.createElement('script');
+        script.src = url;
+        script.onload = () => {
+            console.log('Midtrans Snap JS loaded');
+            resolve();
+        };
+        script.onerror = () => {
+            reject(new Error('Gagal memuat Midtrans Snap JS'));
+        };
+        document.body.appendChild(script);
+    });
+}
+
+
+// ================= EVENT WIRING (tanpa inline handler di view) =================
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('tab-unit')?.addEventListener('click', () => switchTab('unit'));
+    document.getElementById('tab-tiket')?.addEventListener('click', () => switchTab('tiket'));
+    document.getElementById('midtrans-pay-btn')?.addEventListener('click', payWithMidtrans);
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => copyToClipboard(btn.dataset.copy));
+    });
+});
+
 </script>
 @endsection

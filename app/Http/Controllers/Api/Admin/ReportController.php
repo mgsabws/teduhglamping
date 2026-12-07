@@ -25,7 +25,7 @@ class ReportController extends Controller
 
         $from = $validated['from'] ?? now('Asia/Jakarta')->subDays(29)->toDateString();
         $to = $validated['to'] ?? now('Asia/Jakarta')->toDateString();
-        $paidStatuses = ['paid', 'confirmed'];
+        $paidStatuses = Reservation::PAID_STATUSES;
         $startAt = Carbon::parse($from.' 00:00:00', 'Asia/Jakarta')->utc();
         $endAt = Carbon::parse($to.' 23:59:59', 'Asia/Jakarta')->utc();
 

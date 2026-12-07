@@ -9,11 +9,11 @@
     <div x-show="toast.message" x-cloak x-transition
          :class="toast.isError ? 'bg-rose-700' : 'bg-emerald-700'"
          class="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-xl sm:bottom-6 sm:right-6">
-        <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
+        <x-icon name="alert-triangle" x-show="toast.isError" x-cloak class="w-5 h-5 shrink-0" /><x-icon name="check-circle" x-show="!toast.isError" x-cloak class="w-5 h-5 shrink-0 text-green-600" /><span x-text="toast.message"></span>
     </div>
 
     {{-- Hero --}}
-    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -21,11 +21,11 @@
 
         <div class="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div class="flex min-w-0 items-center gap-3.5">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14">💳</span>
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14"><x-icon name="credit-card" class="w-6 h-6 sm:w-7 sm:h-7" /></span>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Pembayaran Masuk</p>
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-emerald-50/90 ring-1 ring-white/15 backdrop-blur">
+                        <p class="text-[10px] font-bold text-lime-200">Pembayaran Masuk</p>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold text-emerald-50/90 ring-1 ring-white/15 backdrop-blur">
                             <span class="relative flex h-1.5 w-1.5">
                                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-300 opacity-75"></span>
                                 <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-300"></span>
@@ -42,28 +42,28 @@
                 <span class="inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-300/30 backdrop-blur">
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">⏳</span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-amber-100/80">Menunggu</span>
+                        <span class="block text-[9px] font-bold text-amber-100/80">Menunggu</span>
                         <span class="block text-sm font-extrabold tabular-nums text-amber-100" x-text="totalPending">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">💰</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><x-icon name="banknotes" class="w-4 h-4" /></span>
                     <span class="min-w-0 leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Nilai Tertunda</span>
+                        <span class="block text-[9px] font-bold text-emerald-100/70">Nilai Tertunda</span>
                         <span class="block truncate text-sm font-extrabold tabular-nums" x-text="formatIDR(pendingAmount)" title="Total nilai pembayaran menunggu">Rp 0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-sky-400/10 px-3 py-2 ring-1 ring-sky-300/25 backdrop-blur">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">📎</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><x-icon name="paperclip" class="w-4 h-4" /></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-sky-100/80">Bukti Transfer</span>
+                        <span class="block text-[9px] font-bold text-sky-100/80">Bukti Transfer</span>
                         <span class="block text-sm font-extrabold tabular-nums text-sky-100" x-text="withProof">0</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-violet-400/10 px-3 py-2 ring-1 ring-violet-300/25 backdrop-blur">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">⚡</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><x-icon name="activity" class="w-4 h-4" /></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-violet-100/80">Gateway</span>
+                        <span class="block text-[9px] font-bold text-violet-100/80">Gateway</span>
                         <span class="block text-sm font-extrabold tabular-nums text-violet-100" x-text="gatewayCount">0</span>
                     </span>
                 </span>
@@ -77,7 +77,7 @@
     </section>
 
     {{-- Toolbar --}}
-    <div data-scroll-reveal class="card-hover-lift rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
+    <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="relative w-full lg:max-w-md">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
@@ -105,10 +105,10 @@
     </div>
 
     {{-- Data card --}}
-    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
+    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
             <div class="flex items-center gap-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-sm ring-1 ring-amber-100">🔍</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 ring-1 ring-amber-100"><svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg></span>
                 <div>
                     <p class="text-sm font-bold text-gray-800">Antrean Verifikasi</p>
                     <p class="text-[10px] text-gray-400">Klik "Lihat Bukti" untuk memeriksa bukti transfer</p>
@@ -137,30 +137,30 @@
 
         {{-- Error --}}
         <div x-show="error && !loading" x-cloak class="px-4 py-12 text-center">
-            <span class="flex mx-auto h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-2xl ring-1 ring-rose-100">⚠️</span>
+            <span class="flex mx-auto h-14 w-14 items-center justify-center rounded-xl bg-rose-50 ring-1 ring-rose-100"><x-icon name="alert-triangle" class="w-6 h-6 text-rose-500" /></span>
             <p class="mt-3 text-sm font-bold text-rose-700" x-text="error"></p>
             <button type="button" @click="load()" class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700">↻ Coba lagi</button>
         </div>
 
         {{-- Empty --}}
         <div x-show="!loading && !error && reservations.length === 0" x-cloak class="px-4 py-16 text-center">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl ring-1 ring-emerald-100">🎉</span>
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="check-circle" class="w-8 h-8 text-emerald-600" /></span>
             <p class="mt-3 font-bold text-gray-800">Tidak ada pembayaran menunggu verifikasi</p>
             <p class="mt-1 text-sm text-gray-400">Semua bukti transfer sudah diverifikasi. Kerja bagus!</p>
         </div>
 
         {{-- No search results --}}
         <div x-show="!loading && !error && noResults" x-cloak class="px-4 py-12 text-center">
-            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-50 text-2xl ring-1 ring-gray-100">🔍</span>
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-gray-50 ring-1 ring-gray-100"><x-icon name="search" class="w-6 h-6 text-gray-400" /></span>
             <p class="mt-3 text-sm font-bold text-gray-700">Tidak ada hasil untuk &ldquo;<span x-text="query"></span>&rdquo;</p>
             <p class="mt-1 text-xs text-gray-400">Coba kata kunci lain, mis. kode order atau nama tamu.</p>
         </div>
 
         {{-- Desktop table --}}
-        <div x-show="!loading && !error && filteredReservations.length > 0" x-cloak class="hidden overflow-x-auto md:block">
+        <div tabindex="0" role="region" aria-label="Tabel antrean verifikasi" x-show="!loading && !error && filteredReservations.length > 0" x-cloak class="hidden overflow-x-auto md:block">
             <table class="w-full min-w-[1000px] text-sm">
                 <thead class="sticky top-0 z-[1] bg-gray-50/90 backdrop-blur">
-                    <tr class="border-b border-gray-100 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    <tr class="border-b border-gray-100 text-left text-xs font-semibold text-gray-500">
                         <th class="px-4 py-3 pl-5">Kode Order</th>
                         <th class="px-4 py-3">Tamu</th>
                         <th class="px-4 py-3">Unit</th>
@@ -190,7 +190,7 @@
                             <td class="max-w-[160px] truncate px-4 py-3.5 text-gray-600" x-text="r.unit_name ?? 'Tiket Masuk'"></td>
                             <td class="px-4 py-3.5 text-xs">
                                 <div class="flex items-center gap-1.5 font-semibold text-gray-700">
-                                    <span x-text="r.payment_method === 'gateway' ? '⚡' : '🏦'"></span>
+                                    <x-icon name="activity" x-show="r.payment_method === 'gateway'" x-cloak class="w-3.5 h-3.5" /><x-icon name="bank" x-show="r.payment_method !== 'gateway'" x-cloak class="w-3.5 h-3.5" />
                                     <span x-text="methodLabel(r)"></span>
                                 </div>
                                 <div class="mt-0.5 text-[10px] text-gray-500" x-show="r.payment_type" x-text="'Tipe: ' + r.payment_type"></div>
@@ -223,7 +223,7 @@
                                     <button type="button" @click="verify(r)" :disabled="verifyingId === r.id"
                                             :class="verifyingId === r.id ? 'cursor-wait bg-gray-200 text-gray-400' : 'bg-emerald-700 text-white hover:bg-emerald-800'"
                                             class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition">
-                                        <span x-show="verifyingId === r.id" class="inline-block animate-spin">⏳</span>
+                                        <svg x-show="verifyingId === r.id" x-cloak class="animate-spin w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
                                         <svg x-show="verifyingId !== r.id" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         <span x-text="verifyingId === r.id ? 'Proses...' : 'Verifikasi'"></span>
                                     </button>
@@ -243,12 +243,12 @@
         {{-- Mobile cards --}}
         <div x-show="!loading && !error && filteredReservations.length > 0" x-cloak class="space-y-3 p-3 md:hidden">
             <template x-for="r in filteredReservations" :key="r.id">
-                <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div class="relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                     <span class="absolute inset-y-0 left-0 w-1 bg-amber-400"></span>
                     <div class="space-y-3 p-4 pl-5">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Kode Order</p>
+                                <p class="text-[10px] font-bold text-gray-400">Kode Order</p>
                                 <p class="break-all font-mono text-sm font-bold text-gray-900" x-text="r.order_code"></p>
                                 <p class="text-[10px] text-gray-400" x-text="r.created_at_human"></p>
                             </div>
@@ -269,19 +269,19 @@
 
                         <div class="grid grid-cols-2 gap-2 text-sm">
                             <div class="col-span-2 min-w-0">
-                                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Unit</p>
+                                <p class="text-[10px] font-bold text-gray-400">Unit</p>
                                 <p class="break-words font-medium text-gray-800" x-text="r.unit_name ?? 'Tiket Masuk'"></p>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-in</p>
+                                <p class="text-[10px] font-bold text-gray-400">Check-in</p>
                                 <p class="text-gray-700" x-text="formatSchedule(r.check_in_date, r.check_in_time)"></p>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-out</p>
+                                <p class="text-[10px] font-bold text-gray-400">Check-out</p>
                                 <p class="text-gray-700" x-text="formatSchedule(r.check_out_date, r.check_out_time)"></p>
                             </div>
                             <div class="col-span-2 min-w-0">
-                                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Metode</p>
+                                <p class="text-[10px] font-bold text-gray-400">Metode</p>
                                 <p class="font-medium text-gray-800" x-text="methodLabel(r)"></p>
                                 <p class="break-all font-mono text-[10px] text-gray-400" x-show="r.provider_order_id" x-text="'Ref: ' + r.provider_order_id"></p>
                             </div>
@@ -289,13 +289,13 @@
 
                         <div class="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
                             <div>
-                                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Total</p>
+                                <p class="text-[10px] font-bold text-gray-400">Total</p>
                                 <p class="text-base font-extrabold tabular-nums text-gray-900" x-text="formatIDR(r.total_price)"></p>
                             </div>
                             <button type="button" @click="openProof(r)" :disabled="!r.proof_image"
                                     :class="r.proof_image ? 'border-sky-200 bg-sky-50 text-sky-700' : 'cursor-not-allowed border-gray-200 bg-gray-50 text-gray-300'"
                                     class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition">
-                                <span>🔍</span>
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
                                 <span x-text="r.proof_image ? 'Lihat Bukti' : 'Tanpa bukti'"></span>
                             </button>
                         </div>
@@ -304,12 +304,12 @@
                             <button type="button" @click="verify(r)" :disabled="verifyingId === r.id"
                                     :class="verifyingId === r.id ? 'cursor-wait bg-gray-200 text-gray-400' : 'bg-emerald-700 text-white'"
                                     class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition">
-                                <span x-show="verifyingId === r.id" class="inline-block animate-spin">⏳</span>
-                                <span x-text="verifyingId === r.id ? 'Memproses...' : '✅ Verifikasi'"></span>
+                                <svg x-show="verifyingId === r.id" x-cloak class="animate-spin w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
+                                <span x-text="verifyingId === r.id ? 'Memproses...' : 'Verifikasi'"></span>
                             </button>
                             <button type="button" @click="reject(r)" :disabled="verifyingId === r.id"
                                     class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-rose-600 text-xs font-bold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60">
-                                ❌ Tolak
+                                Tolak
                             </button>
                         </div>
                     </div>
@@ -319,7 +319,7 @@
     </div>
 
     {{-- Proof modal --}}
-    <div x-show="proofModalOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div x-show="proofModalOpen" x-cloak @keydown.escape.window="proofModalOpen = false" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
         <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="proofModalOpen = false"></div>
         <div x-show="proofModalOpen"
              x-transition:enter="transition ease-out duration-200"
@@ -328,12 +328,12 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
              x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
-             class="relative w-full max-w-xl overflow-hidden rounded-t-2xl border border-gray-100 bg-white shadow-2xl sm:rounded-2xl">
+             class="relative w-full max-w-xl overflow-hidden rounded-t-xl border border-gray-100 bg-white shadow-2xl sm:rounded-xl">
             <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
                 <div class="relative flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-100/80">Bukti Transfer</p>
+                        <p class="text-[10px] font-bold text-emerald-100/80">Bukti Transfer</p>
                         <p class="mt-0.5 break-all font-mono text-lg font-extrabold" x-text="proofReservation?.order_code || '-'"></p>
                         <span class="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold"
                               :class="paymentMeta(proofReservation?.payment_status).class">
@@ -347,14 +347,14 @@
                 </div>
             </div>
 
-            <div class="max-h-[60vh] space-y-3 overflow-y-auto bg-gray-50/60 p-4 sm:p-5">
+            <div class="max-h-[60vh] space-y-3 overflow-y-auto overscroll-contain bg-gray-50/60 p-4 sm:p-5">
                 <template x-if="proofReservation && proofReservation.proof_image">
                     <img :src="'/admin/proofs/' + proofReservation.id" alt="Bukti transfer"
                          class="mx-auto max-h-[42vh] w-auto rounded-xl border border-gray-200 bg-white shadow-sm">
                 </template>
                 <template x-if="proofReservation && !proofReservation.proof_image">
                     <div class="rounded-xl border border-gray-100 bg-white p-6 text-center">
-                        <div class="text-4xl">⚡</div>
+                        <div class="flex justify-center"><x-icon name="activity" class="w-10 h-10 text-emerald-600" /></div>
                         <p class="mt-2 font-semibold text-gray-700">Pembayaran gateway/otomatis</p>
                         <p class="mt-1 text-xs text-gray-500">Tidak ada bukti upload untuk pembayaran ini.</p>
                         <p class="mt-1 text-xs text-gray-400" x-text="'Metode: ' + methodLabel(proofReservation) + (proofReservation.payment_type ? ' · ' + proofReservation.payment_type : '')"></p>
@@ -364,20 +364,20 @@
 
                 <div class="grid grid-cols-2 gap-2.5 text-sm">
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Tamu</p>
+                        <p class="text-[10px] font-bold text-gray-400">Tamu</p>
                         <p class="break-words font-semibold text-gray-800" x-text="proofReservation?.visitor_name || '-'"></p>
                         <p class="break-all text-[11px] text-gray-500" x-text="formatWa(proofReservation?.visitor_whatsapp)"></p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Unit</p>
+                        <p class="text-[10px] font-bold text-gray-400">Unit</p>
                         <p class="break-words font-semibold text-gray-800" x-text="proofReservation?.unit_name ?? 'Tiket Masuk'"></p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-in</p>
+                        <p class="text-[10px] font-bold text-gray-400">Check-in</p>
                         <p class="font-semibold text-gray-800" x-text="formatSchedule(proofReservation?.check_in_date, proofReservation?.check_in_time)"></p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-out</p>
+                        <p class="text-[10px] font-bold text-gray-400">Check-out</p>
                         <p class="font-semibold text-gray-800" x-text="formatSchedule(proofReservation?.check_out_date, proofReservation?.check_out_time)"></p>
                     </div>
                 </div>
@@ -385,18 +385,18 @@
 
             <div class="flex flex-col gap-3 border-t border-gray-100 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Total Pembayaran</p>
+                    <p class="text-[10px] font-bold text-gray-400">Total Pembayaran</p>
                     <p class="text-lg font-extrabold tabular-nums text-emerald-800" x-text="formatIDR(proofReservation?.total_price)"></p>
                 </div>
                 <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                     <button type="button" @click="reject(proofReservation)" :disabled="verifyingId === proofReservation?.id"
                             class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60">
-                        ❌ Tolak
+                        Tolak
                     </button>
                     <button type="button" @click="verify(proofReservation)" :disabled="verifyingId === proofReservation?.id"
                             class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
-                        <span x-show="verifyingId === proofReservation?.id" class="inline-block animate-spin">⏳</span>
-                        <span x-text="verifyingId === proofReservation?.id ? 'Memproses...' : '✅ Verifikasi'"></span>
+                        <svg x-show="verifyingId === proofReservation?.id" x-cloak class="animate-spin w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
+                        <span x-text="verifyingId === proofReservation?.id ? 'Memproses...' : 'Verifikasi'"></span>
                     </button>
                 </div>
             </div>

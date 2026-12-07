@@ -6,6 +6,8 @@ use App\Http\Controllers\Concerns\PresentsImages;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Unit;
+use App\Services\AulaPackageService;
+use App\Services\GlampingPackageService;
 use Illuminate\Http\JsonResponse;
 
 class UnitController extends Controller
@@ -32,5 +34,25 @@ class UnitController extends Controller
             ->get(['id', 'name', 'category', 'price', 'type', 'stock']);
 
         return response()->json(['data' => $tickets->map(fn (Product $ticket): array => $this->withImages($ticket))->values()]);
+    }
+
+    /**
+     * Get all glamping packages (public)
+     */
+    public function glampingPackages(): JsonResponse
+    {
+        $packages = GlampingPackageService::all();
+
+        return response()->json(['data' => $packages]);
+    }
+
+    /**
+     * Get all aula packages (public)
+     */
+    public function aulaPackages(): JsonResponse
+    {
+        $packages = AulaPackageService::all();
+
+        return response()->json(['data' => $packages]);
     }
 }

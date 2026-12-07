@@ -98,6 +98,52 @@ class MidtransPaymentConsistencyTest extends TestCase
         });
     }
 
+    public function test_waiting_verification_reservation_is_cancelled_after_threshold(): void
+    {
+        $this->freezeTime(function (): void {
+            $reservation = $this->createReservation();
+
+            Payment::create([
+                'reservation_id' => $reservation->id,
+                'method' => 'manual_transfer',
+                'proof_image' => 'reservations/proofs/x/bukti.png',
+                'status' => 'pending',
+            ]);
+
+            $reservation->update(['status' => 'waiting_verification']);
+            // Simulasikan bukti diunggah 25 jam lalu (melewati ambang 24 jam).
+            $reservation->forceFill(['updated_at' => now()->subHours(25)])->save();
+
+            $this->artisan('reservations:expire-pending')->assertExitCode(0);
+
+            $this->assertSame('cancelled', $reservation->fresh()->status);
+            $this->assertSame('rejected', $reservation->payment->fresh()->status);
+        });
+    }
+
+    public function test_waiting_verification_reservation_within_threshold_is_kept(): void
+    {
+        $this->freezeTime(function (): void {
+            $reservation = $this->createReservation();
+
+            Payment::create([
+                'reservation_id' => $reservation->id,
+                'method' => 'manual_transfer',
+                'proof_image' => 'reservations/proofs/x/bukti.png',
+                'status' => 'pending',
+            ]);
+
+            $reservation->update(['status' => 'waiting_verification']);
+            // Baru 23 jam — masih di bawah ambang 24 jam.
+            $reservation->forceFill(['updated_at' => now()->subHours(23)])->save();
+
+            $this->artisan('reservations:expire-pending')->assertExitCode(0);
+
+            $this->assertSame('waiting_verification', $reservation->fresh()->status);
+            $this->assertSame('pending', $reservation->payment->fresh()->status);
+        });
+    }
+
     public function test_late_midtrans_settlement_recovers_expired_reservation_and_addon_stock(): void
     {
         Bus::fake();

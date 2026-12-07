@@ -17,66 +17,11 @@
 @endpush
 
 @section('content')
-@php
-    $pendingVerification = \App\Models\Reservation::where('status', 'waiting_verification')->count();
-    $todayStartUtc = now('Asia/Jakarta')->startOfDay()->utc();
-    $todayEndUtc = now('Asia/Jakarta')->endOfDay()->utc();
-    $todayReservations = \App\Models\Reservation::whereBetween('created_at', [$todayStartUtc, $todayEndUtc])->count();
-
-    $stats = [
-        [
-            'label' => 'Total Reservasi',
-            'value' => \App\Models\Reservation::count(),
-            'icon' => '📋',
-            'gradient' => 'from-emerald-100 to-emerald-50',
-            'ring' => 'ring-emerald-200/60',
-            'bar' => 'from-emerald-400 to-teal-400',
-            'note' => $todayReservations > 0 ? $todayReservations.' reservasi baru hari ini' : 'Belum ada reservasi hari ini',
-            'noteColor' => $todayReservations > 0 ? 'text-emerald-600' : 'text-gray-400',
-        ],
-        [
-            'label' => 'Menunggu Verifikasi',
-            'value' => $pendingVerification,
-            'icon' => '⏳',
-            'gradient' => 'from-amber-100 to-amber-50',
-            'ring' => 'ring-amber-200/60',
-            'bar' => 'from-amber-400 to-orange-400',
-            'note' => $pendingVerification > 0 ? 'Perlu tindakan segera' : 'Semua sudah diverifikasi',
-            'noteColor' => $pendingVerification > 0 ? 'text-amber-600' : 'text-emerald-600',
-        ],
-        [
-            'label' => 'Unit Sewa',
-            'value' => \App\Models\Unit::count(),
-            'icon' => '🏕️',
-            'gradient' => 'from-teal-100 to-cyan-50',
-            'ring' => 'ring-teal-200/60',
-            'bar' => 'from-teal-400 to-cyan-400',
-            'note' => 'Unit terdaftar & siap dikelola',
-            'noteColor' => 'text-teal-600',
-        ],
-        [
-            'label' => 'Pengguna Terdaftar',
-            'value' => \App\Models\User::count(),
-            'icon' => '👥',
-            'gradient' => 'from-indigo-100 to-violet-50',
-            'ring' => 'ring-indigo-200/60',
-            'bar' => 'from-indigo-400 to-violet-400',
-            'note' => 'Akun pengguna aktif di sistem',
-            'noteColor' => 'text-indigo-500',
-        ],
-    ];
-
-    $offlineMethods = [
-        ['key' => 'cash', 'label' => 'Tunai', 'icon' => '💵', 'text' => 'text-emerald-700', 'bar' => 'bg-emerald-500'],
-        ['key' => 'qris', 'label' => 'QRIS', 'icon' => '📱', 'text' => 'text-blue-700', 'bar' => 'bg-blue-500'],
-        ['key' => 'transfer', 'label' => 'Transfer', 'icon' => '🏦', 'text' => 'text-indigo-700', 'bar' => 'bg-indigo-500'],
-    ];
-@endphp
 
 <div class="flex min-h-screen flex-col gap-4 overflow-x-hidden sm:gap-5">
 
     {{-- Hero --}}
-    <section class="dash-anim relative shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
+    <section class="dash-anim relative shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="animation-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -85,7 +30,7 @@
         <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-lime-200 ring-1 ring-lime-300/30 backdrop-blur">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-lime-200 ring-1 ring-lime-300/30 backdrop-blur">
                         <span class="relative flex h-1.5 w-1.5">
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-300 opacity-75"></span>
                             <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-300"></span>
@@ -93,7 +38,7 @@
                         Sistem aktif
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-50/90 ring-1 ring-white/10 backdrop-blur">
-                        📅 {{ now()->translatedFormat('d F Y') }}
+                        <x-icon name="calendar" class="w-3.5 h-3.5" /> {{ now()->translatedFormat('d F Y') }}
                     </span>
                 </div>
                 <h2 class="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl lg:text-[1.7rem]">
@@ -106,21 +51,21 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('admin.verification') }}"
-                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white/20">
-                    <span class="text-base">💳</span>
+                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:bg-white/20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                     <span>Verifikasi</span>
                     @if($pendingVerification > 0)
                         <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950">{{ $pendingVerification }}</span>
                     @endif
                 </a>
                 <a href="{{ route('admin.reservations.index') }}"
-                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white/20">
-                    <span class="text-base">📋</span>
+                   class="group inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:bg-white/20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     <span>Reservasi</span>
                 </a>
                 <a href="{{ route('admin.reports.index') }}"
-                   class="group inline-flex items-center gap-2 rounded-xl bg-lime-400 px-3.5 py-2.5 text-xs font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-lime-300">
-                    <span class="text-base">📈</span>
+                   class="group inline-flex items-center gap-2 rounded-xl bg-lime-400 px-3.5 py-2.5 text-xs font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition-all duration-200 hover:bg-lime-300">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                     <span>Laporan</span>
                 </a>
             </div>
@@ -131,11 +76,11 @@
     <section class="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach($stats as $i => $s)
             <div class="dash-anim h-full" style="animation-delay: {{ 80 + ($i * 60) }}ms;">
-                <div class="group relative h-full overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-100/60">
+                <div class="group relative h-full overflow-hidden rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-100/60">
                     <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r {{ $s['bar'] }} opacity-80"></span>
                     <div class="flex items-start justify-between gap-2 sm:gap-3">
                         <div class="min-w-0">
-                            <p class="truncate text-[10px] font-bold uppercase tracking-wide text-gray-500 sm:text-[11px]">{{ $s['label'] }}</p>
+                            <p class="truncate text-[10px] font-bold text-gray-500 sm:text-[11px]">{{ $s['label'] }}</p>
                             <p class="mt-1.5 text-2xl font-extrabold tabular-nums text-gray-900 sm:text-3xl">{{ number_format($s['value']) }}</p>
                             <p class="mt-1 truncate text-[10px] font-semibold sm:text-[11px] {{ $s['noteColor'] }}">{{ $s['note'] }}</p>
                         </div>
@@ -150,10 +95,10 @@
     <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3">
 
         {{-- Chart card --}}
-        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md xl:col-span-2" style="animation-delay: 320ms;">
+        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md xl:col-span-2" style="animation-delay: 320ms;">
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                 <div class="flex min-w-0 items-center gap-3">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-emerald-50 text-lg ring-1 ring-sky-100">📈</span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-emerald-50 ring-1 ring-sky-100"><x-icon name="chart-bar" class="w-5 h-5 text-sky-600" /></span>
                     <div class="min-w-0">
                         <h2 class="text-sm font-bold text-gray-800 sm:text-base">Tren Analitik</h2>
                         <p class="truncate text-[11px] text-gray-500">Pengunjung, penjualan &amp; pendapatan · 30 hari terakhir</p>
@@ -169,19 +114,19 @@
 
             <div class="grid shrink-0 grid-cols-2 gap-2 px-4 pt-3 sm:grid-cols-4 sm:gap-2.5 sm:px-5">
                 <div class="rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white p-2.5">
-                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Pengunjung</p>
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Pengunjung</p>
                     <p id="tot-visitors" class="mt-1 text-lg font-extrabold tabular-nums text-gray-900">0</p>
                 </div>
                 <div class="rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white p-2.5">
-                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Penjualan</p>
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Penjualan</p>
                     <p id="tot-sales" class="mt-1 text-lg font-extrabold tabular-nums text-gray-900">0</p>
                 </div>
                 <div class="rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-2.5">
-                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-amber-700"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Online</p>
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold text-amber-700"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Online</p>
                     <p id="tot-online" class="mt-1 truncate text-sm font-extrabold tabular-nums text-amber-800" title="Rp 0">Rp 0</p>
                 </div>
                 <div class="rounded-xl border border-fuchsia-100 bg-gradient-to-br from-fuchsia-50 to-white p-2.5">
-                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-fuchsia-700"><span class="h-1.5 w-1.5 rounded-full bg-fuchsia-500"></span>Offline</p>
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold text-fuchsia-700"><span class="h-1.5 w-1.5 rounded-full bg-fuchsia-500"></span>Offline</p>
                     <p id="tot-offline" class="mt-1 truncate text-sm font-extrabold tabular-nums text-fuchsia-800" title="Rp 0">Rp 0</p>
                 </div>
             </div>
@@ -192,10 +137,10 @@
         </div>
 
         {{-- Revenue card --}}
-        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md" style="animation-delay: 400ms;">
+        <div class="dash-anim flex min-h-0 flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md" style="animation-delay: 400ms;">
             <div class="flex shrink-0 items-center justify-between gap-2 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                 <div class="flex min-w-0 items-center gap-3">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-lime-50 text-lg ring-1 ring-emerald-100">💰</span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-lime-50 ring-1 ring-emerald-100"><x-icon name="banknotes" class="w-5 h-5 text-emerald-600" /></span>
                     <div class="min-w-0">
                         <h2 class="text-sm font-bold text-gray-800 sm:text-base">Rincian Pendapatan</h2>
                         <p class="truncate text-[11px] text-gray-500">Online &amp; offline per kasir · 30 hari</p>
@@ -212,7 +157,7 @@
                     <div class="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-lime-300/20 blur-2xl"></div>
                     <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-200/60 to-transparent"></div>
                     <div class="relative">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-100/90">Total Pendapatan · 30 Hari</p>
+                        <p class="text-[10px] font-bold text-emerald-100/90">Total Pendapatan · 30 Hari</p>
                         <p id="tot-all-revenue" class="mt-1 truncate text-2xl font-extrabold tabular-nums" title="Rp 0">Rp 0</p>
 
                         <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-white/20">
@@ -245,17 +190,17 @@
                 {{-- Cashier leaderboard --}}
                 <div class="flex min-h-0 flex-1 flex-col">
                     <div class="flex shrink-0 items-center justify-between gap-2 pb-1.5">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Pendapatan per Kasir</p>
+                        <p class="text-[10px] font-bold text-gray-400">Pendapatan per Kasir</p>
                         <span class="text-[10px] font-medium text-gray-400">30 hari</span>
                     </div>
-                    <div class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-100">
+                    <div tabindex="0" role="region" aria-label="Tabel pendapatan per kasir" class="min-h-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border border-gray-100">
                         <table class="w-full text-left text-xs">
-                            <thead class="sticky top-0 z-10 bg-white/95 text-[10px] uppercase tracking-wide text-gray-400 backdrop-blur">
+                            <thead class="sticky top-0 z-10 bg-white/95 text-xs font-semibold text-gray-500 backdrop-blur">
                                 <tr>
-                                    <th class="px-3 py-2 font-bold">#</th>
-                                    <th class="px-2 py-2 font-bold">Kasir</th>
-                                    <th class="px-2 py-2 text-right font-bold">Trx</th>
-                                    <th class="px-3 py-2 text-right font-bold">Pendapatan</th>
+                                    <th class="px-3 py-2 font-semibold">#</th>
+                                    <th class="px-2 py-2 font-semibold">Kasir</th>
+                                    <th class="px-2 py-2 text-right font-semibold">Trx</th>
+                                    <th class="px-3 py-2 text-right font-semibold">Pendapatan</th>
                                 </tr>
                             </thead>
                             <tbody id="cashier-revenue-body" class="divide-y divide-gray-50">
@@ -398,7 +343,7 @@
 
                 return `<tr class="transition-colors hover:bg-emerald-50/40">
                     <td class="px-3 py-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold ring-1 ${rankClass}">${rank}</span></td>
-                    <td class="px-2 py-2"><p class="font-semibold text-gray-800 break-words">${escapeHtml(c.name)}</p>${role ? `<p class="text-[10px] uppercase tracking-wide text-gray-400">${role}</p>` : ''}</td>
+                    <td class="px-2 py-2"><p class="font-semibold text-gray-800 break-words">${escapeHtml(c.name)}</p>${role ? `<p class="text-[10px] text-gray-400">${role}</p>` : ''}</td>
                     <td class="px-2 py-2 text-right font-semibold tabular-nums text-gray-500">${Number(c.transactions ?? 0).toLocaleString('id-ID')}</td>
                     <td class="px-3 py-2 text-right font-bold tabular-nums text-fuchsia-700 whitespace-nowrap" title="${amt}">${amt}</td>
                 </tr>`;

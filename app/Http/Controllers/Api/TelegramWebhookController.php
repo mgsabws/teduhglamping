@@ -51,6 +51,21 @@ class TelegramWebhookController extends Controller
         $chatId = (int) ($message['chat']['id'] ?? 0);
         $messageId = (int) ($message['message_id'] ?? 0);
 
+        // Otorisasi callback: hanya chat admin resmi (chat_id yang dipakai bot
+        // untuk mengirim notifikasi) yang boleh verify/reject. Mencegah pesan
+        // yang diferuskan ke pihak lain tetap dapat mengeksekusi aksi.
+        $allowedChatId = config('services.telegram.chat_id');
+
+        if (filled($allowedChatId) && (string) $chatId !== (string) $allowedChatId) {
+            Log::warning('Telegram callback diabaikan: bukan dari chat admin resmi', [
+                'chat_id' => $chatId,
+                'callback_data' => $data,
+            ]);
+            $this->telegram->answerCallbackQuery($callbackId, 'Aksi hanya dapat dilakukan dari chat admin resmi.');
+
+            return;
+        }
+
         if (! preg_match('/^(v|r):(\d+)$/', $data, $m)) {
             $this->telegram->answerCallbackQuery($callbackId, 'Aksi tidak dikenali.');
 

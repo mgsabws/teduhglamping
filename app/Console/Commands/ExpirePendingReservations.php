@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Reservation;
 use App\Services\ReservationCancellationService;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 
 class ExpirePendingReservations extends Command
 {
@@ -13,14 +14,16 @@ class ExpirePendingReservations extends Command
      *
      * @var string
      */
-    protected $signature = 'reservations:expire-pending {--hours=1 : Batas waktu (jam) reservasi pending sebelum dibatalkan otomatis}';
+    protected $signature = 'reservations:expire-pending
+                            {--hours=1 : Batas waktu (jam) reservasi pending sebelum dibatalkan otomatis}
+                            {--waiting-hours=24 : Batas waktu (jam) reservasi waiting_verification (bukti terunggah, belum diverifikasi) sebelum dibatalkan otomatis}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Batalkan reservasi pending yang belum dibayar melewati batas waktu dan kembalikan stok produk tambahan';
+    protected $description = 'Batalkan reservasi pending/waiting_verification yang melewati batas waktu dan kembalikan stok produk tambahan';
 
     /**
      * Execute the console command.
@@ -28,32 +31,72 @@ class ExpirePendingReservations extends Command
     public function handle(ReservationCancellationService $cancellations): int
     {
         $hours = max(1, (int) $this->option('hours'));
-        $cutoff = now()->subHours($hours);
+        $waitingHours = max(1, (int) $this->option('waiting-hours'));
+        $pendingCutoff = now()->subHours($hours);
+        $waitingCutoff = now()->subHours($waitingHours);
 
-        $expiredIds = Reservation::query()
+        $pendingIds = Reservation::query()
             ->where('status', 'pending')
-            ->where('created_at', '<', $cutoff)
+            ->where('created_at', '<', $pendingCutoff)
             ->whereDoesntHave('payment', function ($query): void {
-                $query->where('provider', 'midtrans')
-                    ->where('status', 'pending')
-                    ->where(function ($sub): void {
-                        $sub->whereNull('expires_at')
-                            ->orWhere('expires_at', '>', now());
-                    });
+                $this->activeGatewayPaymentConstraint($query);
             })
             ->pluck('id');
 
-        $cancelled = 0;
-        foreach ($expiredIds as $id) {
-            $reservation = Reservation::query()->find($id);
+        // waiting_verification (bukti sudah diunggah) tidak boleh menahan slot
+        // unit selamanya jika admin lama memverifikasi — batalkan setelah
+        // ambang waktu agar slot kembali tersedia untuk pemesanan lain.
+        $waitingIds = Reservation::query()
+            ->where('status', 'waiting_verification')
+            ->where('updated_at', '<', $waitingCutoff)
+            ->whereDoesntHave('payment', function ($query): void {
+                $this->activeGatewayPaymentConstraint($query);
+            })
+            ->pluck('id');
 
-            if ($reservation !== null && $cancellations->cancel($reservation, ['pending'], 'expired')) {
-                $cancelled++;
+        $reservations = Reservation::query()
+            ->whereIn('id', $pendingIds->concat($waitingIds))
+            ->get();
+
+        $cancelledPending = 0;
+        $cancelledWaiting = 0;
+
+        foreach ($reservations as $reservation) {
+            $status = $reservation->status;
+            $allowed = $status === 'waiting_verification'
+                ? ['waiting_verification']
+                : ['pending'];
+
+            if (! $cancellations->cancel($reservation, $allowed, 'expired')) {
+                continue;
+            }
+
+            if ($status === 'waiting_verification') {
+                $cancelledWaiting++;
+            } else {
+                $cancelledPending++;
             }
         }
 
-        $this->info("Reservasi pending kedaluwarsa dibatalkan: {$cancelled} (batas {$hours} jam).");
+        $this->info("Reservasi pending kedaluwarsa dibatalkan: {$cancelledPending} (batas {$hours} jam).");
+        $this->info("Reservasi waiting_verification kedaluwarsa dibatalkan: {$cancelledWaiting} (batas {$waitingHours} jam).");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Reservasi dengan transaksi gateway Midtrans yang masih aktif tidak boleh
+     * dibatalkan otomatis — tamu masih bisa menyelesaikannya.
+     *
+     * @param  Builder<Reservation>|Builder<mixed>  $query
+     */
+    protected function activeGatewayPaymentConstraint($query): void
+    {
+        $query->where('provider', 'midtrans')
+            ->where('status', 'pending')
+            ->where(function ($sub): void {
+                $sub->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            });
     }
 }

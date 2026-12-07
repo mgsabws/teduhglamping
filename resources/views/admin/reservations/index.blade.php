@@ -21,7 +21,7 @@
 <div x-data="reservationPage()" class="space-y-4 sm:space-y-5">
 
     {{-- Hero --}}
-    <section data-scroll-reveal class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
+    <section data-scroll-reveal class="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-700 via-emerald-900 to-emerald-950 px-5 py-5 text-white shadow-lg shadow-emerald-900/20 sm:px-6 sm:py-6" style="--scroll-reveal-delay: 0ms;">
         <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12]"></div>
         <div class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl"></div>
@@ -29,9 +29,9 @@
 
         <div class="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div class="flex min-w-0 items-center gap-3.5">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14">📋</span>
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur sm:h-14 sm:w-14"><x-icon name="clipboard" class="w-6 h-6 sm:w-7 sm:h-7" /></span>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-lime-200">Manajemen Reservasi</p>
+                    <p class="text-[10px] font-bold text-lime-200">Manajemen Reservasi</p>
                     <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Daftar Reservasi</h1>
                     <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">Kelola, cari, dan pantau seluruh reservasi tamu BUMDes Wisata Teduh.</p>
                 </div>
@@ -39,37 +39,37 @@
 
             <div class="flex flex-wrap items-stretch gap-2">
                 <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-sm">📊</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><x-icon name="chart-bar" class="w-4 h-4" /></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/70">Total</span>
+                        <span class="block text-[9px] font-bold text-emerald-100/70">Total</span>
                         <span class="block text-sm font-extrabold tabular-nums">{{ number_format((int) ($stats->total_count ?? 0)) }}</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-300/30 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-amber-100/80">Menunggu</span>
+                        <span class="block text-[9px] font-bold text-amber-100/80">Menunggu</span>
                         <span class="block text-sm font-extrabold tabular-nums text-amber-100">{{ number_format($waitingCount) }}</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-3 py-2 ring-1 ring-emerald-300/30 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-100/80">Terkonfirmasi</span>
+                        <span class="block text-[9px] font-bold text-emerald-100/80">Terkonfirmasi</span>
                         <span class="block text-sm font-extrabold tabular-nums text-emerald-100">{{ number_format((int) ($stats->confirmed_count ?? 0)) }}</span>
                     </span>
                 </span>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-rose-400/10 px-3 py-2 ring-1 ring-rose-300/25 backdrop-blur">
                     <span class="h-1.5 w-1.5 rounded-full bg-rose-300"></span>
                     <span class="leading-tight">
-                        <span class="block text-[9px] font-bold uppercase tracking-widest text-rose-100/80">Dibatalkan</span>
+                        <span class="block text-[9px] font-bold text-rose-100/80">Dibatalkan</span>
                         <span class="block text-sm font-extrabold tabular-nums text-rose-100">{{ number_format((int) ($stats->cancelled_count ?? 0)) }}</span>
                     </span>
                 </span>
                 @if($waitingCount > 0)
                     <a href="{{ route('admin.verification') }}"
                        class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-3.5 py-2 text-xs font-extrabold text-emerald-950 shadow-lg shadow-lime-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-lime-300">
-                        <span class="text-base">💳</span> Verifikasi
+                        <x-icon name="credit-card" class="w-4 h-4" /> Verifikasi
                     </a>
                 @endif
             </div>
@@ -77,7 +77,7 @@
     </section>
 
     {{-- Toolbar --}}
-    <div data-scroll-reveal class="card-hover-lift rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
+    <div data-scroll-reveal class="card-hover-lift rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" style="--scroll-reveal-delay: 80ms;">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="relative w-full lg:max-w-md">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
@@ -116,7 +116,7 @@
 
     @if(session('success'))
         <div class="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-            <span class="text-base">✅</span>{{ session('success') }}
+            <x-icon name="check-circle" class="w-4 h-4 text-green-600" />{{ session('success') }}
         </div>
     @endif
     @if(session('info'))
@@ -126,15 +126,15 @@
     @endif
     @if(session('error'))
         <div class="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
-            <span class="text-base">⚠️</span>{{ session('error') }}
+            <x-icon name="alert-triangle" class="w-4 h-4 text-amber-600" />{{ session('error') }}
         </div>
     @endif
 
     {{-- Data card --}}
-    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
+    <div data-scroll-reveal class="card-hover-lift overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 160ms;">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
             <div class="flex items-center gap-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-sm ring-1 ring-emerald-100">🗂️</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="clipboard" class="w-4 h-4 text-emerald-600" /></span>
                 <div>
                     <p class="text-sm font-bold text-gray-800">Data Reservasi</p>
                     <p class="text-[10px] text-gray-400">Diurutkan dari reservasi terbaru</p>
@@ -144,10 +144,10 @@
         </div>
 
         <div class="hidden md:block">
-            <div class="overflow-x-auto">
+            <div tabindex="0" role="region" aria-label="Tabel reservasi" class="overflow-x-auto">
                 <table class="w-full min-w-[560px] text-sm" id="reservationTable">
                     <thead class="sticky top-0 z-[1] bg-gray-50/90 backdrop-blur">
-                        <tr class="border-b border-gray-100 text-left text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                        <tr class="border-b border-gray-100 text-left text-xs font-semibold text-gray-500">
                             <th class="px-4 py-3">Kode Booking</th>
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-center">Aksi</th>
@@ -208,7 +208,7 @@
                                             Detail
                                         </button>
                                         @if(in_array($r->status, ['paid', 'confirmed'], true))
-                                            <button type="button" onclick="sendBarcode({{ $r->id }}, this)"
+                                            <button type="button" @click="sendBarcode({{ $r->id }}, $event.currentTarget)"
                                                     class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-bold text-teal-700 transition hover:border-teal-300 hover:bg-teal-100">
                                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                                                 WA
@@ -221,7 +221,7 @@
                             <tr class="empty-row">
                                 <td colspan="3" class="px-4 py-16">
                                     <div class="flex flex-col items-center gap-2 text-center">
-                                        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl ring-1 ring-emerald-100">📋</span>
+                                        <span class="flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="clipboard" class="w-7 h-7 text-emerald-600" /></span>
                                         <p class="font-bold text-gray-700">Belum ada reservasi</p>
                                         <p class="text-xs text-gray-400">Reservasi baru akan muncul di sini secara otomatis.</p>
                                     </div>
@@ -272,12 +272,12 @@
                             'status_dot' => $meta['dot'],
                         ];
                     @endphp
-                    <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md" data-reservation-item data-status="{{ $r->status }}" data-search="{{ e($searchText) }}">
+                    <div class="relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md" data-reservation-item data-status="{{ $r->status }}" data-search="{{ e($searchText) }}">
                         <span class="absolute inset-y-0 left-0 w-1 {{ $meta['dot'] }}"></span>
                         <div class="space-y-2.5 p-3 pl-4 sm:p-4 sm:pl-5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Kode Booking</p>
+                                    <p class="text-[10px] font-bold text-gray-400">Kode Booking</p>
                                     <p class="break-all font-mono text-sm font-bold text-gray-900">{{ $r->order_code }}</p>
                                     <p class="mt-0.5 text-[10px] text-gray-400">Dibuat {{ optional($r->created_at)->translatedFormat('d M Y') }}</p>
                                 </div>
@@ -293,7 +293,7 @@
                                         Detail
                                     </button>
                                     @if(in_array($r->status, ['paid', 'confirmed'], true))
-                                        <button type="button" onclick="sendBarcode({{ $r->id }}, this)"
+                                        <button type="button" @click="sendBarcode({{ $r->id }}, $event.currentTarget)"
                                                 class="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-700 transition hover:border-teal-300 hover:bg-teal-100">
                                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                                             Kirim WA
@@ -304,7 +304,7 @@
                     </div>
                 @empty
                     <div class="flex flex-col items-center gap-2 py-12 text-center">
-                        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl ring-1 ring-emerald-100">📋</span>
+                        <span class="flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100"><x-icon name="clipboard" class="w-7 h-7 text-emerald-600" /></span>
                         <p class="font-bold text-gray-700">Belum ada reservasi</p>
                         <p class="text-xs text-gray-400">Reservasi baru akan muncul di sini secara otomatis.</p>
                     </div>
@@ -323,7 +323,7 @@
     </div>
 
     {{-- Detail modal --}}
-    <div x-show="detailOpen" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" aria-modal="true" role="dialog">
+    <div x-show="detailOpen" x-cloak @keydown.escape.window="closeDetail()" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" aria-modal="true" role="dialog" aria-label="Detail Reservasi">
         <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeDetail()"></div>
         <div x-show="detailOpen"
              x-transition:enter="transition ease-out duration-200"
@@ -332,12 +332,12 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
              x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
-             class="relative w-full max-w-lg overflow-hidden rounded-t-2xl border border-gray-100 bg-white shadow-2xl sm:rounded-2xl">
+             class="relative w-full max-w-lg overflow-hidden rounded-t-xl border border-gray-100 bg-white shadow-2xl sm:rounded-xl">
             <div class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 px-5 py-4 text-white">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-lime-300/20 blur-2xl"></div>
                 <div class="relative flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-100/80">Detail Reservasi</p>
+                        <p class="text-[10px] font-bold text-emerald-100/80">Detail Reservasi</p>
                         <p class="mt-0.5 break-all font-mono text-lg font-extrabold" x-text="selected.order_code || '-'"></p>
                         <span class="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold"
                               :class="selected.status_class || 'bg-gray-100 text-gray-600 border-gray-200'">
@@ -351,11 +351,11 @@
                 </div>
             </div>
 
-            <div class="max-h-[65vh] space-y-3 overflow-y-auto p-5">
+            <div class="max-h-[65vh] space-y-3 overflow-y-auto overscroll-contain p-5">
                 <div class="flex items-center gap-3 rounded-xl bg-gray-50/70 p-3 ring-1 ring-gray-100">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-teal-50 text-sm font-extrabold text-emerald-700 ring-1 ring-emerald-100" x-text="(selected.guest_name || '?').charAt(0).toUpperCase()"></span>
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Nama Tamu</p>
+                        <p class="text-[10px] font-bold text-gray-400">Nama Tamu</p>
                         <p class="break-words font-bold text-gray-800" x-text="selected.guest_name || '-'"></p>
                         <p class="break-all text-[11px] text-gray-500" x-text="selected.guest_wa || '-'"></p>
                     </div>
@@ -363,20 +363,20 @@
 
                 <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Unit</p>
+                        <p class="text-[10px] font-bold text-gray-400">Unit</p>
                         <p class="break-words text-sm font-semibold text-gray-800" x-text="selected.unit || '-'"></p>
                         <p class="break-words text-[11px] text-gray-400" x-show="selected.package" x-text="selected.package"></p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Total Harga</p>
+                        <p class="text-[10px] font-bold text-gray-400">Total Harga</p>
                         <p class="break-words text-sm font-extrabold tabular-nums text-emerald-700" x-text="selected.total || '-'"></p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-in</p>
+                        <p class="text-[10px] font-bold text-gray-400">Check-in</p>
                         <p class="text-sm font-semibold text-gray-800" x-text="selected.check_in || '-'"></p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Check-out</p>
+                        <p class="text-[10px] font-bold text-gray-400">Check-out</p>
                         <p class="text-sm font-semibold text-gray-800" x-text="selected.check_out || '-'"></p>
                     </div>
                 </div>

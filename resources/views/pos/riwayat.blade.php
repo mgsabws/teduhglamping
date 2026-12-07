@@ -18,7 +18,7 @@
                 <a href="{{ auth()->user()->role === 'kasir_makanan' ? route('kasir.makanan.index') : route('pos.officer.index') }}"
                    class="w-9 h-9 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 hover:text-green-700 transition shrink-0" aria-label="Kembali">←</a>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-700">Riwayat Operasional</p>
+                    <p class="text-[10px] font-semibold text-green-700">Riwayat Operasional</p>
                     <h1 class="font-bold text-sm sm:text-lg text-gray-900 leading-tight truncate">Riwayat Penjualan</h1>
                     <p class="text-[10px] sm:text-xs text-gray-500 truncate">{{ auth()->user()->name }} &middot; {{ auth()->user()->role === 'kasir_makanan' ? 'Kasir Makanan' : 'Kasir' }}</p>
                 </div>
@@ -35,7 +35,7 @@
         {{-- Filter --}}
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[10px] uppercase font-bold text-gray-400 mr-0.5">Periode</span>
+                <span class="text-[10px] font-bold text-gray-400 mr-0.5">Periode</span>
                 <button type="button" @click="setPeriod(0)" class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition" :class="chipClass(isPeriod(0))">Hari Ini</button>
                 <button type="button" @click="setPeriod(6)" class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition" :class="chipClass(isPeriod(6))">7 Hari</button>
                 <button type="button" @click="setPeriod(29)" class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition" :class="chipClass(isPeriod(29))">30 Hari</button>
@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-gray-100">
-                <span class="text-[10px] uppercase font-bold text-gray-400 mr-0.5">Metode</span>
+                <span class="text-[10px] font-bold text-gray-400 mr-0.5">Metode</span>
                 <template x-for="m in ['all', 'cash', 'qris', 'transfer']" :key="m">
                     <button type="button" @click="methodFilter = m"
                             class="text-[10px] sm:text-xs font-bold rounded-full px-3 py-1.5 border transition"
@@ -65,7 +65,7 @@
                         <p class="mt-1 text-lg font-bold tabular-nums text-green-800 sm:text-xl" x-text="formatIDR(summary.cash?.total)"></p>
                         <p class="text-[10px] text-gray-400 mt-0.5"><span x-text="summary.cash?.count ?? 0"></span> trx · kotak kasir</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-base ring-1 ring-green-100 sm:h-10 sm:w-10">💵</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-base ring-1 ring-green-100 sm:h-10 sm:w-10"><x-icon name="banknotes" class="w-4 h-4 text-green-600" /></span>
                 </div>
             </div>
             <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
@@ -75,7 +75,7 @@
                         <p class="mt-1 text-lg font-bold tabular-nums text-blue-700 sm:text-xl" x-text="formatIDR(summary.qris?.total)"></p>
                         <p class="text-[10px] text-gray-400 mt-0.5"><span x-text="summary.qris?.count ?? 0"></span> trx · masuk bank</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-base ring-1 ring-blue-100 sm:h-10 sm:w-10">📱</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-base ring-1 ring-blue-100 sm:h-10 sm:w-10"><x-icon name="device-phone" class="w-4 h-4 text-blue-600" /></span>
                 </div>
             </div>
             <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
@@ -85,7 +85,7 @@
                         <p class="mt-1 text-lg font-bold tabular-nums text-indigo-700 sm:text-xl" x-text="formatIDR(summary.transfer?.total)"></p>
                         <p class="text-[10px] text-gray-400 mt-0.5"><span x-text="summary.transfer?.count ?? 0"></span> trx · masuk bank</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-base ring-1 ring-indigo-100 sm:h-10 sm:w-10">🏦</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-base ring-1 ring-indigo-100 sm:h-10 sm:w-10"><x-icon name="bank" class="w-4 h-4 text-indigo-600" /></span>
                 </div>
             </div>
             <div class="rounded-xl border border-green-200 bg-green-50/70 p-3 shadow-sm sm:p-4">
@@ -95,7 +95,7 @@
                         <p class="mt-1 text-lg font-extrabold tabular-nums text-green-900 sm:text-xl" x-text="formatIDR(summary.total_amount)"></p>
                         <p class="text-[10px] text-green-700/80 mt-0.5"><span x-text="summary.total_transactions ?? 0"></span> transaksi</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-green-100 sm:h-10 sm:w-10">💰</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-green-100 sm:h-10 sm:w-10"><x-icon name="banknotes" class="w-4 h-4 text-emerald-600" /></span>
                 </div>
             </div>
         </section>
@@ -127,7 +127,7 @@
                 <div class="mt-2 flex-1 space-y-3 sm:mt-3" x-show="!loading && itemsSold.length > 0">
                     <template x-for="(item, i) in itemsSold.slice(0, 6)" :key="i">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 shrink-0 rounded-full border border-amber-100 bg-amber-50 flex items-center justify-center text-xs font-bold text-amber-700" x-text="['🥇', '🥈', '🥉'][i] ?? (i + 1)"></span>
+                            <span class="w-7 h-7 shrink-0 rounded-full border border-amber-100 bg-amber-50 flex items-center justify-center text-xs font-bold text-amber-700" x-html="medalIcon(i)"></span>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-2">
                                     <p class="text-xs font-semibold text-gray-800 truncate" x-text="item.name"></p>
@@ -164,7 +164,7 @@
             <div class="overflow-x-auto">
                 <table class="rtable w-full text-sm">
                     <thead>
-                        <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100 bg-gray-50/60">
+                        <tr class="text-left text-xs font-semibold text-gray-500 border-b border-gray-100 bg-gray-50/60">
                             <th class="py-2.5 pl-4 sm:pl-5 pr-4 font-semibold">Waktu</th>
                             <th class="py-2.5 pr-4 font-semibold">Item Terjual</th>
                             <th class="py-2.5 pr-4 text-center font-semibold">Metode</th>
@@ -184,7 +184,7 @@
                                     <ul class="space-y-1 w-full sm:w-auto">
                                         <template x-for="(item, i) in trx.items" :key="i">
                                             <li class="flex flex-wrap items-start sm:items-center gap-x-1.5 gap-y-0.5 text-xs text-gray-600 leading-snug justify-end sm:justify-start text-right sm:text-left">
-                                                <span x-text="itemIcon(item.kind)"></span>
+                                                <span class="inline-flex shrink-0" x-html="itemIcon(item.kind)"></span>
                                                 <span class="font-bold text-gray-700" x-text="item.quantity + '×'"></span>
                                                 <span class="break-words sm:truncate max-w-[14rem]" x-text="item.name"></span>
                                                 <span class="text-gray-400 shrink-0" x-text="'· ' + formatIDR(item.subtotal)"></span>
@@ -203,8 +203,8 @@
                         <tr class="border-t-2 border-gray-200 bg-gray-50 font-extrabold">
                             <td colspan="4" class="py-3 px-4 sm:px-5">
                                 <div class="flex items-center justify-between gap-3 w-full">
-                                    <span class="text-gray-500 text-xs uppercase tracking-wide" x-text="'Total ' + (methodFilter !== 'all' ? methodLabel(methodFilter) : 'Periode')"></span>
-                                    <span class="text-green-800 text-base" x-text="formatIDR(filteredTotal)"></span>
+                                    <span class="text-gray-500 text-xs" x-text="'Total ' + (methodFilter !== 'all' ? methodLabel(methodFilter) : 'Periode')"></span>
+                                    <span class="text-green-800 text-base tabular-nums" x-text="formatIDR(filteredTotal)"></span>
                                 </div>
                             </td>
                         </tr>
@@ -215,13 +215,13 @@
 
         {{-- Kosong --}}
         <div x-show="!loading && transactions.length === 0 && !error" x-cloak class="bg-white rounded-xl shadow-sm border border-gray-200 py-16 text-center">
-            <div class="text-5xl mb-2">📭</div>
+            <div class="mb-2"><x-icon name="inbox" class="w-12 h-12 mx-auto text-gray-300" /></div>
             <p class="font-semibold text-gray-700">Belum ada penjualan</p>
             <p class="text-sm text-gray-400 mt-1">Belum ada transaksi pada periode <span x-text="formatDay(from)"></span> – <span x-text="formatDay(to)"></span>.</p>
             <p class="text-xs text-gray-400 mt-3">Coba pilih periode 7 atau 30 hari.</p>
         </div>
         <div x-show="!loading && transactions.length > 0 && filtered.length === 0" x-cloak class="bg-white rounded-xl shadow-sm border border-gray-200 py-10 text-center">
-            <div class="text-4xl mb-2">🔍</div>
+            <div class="mb-2"><x-icon name="search" class="w-9 h-9 mx-auto text-gray-300" /></div>
             <p class="font-semibold text-gray-700 text-sm">Tidak ada transaksi dengan metode ini</p>
             <p class="text-xs text-gray-400 mt-1">Coba ganti filter metode pembayaran.</p>
         </div>
@@ -387,7 +387,7 @@ function riwayatPage() {
         },
 
         methodChipLabel(m) {
-            return { all: 'Semua', cash: '💵 Tunai', qris: '📱 QRIS', transfer: '🏦 Transfer' }[m] ?? m;
+            return { all: 'Semua', cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' }[m] ?? m;
         },
 
         methodChipActive(m) {
@@ -406,7 +406,16 @@ function riwayatPage() {
         },
 
         itemIcon(kind) {
-            return kind === 'sewa' ? '🏕️' : '🛍️';
+            const inner = kind === 'sewa' ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3 20h18L12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l3-5 3 5"/>' : '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>';
+            return `<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${inner}</svg>`;
+        },
+
+        medalIcon(i) {
+            const colors = ['text-amber-500', 'text-slate-400', 'text-orange-400'];
+            if (i < 3) {
+                return `<svg class="w-4 h-4 ${colors[i]}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path stroke-linecap="round" stroke-linejoin="round" d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 22h16"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path stroke-linecap="round" stroke-linejoin="round" d="M18 2H6v7a6 6 0 0012 0V2z"/></svg>`;
+            }
+            return String(i + 1);
         },
     };
 }

@@ -6,44 +6,44 @@
     <div x-show="toast.message" x-cloak x-transition
          :class="toast.isError ? 'bg-red-700' : 'bg-green-700'"
          class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-[calc(100vw-2rem)] text-white text-sm font-semibold rounded-xl shadow-xl px-5 py-3.5 flex items-center gap-3">
-        <span x-text="toast.isError ? '⚠️' : '✅'"></span><span x-text="toast.message"></span>
+        <x-icon name="alert-triangle" x-show="toast.isError" x-cloak class="w-5 h-5 shrink-0" /><x-icon name="check-circle" x-show="!toast.isError" x-cloak class="w-5 h-5 shrink-0 text-green-600" /><span x-text="toast.message"></span>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Aktivitas Hari Ini</p>
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <p class="text-[11px] font-bold text-gray-400">Aktivitas Hari Ini</p>
             <p class="text-xl sm:text-2xl font-extrabold text-green-800 mt-1" x-text="meta.today ?? 0"></p>
         </div>
-        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Akun Aktif (Hari Ini)</p>
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <p class="text-[11px] font-bold text-gray-400">Akun Aktif (Hari Ini)</p>
             <p class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1" x-text="meta.accounts_today ?? 0"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">user login unik</p>
         </div>
-        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Tamu/Guest (Hari Ini)</p>
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <p class="text-[11px] font-bold text-gray-400">Tamu/Guest (Hari Ini)</p>
             <p class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1" x-text="meta.guests_today ?? 0"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">request tanpa akun</p>
         </div>
-        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">IP Unik (Hari Ini)</p>
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <p class="text-[11px] font-bold text-gray-400">IP Unik (Hari Ini)</p>
             <p class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-1" x-text="meta.unique_ips_today ?? 0"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">akun & pengunjung</p>
         </div>
-        <div data-scroll-reveal class="card-hover-lift bg-white rounded-2xl shadow-sm border border-gray-100 p-4 col-span-2 sm:col-span-1 xl:col-span-1">
-            <p class="text-[11px] uppercase font-bold text-gray-400 tracking-wide">Total Tercatat</p>
+        <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 col-span-2 sm:col-span-1 xl:col-span-1">
+            <p class="text-[11px] font-bold text-gray-400">Total Tercatat</p>
             <p class="text-xl sm:text-2xl font-extrabold text-gray-800 mt-1" x-text="meta.total ?? 0"></p>
         </div>
     </div>
 
-    <div data-scroll-reveal class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
+    <div data-scroll-reveal class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
             <div class="lg:col-span-7 xl:col-span-6">
-                <label class="text-[10px] uppercase font-bold text-gray-500">Cari (akun, IP, path, event, order/subjek, deskripsi)</label>
+                <label class="text-[10px] font-bold text-gray-500">Cari (akun, IP, path, event, order/subjek, deskripsi)</label>
                 <input type="text" x-model="search" @keyup.enter="go(1)" placeholder="SIRES-..., login, payment, IP, path..."
                        class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
             </div>
             <div class="lg:col-span-3 xl:col-span-3">
-                <label class="text-[10px] uppercase font-bold text-gray-500">Tipe Pengunjung</label>
+                <label class="text-[10px] font-bold text-gray-500">Tipe Pengunjung</label>
                 <select x-model="role" @change="go(1)" class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
                     <option value="all">Semua (akun & guest)</option>
                     <option value="guest">Tamu/Guest</option>
@@ -67,27 +67,27 @@
 
         <div :class="showAdvancedFilter ? 'grid' : 'hidden lg:grid'" class="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end border-t border-gray-100 pt-3 lg:border-t-0 lg:pt-0">
             <div>
-                <label class="text-[10px] uppercase font-bold text-gray-500">Event / Aksi</label>
+                <label class="text-[10px] font-bold text-gray-500">Event / Aksi</label>
                 <input type="text" x-model="event" @keyup.enter="go(1)" placeholder="auth.login, payment..."
                        class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
             </div>
             <div>
-                <label class="text-[10px] uppercase font-bold text-gray-500">Subjek / Order / ID</label>
+                <label class="text-[10px] font-bold text-gray-500">Subjek / Order / ID</label>
                 <input type="text" x-model="subject" @keyup.enter="go(1)" placeholder="SIRES-XXXX, nama, id..."
                        class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
             </div>
             <div>
-                <label class="text-[10px] uppercase font-bold text-gray-500">IP</label>
+                <label class="text-[10px] font-bold text-gray-500">IP</label>
                 <input type="text" x-model="ip" @keyup.enter="go(1)" placeholder="127.0.0.1"
                        class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
             </div>
             <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-2 gap-3 lg:col-span-2">
                 <div class="min-w-0">
-                    <label class="text-[10px] uppercase font-bold text-gray-500">Dari Tanggal</label>
+                    <label class="text-[10px] font-bold text-gray-500">Dari Tanggal</label>
                     <input type="date" x-model="from" @change="go(1)" class="mt-1 w-full min-w-0 border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
                 </div>
                 <div class="min-w-0">
-                    <label class="text-[10px] uppercase font-bold text-gray-500">Sampai Tanggal</label>
+                    <label class="text-[10px] font-bold text-gray-500">Sampai Tanggal</label>
                     <input type="date" x-model="to" @change="go(1)" class="mt-1 w-full min-w-0 border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
                 </div>
             </div>
@@ -97,7 +97,7 @@
             <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
                 <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-end gap-3">
                     <div class="w-full sm:w-auto">
-                        <label class="text-[10px] uppercase font-bold text-gray-500">Hapus Otomatis</label>
+                        <label class="text-[10px] font-bold text-gray-500">Hapus Otomatis</label>
                         <select x-model.number="retention" @change="setRetention()" class="mt-1 w-full sm:w-[170px] border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
                             <option :value="0">Nonaktif</option>
                             <option :value="3">3 hari</option>
@@ -109,7 +109,7 @@
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                         <button @click="go(1)" class="inline-flex items-center justify-center text-sm font-semibold text-green-800 bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl px-4 py-2.5 transition min-h-[42px]">↻ Muat</button>
                         <button @click="resetFilters()" class="inline-flex items-center justify-center text-sm font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl px-4 py-2.5 transition min-h-[42px]">Reset Filter</button>
-                        <button @click="clearAll()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl px-4 py-2.5 transition min-h-[42px]">🗑️ Kosongkan</button>
+                        <button @click="clearAll()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl px-4 py-2.5 transition min-h-[42px] inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Kosongkan</button>
                     </div>
                 </div>
                 <label class="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none lg:pb-2.5">
@@ -120,17 +120,17 @@
         </div>
     </div>
 
-    <div data-scroll-reveal class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="hidden xl:block overflow-x-auto">
+    <div data-scroll-reveal class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div tabindex="0" role="region" aria-label="Tabel aktivitas" class="hidden xl:block overflow-x-auto">
             <table class="w-full text-sm min-w-0">
                 <thead class="bg-gray-50/70">
-                    <tr class="text-left text-gray-500 text-xs uppercase tracking-wide border-b border-gray-100">
-                        <th class="py-3 pr-3 pl-4 2xl:pl-6 font-bold">Waktu</th>
-                        <th class="py-3 pr-3 font-bold">Akun / Tamu & IP</th>
-                        <th class="py-3 pr-3 font-bold">Event & Aktivitas</th>
-                        <th class="py-3 pr-3 font-bold">Request</th>
-                        <th class="py-3 pr-3 text-center font-bold">Status</th>
-                        <th class="py-3 pr-4 2xl:pr-6 font-bold">File / Perangkat</th>
+                    <tr class="text-left text-xs font-semibold text-gray-500 border-b border-gray-100">
+                        <th class="py-3 pr-3 pl-4 2xl:pl-6 font-semibold">Waktu</th>
+                        <th class="py-3 pr-3 font-semibold">Akun / Tamu & IP</th>
+                        <th class="py-3 pr-3 font-semibold">Event & Aktivitas</th>
+                        <th class="py-3 pr-3 font-semibold">Request</th>
+                        <th class="py-3 pr-3 text-center font-semibold">Status</th>
+                        <th class="py-3 pr-4 2xl:pr-6 font-semibold">File / Perangkat</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -235,7 +235,7 @@
                                                 <template x-if="row.file_path && (row.file_path.startsWith('uploads/images/') || row.file_mime?.startsWith('image/')) && !row.file_path.startsWith('reservations/proofs/')">
                                                     <div class="mt-3">
                                                         <p class="text-[11px] text-gray-500 mb-1">Pratinjau (jika file publik tersedia):</p>
-                                                        <img :src="'/storage/' + row.file_path" alt="Pratinjau file" class="max-h-40 rounded-lg border border-gray-200 bg-white" loading="lazy" onerror="this.style.display='none'">
+                                                        <img :src="'/storage/' + row.file_path" alt="Pratinjau file" class="max-h-40 rounded-lg border border-gray-200 bg-white" loading="lazy" x-on:error="$el.style.display = 'none'">
                                                     </div>
                                                 </template>
                                                 <p class="text-[11px] text-gray-500 mt-2" x-show="row.file_path && row.file_path.startsWith('reservations/proofs/')">Bukti pembayaran disimpan privat; tinjau via halaman verifikasi/admin.</p>
@@ -353,7 +353,7 @@
                                         <template x-if="row.file_path && (row.file_path.startsWith('uploads/images/') || row.file_mime?.startsWith('image/')) && !row.file_path.startsWith('reservations/proofs/')">
                                             <div class="mt-3">
                                                 <p class="text-[11px] text-gray-500 mb-1">Pratinjau (jika file publik tersedia):</p>
-                                                <img :src="'/storage/' + row.file_path" alt="Pratinjau file" class="max-h-40 rounded-lg border border-gray-200 bg-white" loading="lazy" onerror="this.style.display='none'">
+                                                <img :src="'/storage/' + row.file_path" alt="Pratinjau file" class="max-h-40 rounded-lg border border-gray-200 bg-white" loading="lazy" x-on:error="$el.style.display = 'none'">
                                             </div>
                                         </template>
                                         <p class="text-[11px] text-gray-500 mt-2" x-show="row.file_path && row.file_path.startsWith('reservations/proofs/')">Bukti pembayaran disimpan privat; tinjau via halaman verifikasi/admin.</p>

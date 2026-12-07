@@ -94,6 +94,56 @@ class TicketValidationTest extends TestCase
         $second->assertStatus(409)->assertJsonPath('success', false);
     }
 
+    public function test_successful_checkin_marks_paid_reservation_confirmed(): void
+    {
+        $unit = Unit::create([
+            'name' => 'Glamping Confirm',
+            'type' => 'glamping',
+            'price' => 300000.00,
+            'capacity' => 2,
+            'stock' => 1,
+        ]);
+
+        $visitor = Visitor::create([
+            'name' => 'Tamu Confirm',
+            'whatsapp_number' => '085544332299',
+        ]);
+
+        $reservation = Reservation::create([
+            'order_code' => 'SIRES-CONFIRM1',
+            'visitor_id' => $visitor->id,
+            'unit_id' => $unit->id,
+            'check_in_date' => now()->addDay()->toDateString(),
+            'check_out_date' => now()->addDays(2)->toDateString(),
+            'total_price' => 300000.00,
+            'status' => 'paid',
+        ]);
+
+        $hash = hash('sha256', 'SIRES-CONFIRM1');
+
+        Ticket::create([
+            'reservation_id' => $reservation->id,
+            'unique_hash_sha256' => $hash,
+            'is_used' => false,
+        ]);
+
+        $officer = User::create([
+            'name' => 'Petugas Confirm',
+            'email' => 'checkin-confirm@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => 'checkin',
+        ]);
+
+        $response = $this->actingAs($officer)
+            ->postJson('/api/checkin/validate', ['hash' => $hash]);
+
+        $response->assertStatus(200)->assertJsonPath('success', true);
+
+        // Lifecycle B2: check-in menyelesaikan reservasi online paid → confirmed.
+        $this->assertSame('confirmed', $reservation->fresh()->status);
+        $this->assertTrue($reservation->ticket->fresh()->is_used);
+    }
+
     public function test_fake_qr_code_is_rejected(): void
     {
         $officer = User::create([

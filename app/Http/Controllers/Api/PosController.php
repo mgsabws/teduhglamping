@@ -222,9 +222,14 @@ class PosController extends Controller
         $quantity = (int) ($validated['quantity'] ?? 1);
 
         $units = Unit::query()->where('type', $type)->get();
+
+        // Hitung okupansi sekali untuk semua unit (sebelumnya remainingCapacity
+        // dipanggil per unit = N query; bookedCountPerUnit = 1 query agregat).
+        $booked = $this->availability->bookedCountPerUnit($checkIn, $checkOut);
+
         $available = 0;
         foreach ($units as $unit) {
-            $available += $this->availability->remainingCapacity($unit->id, $checkIn, $checkOut);
+            $available += max(0, $unit->stock - ($booked[$unit->id] ?? 0));
         }
 
         return response()->json([
@@ -241,11 +246,13 @@ class PosController extends Controller
     public function checkout(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'payment_method' => ['required', 'string', 'max:50'],
-            'items' => ['required', 'array', 'min:1'],
+            // Dibatasi ke metode yang dikenal UI & ringkasan riwayat (cash/qris/transfer)
+            // agar nilai asing tidak hilang dari summary.
+            'payment_method' => ['required', 'string', 'in:cash,qris,transfer'],
+            'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.product_id' => ['nullable', 'integer', 'exists:products,id'],
             'items.*.unit_id' => ['nullable', 'integer', 'exists:units,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100'],
             'items.*.package_id' => ['nullable', 'string', 'max:50'],
             'items.*.check_in_date' => ['nullable', 'date'],
             'items.*.check_in_time' => ['nullable', 'date_format:H:i'],
@@ -458,6 +465,8 @@ class PosController extends Controller
             $checkOut = $checkIn->copy()->addHours((int) $package['duration_hours']);
             $visitorName = trim((string) ($item['visitor_name'] ?? 'Walk-in (POS)')) ?: 'Walk-in (POS)';
 
+            $bookedIds = [];
+
             for ($i = 0; $i < $qty; $i++) {
                 // Cari & kunci salah satu unit tipe tsb yang masih punya slot pada jadwal tsb.
                 $bookedUnit = null;
@@ -476,15 +485,15 @@ class PosController extends Controller
                         : 'Semua 6 tenda glamping sedang terisi/digunakan pada jam ini.');
                 }
 
+                $bookedIds[] = $bookedUnit->id;
+
                 $visitor = Visitor::create([
                     'name' => $visitorName,
                     'whatsapp_number' => null,
                     'email' => null,
                 ]);
 
-                do {
-                    $orderCode = 'POS-'.Str::upper(Str::random(8));
-                } while (Reservation::query()->where('order_code', $orderCode)->exists());
+                $orderCode = Reservation::generateUniqueOrderCode(Reservation::ORDER_CODE_PREFIX_POS);
 
                 $price = (float) $package['price'];
 
@@ -515,12 +524,17 @@ class PosController extends Controller
 
             $subtotal = (float) $package['price'] * $qty;
 
-            PosTransactionDetail::create([
-                'pos_transaction_id' => $transaction->id,
-                'unit_id' => $unit->id,
-                'quantity' => $qty,
-                'subtotal' => $subtotal,
-            ]);
+            // Catat detail per unit yang BENAR-BENAR ter-book: untuk qty > 1
+            // beberapa unit kandidat bisa terpakai, sehingga riwayat/laporan
+            // tidak salah menunjuk unit yang dipilih kasir.
+            foreach (array_count_values($bookedIds) as $bookedUnitId => $bookedQty) {
+                PosTransactionDetail::create([
+                    'pos_transaction_id' => $transaction->id,
+                    'unit_id' => (int) $bookedUnitId,
+                    'quantity' => (int) $bookedQty,
+                    'subtotal' => (float) $package['price'] * $bookedQty,
+                ]);
+            }
 
             return ['subtotal' => $subtotal];
         }

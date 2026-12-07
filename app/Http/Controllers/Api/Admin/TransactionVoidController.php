@@ -93,7 +93,7 @@ class TransactionVoidController extends Controller
                         continue;
                     }
 
-                    if (! $cancellations->cancel($reservation, ['paid', 'confirmed'], 'void_pos_'.$transaction->id)) {
+                    if (! $cancellations->cancel($reservation, Reservation::PAID_STATUSES, 'void_pos_'.$transaction->id)) {
                         throw new DomainException('Reservasi terkait sudah digunakan atau tidak dapat dibatalkan.');
                     }
                 }

@@ -7,6 +7,18 @@
     display: none !important;
 }
 
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Animation delay utilities */
+.anim-delay-40 { animation-delay: 40ms; }
+.anim-delay-120 { animation-delay: 120ms; }
+.anim-delay-200 { animation-delay: 200ms; }
+.anim-delay-280 { animation-delay: 280ms; }
+.anim-delay-320 { animation-delay: 320ms; }
+.anim-delay-400 { animation-delay: 400ms; }
+
 /* Scroll reveal for public pages; content stays visible if JavaScript is unavailable. */
 @keyframes public-scroll-fade-up {
     from { opacity: 0; transform: translateY(18px); }
@@ -19,12 +31,24 @@
     animation-delay: var(--scroll-reveal-delay, 0ms);
 }
 
-.card-hover-lift { transition: transform 240ms ease, box-shadow 240ms ease; }
-.button-hover-grow { transition: transform 180ms ease, box-shadow 180ms ease; }
+/* Motion pass: lift/scale dekoratif pada card & button dihapus.
+   Motion hanya menjawab aksi user (open/close, konfirmasi, active:scale). */
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .card-hover-lift:hover { transform: translateY(-4px); }
-    .button-hover-grow:hover { transform: scale(1.025); }
+/* Forced-colors mode removes box-shadow (Tailwind ring). Keep a transparent
+   border so high-contrast mode still draws an edge on ringed surfaces. */
+@media (forced-colors: active) {
+    [class*="ring-1"],
+    [class*="ring-2"] {
+        border: 1px solid transparent;
+    }
+}
+
+/* Controls with their own pressed state (active:scale) shouldn't double the
+   default gray tap flash on touch. */
+button,
+a,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -91,8 +115,10 @@
     animation: navbar-shimmer 8s linear infinite;
 }
 
-.nav-logo:hover .nav-logo-icon {
-    animation: logo-wave 0.7s ease-in-out;
+@media (hover: hover) {
+    .nav-logo:hover .nav-logo-icon {
+        animation: logo-wave 0.7s ease-in-out;
+    }
 }
 
 /* ===== Maskot robot sidebar (Teduh Bot) ===== */
@@ -187,10 +213,12 @@
     transition: opacity 0.25s ease, transform 0.25s ease;
     pointer-events: none;
 }
-.bot-bubble-hover .bot-mascot:hover .botm-bubble {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    animation: botmascot-bubble 2.6s ease-in-out infinite;
+@media (hover: hover) {
+    .bot-bubble-hover .bot-mascot:hover .botm-bubble {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        animation: botmascot-bubble 2.6s ease-in-out infinite;
+    }
 }
 
 @theme {

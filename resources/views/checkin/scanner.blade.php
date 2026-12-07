@@ -16,9 +16,9 @@
     {{-- Notifikasi scan --}}
     <div x-show="toast.show" x-cloak x-transition
          :class="toast.type === 'success' ? 'bg-green-600 border-green-400 text-white' : 'bg-red-600 border-red-400 text-white'"
-         class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg border rounded-2xl px-4 py-3 shadow-2xl">
+         class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg border rounded-xl px-4 py-3 shadow-2xl">
         <div class="flex items-start gap-3">
-            <div class="text-2xl leading-none" x-text="toast.type === 'success' ? '✅' : '⛔'"></div>
+            <div class="leading-none"><x-icon name="check-circle" x-show="toast.type === 'success'" x-cloak class="w-6 h-6 text-green-400" /><x-icon name="x-circle" x-show="toast.type !== 'success'" x-cloak class="w-6 h-6 text-red-400" /></div>
             <div class="min-w-0">
                 <p class="font-extrabold text-sm sm:text-base" x-text="toast.title"></p>
                 <p class="text-xs sm:text-sm opacity-95 mt-0.5" x-text="toast.message"></p>
@@ -29,10 +29,10 @@
     {{-- Top bar --}}
     <header class="bg-teal-900/60 border-b border-teal-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30 backdrop-blur">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-teal-500 text-teal-950 rounded-xl flex items-center justify-center text-xl">📷</div>
+            <div class="w-10 h-10 bg-teal-500 text-teal-950 rounded-xl flex items-center justify-center"><x-icon name="camera" class="w-5 h-5" /></div>
             <div>
                 <p class="font-extrabold leading-tight">Scanner Check-in</p>
-                <p class="text-[11px] text-teal-300 uppercase tracking-widest">SIRESTEDUH &middot; Petugas</p>
+                <p class="text-[11px] text-teal-300">SIRESTEDUH &middot; Petugas</p>
             </div>
         </div>
         <div class="flex items-center gap-3 text-sm">
@@ -47,23 +47,23 @@
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 sm:py-8 space-y-4">
         {{-- Widget status hari ini --}}
         <section class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <div class="rounded-2xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-300">Check-in Hari Ini</p>
+            <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
+                <p class="text-[10px] font-semibold text-teal-300">Check-in Hari Ini</p>
                 <p class="mt-0.5 text-xl font-extrabold tabular-nums text-green-400" x-text="checkedInToday">0</p>
                 <p class="text-[10px] text-teal-500">tiket tervalidasi</p>
             </div>
-            <div class="rounded-2xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-300">Berhasil (Sesi)</p>
+            <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
+                <p class="text-[10px] font-semibold text-teal-300">Berhasil (Sesi)</p>
                 <p class="mt-0.5 text-xl font-extrabold tabular-nums text-teal-100" x-text="successCount">0</p>
                 <p class="text-[10px] text-teal-500">scan sukses</p>
             </div>
-            <div class="rounded-2xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-300">Gagal (Sesi)</p>
+            <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
+                <p class="text-[10px] font-semibold text-teal-300">Gagal (Sesi)</p>
                 <p class="mt-0.5 text-xl font-extrabold tabular-nums text-red-300" x-text="failCount">0</p>
                 <p class="text-[10px] text-teal-500">scan gagal</p>
             </div>
-            <div class="rounded-2xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-300">Tiket Terjual Hari Ini</p>
+            <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
+                <p class="text-[10px] font-semibold text-teal-300">Tiket Terjual Hari Ini</p>
                 <p class="mt-0.5 text-xl font-extrabold tabular-nums text-amber-300" x-text="ticketsSoldToday">0</p>
                 <p class="text-[10px] text-teal-500 truncate">omzet <span class="tabular-nums text-teal-300" x-text="formatIDR(todaySales.total_amount)"></span></p>
             </div>
@@ -71,7 +71,7 @@
 
         <div class="grid lg:grid-cols-2 gap-5 items-start">
         {{-- ===== LEFT: Camera ===== --}}
-        <section class="bg-teal-900/40 border border-teal-800 rounded-3xl overflow-hidden shadow-2xl">
+        <section class="bg-teal-900/40 border border-teal-800 rounded-xl overflow-hidden shadow-2xl">
             <div class="px-5 pt-5 pb-4 flex items-center justify-between">
                 <div>
                     <h1 class="font-bold text-lg">Scan QR Tiket</h1>
@@ -85,8 +85,8 @@
             </div>
 
             {{-- Camera viewport --}}
-            <div class="relative mx-5 mb-4 rounded-2xl overflow-hidden bg-black border border-teal-800">
-                <div id="reader" class="w-full min-h-56 [&_video]:w-full [&_video]:rounded-2xl"></div>
+            <div class="relative mx-5 mb-4 rounded-xl overflow-hidden bg-black border border-teal-800">
+                <div id="reader" class="w-full min-h-56 sm:min-h-72 lg:min-h-80 [&_video]:w-full [&_video]:rounded-xl"></div>
                 <div class="pointer-events-none absolute inset-6">
                     <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-teal-400 rounded-tl-lg"></div>
                     <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-teal-400 rounded-tr-lg"></div>
@@ -95,27 +95,27 @@
                 </div>
             </div>
 
-            <div x-show="cameraState === 'error'" x-cloak class="mx-5 mb-4 rounded-2xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-100">
+            <div x-show="cameraState === 'error'" x-cloak class="mx-5 mb-4 rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-100">
                 <p class="font-semibold text-red-200">Kamera tidak bisa digunakan</p>
                 <p class="mt-1 text-xs leading-relaxed text-red-100/90" x-text="cameraError"></p>
             </div>
 
             <div class="px-5 pb-5 flex items-center gap-2">
                 <button x-show="cameras.length > 1" @click="switchCamera()"
-                        class="bg-teal-800 text-teal-100 text-sm font-semibold rounded-xl px-4 py-2.5 hover:bg-teal-700 transition">
-                    🔁 Ganti Kamera
+                        class="bg-teal-800 text-teal-100 text-sm font-semibold rounded-xl px-4 py-3 min-h-[44px] hover:bg-teal-700 transition">
+                    Ganti Kamera
                 </button>
                 <p class="text-[11px] text-teal-400 leading-snug">Scanner aktif otomatis. Jika izin kamera gagal, gunakan input kode manual di bawah.</p>
             </div>
 
             <div class="border-t border-teal-800 px-5 py-4">
-                <label for="manual_hash" class="text-[11px] font-semibold text-teal-300 uppercase tracking-wide">Kode Tiket Manual (SHA-256)</label>
+                <label for="manual_hash" class="text-[11px] font-semibold text-teal-300">Kode Tiket Manual (SHA-256)</label>
                 <form @submit.prevent="validate(manualHash)" class="flex gap-2 mt-1.5">
                     <input id="manual_hash" type="text" x-model="manualHash" placeholder="e.g. 9f3a1b... (64 karakter)"
                            autocomplete="off" spellcheck="false"
                            class="flex-1 bg-teal-950/60 border border-teal-800 rounded-xl px-3 py-2.5 text-sm font-mono placeholder-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-400">
                     <button type="submit" :disabled="!manualHash.trim() || loading"
-                            class="bg-teal-600 disabled:bg-teal-800 disabled:text-teal-600 text-white text-sm font-bold rounded-xl px-4 py-2.5 hover:bg-teal-500 transition">
+                            class="bg-teal-600 disabled:bg-teal-800 disabled:text-teal-600 text-white text-sm font-bold rounded-xl px-4 py-3 min-h-[44px] hover:bg-teal-500 transition">
                         Validasi
                     </button>
                 </form>
@@ -124,10 +124,10 @@
 
         {{-- ===== RIGHT: Result + history ===== --}}
         <section class="space-y-5">
-            <div class="bg-teal-900/40 border border-teal-800 rounded-3xl p-5 shadow-2xl min-h-64">
+            <div class="bg-teal-900/40 border border-teal-800 rounded-xl p-5 shadow-2xl min-h-64">
                 <template x-if="!scanResult">
                     <div class="h-full flex flex-col items-center justify-center text-center py-8">
-                        <div class="text-6xl mb-4 opacity-60">🎫</div>
+                        <div class="mb-4 opacity-60"><x-icon name="ticket" class="w-14 h-14 mx-auto" /></div>
                         <p class="font-bold text-lg text-teal-100">Menunggu Scan...</p>
                         <p class="text-sm text-teal-400 mt-1 max-w-xs">Arahkan QR tiket ke kamera, atau tempel kode manual.</p>
                     </div>
@@ -135,25 +135,25 @@
 
                 <template x-if="scanResult?.success">
                     <div class="text-center py-2">
-                        <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg shadow-green-500/30">✅</div>
+                        <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg shadow-green-500/30"><svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
                         <h2 class="text-2xl font-extrabold text-green-300">Check-in Berhasil</h2>
                         <p class="text-sm text-green-100 mt-1">Tiket valid — tamu berhasil check-in.</p>
                         <p class="text-teal-100 font-semibold mt-2" x-text="scanResult.reservation?.visitor_name"></p>
-                        <dl class="mt-4 grid grid-cols-2 gap-2 text-left text-sm bg-green-950/30 border border-green-700/50 rounded-2xl p-4">
+                        <dl class="mt-4 grid grid-cols-2 gap-2 text-left text-sm bg-green-950/30 border border-green-700/50 rounded-xl p-4">
                             <div>
-                                <dt class="text-[10px] uppercase text-green-300/80 font-semibold">Order Code</dt>
+                                <dt class="text-[10px] text-green-300/80 font-semibold">Order Code</dt>
                                 <dd class="font-mono font-bold text-green-50" x-text="scanResult.reservation?.order_code"></dd>
                             </div>
                             <div>
-                                <dt class="text-[10px] uppercase text-green-300/80 font-semibold">Unit</dt>
+                                <dt class="text-[10px] text-green-300/80 font-semibold">Unit</dt>
                                 <dd class="font-semibold text-green-50" x-text="scanResult.reservation?.unit_name ?? 'Tiket Masuk'"></dd>
                             </div>
                             <div>
-                                <dt class="text-[10px] uppercase text-green-300/80 font-semibold">Check-in</dt>
+                                <dt class="text-[10px] text-green-300/80 font-semibold">Check-in</dt>
                                 <dd class="text-green-50" x-text="scanResult.reservation?.check_in_date + (scanResult.reservation?.check_in_time ? ' ' + scanResult.reservation.check_in_time : '')"></dd>
                             </div>
                             <div>
-                                <dt class="text-[10px] uppercase text-green-300/80 font-semibold">Check-out</dt>
+                                <dt class="text-[10px] text-green-300/80 font-semibold">Check-out</dt>
                                 <dd class="text-green-50" x-text="scanResult.reservation?.check_out_date + (scanResult.reservation?.check_out_time ? ' ' + scanResult.reservation.check_out_time : '')"></dd>
                             </div>
                         </dl>
@@ -163,21 +163,21 @@
 
                 <template x-if="scanResult && !scanResult.success">
                     <div class="text-center py-2">
-                        <div class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg shadow-red-500/30">⛔</div>
+                        <div class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg shadow-red-500/30"><svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></div>
                         <h2 class="text-2xl font-extrabold text-red-300" x-text="scanResult.status === 'used' ? 'Tiket Sudah Digunakan' : 'Tiket Tidak Valid'"></h2>
                         <p class="text-sm text-red-100 mt-1" x-text="scanResult.message ?? 'Tiket tidak valid.'"></p>
                         <template x-if="scanResult.reservation">
-                            <dl class="mt-4 grid grid-cols-2 gap-2 text-left text-sm bg-red-950/40 border border-red-700/50 rounded-2xl p-4">
+                            <dl class="mt-4 grid grid-cols-2 gap-2 text-left text-sm bg-red-950/40 border border-red-700/50 rounded-xl p-4">
                                 <div>
-                                    <dt class="text-[10px] uppercase text-red-200/80 font-semibold">Order Code</dt>
+                                    <dt class="text-[10px] text-red-200/80 font-semibold">Order Code</dt>
                                     <dd class="font-mono font-bold text-red-50" x-text="scanResult.reservation?.order_code"></dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[10px] uppercase text-red-200/80 font-semibold">Nama</dt>
+                                    <dt class="text-[10px] text-red-200/80 font-semibold">Nama</dt>
                                     <dd class="font-semibold text-red-50" x-text="scanResult.reservation?.visitor_name ?? '-'"></dd>
                                 </div>
                                 <div class="col-span-2">
-                                    <dt class="text-[10px] uppercase text-red-200/80 font-semibold">Unit</dt>
+                                    <dt class="text-[10px] text-red-200/80 font-semibold">Unit</dt>
                                     <dd class="text-red-50" x-text="scanResult.reservation?.unit_name ?? '-'"></dd>
                                 </div>
                             </dl>
@@ -188,13 +188,13 @@
                 </template>
             </div>
 
-            <div class="bg-teal-900/40 border border-teal-800 rounded-3xl p-5">
-                <h2 class="font-bold text-sm uppercase tracking-wide text-teal-300 mb-2">Riwayat Sesi Ini</h2>
+            <div class="bg-teal-900/40 border border-teal-800 rounded-xl p-5">
+                <h2 class="font-bold text-sm text-teal-300 mb-2">Riwayat Sesi Ini</h2>
                 <p x-show="history.length === 0" class="text-sm text-teal-500 py-3">Belum ada tiket dipindai.</p>
                 <ul class="divide-y divide-teal-800 max-h-52 overflow-y-auto">
                     <template x-for="item in history" :key="item.id">
                         <li class="py-2.5 flex items-center gap-3">
-                            <span class="text-lg" x-text="item.success ? '✅' : '❌'"></span>
+                            <x-icon name="check-circle" x-show="item.success" x-cloak class="w-4 h-4 shrink-0 text-green-400" /><x-icon name="x-circle" x-show="!item.success" x-cloak class="w-4 h-4 shrink-0 text-red-400" />
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-semibold truncate" x-text="item.order_code ?? '—'"></p>
                                 <p class="text-[11px] text-teal-400 truncate" x-text="item.label + ' · ' + item.time"></p>
