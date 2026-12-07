@@ -358,6 +358,12 @@ function scannerPage() {
                 return;
             }
 
+            if (typeof Html5Qrcode === 'undefined') {
+                this.cameraState = 'error';
+                this.cameraError = 'Pustaka scanner gagal dimuat (cek koneksi internet). Gunakan input kode manual di bawah.';
+                return;
+            }
+
             try {
                 this.cameras = await Html5Qrcode.getCameras();
             } catch (e) {

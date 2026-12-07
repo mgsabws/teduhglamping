@@ -1352,6 +1352,19 @@ function posKasir() {
             this.scanOpen = true;
             this.scanError = '';
             this.scanManual = '';
+
+            // Kamera (getUserMedia) wajib secure context — same guidance as
+            // scanner check-in; modal tetap terbuka untuk input manual.
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                this.scanError = 'Browser memblokir kamera pada alamat HTTP (tidak aman). Buka lewat HTTPS (domain produksi/tunnel), atau di Chrome Android aktifkan chrome://flags → "Insecure origins treated as secure" lalu tambahkan ' + window.location.origin + '. Sementara itu gunakan input manual di bawah.';
+                return;
+            }
+
+            if (typeof Html5Qrcode === 'undefined') {
+                this.scanError = 'Pustaka scanner gagal dimuat (cek koneksi internet). Gunakan input manual barcode di bawah.';
+                return;
+            }
+
             this.$nextTick(async () => {
                 try {
                     if (!this.posScanner) {
@@ -1366,7 +1379,7 @@ function posKasir() {
                 } catch (e) {
                     const msg = (e && (e.name || e.message)) ? String(e.name || e.message) : '';
                     this.scanError = /NotAllowed|Permission/i.test(msg)
-                        ? 'Izin kamera ditolak. Izinkan kamera di browser, atau gunakan input manual.'
+                        ? 'Izin kamera ditolak. Izinkan kamera di browser (gembok di address bar), atau gunakan input manual.'
                         : 'Kamera tidak tersedia — gunakan input manual barcode.';
                 }
             });
