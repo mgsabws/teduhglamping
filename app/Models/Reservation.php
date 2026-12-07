@@ -51,11 +51,24 @@ class Reservation extends Model
         return [
             'check_in_date' => 'date',
             'check_out_date' => 'date',
+            'check_in_at' => 'datetime',
+            'check_out_at' => 'datetime',
             'package_duration_hours' => 'integer',
             'total_price' => 'decimal:2',
             'status' => 'string',
             'reminder_sent_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // check_in_at / check_out_at (kolom turunan ber-index untuk query
+        // ketersediaan) selalu disinkronkan dari kolom date+time saat save —
+        // satu chokepoint, tidak mungkin drift dari sumber kebenarannya.
+        static::saving(function (Reservation $reservation): void {
+            $reservation->check_in_at = $reservation->checkInAt();
+            $reservation->check_out_at = $reservation->checkOutAt();
+        });
     }
 
     public function checkInAt(): ?Carbon
