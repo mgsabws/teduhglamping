@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\Review;
 use App\Models\Unit;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -276,6 +277,11 @@ TEXT;
                 $lines[] = '- Tentang: BUMDes Wisata Teduh mengelola wisata Teduh Glamping — glamping (menginap), aula, alat wisata, tiket masuk gerbang, serta gerai UMKM. Semua reservasi dilakukan online lewat SIRESTEDUH.';
                 $lines[] = '- Alur reservasi: pilih unit/tiket di checkout -> isi data pemesan -> transfer & unggah bukti di pembayaran {kode} -> admin verifikasi -> e-tiket QR dikirim via WhatsApp -> scan QR saat check-in di gerbang.';
                 $lines[] = '- Status pesanan bisa dicek di status dengan kode order.';
+
+                $reviewStats = Review::query()->selectRaw('COUNT(*) as total, AVG(rating) as average')->first();
+                if ((int) $reviewStats->total > 0) {
+                    $lines[] = sprintf('- Rating ulasan tamu: rata-rata %.1f/5 dari %d ulasan.', (float) $reviewStats->average, (int) $reviewStats->total);
+                }
 
                 return implode("\n", $lines);
             }).sprintf("\n- Tanggal hari ini: %s.", Carbon::now()->translatedFormat('d F Y'));

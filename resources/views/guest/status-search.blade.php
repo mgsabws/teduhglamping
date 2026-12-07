@@ -270,6 +270,40 @@
                     </template>
                 </div>
             </template>
+
+            {{-- ===== Ulasan (setelah kunjungan) ===== --}}
+            <template x-if="review">
+                <div class="anim-rise bg-amber-50 border border-amber-200 rounded-xl p-4">
+                    <p class="text-xs font-bold text-amber-800 mb-1">⭐ Ulasanmu untuk order ini</p>
+                    <p class="text-lg leading-none text-amber-500" x-text="'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)"></p>
+                    <p x-show="review.comment" x-cloak class="mt-2 text-sm text-gray-700 italic" x-text="review.comment"></p>
+                    <p class="mt-2 text-[10px] text-amber-700/70">Terima kasih atas masukanmu! 🙏</p>
+                </div>
+            </template>
+
+            <template x-if="canReview && !review">
+                <div class="anim-rise bg-white border border-amber-200 rounded-xl p-4">
+                    <p class="text-sm font-bold text-gray-800">⭐ Bagaimana kunjunganmu di Wisata Teduh?</p>
+                    <p class="text-[11px] text-gray-500 mb-3">Ceritakan pengalamanmu — masukanmu membantu kami berkembang.</p>
+                    <div class="flex gap-1.5 mb-3">
+                        <template x-for="n in 5" :key="n">
+                            <button type="button" @click="reviewRating = n"
+                                    :class="n <= reviewRating ? 'text-amber-400 scale-110' : 'text-gray-300 hover:text-amber-300'"
+                                    class="text-3xl leading-none transition-all duration-150 active:scale-90"
+                                    :aria-label="n + ' bintang'">★</button>
+                        </template>
+                    </div>
+                    <textarea x-model="reviewComment" rows="3" maxlength="1000" placeholder="Ceritamu (opsional) — fasilitas, kebersihan, pelayanan…"
+                              class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none resize-none"></textarea>
+                    <div x-show="reviewError" x-cloak class="mt-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-sm" x-text="reviewError"></div>
+                    <button @click="submitReview()"
+                            :disabled="reviewSaving || !reviewRating"
+                            class="mt-3 w-full sm:w-auto bg-amber-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-amber-600 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!reviewSaving">Kirim Ulasan</span>
+                        <span x-show="reviewSaving" x-cloak>Mengirim…</span>
+                    </button>
+                </div>
+            </template>
         </div>
     </div>
 
@@ -294,6 +328,12 @@ function statusSearch() {
         rescheduling: false,
         rescheduleError: '',
         rescheduleSuccess: '',
+        review: null,
+        canReview: false,
+        reviewRating: 0,
+        reviewComment: '',
+        reviewSaving: false,
+        reviewError: '',
 
         todayISO() {
             return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
@@ -324,6 +364,36 @@ function statusSearch() {
                 this.rescheduleError = 'Gagal menggeser jadwal. Periksa koneksi Anda.';
             } finally {
                 this.rescheduling = false;
+            }
+        },
+
+        async submitReview() {
+            this.reviewSaving = true;
+            this.reviewError = '';
+            try {
+                const res = await fetch('/review', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({
+                        order_code: this.orderCode,
+                        rating: this.reviewRating,
+                        comment: this.reviewComment || null,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    await this.search(true);
+                } else {
+                    this.reviewError = data.message || 'Gagal mengirim ulasan.';
+                }
+            } catch (e) {
+                this.reviewError = 'Gagal mengirim ulasan. Periksa koneksi Anda.';
+            } finally {
+                this.reviewSaving = false;
             }
         },
 
@@ -384,6 +454,11 @@ function statusSearch() {
                     this.payment = data.payment || null;
                     this.ticket = data.ticket || null;
                     this.proofUrl = data.proof_url || '';
+                    this.review = data.review || null;
+                    this.canReview = data.can_review === true;
+                    this.reviewRating = 0;
+                    this.reviewComment = '';
+                    this.reviewError = '';
                 } else {
                     this.error = data.message || 'Order code tidak ditemukan.';
                     this.found = false;

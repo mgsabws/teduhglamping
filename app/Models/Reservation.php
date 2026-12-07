@@ -106,6 +106,11 @@ class Reservation extends Model
         return $this->hasOne(Ticket::class);
     }
 
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
     /**
      * Pastikan reservasi memiliki e-ticket QR (SHA-256) untuk discanner check-in.
      */

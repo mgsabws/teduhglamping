@@ -91,6 +91,40 @@
         @endforeach
     </section>
 
+    {{-- Ulasan tamu (strip ringkas — hanya tampil bila sudah ada ulasan) --}}
+    @if($reviewStats->total > 0)
+        <section data-scroll-reveal class="shrink-0 rounded-xl border border-amber-200/70 bg-gradient-to-r from-amber-50 to-orange-50/60 p-4 shadow-sm">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-xl ring-1 ring-amber-200">⭐</span>
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">Ulasan Tamu</p>
+                        <p class="text-[11px] text-gray-500">
+                            Rata-rata
+                            <b class="text-amber-700">{{ number_format((float) $reviewStats->average, 1) }}</b>/5
+                            dari <b>{{ number_format((int) $reviewStats->total) }}</b> ulasan
+                            <span class="text-amber-500" aria-hidden="true">{{ str_repeat('★', (int) round((float) $reviewStats->average)) }}</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="grid gap-2 sm:grid-cols-3">
+                    @foreach($latestReviews as $review)
+                        <div class="rounded-lg border border-amber-100 bg-white/80 px-3 py-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="truncate text-[11px] font-semibold text-gray-700">{{ $review->reservation?->visitor?->name ?? 'Tamu' }}</span>
+                                <span class="shrink-0 text-[11px] text-amber-500" title="{{ $review->rating }}/5">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                            </div>
+                            @if($review->comment)
+                                <p class="mt-0.5 line-clamp-2 text-[10px] leading-snug text-gray-500">{{ $review->comment }}</p>
+                            @endif
+                            <p class="mt-0.5 text-[9px] text-gray-400">{{ $review->created_at?->translatedFormat('d M Y') }} · {{ $review->reservation?->order_code }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- Analytics + revenue --}}
     <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-3">
 

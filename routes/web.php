@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
 use App\Http\Controllers\GuestCancelController;
 use App\Http\Controllers\GuestETicketController;
 use App\Http\Controllers\GuestRescheduleController;
+use App\Http\Controllers\GuestReviewController;
 use App\Http\Controllers\GuestStatusController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StorageFallbackController;
@@ -104,6 +105,9 @@ Route::post('/status/cancel', GuestCancelController::class)
 Route::post('/status/reschedule', GuestRescheduleController::class)
     ->middleware('throttle:10,1')
     ->name('status.reschedule');
+Route::post('/review', GuestReviewController::class)
+    ->middleware('throttle:10,1')
+    ->name('review.store');
 Route::get('/e-ticket/{hash}/qr.png', GuestETicketController::class)
     ->name('e-ticket.qr')
     ->where('hash', '[a-f0-9]{64}');

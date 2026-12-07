@@ -26,7 +26,7 @@ class GuestStatusController extends Controller
             ], 404);
         }
 
-        $reservation->loadMissing('ticket');
+        $reservation->loadMissing(['ticket', 'review']);
 
         // Jaminan: reservasi lunas selalu punya e-ticket QR meskipun dibuat sebelum fitur ini ada.
         if (in_array($reservation->status, Reservation::PAID_STATUSES, true) && $reservation->ticket === null) {
@@ -69,6 +69,12 @@ class GuestStatusController extends Controller
                 'unique_hash_sha256' => $reservation->ticket->unique_hash_sha256,
                 'is_used' => $reservation->ticket->is_used,
                 'used_at' => $reservation->ticket->used_at?->toIso8601String(),
+            ] : null,
+            'can_review' => $reservation->status === 'checked_out' || $reservation->ticket?->is_used === true,
+            'review' => $reservation->review ? [
+                'rating' => $reservation->review->rating,
+                'comment' => $reservation->review->comment,
+                'created_at' => $reservation->review->created_at?->toIso8601String(),
             ] : null,
         ]);
     }

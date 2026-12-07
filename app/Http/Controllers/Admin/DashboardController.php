@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
+use App\Models\Review;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -69,7 +70,17 @@ class DashboardController extends Controller
             ['key' => 'transfer', 'label' => 'Transfer', 'icon' => '🏦', 'text' => 'text-indigo-700', 'bar' => 'bg-indigo-500'],
         ];
 
-        return view('admin.dashboard', compact('stats', 'offlineMethods', 'pendingVerification'));
+        // Ulasan tamu pasca kunjungan (satu per reservasi).
+        $reviewStats = Review::query()
+            ->selectRaw('COUNT(*) as total, AVG(rating) as average')
+            ->first();
+        $latestReviews = Review::query()
+            ->with('reservation.visitor')
+            ->latest('created_at')
+            ->limit(3)
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'offlineMethods', 'pendingVerification', 'reviewStats', 'latestReviews'));
     }
 
     public function analytics(Request $request): JsonResponse
