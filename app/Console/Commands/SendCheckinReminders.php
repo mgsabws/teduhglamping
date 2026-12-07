@@ -32,7 +32,7 @@ class SendCheckinReminders extends Command
         $tomorrow = Carbon::tomorrow('Asia/Jakarta')->toDateString();
 
         $reservations = Reservation::query()
-            ->with('visitor')
+            ->with(['visitor', 'unit'])
             ->whereIn('status', ['paid', 'confirmed'])
             ->whereDate('check_in_date', $tomorrow)
             ->whereNull('reminder_sent_at')

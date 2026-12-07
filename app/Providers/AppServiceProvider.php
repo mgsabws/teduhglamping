@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Setting;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -26,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Deteksi N+1 sejak dini di dev/test — produksi tetap longgar
+        // (perilaku runtime tidak berubah, hanya guard pengembangan).
+        Model::preventLazyLoading(! app()->isProduction());
+
         // Paksa semua URL yang di-generate memakai HTTPS.
         // Diperlukan karena cloudflared meneruskan request ke origin via HTTP.
         if ($this->app->environment('production')) {

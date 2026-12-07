@@ -102,7 +102,9 @@ class AvailabilityService
         $reservations = Reservation::query()
             ->whereIn('status', self::BLOCKING_STATUSES)
             ->whereNotNull('unit_id')
-            ->whereDate('check_in_date', '<', $monthEnd->toDateString())
+            // <= : check-in di tanggal terakhir bulan tetap menempati malam
+            // terakhir (mis. malam 31 Des harus terhitung terisi).
+            ->whereDate('check_in_date', '<=', $monthEnd->toDateString())
             ->whereDate('check_out_date', '>', $monthStart->toDateString())
             ->get(['unit_id', 'check_in_date', 'check_out_date']);
 

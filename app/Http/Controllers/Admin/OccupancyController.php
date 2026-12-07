@@ -44,11 +44,12 @@ class OccupancyController extends Controller
             ->get();
 
         // Satu query untuk seluruh bulan; pengelompokan per hari di PHP
-        // (dataset kecil: puluhan unit × 31 hari).
+        // (dataset kecil: puluhan unit × 31 hari). Check-in tanggal terakhir
+        // bulan (31 Des) TETAP menempati malam terakhir → filter <=.
         $reservations = Reservation::query()
             ->whereIn('status', AvailabilityService::BLOCKING_STATUSES)
             ->whereNotNull('unit_id')
-            ->whereDate('check_in_date', '<', $month->copy()->endOfMonth()->toDateString())
+            ->whereDate('check_in_date', '<=', $month->copy()->endOfMonth()->toDateString())
             ->whereDate('check_out_date', '>', $monthStart)
             ->get(['unit_id', 'check_in_date', 'check_out_date']);
 

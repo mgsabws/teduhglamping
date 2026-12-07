@@ -70,6 +70,20 @@ class AvailabilityCalendarTest extends TestCase
         $this->assertSame(2, $days['2026-12-09']['glamping']);
     }
 
+    public function test_last_night_of_month_counts_checkin_on_final_day(): void
+    {
+        [$glamping] = $this->seedUnits();
+
+        // Malam 31 Des ditempati check-in 31 Des → check-out 1 Jan.
+        $this->reserve($glamping->id, '2026-12-31', '2027-01-01');
+
+        $days = collect($this->getJson('/api/availability-calendar?month=2026-12')->json('days'))->keyBy('date');
+
+        // Regression: filter '<' lama membuat malam 31 terhitung tersedia.
+        $this->assertSame(1, $days['2026-12-31']['glamping']);
+        $this->assertSame(2, $days['2026-12-30']['glamping']);
+    }
+
     public function test_cancelled_and_non_tracked_types_are_ignored(): void
     {
         [$glamping, $aula] = $this->seedUnits();
