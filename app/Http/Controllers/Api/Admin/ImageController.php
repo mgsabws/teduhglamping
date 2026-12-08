@@ -92,6 +92,21 @@ class ImageController extends Controller
 
         try {
             DB::transaction(function () use ($request, $model, $folder, &$created, &$storedPaths): void {
+                // Placeholder SVG buatan products:ensure-images (order 0)
+                // digantikan foto asli pertama — jika tidak dihapus, sort
+                // (order, id) di homepage/POS selalu memilih placeholder.
+                if ($model instanceof Product) {
+                    $placeholderPath = 'products/product-'.$model->id.'.svg';
+                    $placeholder = $model->images()->where('path', $placeholderPath)->first();
+                    if ($placeholder !== null) {
+                        $placeholder->delete();
+                        $abs = storage_path('app/public/'.$placeholderPath);
+                        if (is_file($abs)) {
+                            @unlink($abs);
+                        }
+                    }
+                }
+
                 foreach ($request->file('images') as $file) {
                     $path = $file->store('uploads/images/'.$folder.'/'.$model->id, 'public');
 

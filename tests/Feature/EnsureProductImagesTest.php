@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Image;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -78,6 +80,33 @@ class EnsureProductImagesTest extends TestCase
         $this->artisan('products:ensure-images')->assertSuccessful();
 
         $this->assertSame(1, Image::query()->where('imageable_id', $product->id)->count());
+    }
+
+    public function test_uploading_real_photo_removes_generated_placeholder(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Gambar',
+            'email' => 'admin-gambar-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $product = $this->product('Nasi Uduk Uji', 'makanan');
+        $this->artisan('products:ensure-images')->assertSuccessful();
+        $this->trackFiles();
+        $this->assertSame(1, Image::query()->where('imageable_id', $product->id)->count());
+
+        $this->actingAs($admin)
+            ->postJson('/api/admin/products/'.$product->id.'/images', [
+                'images' => [UploadedFile::fake()->image('nasi-uduk.jpg', 800, 600)],
+            ])
+            ->assertStatus(201);
+
+        // Placeholder SVG otomatis digantikan foto asli.
+        $this->assertSame(1, Image::query()->where('imageable_id', $product->id)->count());
+        $remaining = Image::query()->where('imageable_id', $product->id)->firstOrFail();
+        $this->assertStringStartsWith('uploads/', $remaining->path);
+        $this->assertFileDoesNotExist(storage_path('app/public/products/product-'.$product->id.'.svg'));
     }
 
     public function test_homepage_menu_cards_render_product_images_and_empty_states(): void
