@@ -78,7 +78,7 @@
                         class="relative flex h-8 w-8 items-center justify-center rounded-lg text-base transition hover:bg-green-800"
                         aria-label="Notifikasi">
                     🔔
-                    <span id="notif-badge" class="absolute -right-0.5 -top-0.5 hidden min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[9px] font-extrabold leading-4 text-white ring-2 ring-green-900">0</span>
+                    <span id="notif-badge" class="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[9px] font-extrabold leading-4 text-white ring-2 ring-green-900 {{ ($staffNotifSummary['total'] ?? 0) === 0 ? 'hidden' : '' }}">{{ $staffNotifSummary['total'] ?? 0 }}</span>
                 </button>
                 <div x-show="notifOpen" x-cloak x-transition.opacity
                      class="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-gray-200 bg-white p-2 shadow-xl">

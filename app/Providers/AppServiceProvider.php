@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\ScheduleFailureNotifier;
+use App\Services\StaffNotificationService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Database\Eloquent\Model;
@@ -56,6 +58,15 @@ class AppServiceProvider extends ServiceProvider
         // PageController (data child view).
         View::composer('layouts.app', function ($view): void {
             $view->with('openingHours', Setting::openingHours());
+
+            // Badge bel notifikasi staff SERVER-RENDERED di setiap page load
+            // (shell kasir) — benar seketika termasuk redirect setelah
+            // verifikasi; polling JS hanya untuk pembaruan live antar-tab.
+            $user = auth()->user();
+
+            if ($user !== null && in_array($user->role, [User::ROLE_KASIR, User::ROLE_KASIR_MAKANAN], true)) {
+                $view->with('staffNotifSummary', app(StaffNotificationService::class)->summary());
+            }
         });
 
         RateLimiter::for('reservations-store', function (Request $request): array {
