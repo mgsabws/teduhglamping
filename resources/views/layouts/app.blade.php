@@ -18,12 +18,63 @@
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased" data-layout="public" x-data="{ open: false, scrolled: false }">
 
-{{-- Staff mode (POS kasir & kasir makanan): shell aplikasi TANPA navbar tamu,
-     bottom nav tamu, chatbot, dan footer — halaman staf punya header/nav-nya
-     sendiri dan butuh layar penuh. Halaman publik/persiapan tidak terpengaruh. --}}
+{{-- Staff mode (POS kasir, kasir makanan & persiapan): shell aplikasi TANPA
+     chrome tamu (navbar/bottom-nav/chatbot/footer publik) — diganti NAVBAR +
+     FOOTER STAFF bersama yang menghubungkan semua halaman staf per role. --}}
 @php
-    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*');
+    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*', 'persiapan.*');
 @endphp
+
+@if($staffMode)
+@php
+    $staffRole = auth()->user()?->role;
+    $staffRoleLabel = match ($staffRole) {
+        \App\Models\User::ROLE_KASIR_MAKANAN => 'Kasir Makanan',
+        \App\Models\User::ROLE_CHECKIN => 'Petugas Check-in',
+        default => 'Kasir',
+    };
+    $staffTabs = match ($staffRole) {
+        \App\Models\User::ROLE_KASIR_MAKANAN => [
+            ['label' => 'Kasir', 'route' => 'kasir.makanan.index', 'pattern' => 'kasir.makanan.index'],
+            ['label' => 'Persiapan', 'route' => 'persiapan.index', 'pattern' => 'persiapan.*'],
+            ['label' => 'Riwayat', 'route' => 'kasir.makanan.riwayat', 'pattern' => 'kasir.makanan.riwayat'],
+        ],
+        default => [
+            ['label' => 'POS', 'route' => 'pos.officer.index', 'pattern' => 'pos.officer.index'],
+            ['label' => 'Persiapan', 'route' => 'persiapan.index', 'pattern' => 'persiapan.*'],
+            ['label' => 'Riwayat', 'route' => 'pos.officer.riwayat', 'pattern' => 'pos.officer.riwayat'],
+        ],
+    };
+@endphp
+{{-- Navbar staff (statis, tanpa konflik z-index dengan sticky header halaman) --}}
+<nav class="bg-green-900 text-green-100 shadow-md" aria-label="Navigasi staff">
+    <div class="mx-auto flex min-h-12 max-w-7xl items-center justify-between gap-2 px-3 py-1.5 sm:gap-3 sm:px-4">
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+            <span class="shrink-0 text-sm font-extrabold text-white">SIRESTEDUH</span>
+            <span class="hidden shrink-0 text-[10px] font-semibold text-green-300 sm:inline">Staff · {{ $staffRoleLabel }}</span>
+            <div class="flex items-center gap-1 overflow-x-auto">
+                @foreach($staffTabs as $tab)
+                    @php
+                        // Selalu bentuk blok: directive php satu-baris bisa
+                        // tertelan regex penyimpanan blok Blade bila ada
+                        // penanda @end di file yang sama.
+                        $tabActive = request()->routeIs($tab['pattern']);
+                    @endphp
+                    <a href="{{ route($tab['route']) }}"
+                       class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition {{ $tabActive ? 'bg-lime-400 text-green-950' : 'text-green-100 hover:bg-green-800' }}">{{ $tab['label'] }}</a>
+                @endforeach
+            </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+            <span class="hidden max-w-32 truncate text-[11px] font-semibold text-green-200 md:inline">{{ auth()->user()?->name }}</span>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="rounded-lg border border-green-700 px-2 py-1 text-[10px] font-bold text-green-200 transition hover:bg-green-800">Keluar</button>
+            </form>
+        </div>
+    </div>
+</nav>
+@endif
 
 @unless($staffMode)
 {{-- Navbar publik — sticky, animasi halus, responsif HP/tablet/laptop --}}
@@ -103,6 +154,14 @@
 <main class="{{ $staffMode ? 'w-full' : 'max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8' }}">
     @yield('content')
 </main>
+
+@if($staffMode)
+{{-- Footer staff bersama (pb extra di mobile: bar keranjang POS fixed di atasnya) --}}
+<footer class="border-t border-gray-200 bg-white px-4 py-4 pb-20 text-center md:pb-4">
+    <p class="text-[11px] font-bold text-gray-600">SIRESTEDUH · Workspace {{ $staffRoleLabel }}</p>
+    <p class="mt-0.5 text-[10px] text-gray-400">BUMDes Wisata Teduh · Sumberwringin, Bondowoso — halaman internal staf</p>
+</footer>
+@endif
 
 @unless($staffMode)
 {{-- Bottom nav (HP & tablet) — gaya Android bottom navigation --}}

@@ -115,7 +115,7 @@ Route::middleware(['auth', 'role:checkin'])->name('checkin.officer.')->group(fun
 // Persiapan Harian — kasir & check-in (bahan/unit sewa per tanggal check-in
 // tamu: aula, glamping, alat + agregat add-on — guest datang langsung siap)
 // -------------------------------------------------------------------------
-Route::middleware(['auth', 'role:checkin,kasir'])->name('persiapan.')->group(function () {
+Route::middleware(['auth', 'role:checkin,kasir,kasir_makanan'])->name('persiapan.')->group(function () {
     Route::view('/persiapan', 'persiapan')->name('index');
 });
 

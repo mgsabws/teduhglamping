@@ -234,9 +234,9 @@ Route::middleware(['auth:sanctum', 'role:checkin', 'web'])->prefix('checkin')->g
         ->middleware('throttle:60,1');
 });
 
-// Persiapan harian per tanggal — dipakai BERSAMA kasir & check-in (siap
-// unit sewa aula/glamping/alat + bahan add-on sesuai tanggal check-in tamu).
-Route::middleware(['auth:sanctum', 'role:checkin,kasir', 'web'])->group(function (): void {
+// Persiapan harian per tanggal — dipakai BERSAMA kasir, kasir makanan &
+// check-in (siap unit sewa aula/glamping/alat + bahan add-on tanggal check-in).
+Route::middleware(['auth:sanctum', 'role:checkin,kasir,kasir_makanan', 'web'])->group(function (): void {
     Route::get('/prep', [CheckInController::class, 'prep'])
         ->name('api.prep.index')
         ->middleware('throttle:60,1');

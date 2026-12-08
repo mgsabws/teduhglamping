@@ -143,11 +143,21 @@ class CheckinPrepTest extends TestCase
         // Kasir ikut memakai data persiapan bersama (bukan eksklusif check-in).
         $this->actingAs($this->kasir());
         $this->getJson('/api/prep')->assertOk();
+
+        // Kasir makanan (dapur) juga — butuh agregat bahan add-on.
+        $this->actingAs(User::create([
+            'name' => 'Kasir Mkn Prep',
+            'email' => 'kasir-mkn-prep-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_KASIR_MAKANAN,
+        ]));
+        $this->getJson('/api/prep')->assertOk();
     }
 
     public function test_persiapan_page_shared_and_pesanan_links_to_it(): void
     {
-        // Halaman /persiapan: check-in & kasir boleh, tamu di luar redirect.
+        // Halaman /persiapan: check-in & kasir & kasir makanan boleh,
+        // tamu di luar redirect.
         $this->actingAs($this->petugas());
         $this->get('/persiapan')->assertOk()
             ->assertSee('Persiapan Harian')

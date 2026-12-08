@@ -471,7 +471,9 @@
     <nav class="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)]" aria-label="Menu utama mobile">
         <div class="grid grid-cols-6 h-16">
             @foreach($mobileNav as $item)
-                @php($isActive = request()->routeIs($item['pattern']))
+                @php
+                    $isActive = request()->routeIs($item['pattern']);
+                @endphp
                 <a href="{{ route($item['route']) }}"
                    class="relative flex flex-col items-center justify-center gap-0.5 transition {{ $isActive ? 'text-emerald-700' : 'text-gray-400' }}">
                     @if($isActive)<span class="absolute top-0 h-0.5 w-8 rounded-full bg-emerald-500"></span>@endif

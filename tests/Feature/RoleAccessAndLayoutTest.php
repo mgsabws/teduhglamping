@@ -56,23 +56,34 @@ class RoleAccessAndLayoutTest extends TestCase
             'role' => User::ROLE_KASIR,
         ]);
 
-        // Halaman kasir: shell aplikasi TANPA navbar/bottom-nav/footer/chatbot
-        // tamu (staff mode) — marker navbar publik 'Status Pesanan' tak muncul.
+        // Halaman kasir: shell aplikasi TANPA chrome tamu (staff mode) —
+        // marker navbar publik 'Status Pesanan' tak muncul; NAVBAR + FOOTER
+        // STAFF bersama hadir (Workspace Kasir = footer staff).
         $this->actingAs($kasir)
             ->get('/pos')
             ->assertOk()
-            ->assertDontSee('Status Pesanan');
+            ->assertDontSee('Status Pesanan')
+            ->assertSee('Workspace Kasir')
+            ->assertSee('Navigasi staff');
 
         // Halaman publik: chrome tamu tetap ada (regresi).
         $this->get('/')
             ->assertOk()
             ->assertSee('Status Pesanan');
 
-        // Halaman riwayat kasir juga staff mode.
+        // Halaman riwayat kasir juga staff mode + shell staff.
         $this->actingAs($kasir)
             ->get('/riwayat')
             ->assertOk()
-            ->assertDontSee('Status Pesanan');
+            ->assertDontSee('Status Pesanan')
+            ->assertSee('Workspace Kasir');
+
+        // Persiapan kini staff mode juga (tanpa chrome tamu).
+        $this->actingAs($kasir)
+            ->get('/persiapan')
+            ->assertOk()
+            ->assertDontSee('Status Pesanan')
+            ->assertSee('Workspace Kasir');
     }
 
     public function test_admin_layout_has_android_style_mobile_bottom_nav(): void
