@@ -424,7 +424,7 @@ class MidtransService
         });
 
         if ($shouldDispatchTicket) {
-            SendETicketJob::dispatchSync($result->reservation_id);
+            SendETicketJob::dispatch($result->reservation_id);
         }
 
         return $result;

@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureTwoFactorConfigured;
 use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
+use App\Services\ProductionErrorNotifier;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -57,6 +58,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Alert Telegram owner untuk exception produksi (dedup 10 menit per
+        // signature di ProductionErrorNotifier) — error 500 tidak lagi senyap.
+        $exceptions->reportable(fn (Throwable $e) => app(ProductionErrorNotifier::class)->notify($e));
     })
     ->withSchedule(function (Schedule $schedule): void {
         // Reservasi pending tanpa pembayaran tidak boleh menahan stok selamanya.
@@ -87,4 +92,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // dikirim ke Telegram owner — backup fisik hidup di host yang sama
         // dengan database, arsip eksternal melindungi dari kehilangan VPS.
         $schedule->command('backups:offsite')->dailyAt('05:00')->timezone('Asia/Jakarta');
+
+        // Drill restore bulanan: integritas dump diverifikasi + lapor owner.
+        $schedule->command('backups:drill')->monthlyOnDay(1)->time('06:00')->timezone('Asia/Jakarta');
+
+        // Failed jobs queue dibersihkan bulanan (retry worker = 3x).
+        $schedule->command('queue:prune-failed --hours=720')->monthlyOnDay(1)->time('06:10')->timezone('Asia/Jakarta');
     })->create();

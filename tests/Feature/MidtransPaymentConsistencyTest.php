@@ -198,7 +198,9 @@ class MidtransPaymentConsistencyTest extends TestCase
             $this->assertSame('verified', $payment->fresh()->status);
             $this->assertSame(10, $product->fresh()->stock);
             $this->assertTrue($reservation->ticket()->exists());
-            Bus::assertDispatchedSync(SendETicketJob::class);
+            // Job e-tiket kini async via worker queue (bukan dispatchSync) —
+            // pada test (queue sync) job tetap berjalan inline.
+            Bus::assertDispatched(SendETicketJob::class);
         });
     }
 }

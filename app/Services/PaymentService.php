@@ -91,7 +91,7 @@ class PaymentService
         /** @var Reservation $reservation */
         $reservation = $result['reservation'];
 
-        SendETicketJob::dispatchSync($reservation->id);
+        SendETicketJob::dispatch($reservation->id);
 
         Log::info('Pembayaran diverifikasi', [
             'channel' => $channel,

@@ -198,7 +198,7 @@ class PaymentUploadController extends Controller
             Storage::disk('private')->delete($outcome['old_proof_path']);
         }
 
-        NotifyTelegramVerificationJob::dispatchSync($reservation->id);
+        NotifyTelegramVerificationJob::dispatch($reservation->id);
 
         \Log::info('Bukti pembayaran diunggah', [
             'reservation_id' => $reservation->id,
