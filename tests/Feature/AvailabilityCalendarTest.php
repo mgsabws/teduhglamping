@@ -99,6 +99,38 @@ class AvailabilityCalendarTest extends TestCase
         $this->assertSame(1, $days['2026-12-05']['aula']);
     }
 
+    public function test_same_day_booking_occupies_its_checkin_date(): void
+    {
+        [$glamping, $aula] = $this->seedUnits();
+
+        // Tenda harian/6 jam: check-out == check-in (kasus produksi nyata).
+        $this->reserve($glamping->id, '2026-12-08', '2026-12-08');
+        // Data terbalik (check-out < check-in) juga menempati hari check-in.
+        $this->reserve($aula->id, '2026-12-09', '2026-12-08');
+
+        $days = collect($this->getJson('/api/availability-calendar?month=2026-12')->json('days'))->keyBy('date');
+
+        // Regression: reservasi same-day dulu terhitung 0 malam → kalender
+        // menampilkan penuh padahal booking ditolak bookedCountPerUnit().
+        $this->assertSame(1, $days['2026-12-08']['glamping']);
+        $this->assertSame(2, $days['2026-12-07']['glamping']);
+        $this->assertSame(2, $days['2026-12-09']['glamping']);
+        $this->assertSame(0, $days['2026-12-09']['aula']);
+        $this->assertSame(1, $days['2026-12-10']['aula']);
+    }
+
+    public function test_same_day_booking_on_first_of_month_is_counted(): void
+    {
+        [, $aula] = $this->seedUnits();
+
+        // Filter bulan lama '>' mengecualikan check_out == tanggal 1.
+        $this->reserve($aula->id, '2026-12-01', '2026-12-01');
+
+        $days = collect($this->getJson('/api/availability-calendar?month=2026-12')->json('days'))->keyBy('date');
+
+        $this->assertSame(0, $days['2026-12-01']['aula']);
+    }
+
     public function test_invalid_month_is_rejected(): void
     {
         $this->getJson('/api/availability-calendar?month=bukan-tanggal')->assertStatus(422);

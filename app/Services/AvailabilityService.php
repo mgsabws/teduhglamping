@@ -81,8 +81,10 @@ class AvailabilityService
     /**
      * Sisa slot per tipe unit (glamping/aula) per tanggal dalam satu bulan —
      * untuk kalender ketersediaan publik. Semantik malam: reservasi menempati
-     * tanggal D jika check_in <= D < check_out (hari check-out bebas), status
-     * BLOCKING_STATUSES, okupansi per hari dibatasi stok unit masing-masing.
+     * tanggal D jika check_in <= D < check_out (hari check-out bebas);
+     * reservasi same-day (tenda harian/6 jam, check-out <= check-in) menempati
+     * tanggal check-in. Status BLOCKING_STATUSES, okupansi per hari dibatasi
+     * stok unit masing-masing.
      *
      * @return array{days: array<int, array{date: string, day: int, glamping: int, aula: int}>, totals: array{glamping: int, aula: int}}
      */
@@ -105,7 +107,9 @@ class AvailabilityService
             // <= : check-in di tanggal terakhir bulan tetap menempati malam
             // terakhir (mis. malam 31 Des harus terhitung terisi).
             ->whereDate('check_in_date', '<=', $monthEnd->toDateString())
-            ->whereDate('check_out_date', '>', $monthStart->toDateString())
+            // >= : reservasi same-day (tenda harian/6 jam, check-out ==
+            // check-in) pada tanggal 1 bulan harus tetap ikut terfilter.
+            ->whereDate('check_out_date', '>=', $monthStart->toDateString())
             ->get(['unit_id', 'check_in_date', 'check_out_date']);
 
         // unit_id => [hari => jumlah reservasi aktif malam itu]
@@ -115,6 +119,14 @@ class AvailabilityService
             // Carbon::parse (UTC app) vs $monthStart (Asia/Jakarta).
             $checkInDate = Carbon::parse($reservation->check_in_date)->toDateString();
             $checkOutDate = Carbon::parse($reservation->check_out_date)->toDateString();
+
+            // Reservasi same-day (tenda harian/6 jam: check-out == check-in,
+            // atau data terbalik check-out < check-in) menempati HARI CHECK-IN
+            // itu — konsisten dengan bookedCountPerUnit() yang memblokir
+            // booking pada interval jam yang bertumpang tindih di hari sama.
+            if ($checkOutDate <= $checkInDate) {
+                $checkOutDate = Carbon::parse($checkInDate)->addDay()->toDateString();
+            }
 
             for ($day = 1; $day <= $daysInMonth; $day++) {
                 $dateString = $monthStart->copy()->day($day)->toDateString();
