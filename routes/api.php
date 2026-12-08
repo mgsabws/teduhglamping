@@ -166,6 +166,8 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     Route::post('/products/{product}/barcode', [AdminProductController::class, 'generateBarcode'])->name('api.admin.products.barcode.generate');
     Route::post('/products/{product}/restock', [AdminProductController::class, 'restock'])->name('api.admin.products.restock');
     Route::get('/products/{product}/movements', [AdminProductController::class, 'movements'])->name('api.admin.products.movements');
+    // QR label produk (UMKM/suvenir) — PNG stream tujuan /produk/{id}.
+    Route::get('/products/{product}/qr', [AdminProductController::class, 'qr'])->name('api.admin.products.qr');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('api.admin.products.destroy');
     Route::patch('/products/{product}/stock', [AdminProductController::class, 'stock'])->name('api.admin.products.stock');
     Route::post('/products/{product}/images', [ImageController::class, 'storeProduct'])->name('api.admin.products.images.store');

@@ -197,6 +197,11 @@
                             </td>
                             <td class="px-4 py-3 pr-5">
                                 <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    <button type="button" @click="openQrModal(product)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+                                            title="QR produk — cetak label UMKM/suvenir">
+                                        🔳 QR
+                                    </button>
                                     <button type="button" @click="openStockModal(product)"
                                             class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">
                                         📦 Stok
@@ -344,6 +349,34 @@
         </form>
     </div>
 
+    {{-- ===== Modal QR Produk: label cetak UMKM/suvenir ===== --}}
+    <div x-show="qrModal" x-cloak @keydown.escape.window="qrModal = null" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div class="absolute inset-0 bg-black/50" @click="qrModal = null"></div>
+        <div class="relative bg-white w-full sm:w-[92%] sm:max-w-sm rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto overscroll-contain">
+            <div class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-5 py-4 sm:rounded-t-xl">
+                <div class="min-w-0">
+                    <h3 class="truncate font-extrabold text-gray-800 text-sm">🔳 QR Produk</h3>
+                    <p class="truncate text-[11px] text-gray-400" x-text="qrModal?.name"></p>
+                </div>
+                <button type="button" @click="qrModal = null" class="text-gray-400 text-2xl leading-none" aria-label="Tutup">×</button>
+            </div>
+            <div class="px-5 py-5 text-center">
+                <img :src="qrUrl" alt="QR produk" class="mx-auto h-56 w-56 rounded-lg border border-gray-100 bg-white">
+                <p class="mt-2 break-all text-[10px] text-gray-400" x-text="qrUrl"></p>
+                <p class="mt-1 text-[11px] leading-relaxed text-gray-500">
+                    Cetak &amp; tempel pada produk — dipindai kamera HP (halaman info + beli via WA)
+                    atau scanner POS (langsung masuk keranjang).
+                </p>
+                <div class="mt-4 flex justify-center gap-2">
+                    <a :href="qrUrl" :download="'qr-produk-' + (qrModal?.id ?? '')"
+                       class="rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-600 transition hover:bg-gray-50">⬇ Unduh</a>
+                    <button type="button" @click="printQr()"
+                            class="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800">🖨 Cetak Label</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- ===== Modal Stok: restock + riwayat mutasi ===== --}}
     <div x-show="stockModal" x-cloak @keydown.escape.window="stockModal = null" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
         <div class="absolute inset-0 bg-black/50" @click="stockModal = null"></div>
@@ -408,6 +441,7 @@ function productsPage() {
         saving: false,
         generatingBarcode: false,
         stockModal: null,
+        qrModal: null,
         stockQty: null,
         stockNote: '',
         stockSaving: false,
@@ -549,6 +583,35 @@ function productsPage() {
         formatWaktu(iso) {
             if (!iso) return '-';
             return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        },
+
+        // QR produk (label UMKM/suvenir): endpoint PNG stream admin.
+        get qrUrl() {
+            return this.qrModal ? '/api/admin/products/' + this.qrModal.id + '/qr' : '';
+        },
+
+        openQrModal(product) {
+            this.qrModal = product;
+        },
+
+        printQr() {
+            if (!this.qrModal || !this.qrUrl) return;
+            const w = window.open('', '_blank');
+            if (!w) {
+                this.showToast('Izinkan popup untuk mencetak label QR.', true);
+                return;
+            }
+            const name = String(this.qrModal.name).replace(/[<>&]/g, '');
+            w.document.write(
+                '<html><head><title>QR ' + name + '</title></head>' +
+                '<body style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:Inter,Arial,sans-serif;">' +
+                '<img src="' + this.qrUrl + '" style="width:300px;height:300px;" alt="QR ' + name + '">' +
+                '<h2 style="margin:14px 0 2px;font-size:20px;">' + name + '</h2>' +
+                '<p style="margin:0;color:#666;font-size:13px;">Pindai untuk info produk &amp; pembelian · BUMDes Wisata Teduh</p>' +
+                '<script>window.onload=function(){window.print();};<\/script>' +
+                '</body></html>'
+            );
+            w.document.close();
         },
 
         async openStockModal(product) {

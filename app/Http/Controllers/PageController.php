@@ -18,6 +18,30 @@ use Illuminate\View\View;
 class PageController extends Controller
 {
     /**
+     * Halaman produk publik — tujuan QR label produk UMKM/suvenir
+     * (dipindai kamera HP): foto, harga, ketersediaan, dan CTA beli via
+     * WhatsApp. Data disiapkan di sini; view tidak query sendiri.
+     */
+    public function product(Product $product): View
+    {
+        $product->loadMissing('images');
+
+        $labels = [
+            'tiket_masuk' => 'Tiket Masuk',
+            'makanan' => 'Makanan',
+            'minuman' => 'Minuman',
+            'souvenir' => 'Suvenir',
+            'baju_merchandise' => 'Baju / Merchandise',
+            'produk_umkm' => 'Produk UMKM',
+        ];
+
+        return view('public.product', [
+            'product' => $product,
+            'categoryLabel' => $labels[$product->category] ?? 'Produk',
+        ]);
+    }
+
+    /**
      * Homepage publik — semua data agregat disiapkan di sini,
      * view tidak boleh melakukan query sendiri.
      */

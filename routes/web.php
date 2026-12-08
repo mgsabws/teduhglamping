@@ -130,6 +130,11 @@ Route::middleware(['auth', 'role:kasir'])->name('display.kiosk.')->group(functio
 // -------------------------------------------------------------------------
 // Guest — Order Status
 // -------------------------------------------------------------------------
+// Halaman produk publik — tujuan pindai QR label produk (UMKM/suvenir/dll).
+Route::get('/produk/{product}', [PageController::class, 'product'])
+    ->middleware('throttle:30,1')
+    ->name('product.show');
+
 Route::view('/status', 'guest.status-search')->name('status.search');
 Route::post('/status', GuestStatusController::class)
     ->middleware('throttle:30,1')

@@ -1396,7 +1396,11 @@ function posKasir() {
             this.lastScanCode = code;
             this.scanHandledAt = now;
 
-            const product = this.products.find(p => (p.barcode || '') === code);
+            // Barcode EAN-13 langsung, ATAU URL QR label produk (UMKM/suvenir):
+            // https://…/produk/{id} — dicocokkan ke produk di loket ini.
+            const qrMatch = code.match(/\/produk\/(\d+)(?:[?#].*)?$/);
+            const product = this.products.find(p => (p.barcode || '') === code)
+                ?? (qrMatch ? this.products.find(p => String(p.id) === qrMatch[1]) : null);
             if (!product) {
                 this.scanError = `Barcode "${code}" tidak dikenali — produk dengan barcode itu tidak ada di loket ini.`;
                 return;

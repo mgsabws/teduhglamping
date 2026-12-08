@@ -11,9 +11,13 @@ use App\Http\Requests\Api\Admin\ProductUpdateRequest;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\AuditLogger;
+use chillerlan\QRCode\Output\QRGdImagePNG;
+use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProductController extends Controller
 {
@@ -185,6 +189,31 @@ class ProductController extends Controller
         return response()->json([
             'message' => 'Restock tercatat: +'.$validated['quantity'].' '.$product->name.' (stok now '.$result['stock'].')',
             'stock' => $result['stock'],
+        ]);
+    }
+
+    /**
+     * QR code produk (PNG stream) — encode URL halaman publik /produk/{id}:
+     * label UMKM/suvenir siap cetak; dipindai kamera HP (info produk + beli
+     * via WhatsApp) atau scanner POS (masuk keranjang). Deterministik dari
+     * URL — digenerate on-the-fly, tanpa file tersimpan. Opsi sama dengan
+     * QR e-ticket (ETicketWhatsappService).
+     */
+    public function qr(Product $product): Response
+    {
+        $options = new QROptions([
+            'outputInterface' => QRGdImagePNG::class,
+            'scale' => 6,
+            'outputBase64' => false,
+            'eccLevel' => 'M',
+        ]);
+
+        $png = (new QRCode($options))->render(url('/produk/'.$product->id));
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'inline; filename="qr-produk-'.$product->id.'.png"',
+            'Cache-Control' => 'private, max-age=86400',
         ]);
     }
 
