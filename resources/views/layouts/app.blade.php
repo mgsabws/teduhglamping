@@ -165,6 +165,8 @@
         $navLink('Beranda', url('/'), '/'),
         $navLink('Reservasi', url('/checkout'), 'checkout'),
         $navLink('Status Pesanan', url('/status'), 'status'),
+        $navLink('Artikel', url('/artikel'), 'artikel'),
+        $navLink('Galeri', url('/galeri'), 'galeri'),
     ];
 @endphp
 <nav @scroll.window="scrolled = window.scrollY > 10"
@@ -245,12 +247,14 @@
 @unless($staffMode)
 {{-- Bottom nav (HP & tablet) — gaya Android bottom navigation --}}
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-green-900/95 backdrop-blur-md border-t border-white/10 shadow-2xl pb-safe">
-    <div class="grid grid-cols-3 h-16">
+    <div class="grid grid-cols-5 h-16">
         @php
             $bnItems = [
                 ['label'=>'Beranda','href'=>url('/'),'icon'=>'home','active'=>request()->is('/')],
                 ['label'=>'Reservasi','href'=>url('/checkout'),'icon'=>'ticket','active'=>request()->is('checkout*')],
                 ['label'=>'Status','href'=>url('/status'),'icon'=>'clipboard','active'=>request()->is('status*')],
+                ['label'=>'Artikel','href'=>url('/artikel'),'icon'=>'document','active'=>request()->is('artikel*')],
+                ['label'=>'Galeri','href'=>url('/galeri'),'icon'=>'photo','active'=>request()->is('galeri*')],
             ];
         @endphp
         @foreach ($bnItems as $it)
@@ -303,6 +307,8 @@
                     <li><a href="{{ url('/checkout') }}" class="text-green-300 transition hover:text-white">Reservasi</a></li>
                     <li><a href="{{ url('/status') }}" class="text-green-300 transition hover:text-white">Cek Status</a></li>
                     <li><a href="{{ url('/checkout?tab=tiket') }}" class="text-green-300 transition hover:text-white">Tiket Masuk</a></li>
+                    <li><a href="{{ url('/artikel') }}" class="text-green-300 transition hover:text-white">Artikel</a></li>
+                    <li><a href="{{ url('/galeri') }}" class="text-green-300 transition hover:text-white">Galeri</a></li>
                 </ul>
             </div>
 
