@@ -965,7 +965,7 @@
                 
                 <div class="grid gap-6 sm:grid-cols-3">
                     {{-- WhatsApp --}}
-                    <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" 
+                    <a href="https://wa.me/{{ '62' . ltrim(preg_replace('/\D/', '', (string) config('services.payment.whatsapp')), '0') }}" 
                        target="_blank" rel="noopener"
                        class="group rounded-xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center transition-all duration-200 hover:border-emerald-400 hover:shadow-lg">
                         <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md">
@@ -1060,7 +1060,7 @@
                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-8 py-4 text-base font-bold text-emerald-950 shadow-xl shadow-lime-500/30 transition-all duration-200 hover:bg-lime-300 hover:shadow-2xl">
                             <x-icon name="tent" class="w-5 h-5" /> Mulai Reservasi
                         </a>
-                        <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp')) }}" 
+                        <a href="https://wa.me/{{ '62' . ltrim(preg_replace('/\D/', '', (string) config('services.payment.whatsapp')), '0') }}" 
                            target="_blank" rel="noopener"
                            class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/30 bg-white/10 px-8 py-4 text-base font-bold text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 hover:border-white/50">
                             <x-icon name="chat-bubble" class="w-5 h-5" /> Hubungi Kami

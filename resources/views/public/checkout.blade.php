@@ -584,7 +584,7 @@
                         <p class="mt-1 text-sm text-blue-800">
                             Setelah transfer, konfirmasi via WhatsApp untuk proses verifikasi yang lebih cepat.
                         </p>
-                        <a href="https://wa.me/{{ preg_replace('/\D/', '', config('services.payment.whatsapp', '6281234567890')) }}?text=Halo, saya ingin konfirmasi pembayaran untuk booking SIRES-XXXX" 
+                        <a href="https://wa.me/{{ '62' . ltrim(preg_replace('/\D/', '', (string) config('services.payment.whatsapp', '6281234567890')), '0') }}?text=Halo, saya ingin konfirmasi pembayaran untuk booking SIRES-XXXX" 
                            target="_blank"
                            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
                             <x-icon name="chat-bubble" class="w-4 h-4" /> Konfirmasi WhatsApp
