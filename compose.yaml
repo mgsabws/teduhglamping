@@ -51,6 +51,9 @@ services:
     volumes:
       - ./docker/8.5/php.ini:/usr/local/etc/php/conf.d/99-sail.ini:ro
       - storage_data:/app/storage # upload, cache, log — persisten antar recreate
+      # Dump MySQL dari container `backup` (bind mount host ./storage/app/backups)
+      # harus terlihat oleh app untuk `backups:offsite` (kirim ke Telegram owner).
+      - ./storage/app/backups:/app/storage/app/backups:ro
 
   # Scheduler: menjalankan tugas terjadwal dari bootstrap/app.php
   # (expirasi reservasi pending tiap menit, prune activity/logs/cache,
