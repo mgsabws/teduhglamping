@@ -4,12 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\ActivityLog;
 use App\Models\Expense;
+use App\Models\Image;
 use App\Models\Payment;
 use App\Models\PosTransaction;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ExpenseFinanceTest extends TestCase
@@ -161,5 +164,72 @@ class ExpenseFinanceTest extends TestCase
         $this->assertStringContainsString('120000,00', $csv); // neto
         $this->assertStringContainsString('Pemasukan=x', $csv); // formula injection tersanitasi
         $this->assertStringContainsString(Expense::CATEGORIES['maintenance'], $csv);
+    }
+
+    public function test_expense_receipt_upload_replace_and_cleanup(): void
+    {
+        $this->actingAs($this->admin());
+
+        // Upload foto nota saat mencatat pengeluaran.
+        $this->post('/admin/keuangan', [
+            'date' => $this->today(),
+            'category' => 'belanja',
+            'amount' => 30000,
+            'receipt' => UploadedFile::fake()->image('nota-pasar.jpg'),
+        ])->assertRedirect();
+
+        $expense = Expense::query()->firstOrFail();
+        $this->assertSame(1, $expense->images()->count());
+        $receipt = $expense->images()->firstOrFail();
+        $this->assertStringContainsString('uploads/images/expenses/'.$expense->id, $receipt->path);
+        $this->assertTrue(Storage::disk('public')->exists($receipt->path));
+
+        // Replace dengan foto baru → file + baris Image lama dibersihkan.
+        $oldPath = $receipt->path;
+        $this->put('/admin/keuangan/'.$expense->id, [
+            'date' => $this->today(),
+            'category' => 'belanja',
+            'amount' => 30000,
+            'receipt' => UploadedFile::fake()->image('nota-baru.png'),
+        ])->assertRedirect();
+        $this->assertSame(1, $expense->images()->count());
+        $this->assertFalse(Storage::disk('public')->exists($oldPath));
+        $this->assertNotSame($oldPath, $expense->images()->firstOrFail()->path);
+
+        // Centang hapus → nota dilepas.
+        $this->put('/admin/keuangan/'.$expense->id, [
+            'date' => $this->today(),
+            'category' => 'belanja',
+            'amount' => 30000,
+            'remove_receipt' => '1',
+        ])->assertRedirect();
+        $this->assertSame(0, $expense->images()->count());
+
+        // Hapus pengeluaran → file nota ikut terhapus bersih.
+        $this->post('/admin/keuangan', [
+            'date' => $this->today(),
+            'category' => 'honor',
+            'amount' => 10000,
+            'receipt' => UploadedFile::fake()->image('nota-honor.jpg'),
+        ])->assertRedirect();
+        $expense2 = Expense::latest('id')->firstOrFail();
+        $path2 = $expense2->images()->firstOrFail()->path;
+        $this->delete('/admin/keuangan/'.$expense2->id)->assertRedirect();
+        $this->assertFalse(Storage::disk('public')->exists($path2));
+        $this->assertSame(0, Image::where('imageable_type', Expense::class)->count());
+    }
+
+    public function test_expense_receipt_rejects_non_image_file(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post('/admin/keuangan', [
+            'date' => $this->today(),
+            'category' => 'belanja',
+            'amount' => 30000,
+            'receipt' => UploadedFile::fake()->create('nota.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasErrors('receipt');
+
+        $this->assertSame(0, Expense::query()->count());
     }
 }

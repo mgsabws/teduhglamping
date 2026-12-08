@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Concerns\SanitizesCsv;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
+use App\Models\Image;
 use App\Services\AuditLogger;
 use App\Services\FinanceSummaryService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -29,7 +32,7 @@ class ExpenseController extends Controller
         [$month, $start, $end] = $this->resolveMonth($request);
 
         $expenses = Expense::query()
-            ->with('user:id,name')
+            ->with(['user:id,name', 'images'])
             ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->orderByDesc('date')
             ->orderByDesc('id')
@@ -64,9 +67,11 @@ class ExpenseController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
+        $receipt = $this->storeReceipt($expense, $request->file('receipt'));
+
         AuditLogger::log(
             'expense.created',
-            'Pengeluaran dicatat: '.Expense::CATEGORIES[$validated['category']].' Rp '.number_format((float) $validated['amount'], 0, ',', ''),
+            'Pengeluaran dicatat: '.Expense::CATEGORIES[$validated['category']].' Rp '.number_format((float) $validated['amount'], 0, ',', '').($receipt ? ' (+foto nota)' : ''),
             $expense,
             [
                 'expense_id' => $expense->id,
@@ -74,8 +79,10 @@ class ExpenseController extends Controller
                 'category' => $validated['category'],
                 'amount' => (float) $validated['amount'],
                 'note' => $validated['note'] ?? null,
+                'receipt_image_id' => $receipt?->id,
             ],
-            $request
+            $request,
+            $receipt !== null ? ['file_name' => basename($receipt->path), 'file_path' => $receipt->path] : null
         );
 
         return redirect()
@@ -95,6 +102,9 @@ class ExpenseController extends Controller
             'amount' => $validated['amount'],
             'note' => $validated['note'] ?? null,
         ]);
+
+        // Foto nota: replace (unggah baru) atau remove (centang hapus).
+        $this->replaceOrRemoveReceipt($expense, $request);
 
         AuditLogger::log(
             'expense.updated',
@@ -120,6 +130,9 @@ class ExpenseController extends Controller
         ];
         $month = $expense->date?->format('Y-m') ?? now('Asia/Jakarta')->format('Y-m');
 
+        // Morph images tidak punya FK cascade — hapus file + baris manual.
+        $this->deleteReceipts($expense);
+
         $expense->delete();
 
         AuditLogger::log(
@@ -139,19 +152,22 @@ class ExpenseController extends Controller
         $summary = $this->finance->forMonth($month);
 
         $expenses = Expense::query()
-            ->with('user:id,name')
+            ->with(['user:id,name', 'images'])
             ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->orderBy('date')
             ->get();
 
-        $rows = [['TANGGAL', 'KATEGORI', 'NOMINAL (Rp)', 'CATATAN', 'DICATAT OLEH']];
+        $rows = [['TANGGAL', 'KATEGORI', 'NOMINAL (Rp)', 'CATATAN', 'DICATAT OLEH', 'FOTO NOTA']];
         foreach ($expenses as $e) {
+            $receiptUrl = $e->images->first()?->url();
+
             $rows[] = [
                 $e->date?->format('Y-m-d') ?? '-',
                 Expense::CATEGORIES[$e->category] ?? $e->category,
                 number_format((float) $e->amount, 2, ',', ''),
                 $this->sanitizeCsvCell((string) ($e->note ?? '')),
                 $this->sanitizeCsvCell((string) ($e->user?->name ?? '-')),
+                $receiptUrl !== null ? $this->sanitizeCsvCell($receiptUrl) : '-',
             ];
         }
 
@@ -211,6 +227,63 @@ class ExpenseController extends Controller
         return [$month, $start, $start->copy()->endOfMonth()];
     }
 
+    /**
+     * Simpan foto nota pembelian (opsional) ke disk public — pola folder
+     * sama dengan gambar produk/unit (uploads/images/...), baris Image
+     * polymorphic supaya URL konsisten via route storage.fallback.
+     */
+    private function storeReceipt(Expense $expense, ?UploadedFile $file): ?Image
+    {
+        if ($file === null || ! $file->isValid()) {
+            return null;
+        }
+
+        $path = $file->store('uploads/images/expenses/'.$expense->id, 'public');
+
+        if ($path === false) {
+            throw new \RuntimeException('Penyimpanan foto nota gagal.');
+        }
+
+        return $expense->images()->create([
+            'path' => $path,
+            'alt' => $file->getClientOriginalName(),
+            'order' => ((int) $expense->images()->max('order')) + 1,
+        ]);
+    }
+
+    /**
+     * Saat edit: centang "hapus foto" removes nota; unggahan baru REPLACE
+     * nota lama (file + baris Image lama dibersihkan).
+     */
+    private function replaceOrRemoveReceipt(Expense $expense, Request $request): void
+    {
+        $newFile = $request->file('receipt');
+
+        if ($request->boolean('remove_receipt') && $newFile === null) {
+            $this->deleteReceipts($expense);
+
+            return;
+        }
+
+        if ($newFile !== null) {
+            $this->deleteReceipts($expense);
+            $this->storeReceipt($expense, $newFile);
+        }
+    }
+
+    /**
+     * Hapus semua foto nota + file fisiknya (dipakai saat replace & destroy).
+     */
+    private function deleteReceipts(Expense $expense): void
+    {
+        $paths = $expense->images()->pluck('path')->all();
+
+        if ($paths !== []) {
+            Storage::disk('public')->delete($paths);
+            $expense->images()->delete();
+        }
+    }
+
     private function validateExpense(Request $request): array
     {
         return $request->validate([
@@ -218,9 +291,13 @@ class ExpenseController extends Controller
             'category' => ['required', 'in:'.implode(',', array_keys(Expense::CATEGORIES))],
             'amount' => ['required', 'numeric', 'min:1', 'max:1000000000'],
             'note' => ['nullable', 'string', 'max:255'],
+            'receipt' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'remove_receipt' => ['nullable', 'boolean'],
         ], [
             'category.in' => 'Kategori pengeluaran tidak valid.',
             'amount.min' => 'Nominal pengeluaran minimal Rp 1.',
+            'receipt.image' => 'Foto nota harus berupa gambar (jpeg/png/jpg/webp).',
+            'receipt.max' => 'Ukuran foto nota maksimal 5 MB.',
         ]);
     }
 }

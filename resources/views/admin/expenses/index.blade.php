@@ -125,9 +125,9 @@
     <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm print:hidden">
         <div class="border-b border-gray-100 px-4 py-3">
             <h2 class="text-sm font-bold text-gray-800">{{ $editing ? '✏️ Edit Pengeluaran #'.$editing->id : '➕ Catat Pengeluaran' }}</h2>
-            <p class="text-[10px] text-gray-400">Belanja bahan, operasional, maintenance, honor, kegiatan — semua biaya BUMDes tercatat di sini</p>
+            <p class="text-[10px] text-gray-400">Belanja bahan, operasional, maintenance, honor, kegiatan — semua biaya BUMDes tercatat di sini. <span class="font-semibold text-rose-500">Foto nota WAJIB diunggah jika pembelian ada notanya</span> (basis pertanggungjawaban LPJ)</p>
         </div>
-        <form method="POST" action="{{ $editing ? route('admin.keuangan.update', $editing) : route('admin.keuangan.store') }}" class="grid gap-3 px-4 py-4 sm:grid-cols-2 lg:grid-cols-5">
+        <form method="POST" action="{{ $editing ? route('admin.keuangan.update', $editing) : route('admin.keuangan.store') }}" enctype="multipart/form-data" class="grid gap-3 px-4 py-4 sm:grid-cols-2 lg:grid-cols-5">
             @csrf
             @if($editing) @method('PUT') @endif
             <div>
@@ -156,9 +156,27 @@
                        value="{{ old('note', $editing?->note) }}"
                        class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
             </div>
-            <div class="flex items-end gap-2">
+            <div class="sm:col-span-2 lg:col-span-5">
+                <label class="text-xs font-semibold text-gray-500" for="exp-receipt">📷 Foto Nota Pembelian <span class="font-normal text-gray-400">— WAJIB DIISI JIKA ADA NOTA (jpeg/png/jpg/webp, maks 5 MB)</span></label>
+                <input id="exp-receipt" type="file" name="receipt" accept="image/jpeg,image/png,image/jpg,image/webp"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2 text-sm text-gray-600 outline-none transition file:mr-3 file:rounded-lg file:border-0 file:bg-rose-100 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-rose-700 hover:file:bg-rose-200 focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
+                @if($editing && $editing->images->isNotEmpty())
+                    @php $currentReceipt = $editing->images->first(); @endphp
+                    <div class="mt-2 flex flex-wrap items-center gap-3">
+                        <a href="{{ $currentReceipt->url() }}" target="_blank" rel="noopener" title="Buka nota penuh">
+                            <img src="{{ $currentReceipt->url() }}" alt="Nota saat ini" class="h-16 w-16 rounded-lg object-cover ring-1 ring-gray-200">
+                        </a>
+                        <label class="flex items-center gap-1.5 text-xs text-gray-500">
+                            <input type="checkbox" name="remove_receipt" value="1" class="rounded border-gray-300 text-rose-600 focus:ring-rose-400">
+                            Hapus foto nota (centang jika notanya dibuang)
+                        </label>
+                    </div>
+                @endif
+                @error('receipt') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
                 <button type="submit"
-                        class="w-full rounded-xl {{ $editing ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-700 hover:bg-rose-800' }} py-2.5 text-sm font-bold text-white transition">
+                        class="w-full rounded-xl {{ $editing ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-700 hover:bg-rose-800' }} py-2.5 text-sm font-bold text-white transition sm:w-auto sm:px-6">
                     {{ $editing ? 'Simpan Perubahan' : '💸 Catat Pengeluaran' }}
                 </button>
                 @if($editing)
@@ -186,6 +204,7 @@
                         <th class="px-4 py-3">Kategori</th>
                         <th class="px-4 py-3 text-right">Nominal</th>
                         <th class="px-4 py-3">Catatan</th>
+                        <th class="px-4 py-3">Foto Nota</th>
                         <th class="px-4 py-3">Dicatat</th>
                         <th class="px-4 py-3 pr-5 text-right print:hidden">Aksi</th>
                     </tr>
@@ -199,13 +218,24 @@
                             </td>
                             <td class="px-4 py-3 text-right font-bold tabular-nums text-rose-700">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</td>
                             <td class="max-w-[220px] truncate px-4 py-3 text-xs text-gray-500" title="{{ $expense->note }}">{{ $expense->note ?: '—' }}</td>
+                            <td class="px-4 py-3">
+                                @php $receipt = $expense->images->first(); @endphp
+                                @if($receipt)
+                                    <a href="{{ $receipt->url() }}" target="_blank" rel="noopener" title="{{ $receipt->alt }} — buka nota penuh">
+                                        <img src="{{ $receipt->url() }}" alt="Nota pengeluaran #{{ $expense->id }}" loading="lazy"
+                                             class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200 transition hover:ring-emerald-400">
+                                    </a>
+                                @else
+                                    <span class="text-xs text-gray-300">—</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3 text-xs text-gray-500">{{ $expense->user?->name ?? '—' }}</td>
                             <td class="px-4 py-3 pr-5 print:hidden">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a href="{{ route('admin.keuangan.index', ['month' => $month, 'edit' => $expense->id]) }}"
                                        class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700">Edit</a>
                                     <form method="POST" action="{{ route('admin.keuangan.destroy', $expense) }}"
-                                          onsubmit="return confirm('Hapus pengeluaran Rp {{ number_format((float) $expense->amount, 0, ',', '.') }} ({{ $expense->date?->format('d/m/Y') }})?');">
+                                          onsubmit="return confirm('Hapus pengeluaran Rp {{ number_format((float) $expense->amount, 0, ',', '.') }} ({{ $expense->date?->format('d/m/Y') }})?{{ $expense->images->isNotEmpty() ? ' Foto nota ikut terhapus.' : '' }}');">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100">Hapus</button>
                                     </form>
@@ -213,7 +243,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada pengeluaran tercatat pada {{ $monthLabel }}.</td></tr>
+                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada pengeluaran tercatat pada {{ $monthLabel }}.</td></tr>
                     @endforelse
                 </tbody>
             </table>
