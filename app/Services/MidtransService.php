@@ -115,6 +115,10 @@ class MidtransService
                 'name' => mb_substr($reservation->unit?->name ?? 'Reservasi '.$reservation->order_code, 0, 50),
             ]],
             'enabled_payments' => config('services.midtrans.enabled_payments', ['qris', 'gopay', 'shopeepay', 'other_qris', 'bca_va', 'bni_va', 'bri_va', 'permata_va']),
+            // Webhook per-transaksi (tidak perlu setting manual di dashboard) —
+            // notifikasi set/settlement/pembaruan status masuk ke route publik
+            // yang sudah terverifikasi signature-nya (verifySignature).
+            'notification_url' => url('/api/payments/midtrans/notification'),
             'callbacks' => [
                 'finish' => url('/pembayaran/'.$reservation->order_code),
             ],
