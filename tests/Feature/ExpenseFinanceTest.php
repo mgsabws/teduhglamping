@@ -145,16 +145,24 @@ class ExpenseFinanceTest extends TestCase
         $this->post('/admin/keuangan', ['date' => $this->today(), 'category' => 'maintenance', 'amount' => 30000, 'note' => 'Pemasukan=x, test'])
             ->assertRedirect();
 
-        // Halaman gabungan: rincian penerimaan/pengeluaran + neto + form catat.
+        // Halaman gabungan: rincian penerimaan/pengeluaran + neto + tren + form catat.
         $response = $this->get('/admin/keuangan?month='.$this->month());
         $response->assertOk()
             ->assertSee('NETO (Surplus)')
+            ->assertSee('Tren Penerimaan 6 Bulan')
             ->assertSee('Rincian Penerimaan')
             ->assertSee('Rincian Pengeluaran per Kategori')
             ->assertSee('Catat Pengeluaran');
 
         $summary = $response->viewData('summary');
         $this->assertSame(120000.0, (float) $summary['neto']); // 150rb − 30rb
+
+        // Tren 6 bulan: bulan terpilih terakhir = penerimaan bulan ini.
+        $trend = $response->viewData('trend');
+        $this->assertCount(6, $trend);
+        $this->assertSame($this->month(), $trend[5]['month']);
+        $this->assertSame(150000.0, (float) $trend[5]['total']);
+        $this->assertSame(0.0, (float) $trend[0]['total']); // bulan-bulan sebelumnya kosong
 
         // CSV satu berkas: daftar pengeluaran + rekap LPJ + neto (konvensi cashbook).
         $csv = $this->get('/admin/keuangan/export?month='.$this->month())->streamedContent();
@@ -164,6 +172,9 @@ class ExpenseFinanceTest extends TestCase
         $this->assertStringContainsString('120000,00', $csv); // neto
         $this->assertStringContainsString('Pemasukan=x', $csv); // formula injection tersanitasi
         $this->assertStringContainsString(Expense::CATEGORIES['maintenance'], $csv);
+
+        // Halaman Laporan lama sudah dilebur ke Keuangan — route-nya hilang.
+        $this->get('/admin/reports')->assertNotFound();
     }
 
     public function test_expense_receipt_upload_replace_and_cleanup(): void

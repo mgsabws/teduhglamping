@@ -44,7 +44,6 @@
                 ['route' => 'admin.occupancy', 'pattern' => 'admin.occupancy', 'label' => 'Okupansi'],
                 ['route' => 'admin.products', 'pattern' => 'admin.products', 'label' => 'Produk'],
                 ['route' => 'admin.visitors.index', 'pattern' => 'admin.visitors.*', 'label' => 'Tamu'],
-                ['route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'label' => 'Laporan'],
                 ['route' => 'admin.cashbook.index', 'pattern' => 'admin.cashbook.*', 'label' => 'Kas Harian'],
                 ['route' => 'admin.keuangan.index', 'pattern' => 'admin.keuangan.*', 'label' => 'Keuangan'],
                 ['route' => 'admin.users', 'pattern' => 'admin.users', 'label' => 'Pengguna'],

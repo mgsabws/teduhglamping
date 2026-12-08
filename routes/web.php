@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\LogPageController;
 use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
-use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ShiftHistoryController;
@@ -78,16 +77,12 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
     Route::get('/activity', ActivityPageController::class)->name('activity');
     Route::get('/logs/download', [AdminLogController::class, 'download'])->name('logs.download');
 
-    // Laporan
-    Route::view('/reports', 'admin.reports')->name('reports.index');
-    Route::get('/reports/data', [ReportController::class, 'data'])->name('reports.data');
-
     // Buku kas harian
     Route::get('/kas-harian', [CashBookController::class, 'index'])->name('cashbook.index');
     Route::get('/kas-harian/export', [CashBookController::class, 'export'])->name('cashbook.export');
 
-    // Keuangan bulanan (gabung rekap + pengeluaran): pencatatan biaya,
-    // rincian penerimaan/pengeluaran, neto, export CSV & cetak LPJ.
+    // Keuangan bulanan (gabung rekap + pengeluaran + tren): pencatatan biaya,
+    // rincian penerimaan/pengeluaran, neto, grafik tren 6 bulan, export CSV & cetak LPJ.
     Route::get('/keuangan', [ExpenseController::class, 'index'])->name('keuangan.index');
     Route::post('/keuangan', [ExpenseController::class, 'store'])->name('keuangan.store');
     Route::put('/keuangan/{expense}', [ExpenseController::class, 'update'])->name('keuangan.update');

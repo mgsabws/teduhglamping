@@ -46,6 +46,7 @@ class ExpenseController extends Controller
         return view('admin.expenses.index', [
             'month' => $month,
             'summary' => $this->finance->forMonth($month),
+            'trend' => $this->finance->trend($month),
             'expenses' => $expenses,
             'editing' => $editing,
             'previousMonth' => $start->copy()->subMonth()->format('Y-m'),

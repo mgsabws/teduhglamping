@@ -69,6 +69,30 @@
         </div>
     </section>
 
+    {{-- Tren penerimaan 6 bulan (pengganti halaman Laporan — server-rendered, print-friendly) --}}
+    <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm print:text-black">
+        <div class="border-b border-gray-100 px-4 py-3">
+            <h2 class="text-sm font-bold text-gray-800">Tren Penerimaan 6 Bulan</h2>
+            <p class="text-[10px] text-gray-400 print:hidden">Online terverifikasi + POS (void otomatis exclude) — angka yang sama dengan kartu ringkasan</p>
+        </div>
+        @php
+            $trendMax = max(array_map(fn (array $t): float => $t['total'], $trend));
+        @endphp
+        <div class="flex h-40 items-end gap-1.5 px-4 pt-4 sm:gap-2.5">
+            @foreach($trend as $t)
+                <div class="flex h-full flex-1 flex-col items-center justify-end gap-1" title="{{ $t['month'] }}: Rp {{ number_format($t['total'], 0, ',', '.') }}">
+                    <span class="text-[9px] font-semibold tabular-nums text-gray-500">{{ $t['total'] >= 1000000 ? number_format($t['total'] / 1000000, 1, ',', '').'jt' : ($t['total'] > 0 ? number_format($t['total'] / 1000, 0, ',', '').'rb' : '') }}</span>
+                    <div class="w-full rounded-t-md {{ $t['month'] === $month ? 'bg-gradient-to-t from-emerald-600 to-lime-400' : 'bg-emerald-200' }}"
+                         style="height: {{ $trendMax > 0 ? max(3, (int) round($t['total'] / $trendMax * 100)) : 3 }}%;"></div>
+                    <span class="text-[9px] font-bold {{ $t['month'] === $month ? 'text-emerald-700' : 'text-gray-400' }}">{{ $t['label'] }}</span>
+                </div>
+            @endforeach
+        </div>
+        <div class="px-4 pb-3 pt-1">
+            <p class="text-[9px] text-gray-400">Batang hijau tua = bulan terpilih · nilai dalam jutaan Rp (hover untuk nominal penuh)</p>
+        </div>
+    </section>
+
     {{-- Rincian: penerimaan per sumber & pengeluaran per kategori --}}
     <section class="grid gap-3 sm:gap-4 lg:grid-cols-2 print:text-black">
         <div data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm">
@@ -251,8 +275,7 @@
     </section>
 
     <p class="pb-2 text-center text-[10px] text-gray-400 print:hidden">
-        Penerimaan harian: <a href="{{ route('admin.cashbook.index') }}" class="font-semibold text-emerald-700 underline">Buku Kas Harian</a> ·
-        Tren &amp; grafik: <a href="{{ route('admin.reports.index') }}" class="font-semibold text-emerald-700 underline">Laporan</a> ·
+        Rincian harian per kasir: <a href="{{ route('admin.cashbook.index') }}" class="font-semibold text-emerald-700 underline">Buku Kas Harian</a> ·
         Angka dari pembayaran terverifikasi + POS (void otomatis exclude) + catatan pengeluaran
     </p>
 </div>

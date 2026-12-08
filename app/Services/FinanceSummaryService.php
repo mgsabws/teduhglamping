@@ -89,4 +89,60 @@ class FinanceSummaryService
             'neto' => $penerimaan - $expenseTotal,
         ];
     }
+
+    /**
+     * Tren penerimaan N bulan terakhir (berakhir di $endMonth) — sumber
+     * angka SAMA dengan forMonth (online verified + POS non-void), diambil
+     * sekali lalu dikelompokkan per bulan di PHP (aman lintas DB: sqlite
+     * test vs MySQL produksi — tanpa DATE_FORMAT/strftime).
+     *
+     * @return list<array{month: string, label: string, total: float}>
+     */
+    public function trend(string $endMonth, int $months = 6): array
+    {
+        $end = Carbon::createFromFormat('Y-m', $endMonth, 'Asia/Jakarta')->startOfMonth();
+
+        $monthKeys = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $monthKeys[] = $end->copy()->subMonths($i)->format('Y-m');
+        }
+
+        $rangeStartUtc = Carbon::createFromFormat('Y-m', $monthKeys[0], 'Asia/Jakarta')->startOfMonth()->utc();
+        $rangeEndUtc = $end->copy()->endOfMonth()->utc();
+
+        $posRows = PosTransaction::query()
+            ->whereBetween('created_at', [$rangeStartUtc, $rangeEndUtc])
+            ->get(['created_at', 'total_amount']);
+
+        $paymentRows = Payment::query()
+            ->join('reservations', 'reservations.id', '=', 'payments.reservation_id')
+            ->where('payments.status', 'verified')
+            ->whereBetween('payments.verified_at', [$rangeStartUtc, $rangeEndUtc])
+            ->get(['payments.verified_at', 'reservations.total_price']);
+
+        $byMonth = array_fill_keys($monthKeys, 0.0);
+        foreach ($posRows as $row) {
+            $key = Carbon::parse($row->created_at)->timezone('Asia/Jakarta')->format('Y-m');
+            if (isset($byMonth[$key])) {
+                $byMonth[$key] += (float) $row->total_amount;
+            }
+        }
+        foreach ($paymentRows as $row) {
+            $key = Carbon::parse($row->verified_at)->timezone('Asia/Jakarta')->format('Y-m');
+            if (isset($byMonth[$key])) {
+                $byMonth[$key] += (float) $row->total_price;
+            }
+        }
+
+        $trend = [];
+        foreach ($monthKeys as $key) {
+            $trend[] = [
+                'month' => $key,
+                'label' => Carbon::createFromFormat('Y-m', $key)->translatedFormat('M'),
+                'total' => $byMonth[$key],
+            ];
+        }
+
+        return $trend;
+    }
 }
