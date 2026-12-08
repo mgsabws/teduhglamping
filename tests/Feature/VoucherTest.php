@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Services\ReservationCancellationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Carbon;
@@ -230,6 +231,24 @@ class VoucherTest extends TestCase
         $this->assertNull($reservation->voucher_id); // nullOnDelete
         $this->assertEquals(3000.0, (float) $reservation->discount_amount); // jejak diskon tetap
         $this->assertEquals(7000.0, (float) $reservation->total_price);
+    }
+
+    public function test_cancelling_reservation_releases_voucher_quota(): void
+    {
+        $tiket = $this->tiketProduct();
+        $voucher = $this->makeVoucher(['code' => 'KUOTA', 'usage_limit' => 1]);
+
+        $this->bookWithVoucher($tiket, 'KUOTA')->assertStatus(201);
+        $reservation = Reservation::latest('id')->firstOrFail();
+        $this->assertSame(1, $voucher->fresh()->used_count);
+
+        // Batal (admin/guest/expiry lewat service yang sama) → kuota dilepas.
+        app(ReservationCancellationService::class)->cancel($reservation);
+        $this->assertSame(0, $voucher->fresh()->used_count);
+
+        // Kuota bebas → guest lain masih bisa memakai voucher yang sama.
+        $this->bookWithVoucher($tiket, 'KUOTA')->assertStatus(201);
+        $this->assertSame(1, $voucher->fresh()->used_count);
     }
 
     public function test_validity_window_is_inclusive_calendar_day(): void

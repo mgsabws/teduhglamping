@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Reservation;
+use App\Models\Voucher;
 use Illuminate\Support\Facades\DB;
 
 class ReservationCancellationService
@@ -54,6 +55,16 @@ class ReservationCancellationService
                 if ($addon->product !== null) {
                     $addon->product->increment('stock', $addon->quantity);
                 }
+            }
+
+            // Voucher: kuota pemakaian dilepas kembali bila reservasi memakai
+            // voucher — pembatalan/kadaluwarsa/penolakan tidak boleh menyita
+            // kuota promo (guest lain masih boleh memakainya).
+            if ($locked->voucher_id !== null) {
+                Voucher::query()
+                    ->whereKey($locked->voucher_id)
+                    ->where('used_count', '>', 0)
+                    ->decrement('used_count');
             }
 
             // Jejak audit eksplisit: status sebelum/sesudah + status pembayaran
