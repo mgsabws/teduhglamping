@@ -60,7 +60,11 @@ class OccupancyController extends Controller
                 $occupiedCapped += $stock > 0 ? min($count, $stock) : 0;
             }
         }
-        $averageOccupancy = $capacityDaySlots > 0 ? (int) round($occupiedCapped / $capacityDaySlots * 100) : 0;
+        // Satu desimal — pembulatan ke integer membuat okupansi rendah
+        // terlihat "0%" seolah data tidak terbaca (mis. 1 slot-day = 0,46%).
+        $averageOccupancy = $capacityDaySlots > 0
+            ? (float) round($occupiedCapped / $capacityDaySlots * 100, 1)
+            : 0.0;
 
         $previousMonth = $month->copy()->subMonth()->format('Y-m');
         $nextMonth = $month->copy()->addMonth()->format('Y-m');
