@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Models\ReservationAddon;
 use App\Models\Unit;
 use App\Models\Visitor;
+use App\Models\Voucher;
 use App\Rules\WhatsAppNumber;
 use App\Services\AuditLogger;
 use App\Services\AulaPackageService;
@@ -54,6 +55,7 @@ class ReservationController extends Controller
             'marriage_certificate_number' => ['nullable', 'string', 'max:50'],
             'marriage_date' => ['nullable', 'date'],
             'is_family_booking' => ['nullable', 'boolean'],
+            'voucher_code' => ['nullable', 'string', 'max:20'],
             // total_price sengaja diabaikan; dihitung ulang dari harga DB
             'total_price' => ['nullable', 'numeric', 'min:0'],
         ], [
@@ -355,8 +357,46 @@ class ReservationController extends Controller
                     $total += $addonPrice * $addon['quantity'];
                 }
 
-                // Update total_price final (unit + addons) — recalculation aman
-                $reservation->update(['total_price' => $total]);
+                // Voucher promo (opsional) — SEMUA server-side: kode divalidasi
+                // dari DB, diskon dihitung dari total DB, kuota di-lock dalam
+                // transaksi (anti race dua guest memakai kode sama terakhir).
+                $voucher = null;
+                $discount = 0.0;
+                $voucherCode = strtoupper(trim((string) ($validated['voucher_code'] ?? '')));
+
+                if ($voucherCode !== '') {
+                    $voucher = Voucher::query()->where('code', $voucherCode)->lockForUpdate()->first();
+
+                    if ($voucher === null) {
+                        throw new RuntimeException('Kode voucher "'.$voucherCode.'" tidak ditemukan.');
+                    }
+
+                    if (! $voucher->is_active) {
+                        throw new RuntimeException('Voucher ini sudah tidak aktif.');
+                    }
+
+                    if (! $voucher->isValidForDate($checkIn)) {
+                        throw new RuntimeException('Voucher tidak berlaku untuk tanggal ini — masa aktif '.$voucher->starts_at->format('d/m/Y').' s/d '.$voucher->ends_at->format('d/m/Y').'.');
+                    }
+
+                    if (! $voucher->hasQuota()) {
+                        throw new RuntimeException('Kuota pemakaian voucher ini sudah habis.');
+                    }
+
+                    if ($voucher->min_purchase !== null && $total < (float) $voucher->min_purchase) {
+                        throw new RuntimeException('Minimum transaksi voucher ini Rp '.number_format((float) $voucher->min_purchase, 0, ',', '.').'.');
+                    }
+
+                    $discount = $voucher->discountFor($total);
+                    $voucher->increment('used_count');
+                }
+
+                // Update total_price final (unit + addons − voucher) — recalculation aman
+                $reservation->update([
+                    'total_price' => $total - $discount,
+                    'discount_amount' => $discount,
+                    'voucher_id' => $voucher?->id,
+                ]);
 
                 return $reservation;
             });
@@ -418,6 +458,8 @@ class ReservationController extends Controller
                 'order_code' => $reservation->order_code,
                 'status' => $reservation->status,
                 'total_price' => (float) $reservation->total_price,
+                'discount' => (float) $reservation->discount_amount,
+                'voucher_code' => $reservation->voucher?->code,
                 'message' => 'Reservasi berhasil dibuat. Silakan lanjutkan pembayaran.',
             ], 201);
         } catch (RuntimeException $e) {

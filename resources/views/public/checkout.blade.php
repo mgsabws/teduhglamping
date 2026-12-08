@@ -258,6 +258,15 @@
                 </div>
             </div>
 
+            {{-- Kode Voucher (opsional) --}}
+            <div class="rounded-xl border border-violet-100 bg-violet-50/60 p-4">
+                <label for="unit-voucher" class="mb-1 block text-sm font-medium text-gray-700">
+                    🎟️ Kode Voucher <span class="text-xs font-normal text-gray-400">(opsional — diskon dihitung otomatis)</span>
+                </label>
+                <input type="text" id="unit-voucher" maxlength="20" placeholder="mis. TEDUH10"
+                       class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-mono text-sm uppercase tracking-wide text-emerald-950 placeholder:normal-case placeholder:tracking-normal focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
+            </div>
+
             {{-- Submit --}}
             <button 
                 type="submit"
@@ -368,6 +377,15 @@
                 </div>
             </div>
 
+            {{-- Kode Voucher (opsional) --}}
+            <div class="rounded-xl border border-violet-100 bg-violet-50/60 p-4">
+                <label for="tiket-voucher" class="mb-1 block text-sm font-medium text-gray-700">
+                    🎟️ Kode Voucher <span class="text-xs font-normal text-gray-400">(opsional — diskon dihitung otomatis)</span>
+                </label>
+                <input type="text" id="tiket-voucher" maxlength="20" placeholder="mis. TEDUH10"
+                       class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-mono text-sm uppercase tracking-wide text-emerald-950 placeholder:normal-case placeholder:tracking-normal focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
+            </div>
+
             {{-- Submit --}}
             <button 
                 type="submit"
@@ -439,6 +457,7 @@
                         <span class="text-gray-600">Total Pembayaran:</span>
                         <span id="payment-total" class="text-xl font-bold text-emerald-700">Rp 0</span>
                     </div>
+                    <p id="payment-discount" class="hidden mt-1 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 ring-1 ring-violet-200"></p>
                 </div>
             </div>
 
@@ -1155,7 +1174,8 @@ async function submitBooking(e) {
         visitor_whatsapp: document.getElementById('whatsapp').value,
         visitor_email: document.getElementById('email').value || null,
         check_in_date: checkIn,
-        quantity: 1
+        quantity: 1,
+        voucher_code: (document.getElementById('unit-voucher')?.value || '').trim() || null,
     };
     
     if (isPackaged) {
@@ -1222,7 +1242,8 @@ async function submitTicket(e) {
                 ],
                 visitor_name: document.getElementById('tiket-nama').value,
                 visitor_whatsapp: document.getElementById('tiket-whatsapp').value,
-                check_in_date: document.getElementById('tiket-date').value
+                check_in_date: document.getElementById('tiket-date').value,
+                voucher_code: (document.getElementById('tiket-voucher')?.value || '').trim() || null
             })
         });
 
@@ -1272,6 +1293,17 @@ async function loadPaymentInfo(orderCode) {
         // Update payment section with order details
         document.getElementById('payment-order-code').textContent = orderCode;
         document.getElementById('payment-total').textContent = `Rp ${formatPrice(data.reservation.total_price)}`;
+
+        // Diskon voucher (jika ada) — total di atas sudah bersih dari diskon.
+        const discountEl = document.getElementById('payment-discount');
+        if (discountEl) {
+            if (Number(data.reservation.discount_amount) > 0) {
+                discountEl.textContent = `🎟️ Hemat Rp ${formatPrice(data.reservation.discount_amount)} dengan voucher ${data.reservation.voucher_code ?? ''}`;
+                discountEl.classList.remove('hidden');
+            } else {
+                discountEl.classList.add('hidden');
+            }
+        }
         document.getElementById('payment-unit').textContent = data.reservation.unit?.name || 'Tiket Masuk';
         document.getElementById('payment-date').textContent = data.reservation.check_in_date;
         

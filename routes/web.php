@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ShiftHistoryController;
 use App\Http\Controllers\Admin\VisitorController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
 use App\Http\Controllers\GuestCancelController;
 use App\Http\Controllers\GuestETicketController;
@@ -88,6 +89,13 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
     Route::put('/keuangan/{expense}', [ExpenseController::class, 'update'])->name('keuangan.update');
     Route::delete('/keuangan/{expense}', [ExpenseController::class, 'destroy'])->name('keuangan.destroy');
     Route::get('/keuangan/export', [ExpenseController::class, 'export'])->name('keuangan.export');
+
+    // Voucher promo reservasi online (owner set nilai; diskon server-side saat checkout)
+    Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
+    Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+    Route::put('/vouchers/{voucher}', [VoucherController::class, 'update'])->name('vouchers.update');
+    Route::patch('/vouchers/{voucher}/status', [VoucherController::class, 'toggleStatus'])->name('vouchers.status');
+    Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
 
     // Bukti pembayaran (private disk, hanya role admin)
     Route::get('/proofs/{reservation}', [AdminProofController::class, 'show'])->name('proofs.show');

@@ -44,6 +44,8 @@ class PaymentUploadController extends Controller
                 'check_in_date' => $reservation->check_in_date?->toDateString(),
                 'check_out_date' => $reservation->check_out_date?->toDateString(),
                 'total_price' => (float) $reservation->total_price,
+                'discount_amount' => (float) $reservation->discount_amount,
+                'voucher_code' => $reservation->voucher?->code,
                 'status' => $reservation->status,
                 'addons' => $reservation->addons->map(fn ($addon) => [
                     'product_name' => $addon->product?->name,

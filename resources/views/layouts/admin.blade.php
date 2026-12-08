@@ -43,6 +43,7 @@
                 ['route' => 'admin.units', 'pattern' => 'admin.units', 'label' => 'Unit Sewa'],
                 ['route' => 'admin.occupancy', 'pattern' => 'admin.occupancy', 'label' => 'Okupansi'],
                 ['route' => 'admin.products', 'pattern' => 'admin.products', 'label' => 'Produk'],
+                ['route' => 'admin.vouchers.index', 'pattern' => 'admin.vouchers.*', 'label' => 'Voucher'],
                 ['route' => 'admin.visitors.index', 'pattern' => 'admin.visitors.*', 'label' => 'Tamu'],
                 ['route' => 'admin.cashbook.index', 'pattern' => 'admin.cashbook.*', 'label' => 'Kas Harian'],
                 ['route' => 'admin.keuangan.index', 'pattern' => 'admin.keuangan.*', 'label' => 'Keuangan'],
