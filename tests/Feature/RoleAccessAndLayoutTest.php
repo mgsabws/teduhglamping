@@ -46,4 +46,24 @@ class RoleAccessAndLayoutTest extends TestCase
         $this->actingAs($checkin)->get('/pos')->assertRedirect('/');
         $this->actingAs($admin)->get('/checkin')->assertRedirect('/');
     }
+
+    public function test_admin_layout_has_android_style_mobile_bottom_nav(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Nav',
+            'email' => 'admin-nav-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_ADMIN,
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Menu utama mobile', false)   // nav bottom aria-label
+            ->assertSee('Lainnya')                     // tombol buka drawer sidebar
+            ->assertSee('Kas')                         // item kas harian
+            ->assertSee('pb-24 lg:pb-8', false);       // padding konten di atas nav
+    }
 }

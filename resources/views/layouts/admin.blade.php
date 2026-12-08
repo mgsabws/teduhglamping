@@ -447,11 +447,49 @@
             <div class="mx-4 sm:mx-6 mt-4 bg-blue-50 border border-blue-300 text-blue-800 rounded-xl px-4 py-3 text-sm">{{ session('info') }}</div>
         @endif
 
-        <main class="flex-1 p-4 sm:p-6 lg:p-8">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
             @yield('content')
         </main>
     </div>
 
+    {{-- Bottom nav mobile (gaya aplikasi Android): menu utama + "Lainnya"
+         membuka drawer sidebar penuh. Desktop: sidebar biasa (lg:hidden). --}}
+    @php
+        $mobileNav = [
+            ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Dashboard',
+                'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+            ['route' => 'admin.reservations.index', 'pattern' => 'admin.reservations.*', 'label' => 'Reservasi',
+                'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
+            ['route' => 'admin.verification', 'pattern' => 'admin.verification', 'label' => 'Verifikasi',
+                'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
+            ['route' => 'admin.products', 'pattern' => 'admin.products', 'label' => 'Produk',
+                'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+            ['route' => 'admin.cashbook.index', 'pattern' => 'admin.cashbook.*', 'label' => 'Kas',
+                'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'],
+        ];
+    @endphp
+    <nav class="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)]" aria-label="Menu utama mobile">
+        <div class="grid grid-cols-6 h-16">
+            @foreach($mobileNav as $item)
+                @php($isActive = request()->routeIs($item['pattern']))
+                <a href="{{ route($item['route']) }}"
+                   class="relative flex flex-col items-center justify-center gap-0.5 transition {{ $isActive ? 'text-emerald-700' : 'text-gray-400' }}">
+                    @if($isActive)<span class="absolute top-0 h-0.5 w-8 rounded-full bg-emerald-500"></span>@endif
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                    </svg>
+                    <span class="text-[9px] font-semibold">{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+            <button type="button" @click="sidebarOpen = true"
+                    class="flex flex-col items-center justify-center gap-0.5 text-gray-400 transition active:scale-95" aria-label="Buka menu lainnya">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <span class="text-[9px] font-semibold">Lainnya</span>
+            </button>
+        </div>
+    </nav>
 
 </div>
 
