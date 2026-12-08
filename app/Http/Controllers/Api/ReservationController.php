@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\NotifyTelegramNewReservation;
+use App\Jobs\SendBookingConfirmationJob;
 use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\ReservationAddon;
@@ -422,6 +423,10 @@ class ReservationController extends Controller
 
             // Notify admin via Telegram about new reservation
             NotifyTelegramNewReservation::dispatch($reservation->id);
+
+            // Konfirmasi WhatsApp ke tamu (kode order + langkah pembayaran) —
+            // via worker queue agar request pemesanan tidak terseret gateway.
+            SendBookingConfirmationJob::dispatch($reservation->id);
 
             AuditLogger::log(
                 'reservation.created',

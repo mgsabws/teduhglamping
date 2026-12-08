@@ -34,6 +34,32 @@ class ReservationStatusNotifier
     }
 
     /**
+     * Konfirmasi sesaat setelah booking dibuat (sebelum verifikasi) — guest
+     * tidak buta menunggu: kode order + item + total + langkah pembayaran.
+     */
+    public function notifyBookingCreated(Reservation $reservation): void
+    {
+        $name = $reservation->visitor?->name ?? 'Tamu';
+        $item = $reservation->unit?->name
+            ?? $reservation->package_name
+            ?? 'Tiket / produk pilihan';
+        $payUrl = url('/pembayaran/'.$reservation->order_code);
+
+        $message = "✅ *PESANAN DITERIMA — SIRESTEDUH*\n\n"
+            ."Halo {$name}! Pesanan Anda sudah kami terima.\n\n"
+            ."• Kode order: *{$reservation->order_code}*\n"
+            ."• Item: {$item}\n"
+            .'• Total: Rp '.number_format((float) $reservation->total_price, 0, ',', '.')."\n\n"
+            ."Langkah selanjutnya:\n"
+            ."1. Buka halaman pembayaran: {$payUrl}\n"
+            ."2. Bayar via QRIS/VA otomatis, atau transfer manual lalu unggah bukti.\n"
+            ."3. E-ticket QR dikirim ke WhatsApp ini setelah pembayaran terverifikasi.\n\n"
+            .'Sampai jumpa di Wisata Teduh! 🌿';
+
+        $this->send($reservation, $message);
+    }
+
+    /**
      * Order kedaluwarsa & dibatalkan otomatis.
      *
      * @param  string  $kind  'unpaid' (pending lewat batas) | 'unverified' (bukti menunggu verifikasi lewat 24 jam)
