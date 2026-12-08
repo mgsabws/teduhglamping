@@ -379,11 +379,9 @@
                         <div class="flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-lg border p-0.5 transition sm:aspect-square sm:p-1"
                              :class="cellClass(day)"
                              :title="day.day + ': glamping ' + day.glamping + ' slot · aula ' + day.aula + ' slot'">
-                            {{-- Nomor tanggal; hari ini = chip emerald filled (konvensi kalender) --}}
+                            {{-- Nomor tanggal diwarnai sesuai status sel; hari ini = chip emerald filled --}}
                             <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold tabular-nums sm:h-8 sm:w-8 sm:text-base"
-                                  :class="day.date === todayISO
-                                      ? 'bg-emerald-600 text-white'
-                                      : (day.date < todayISO ? 'text-gray-300' : 'text-gray-700')"
+                                  :class="dayNumberClass(day)"
                                   x-text="day.day"></span>
                             {{-- Hari lampau: tanpa badge (redup klasik) --}}
                             {{-- Kedua tipe habis --}}
@@ -393,10 +391,10 @@
                             <span x-show="day.date >= todayISO && (day.glamping > 0 || day.aula > 0)"
                                   class="flex items-center gap-0.5 sm:gap-1">
                                 <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
-                                      :class="day.glamping > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600'"
+                                      :class="day.glamping > 0 ? 'bg-emerald-600 text-white' : 'bg-rose-200 text-rose-800'"
                                       x-text="day.glamping"></span>
                                 <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
-                                      :class="day.aula > 0 ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-600'"
+                                      :class="day.aula > 0 ? 'bg-sky-600 text-white' : 'bg-rose-200 text-rose-800'"
                                       x-text="day.aula"></span>
                             </span>
                         </div>
@@ -407,11 +405,14 @@
                 <div x-show="error" x-cloak class="py-10 text-center text-sm text-red-500" x-text="error"></div>
 
                 {{-- Legenda --}}
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] font-medium text-gray-500 sm:text-[11px]">
-                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-emerald-100 px-1.5 py-0.5 font-bold tabular-nums text-emerald-700">6</span> sisa slot glamping</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-sky-100 px-1.5 py-0.5 font-bold tabular-nums text-sky-700">1</span> sisa slot aula</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-rose-100 px-1.5 py-0.5 font-bold tabular-nums text-rose-600">0</span> tipe itu penuh</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] font-extrabold text-white">PENUH</span> tidak ada slot</span>
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] font-medium text-gray-600 sm:text-[11px]">
+                    <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-emerald-300 bg-emerald-100"></span> tersedia</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-amber-300 bg-amber-100"></span> terbatas</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-rose-300 bg-rose-100"></span> penuh</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-gray-200 bg-gray-100"></span> lampau</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-emerald-600 px-1.5 py-0.5 font-bold tabular-nums text-white">6</span> sisa glamping</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-sky-600 px-1.5 py-0.5 font-bold tabular-nums text-white">1</span> sisa aula</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-rose-200 px-1.5 py-0.5 font-bold tabular-nums text-rose-800">0</span> tipe penuh</span>
                     <span class="inline-flex items-center gap-1.5"><span class="h-4 w-4 rounded-full bg-emerald-600"></span> hari ini</span>
                     <span class="text-gray-400">Kapasitas: glamping <b x-text="totals.glamping"></b> slot · aula <b x-text="totals.aula"></b> slot</span>
                 </div>
@@ -1175,19 +1176,44 @@ function availabilityCalendar() {
         },
 
         cellClass(day) {
-            // Hari lampau: redup klasik (nomor abu, tanpa badge). Hari ini:
-            // ditandai chip emerald pada nomornya (lihat markup), sel tetap
-            // mengikuti status ketersediaannya.
+            // Pewarnaan penuh per status (bukan polosan): hijau tersedia,
+            // kuning terbatas, merah penuh, abu lampau. Hari ini mendapat
+            // ring emerald di ATAS status apa pun (ring tidak bentrok dengan
+            // border-color utility), plus chip nomor filled.
             if (day.date < this.todayISO) {
-                return 'border-gray-100 bg-gray-50/60';
+                return 'border-gray-200 bg-gray-100';
+            }
+            let status;
+            if (day.glamping <= 0 && day.aula <= 0) {
+                status = 'border-rose-300 bg-rose-100';
+            } else if (day.glamping <= 0 || day.aula <= 0) {
+                status = 'border-amber-300 bg-amber-100';
+            } else {
+                status = 'border-emerald-300 bg-emerald-100';
+            }
+            if (day.date === this.todayISO) {
+                status += ' ring-2 ring-emerald-500';
+            } else if (day.glamping > 0 && day.aula > 0) {
+                status += ' hover:border-emerald-500';
+            }
+            return status;
+        },
+
+        dayNumberClass(day) {
+            // Warna nomor tanggal mengikuti tema selnya.
+            if (day.date === this.todayISO) {
+                return 'bg-emerald-600 text-white';
+            }
+            if (day.date < this.todayISO) {
+                return 'text-gray-400';
             }
             if (day.glamping <= 0 && day.aula <= 0) {
-                return 'border-rose-200 bg-rose-50';
+                return 'text-rose-700';
             }
             if (day.glamping <= 0 || day.aula <= 0) {
-                return 'border-amber-200 bg-amber-50/70';
+                return 'text-amber-800';
             }
-            return 'border-emerald-100 bg-white hover:border-emerald-300';
+            return 'text-emerald-800';
         },
 
         async load() {
