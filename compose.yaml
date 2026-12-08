@@ -82,8 +82,8 @@ services:
       - storage_data:/app/storage
 
   # Worker queue: memproses job (notifikasi Telegram, e-tiket, dsb.) TANPA
-  // menumpang request tamu — retry 3× otomatis; max-time 1 jam agar worker
-  // di-restart fresh oleh supervisor compose (restart: unless-stopped).
+  # menumpang request tamu — retry 3× otomatis; max-time 1 jam agar worker
+  # di-restart fresh oleh supervisor compose (restart: unless-stopped).
   worker:
     image: simateduh
     restart: unless-stopped
