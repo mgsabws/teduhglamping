@@ -351,9 +351,9 @@
                 </p>
             </div>
 
-            <div class="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6">
+            <div class="mx-auto max-w-3xl rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6">
                 {{-- Navigasi bulan — label Fraunces: satu momen display di section ini --}}
-                <div class="mb-4 flex items-center justify-center gap-3">
+                <div class="mb-4 flex items-center justify-center gap-3 sm:mb-5">
                     <button type="button" @click="shift(-1)" aria-label="Bulan sebelumnya"
                             class="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 text-emerald-700 transition hover:bg-emerald-50 active:scale-95">&lsaquo;</button>
                     <span class="min-w-[11rem] text-center font-display text-lg font-semibold tracking-tight text-emerald-950 sm:text-xl" x-text="monthLabel()"></span>
@@ -362,7 +362,7 @@
                 </div>
 
                 {{-- Header hari (Senin dulu; Minggu rose — konvensi kalender) --}}
-                <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold sm:gap-2">
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold sm:gap-2 sm:text-[11px]">
                     <span class="text-gray-400">Sen</span>
                     <span class="text-gray-400">Sel</span>
                     <span class="text-gray-400">Rab</span>
@@ -376,11 +376,11 @@
                 <div class="mt-1.5 grid grid-cols-7 gap-1.5 sm:gap-2" x-show="!loading && !error">
                     <template x-for="blank in leadingBlanks" :key="'b' + blank"><span></span></template>
                     <template x-for="day in days" :key="day.date">
-                        <div class="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border p-0.5 transition sm:p-1"
+                        <div class="flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-lg border p-0.5 transition sm:aspect-square sm:p-1"
                              :class="cellClass(day)"
                              :title="day.day + ': glamping ' + day.glamping + ' slot · aula ' + day.aula + ' slot'">
                             {{-- Nomor tanggal; hari ini = chip emerald filled (konvensi kalender) --}}
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold tabular-nums sm:h-6 sm:w-6 sm:text-[11px]"
+                            <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold tabular-nums sm:h-8 sm:w-8 sm:text-base"
                                   :class="day.date === todayISO
                                       ? 'bg-emerald-600 text-white'
                                       : (day.date < todayISO ? 'text-gray-300' : 'text-gray-700')"
@@ -388,14 +388,14 @@
                             {{-- Hari lampau: tanpa badge (redup klasik) --}}
                             {{-- Kedua tipe habis --}}
                             <span x-show="day.date >= todayISO && day.glamping <= 0 && day.aula <= 0"
-                                  class="rounded bg-rose-600 px-1 py-0.5 text-[8px] font-extrabold text-white">PENUH</span>
+                                  class="rounded bg-rose-600 px-1 py-0.5 text-[8px] font-extrabold text-white sm:text-[9px]">PENUH</span>
                             {{-- Sisa slot per tipe: chip hijau=glamping, biru=aula, rose=tipe itu habis --}}
                             <span x-show="day.date >= todayISO && (day.glamping > 0 || day.aula > 0)"
                                   class="flex items-center gap-0.5 sm:gap-1">
-                                <span class="rounded px-1 py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-[10px]"
+                                <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
                                       :class="day.glamping > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600'"
                                       x-text="day.glamping"></span>
-                                <span class="rounded px-1 py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-[10px]"
+                                <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
                                       :class="day.aula > 0 ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-600'"
                                       x-text="day.aula"></span>
                             </span>
@@ -407,7 +407,7 @@
                 <div x-show="error" x-cloak class="py-10 text-center text-sm text-red-500" x-text="error"></div>
 
                 {{-- Legenda --}}
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] font-medium text-gray-500">
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] font-medium text-gray-500 sm:text-[11px]">
                     <span class="inline-flex items-center gap-1.5"><span class="rounded bg-emerald-100 px-1.5 py-0.5 font-bold tabular-nums text-emerald-700">6</span> sisa slot glamping</span>
                     <span class="inline-flex items-center gap-1.5"><span class="rounded bg-sky-100 px-1.5 py-0.5 font-bold tabular-nums text-sky-700">1</span> sisa slot aula</span>
                     <span class="inline-flex items-center gap-1.5"><span class="rounded bg-rose-100 px-1.5 py-0.5 font-bold tabular-nums text-rose-600">0</span> tipe itu penuh</span>
