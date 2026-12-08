@@ -3,9 +3,12 @@
 namespace App\Providers;
 
 use App\Models\Setting;
+use App\Services\ScheduleFailureNotifier;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -30,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
         // Deteksi N+1 sejak dini di dev/test — produksi tetap longgar
         // (perilaku runtime tidak berubah, hanya guard pengembangan).
         Model::preventLazyLoading(! app()->isProduction());
+
+        // Alert Telegram saat command terjadwal GAGAL (dedup 1/command/jam di
+        // ScheduleFailureNotifier) — kegagalan senyap seperti bug ENUM
+        // auto-checkout tidak lagi lewat tanpa diketahui owner.
+        Event::listen(ScheduledTaskFailed::class, function (ScheduledTaskFailed $event): void {
+            app(ScheduleFailureNotifier::class)->notify($event->task->command);
+        });
 
         // Paksa semua URL yang di-generate memakai HTTPS.
         // Diperlukan karena cloudflared meneruskan request ke origin via HTTP.
