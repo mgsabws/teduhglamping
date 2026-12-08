@@ -105,15 +105,15 @@ class AvailabilityService
             ->whereIn('status', self::BLOCKING_STATUSES)
             ->whereNotNull('unit_id')
             // <= : check-in di tanggal terakhir bulan tetap menempati malam
-            // terakhir (mis. malam 31 Des harus terhitung terisi). where()
-            // polos, bukan whereDate(): kolom DATE langsung banding dengan
-            // string 'Y-m-d' sehingga indeks komposit (unit_id, check_in_date,
-            // check_out_date) tetap terpakai — whereDate() membungkus kolom
-            // dengan fungsi DATE dan mem-bypass indeks.
-            ->where('check_in_date', '<=', $monthEnd->toDateString())
+            // terakhir (mis. malam 31 Des harus terhitung terisi). whereDate()
+            // dipertahankan alih-alih where() polos: sqlite menyimpan tanggal
+            // sebagai string 'Y-m-d H:i:s' sehingga perbandingan terhadap
+            // 'Y-m-d' gagal; volume tabel kecil, benefit indeks tidak
+            // signifikan dibanding kompatibilitas lintas engine (test).
+            ->whereDate('check_in_date', '<=', $monthEnd->toDateString())
             // >= : reservasi same-day (tenda harian/6 jam, check-out ==
             // check-in) pada tanggal 1 bulan harus tetap ikut terfilter.
-            ->where('check_out_date', '>=', $monthStart->toDateString())
+            ->whereDate('check_out_date', '>=', $monthStart->toDateString())
             ->get(['unit_id', 'check_in_date', 'check_out_date']);
 
         // unit_id => [hari => jumlah reservasi aktif malam itu]
