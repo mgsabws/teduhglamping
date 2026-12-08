@@ -220,7 +220,13 @@
                             {{-- Nama + harga --}}
                             <div class="p-1.5 sm:p-2.5 flex flex-col flex-1 gap-0.5 min-w-0">
                                 <h3 class="text-[10px] sm:text-sm font-semibold text-gray-800 leading-tight line-clamp-2" x-text="item.name"></h3>
-                                <p class="text-green-700 font-extrabold text-[11px] sm:text-base tabular-nums mt-auto truncate" x-text="formatIDR(item.price)"></p>
+                                <p class="text-green-700 font-extrabold text-[11px] sm:text-base tabular-nums mt-auto truncate">
+                                    <span x-text="formatIDR(item.price)"></span>
+                                    <template x-if="item.weekendActive">
+                                        <span class="ml-1 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1 sm:px-1.5 py-0.5 text-[7px] sm:text-[9px] font-bold text-amber-700 ring-1 ring-amber-200"
+                                              :title="'Harga normal: ' + formatIDR(item.regularPrice)">🌞 weekend</span>
+                                    </template>
+                                </p>
                             </div>
                         </button>
                     </template>
@@ -1006,12 +1012,22 @@ function posKasir() {
             return `<svg class="${size}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || icons['credit-card']}</svg>`;
         },
 
+        // Hari ini Jumat–Minggu (badge harga weekend di kartu produk).
+        get isWeekendToday() {
+            return [0, 5, 6].includes(new Date().getDay());
+        },
+
         get items() {
             let list = [
                 ...this.products.map(p => ({
                     key: 'p-' + p.id, id: p.id, name: p.name, category: p.category,
                     price: Number(p.price), stock: p.stock, kind: 'product', icon: this.iconFor({ kind: 'product', category: p.category }),
                     images: p.images ?? [],
+                    regularPrice: Number(p.regular_price ?? p.price),
+                    weekendPrice: (p.weekend_price !== null && p.weekend_price !== undefined) ? Number(p.weekend_price) : null,
+                    weekendActive: (p.weekend_price !== null && p.weekend_price !== undefined)
+                        && Number(p.weekend_price) !== Number(p.price)
+                        && this.isWeekendToday,
                 })),
             ];
 
