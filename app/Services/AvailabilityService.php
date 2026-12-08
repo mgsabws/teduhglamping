@@ -88,17 +88,22 @@ class AvailabilityService
      *
      * @return array{days: array<int, array{date: string, day: int, glamping: int, aula: int}>, totals: array{glamping: int, aula: int}}
      */
-    public function dailyRemainingByType(Carbon $monthStart, int $daysInMonth): array
+    /**
+     * Hitungan reservasi aktif per unit per hari dalam satu bulan
+     * (unit_id => [hari => jumlah]) — SEMANTIK TUNGGAL dipakai kalender
+     * ketersediaan publik (dailyRemainingByType), dasbor (tren okupansi),
+     * dan Kalender Okupansi admin (OccupancyController):
+     * - Malam: menempati tanggal D jika check_in <= D < check_out
+     *   (hari check-out bebas);
+     * - Same-day (tenda harian/6 jam: check-out == check-in) atau data
+     *   terbalik (check-out < check-in) menempati HARI CHECK-IN — konsisten
+     *   dengan bookedCountPerUnit() yang memblokir booking pada interval jam
+     *   bertumpang tindih di hari sama.
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function monthlyUnitOccupancy(Carbon $monthStart, int $daysInMonth): array
     {
-        $units = Unit::query()->whereIn('type', ['glamping', 'aula'])->get(['id', 'type', 'stock']);
-
-        $stockByType = ['glamping' => 0, 'aula' => 0];
-        $unitMeta = [];
-        foreach ($units as $unit) {
-            $stockByType[$unit->type] += (int) $unit->stock;
-            $unitMeta[$unit->id] = ['type' => $unit->type, 'stock' => (int) $unit->stock];
-        }
-
         $monthEnd = $monthStart->copy()->day($daysInMonth);
 
         $reservations = Reservation::query()
@@ -111,8 +116,7 @@ class AvailabilityService
             // 'Y-m-d' gagal; volume tabel kecil, benefit indeks tidak
             // signifikan dibanding kompatibilitas lintas engine (test).
             ->whereDate('check_in_date', '<=', $monthEnd->toDateString())
-            // >= : reservasi same-day (tenda harian/6 jam, check-out ==
-            // check-in) pada tanggal 1 bulan harus tetap ikut terfilter.
+            // >= : reservasi same-day pada tanggal 1 bulan ikut terfilter.
             ->whereDate('check_out_date', '>=', $monthStart->toDateString())
             ->get(['unit_id', 'check_in_date', 'check_out_date']);
 
@@ -124,10 +128,6 @@ class AvailabilityService
             $checkInDate = Carbon::parse($reservation->check_in_date)->toDateString();
             $checkOutDate = Carbon::parse($reservation->check_out_date)->toDateString();
 
-            // Reservasi same-day (tenda harian/6 jam: check-out == check-in,
-            // atau data terbalik check-out < check-in) menempati HARI CHECK-IN
-            // itu — konsisten dengan bookedCountPerUnit() yang memblokir
-            // booking pada interval jam yang bertumpang tindih di hari sama.
             if ($checkOutDate <= $checkInDate) {
                 $checkOutDate = Carbon::parse($checkInDate)->addDay()->toDateString();
             }
@@ -140,6 +140,22 @@ class AvailabilityService
                 }
             }
         }
+
+        return $counts;
+    }
+
+    public function dailyRemainingByType(Carbon $monthStart, int $daysInMonth): array
+    {
+        $units = Unit::query()->whereIn('type', ['glamping', 'aula'])->get(['id', 'type', 'stock']);
+
+        $stockByType = ['glamping' => 0, 'aula' => 0];
+        $unitMeta = [];
+        foreach ($units as $unit) {
+            $stockByType[$unit->type] += (int) $unit->stock;
+            $unitMeta[$unit->id] = ['type' => $unit->type, 'stock' => (int) $unit->stock];
+        }
+
+        $counts = $this->monthlyUnitOccupancy($monthStart, $daysInMonth);
 
         $days = [];
         for ($day = 1; $day <= $daysInMonth; $day++) {

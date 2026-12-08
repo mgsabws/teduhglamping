@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Reservation;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Visitor;
-use App\Models\Reservation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,6 +64,36 @@ class AdminOccupancyPageTest extends TestCase
         $this->assertSame(1, $occupancy[$unit->id][11] ?? 0);
         $this->assertSame(0, $occupancy[$unit->id][12] ?? 0);
         $this->assertSame(31, $response->viewData('daysInMonth'));
+    }
+
+    public function test_same_day_booking_occupies_its_checkin_date(): void
+    {
+        $this->actingAs($this->admin());
+
+        $unit = $this->unit('Tenda C', 2);
+        $visitor = Visitor::create(['name' => 'Tamu Okt 3', 'whatsapp_number' => '081200000012']);
+
+        // Tenda harian/6 jam: check-out == check-in (same-day) —
+        // regression: salinan logika malam di controller lama menghitung 0
+        // malam → okupansi 0% padahal unit terisi (kasus produksi Des 2026).
+        Reservation::create([
+            'order_code' => 'SIRES-OKT4',
+            'visitor_id' => $visitor->id,
+            'unit_id' => $unit->id,
+            'check_in_date' => '2026-12-08',
+            'check_out_date' => '2026-12-08',
+            'total_price' => 150000,
+            'status' => 'confirmed',
+        ]);
+
+        $response = $this->get('/admin/occupancy?month=2026-12');
+
+        $occupancy = $response->viewData('occupancy');
+        $this->assertSame(1, $occupancy[$unit->id][8] ?? 0);
+        $this->assertArrayNotHasKey(9, $occupancy[$unit->id] ?? []);
+
+        // 1 slot-hari terisi dari 2×31=62 → pembulatan > 0 (bukan 0%).
+        $this->assertGreaterThan(0, $response->viewData('averageOccupancy'));
     }
 
     public function test_cancelled_and_other_month_reservations_are_excluded(): void

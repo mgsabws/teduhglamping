@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Reservation;
 use App\Models\Unit;
 use App\Services\AvailabilityService;
 use Illuminate\Http\Request;
@@ -21,8 +20,10 @@ class OccupancyController extends Controller
 
     /**
      * Kalender okupansi bulanan: berapa reservasi aktif yang menempati
-     * tiap unit per tanggal (semantik malam: check_in <= D < check_out,
-     * hari check-out tidak terhitung).
+     * tiap unit per tanggal. Semantik okupansi diambil dari
+     * AvailabilityService::monthlyUnitOccupancy() — sumber yang sama dengan
+     * kalender ketersediaan publik & tren dasbor (malam: check-in ≤ D <
+     * check-out; tenda same-day/6 jam menempati hari check-in).
      */
     public function index(Request $request): View
     {
@@ -31,10 +32,9 @@ class OccupancyController extends Controller
         ]);
 
         $month = isset($validated['month'])
-            ? Carbon::createFromFormat('Y-m', $validated['month'])->startOfMonth()
+            ? Carbon::createFromFormat('Y-m', $validated['month'], 'Asia/Jakarta')->startOfMonth()
             : Carbon::now('Asia/Jakarta')->startOfMonth();
 
-        $monthStart = $month->toDateString();
         $daysInMonth = $month->daysInMonth;
 
         $units = Unit::query()
@@ -43,31 +43,12 @@ class OccupancyController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Satu query untuk seluruh bulan; pengelompokan per hari di PHP
-        // (dataset kecil: puluhan unit × 31 hari). Check-in tanggal terakhir
-        // bulan (31 Des) TETAP menempati malam terakhir → filter <=.
-        $reservations = Reservation::query()
-            ->whereIn('status', AvailabilityService::BLOCKING_STATUSES)
-            ->whereNotNull('unit_id')
-            ->whereDate('check_in_date', '<=', $month->copy()->endOfMonth()->toDateString())
-            ->whereDate('check_out_date', '>', $monthStart)
-            ->get(['unit_id', 'check_in_date', 'check_out_date']);
-
+        // Logika hitungan(okupansi per unit per hari) DIAMBIL DARI SERVICE
+        // YANG SAMA dengan kalender ketersediaan publik & tren dasbor —
+        // dulu controller punya salinan logika malam yang lupa menyertakan
+        // reservasi same-day (tenda 6 jam) → okupansi 0% padahal terisi.
         /** @var array<int, array<int, int>> $occupancy unit_id => day => count */
-        $occupancy = [];
-
-        foreach ($reservations as $reservation) {
-            $checkIn = Carbon::parse($reservation->check_in_date);
-            $checkOut = Carbon::parse($reservation->check_out_date);
-
-            for ($day = 1; $day <= $daysInMonth; $day++) {
-                $date = $month->copy()->day($day);
-
-                if ($date->gte($checkIn) && $date->lt($checkOut)) {
-                    $occupancy[$reservation->unit_id][$day] = ($occupancy[$reservation->unit_id][$day] ?? 0) + 1;
-                }
-            }
-        }
+        $occupancy = app(AvailabilityService::class)->monthlyUnitOccupancy($month, $daysInMonth);
 
         // Rata-rata okupansi sebulan (terisi / kapasitas-slot-hari), okupansi
         // per hari dibatasi stok unit agar overbooking tidak >100%.

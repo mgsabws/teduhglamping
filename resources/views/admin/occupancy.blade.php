@@ -20,7 +20,7 @@
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold text-lime-200">Manajemen Unit</p>
                     <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Kalender Okupansi</h1>
-                    <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">Rata-rata okupansi {{ $monthLabel }}: <b class="text-lime-200">{{ $averageOccupancy }}%</b> — hari check-out tidak terhitung.</p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80 sm:text-sm">Rata-rata okupansi {{ $monthLabel }}: <b class="text-lime-200">{{ $averageOccupancy }}%</b> — malam terisi (hari check-out bebas; tenda same-day/6 jam terhitung di tanggalnya).</p>
                 </div>
             </div>
 
