@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
+use App\Models\GalleryItem;
 use App\Models\Payment;
 use App\Models\PosTransaction;
 use App\Models\PosTransactionDetail;
@@ -125,9 +127,16 @@ class DashboardController extends Controller
         // halaman Okupansi, ditampilkan sekilas di dasbor.
         $tracker = app(AvailabilityService::class)->glampingSlotTracker();
 
+        // Statistik CMS sekilas + pintu kelola konten di dasbor admin.
+        $cmsStats = [
+            'articles' => Article::query()->count(),
+            'published' => Article::query()->where('is_published', true)->count(),
+            'gallery' => GalleryItem::query()->count(),
+        ];
+
         return view('admin.dashboard', compact(
             'stats', 'offlineMethods', 'pendingVerification', 'reviewStats', 'latestReviews',
-            'monthlyRevenue', 'monthlyTarget', 'targetProgress', 'occupancyTrend', 'tracker',
+            'monthlyRevenue', 'monthlyTarget', 'targetProgress', 'occupancyTrend', 'tracker', 'cmsStats',
         ));
     }
 

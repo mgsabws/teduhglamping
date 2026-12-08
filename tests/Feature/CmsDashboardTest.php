@@ -50,6 +50,28 @@ class CmsDashboardTest extends TestCase
         $this->get('/cms')->assertRedirect();
     }
 
+    public function test_admin_dashboard_and_sidebar_link_cms(): void
+    {
+        // Route /admin di balik middleware two-factor — user uji wajib 2FA.
+        $admin = User::create([
+            'name' => 'Admin Dasbor',
+            'email' => 'admin-dash-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_ADMIN,
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('CMS Konten')       // grup sidebar admin
+            ->assertSee('cms/artikel')      // href sidebar + dasbor
+            ->assertSee('cms/galeri')
+            ->assertSee('Tulis artikel');   // CTA dasbor
+    }
+
     public function test_public_navbar_hides_status_and_keeps_cms_links(): void
     {
         $html = $this->get('/')->getContent();

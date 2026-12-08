@@ -217,6 +217,31 @@
         </div>
     </section>
 
+    {{-- CMS konten — pintu kelola artikel & galeri dari dasbor --}}
+    <section data-scroll-reveal class="shrink-0 rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" style="animation-delay: 180ms;">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 text-xl ring-1 ring-gray-200">🌿</span>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-gray-800">CMS Konten — Artikel &amp; Galeri</p>
+                    <p class="text-[11px] text-gray-500">
+                        <span class="font-bold tabular-nums text-emerald-700">{{ $cmsStats['published'] }} terbit</span> ·
+                        <span class="tabular-nums text-gray-600">{{ $cmsStats['articles'] }} artikel</span> ·
+                        <span class="tabular-nums text-gray-600">{{ $cmsStats['gallery'] }} foto galeri</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('cms.articles.index') }}"
+                   class="rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-emerald-800">✍️ Tulis artikel</a>
+                <a href="{{ route('cms.gallery.index') }}"
+                   class="rounded-lg border border-gray-200 px-3 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-emerald-300 hover:text-emerald-700">🖼️ Galeri</a>
+                <a href="{{ route('cms.dashboard') }}"
+                   class="rounded-lg border border-gray-200 px-3 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-emerald-300 hover:text-emerald-700">Dasbor CMS</a>
+            </div>
+        </div>
+    </section>
+
     {{-- Tren Okupansi 6 Bulan --}}
     <section data-scroll-reveal class="rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
         <div class="flex items-center justify-between gap-2">

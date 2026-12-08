@@ -53,6 +53,15 @@
             ],
         ],
         [
+            'key' => 'konten',
+            'label' => 'CMS Konten',
+            'items' => [
+                ['route' => 'cms.dashboard', 'pattern' => 'cms.dashboard', 'label' => 'Dasbor CMS'],
+                ['route' => 'cms.articles.index', 'pattern' => 'cms.articles.*', 'label' => 'Artikel'],
+                ['route' => 'cms.gallery.index', 'pattern' => 'cms.gallery.*', 'label' => 'Galeri'],
+            ],
+        ],
+        [
             'key' => 'sistem',
             'label' => 'Sistem',
             'items' => [
