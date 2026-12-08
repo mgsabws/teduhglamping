@@ -105,6 +105,42 @@ class CheckInUpgradeTest extends TestCase
         $this->assertNotNull($reservation);
     }
 
+    // ── Guard status reservasi (batal / belum lunas) ─────────────────
+
+    public function test_cancelled_reservation_ticket_is_rejected_at_checkin(): void
+    {
+        $this->actingAs($this->petugas());
+        $reservation = $this->reservation('cancelled');
+
+        $response = $this->postJson('/api/checkin/validate', ['order_code' => $reservation->order_code]);
+
+        $response->assertStatus(409)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('status', 'invalid');
+        $this->assertStringContainsString('DIBATALKAN', (string) $response->json('message'));
+
+        // Tiket TIDAK terpakai & reservasi tetap cancelled.
+        $this->assertFalse((bool) $reservation->fresh()->ticket->is_used);
+        $this->assertNull($reservation->fresh()->ticket->used_at);
+        $this->assertSame('cancelled', $reservation->fresh()->status);
+
+        // Jejak audit percobaan check-in ditolak.
+        $this->assertNotNull(ActivityLog::where('event', 'checkin.rejected')->first());
+    }
+
+    public function test_unpaid_reservation_ticket_is_rejected_at_checkin(): void
+    {
+        $this->actingAs($this->petugas());
+        $reservation = $this->reservation('pending');
+
+        $response = $this->postJson('/api/checkin/validate', ['hash' => $reservation->ticket->unique_hash_sha256]);
+
+        $response->assertStatus(409)
+            ->assertJsonPath('success', false);
+        $this->assertStringContainsString('belum lunas', (string) $response->json('message'));
+        $this->assertFalse((bool) $reservation->fresh()->ticket->is_used);
+    }
+
     public function test_used_ticket_via_order_code_returns_409(): void
     {
         $this->actingAs($this->petugas());

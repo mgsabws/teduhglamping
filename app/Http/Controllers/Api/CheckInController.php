@@ -250,6 +250,24 @@ class CheckInController extends Controller
 
                 $reservation = $ticket->reservation()->with('unit')->lockForUpdate()->first();
 
+                // Guard status: tiket hanya valid untuk reservasi lunas/terkonfirmasi.
+                // Pembayaran yang dibatalkan (refund/tolak) TIDAK boleh lolos
+                // check-in meski QR tiketnya masih ada — e-ticket publik sudah
+                // memblokir reservasi cancelled, scanner harus konsisten.
+                if ($reservation === null || ! in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
+                    return [
+                        'ok' => 'invalid_status',
+                        'ticket' => $ticket,
+                        'reservation' => $reservation,
+                        'conflict' => false,
+                        'message' => $reservation === null
+                            ? 'Data reservasi tidak lengkap — tiket tidak valid untuk check-in. Hubungi admin.'
+                            : ($reservation->status === 'cancelled'
+                                ? 'Reservasi '.$reservation->order_code.' telah DIBATALKAN — tiket tidak valid untuk check-in. Hubungi admin.'
+                                : 'Reservasi '.$reservation->order_code.' belum lunas/terverifikasi — check-in ditolak.'),
+                    ];
+                }
+
                 // Waktu mulai = saat scan; selesai = mulai + durasi paket (sistem). Cegah bentrok jika jam tsb masih terpakai.
                 $actualIn = $now->copy()->timezone('Asia/Jakarta');
                 $actualOut = null;
@@ -410,6 +428,38 @@ class CheckInController extends Controller
                     'check_out_date' => $reservation->check_out_date?->format('Y-m-d'),
                     'check_out_time' => $reservation->check_out_time ? substr($reservation->check_out_time, 0, 5) : null,
                 ] : null,
+            ], 409);
+        }
+
+        if ($result['ok'] === 'invalid_status') {
+            /** @var Ticket $ticket */
+            $ticket = $result['ticket'];
+            // Reservasi diambil dari hasil (sudah di-load dalam transaksi) —
+            // hindari lazy-load relation di luar closure.
+            $reservation = $result['reservation'];
+
+            // Jejak audit: percobaan check-in tiket yang reservasinya batal /
+            // belum lunas — penting untuk investigasi gerbang.
+            AuditLogger::log(
+                'checkin.rejected',
+                'Check-in ditolak (status reservasi): '.($reservation?->order_code ?? ('tiket #'.$ticket->id)),
+                $reservation ?: $ticket,
+                [
+                    'ticket_id' => $ticket->id,
+                    'reservation_id' => $reservation?->id,
+                    'order_code' => $reservation?->order_code,
+                    'reservation_status' => $reservation?->status,
+                    'message' => $result['message'],
+                ],
+                $request,
+                null,
+                $reservation?->order_code
+            );
+
+            return response()->json([
+                'success' => false,
+                'status' => 'invalid',
+                'message' => $result['message'],
             ], 409);
         }
 
