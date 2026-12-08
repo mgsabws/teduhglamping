@@ -62,6 +62,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Reservasi pending tanpa pembayaran tidak boleh menahan stok selamanya.
         $schedule->command('reservations:expire-pending')->everyMinute();
 
+        // Privasi owner: PII tamu pesanan pending tanpa bukti pembayaran
+        // maksimal tersimpan 5 menit — setelah itu nama/HP/email/KTP dihapus.
+        $schedule->command('visitors:purge-unverified')->everyMinute();
+
         // Reservasi yang sudah check-in & lewat waktu check-out → checked_out
         // (rata-rata data okupansi/riwayat tetap rapi; no-show dibiarkan untuk admin).
         $schedule->command('reservations:auto-checkout')->hourly();
