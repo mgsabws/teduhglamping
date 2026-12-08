@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\ActivityPageController;
 use App\Http\Controllers\Admin\CashBookController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\FinanceRecapController;
 use App\Http\Controllers\Admin\LogPageController;
 use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -81,6 +83,15 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
     // Buku kas harian
     Route::get('/kas-harian', [CashBookController::class, 'index'])->name('cashbook.index');
     Route::get('/kas-harian/export', [CashBookController::class, 'export'])->name('cashbook.export');
+
+    // Pengeluaran & rekap keuangan bulanan (pertanggungjawaban BUMDes)
+    Route::get('/pengeluaran', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::post('/pengeluaran', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::put('/pengeluaran/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+    Route::delete('/pengeluaran/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+    Route::get('/pengeluaran/export', [ExpenseController::class, 'export'])->name('expenses.export');
+    Route::get('/rekap-keuangan', [FinanceRecapController::class, 'index'])->name('finance.index');
+    Route::get('/rekap-keuangan/export', [FinanceRecapController::class, 'export'])->name('finance.export');
 
     // Bukti pembayaran (private disk, hanya role admin)
     Route::get('/proofs/{reservation}', [AdminProofController::class, 'show'])->name('proofs.show');

@@ -1,0 +1,190 @@
+@extends('layouts.admin')
+@section('page-title', 'Pengeluaran')
+
+@section('content')
+@php
+    $monthLabel = \Illuminate\Support\Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y');
+    $netPositive = $summary['neto'] >= 0;
+@endphp
+
+<div class="space-y-4 sm:space-y-5">
+
+    {{-- Hero + pilih bulan --}}
+    <section data-scroll-reveal class="relative overflow-hidden rounded-xl bg-gradient-to-br from-rose-700 via-rose-900 to-rose-950 px-5 py-5 text-white shadow-lg shadow-rose-900/20 sm:px-6 sm:py-6 print:bg-white print:text-black print:shadow-none">
+        <div class="tech-grid pointer-events-none absolute inset-0 opacity-[0.12] print:hidden"></div>
+        <div class="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex min-w-0 items-center gap-3.5">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-rose-300/30 backdrop-blur print:hidden">💸</span>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-rose-200 print:text-rose-700">Keuangan BUMDes</p>
+                    <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Pengeluaran</h1>
+                    <p class="mt-0.5 text-xs text-rose-100/80 print:text-gray-600">Biaya operasional &amp; belanja — {{ $monthLabel }} · neto bulan ini: <b>Rp {{ number_format($summary['neto'], 0, ',', '.') }}</b></p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 print:hidden">
+                <a href="{{ route('admin.expenses.index', ['month' => $previousMonth]) }}"
+                   class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 transition hover:bg-white/20" aria-label="Bulan sebelumnya">&lsaquo;</a>
+                <form method="GET" action="{{ route('admin.expenses.index') }}" class="flex items-center gap-2">
+                    <input type="month" name="month" value="{{ $month }}"
+                           class="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none backdrop-blur [color-scheme:dark]">
+                    <button type="submit" class="rounded-xl bg-lime-400 px-4 py-2 text-sm font-bold text-emerald-950 transition hover:bg-lime-300">Tampilkan</button>
+                </form>
+                <a href="{{ route('admin.expenses.index', ['month' => $nextMonth]) }}"
+                   class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 transition hover:bg-white/20" aria-label="Bulan berikutnya">&rsaquo;</a>
+                <a href="{{ route('admin.expenses.export', ['month' => $month]) }}"
+                   class="rounded-xl bg-white/10 px-3 py-2 text-sm font-bold ring-1 ring-white/15 transition hover:bg-white/20" title="Unduh CSV">⬇ CSV</a>
+            </div>
+        </div>
+    </section>
+
+    {{-- Kartu ringkasan bulan --}}
+    <section class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5 print:text-black">
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 shadow-sm">
+            <p class="text-[10px] font-semibold text-emerald-600">Online Terverifikasi</p>
+            <p class="mt-1 text-lg font-extrabold tabular-nums text-emerald-900">Rp {{ number_format($summary['online']['total'], 0, ',', '.') }}</p>
+            <p class="text-[10px] text-emerald-600/70">{{ $summary['online']['count'] }} pembayaran</p>
+        </div>
+        <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-3 shadow-sm">
+            <p class="text-[10px] font-semibold text-blue-600">POS (Semua Metode)</p>
+            <p class="mt-1 text-lg font-extrabold tabular-nums text-blue-900">Rp {{ number_format($summary['offline']['total'], 0, ',', '.') }}</p>
+            <p class="text-[10px] text-blue-600/70">{{ $summary['offline']['count'] }} transaksi</p>
+        </div>
+        <div class="rounded-xl border border-emerald-300 bg-emerald-100/70 p-3 shadow-sm">
+            <p class="text-[10px] font-semibold text-emerald-700">Total Penerimaan</p>
+            <p class="mt-1 text-lg font-extrabold tabular-nums text-emerald-900">Rp {{ number_format($summary['penerimaan'], 0, ',', '.') }}</p>
+            <p class="text-[10px] text-emerald-700/70">online + POS</p>
+        </div>
+        <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3 shadow-sm">
+            <p class="text-[10px] font-semibold text-rose-600">Pengeluaran</p>
+            <p class="mt-1 text-lg font-extrabold tabular-nums text-rose-900">Rp {{ number_format($summary['expenses']['total'], 0, ',', '.') }}</p>
+            <p class="text-[10px] text-rose-600/70">{{ $summary['expenses']['count'] }} entri bulan ini</p>
+        </div>
+        <div class="rounded-xl border p-3 shadow-sm col-span-2 lg:col-span-1 {{ $netPositive ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-100' }}">
+            <p class="text-[10px] font-semibold {{ $netPositive ? 'text-emerald-700' : 'text-rose-700' }}">NETO (Penerimaan − Pengeluaran)</p>
+            <p class="mt-1 text-lg font-extrabold tabular-nums {{ $netPositive ? 'text-emerald-900' : 'text-rose-900' }}">Rp {{ number_format($summary['neto'], 0, ',', '.') }}</p>
+            <p class="text-[10px] {{ $netPositive ? 'text-emerald-700/70' : 'text-rose-700/70' }}">{{ $netPositive ? 'surplus' : 'defisit' }} bulan ini</p>
+        </div>
+    </section>
+
+    {{-- Form catat / edit pengeluaran --}}
+    <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm print:hidden">
+        <div class="border-b border-gray-100 px-4 py-3">
+            <h2 class="text-sm font-bold text-gray-800">{{ $editing ? '✏️ Edit Pengeluaran #'.$editing->id : '➕ Catat Pengeluaran' }}</h2>
+            <p class="text-[10px] text-gray-400">Belanja bahan, operasional, maintenance, honor, kegiatan — semua biaya BUMDes tercatat di sini</p>
+        </div>
+        <form method="POST" action="{{ $editing ? route('admin.expenses.update', $editing) : route('admin.expenses.store') }}" class="grid gap-3 px-4 py-4 sm:grid-cols-2 lg:grid-cols-5">
+            @csrf
+            @if($editing) @method('PUT') @endif
+            <div>
+                <label class="text-xs font-semibold text-gray-500" for="exp-date">Tanggal *</label>
+                <input id="exp-date" type="date" name="date" required value="{{ old('date', $editing?->date?->toDateString() ?? $today) }}"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30 [color-scheme:light]">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500" for="exp-category">Kategori *</label>
+                <select id="exp-category" name="category" required
+                        class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
+                    @foreach($categories as $key => $label)
+                        <option value="{{ $key }}" @selected(old('category', $editing?->category) === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500" for="exp-amount">Nominal (Rp) *</label>
+                <input id="exp-amount" type="number" name="amount" min="1" step="1000" required placeholder="mis. 150000"
+                       value="{{ old('amount', $editing ? (int) $editing->amount : '') }}"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm tabular-nums outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
+            </div>
+            <div class="lg:col-span-1">
+                <label class="text-xs font-semibold text-gray-500" for="exp-note">Catatan</label>
+                <input id="exp-note" type="text" name="note" maxlength="255" placeholder="mis. gula kopi pasar pagi"
+                       value="{{ old('note', $editing?->note) }}"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit"
+                        class="w-full rounded-xl {{ $editing ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-700 hover:bg-rose-800' }} py-2.5 text-sm font-bold text-white transition">
+                    {{ $editing ? 'Simpan Perubahan' : '💸 Catat Pengeluaran' }}
+                </button>
+                @if($editing)
+                    <a href="{{ route('admin.expenses.index', ['month' => $month]) }}"
+                       class="shrink-0 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-bold text-gray-500 transition hover:bg-gray-50">Batal</a>
+                @endif
+            </div>
+            @error('date') <p class="text-xs text-rose-600 sm:col-span-2 lg:col-span-5">{{ $message }}</p> @enderror
+            @error('category') <p class="text-xs text-rose-600 sm:col-span-2 lg:col-span-5">{{ $message }}</p> @enderror
+            @error('amount') <p class="text-xs text-rose-600 sm:col-span-2 lg:col-span-5">{{ $message }}</p> @enderror
+        </form>
+    </section>
+
+    {{-- Tabel pengeluaran bulan ini --}}
+    <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-4 py-3">
+            <h2 class="text-sm font-bold text-gray-800">Pengeluaran {{ $monthLabel }}</h2>
+            <p class="text-[10px] text-gray-400">Semua biaya bulan berjalan — edit/hapus tercatat di Log Aktivitas</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-sm">
+                <thead class="bg-gray-50/90">
+                    <tr class="border-b border-gray-100 text-left text-xs font-semibold text-gray-500">
+                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="px-4 py-3">Kategori</th>
+                        <th class="px-4 py-3 text-right">Nominal</th>
+                        <th class="px-4 py-3">Catatan</th>
+                        <th class="px-4 py-3">Dicatat</th>
+                        <th class="px-4 py-3 pr-5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($expenses as $expense)
+                        <tr class="hover:bg-rose-50/40 transition-colors">
+                            <td class="px-4 py-3 tabular-nums text-gray-700">{{ $expense->date?->translatedFormat('d M Y') }}</td>
+                            <td class="px-4 py-3">
+                                <span class="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-700 ring-1 ring-rose-200">{{ $categories[$expense->category] ?? $expense->category }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right font-bold tabular-nums text-rose-700">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</td>
+                            <td class="max-w-[220px] truncate px-4 py-3 text-xs text-gray-500" title="{{ $expense->note }}">{{ $expense->note ?: '—' }}</td>
+                            <td class="px-4 py-3 text-xs text-gray-500">{{ $expense->user?->name ?? '—' }}</td>
+                            <td class="px-4 py-3 pr-5">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('admin.expenses.index', ['month' => $month, 'edit' => $expense->id]) }}"
+                                       class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700">Edit</a>
+                                    <form method="POST" action="{{ route('admin.expenses.destroy', $expense) }}"
+                                          onsubmit="return confirm('Hapus pengeluaran Rp {{ number_format((float) $expense->amount, 0, ',', '.') }} ({{ $expense->date?->format('d/m/Y') }})?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada pengeluaran tercatat pada {{ $monthLabel }}.</td></tr>
+                    @endforelse
+                </tbody>
+                @if($expenses->isNotEmpty())
+                    <tfoot>
+                        <tr class="border-t-2 border-gray-200 bg-gray-50 font-bold">
+                            <td colspan="2" class="px-4 py-3 text-xs text-gray-500">Total pengeluaran bulan ini</td>
+                            <td class="px-4 py-3 text-right tabular-nums text-rose-800">Rp {{ number_format($summary['expenses']['total'], 0, ',', '.') }}</td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                @endif
+            </table>
+        </div>
+    </section>
+
+    <p class="pb-2 text-center text-[10px] text-gray-400 print:hidden">
+        Penerimaan harian: <a href="{{ route('admin.cashbook.index') }}" class="font-semibold text-emerald-700 underline">Buku Kas Harian</a> ·
+        Rekap bulanan untuk LPJ: <a href="{{ route('admin.finance.index', ['month' => $month]) }}" class="font-semibold text-emerald-700 underline">Rekap Keuangan</a>
+    </p>
+</div>
+
+<style>
+    @media print {
+        aside, nav, footer, .print\:hidden { display: none !important; }
+        body { background: #fff !important; }
+        section { box-shadow: none !important; break-inside: avoid; }
+    }
+</style>
+@endsection
