@@ -46,7 +46,9 @@ class ScheduleFailureAlertTest extends TestCase
     {
         Http::fake(['*' => Http::response(['ok' => true], 200)]);
 
-        $task = new Event(app(EventMutex::class), 'reservations:auto-checkout');
+        // EventMutex adalah interface (CacheEventMutex konkret butuh Cache
+        // manager) — Event hanya menyimpannya, jadi mock cukup.
+        $task = new Event(\Mockery::mock(EventMutex::class), 'reservations:auto-checkout');
         event(new ScheduledTaskFailed($task, new RuntimeException('SQLSTATE 1265 Data truncated')));
 
         Http::assertSent(fn ($request) => str_contains((string) $request['text'], 'auto-checkout'));
