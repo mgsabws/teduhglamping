@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Http\Controllers\Cms\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Article;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+/**
+ * CMS admin — artikel: daftar + form buat/edit + publish + hapus.
+ * Terpisah dari logika transaksi (namespace Cms, tabel sendiri).
+ */
+class ArticleAdminController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $articles = Article::query()->with('user:id,name')->orderByDesc('published_at')->orderByDesc('id')->get();
+
+        $editing = null;
+        if ($request->filled('edit')) {
+            $editing = $articles->firstWhere('id', (int) $request->integer('edit'));
+        }
+
+        return view('cms.admin.articles.index', [
+            'articles' => $articles,
+            'editing' => $editing,
+            'today' => now('Asia/Jakarta')->toDateString(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateArticle($request);
+
+        $cover = null;
+        if ($request->hasFile('cover_image')) {
+            $cover = $request->file('cover_image')->store('cms/articles', 'public');
+
+            if ($cover === false) {
+                return back()->withErrors(['cover_image' => 'Unggah cover gagal.'])->withInput();
+            }
+        }
+
+        $article = Article::create([
+            'title' => $validated['title'],
+            'slug' => Article::generateUniqueSlug($validated['title']),
+            'excerpt' => $validated['excerpt'] ?? null,
+            'body' => $validated['body'],
+            'cover_image' => $cover,
+            'is_published' => (bool) ($validated['is_published'] ?? false),
+            'published_at' => $this->resolvePublishedAt($validated, (bool) ($validated['is_published'] ?? false)),
+            'user_id' => $request->user()?->id,
+        ]);
+
+        AuditLogger::log(
+            'cms.article.created',
+            'Artikel CMS dibuat: '.$article->title.($article->is_published ? ' (terbit)' : ' (draf)'),
+            $article,
+            ['title' => $article->title, 'slug' => $article->slug, 'is_published' => $article->is_published],
+            $request
+        );
+
+        return redirect()->route('cms.articles.index')->with('success', 'Artikel "'.$article->title.'" tersimpan.');
+    }
+
+    public function update(Request $request, Article $article): RedirectResponse
+    {
+        $validated = $this->validateArticle($request, $article);
+
+        $before = ['title' => $article->title, 'is_published' => $article->is_published];
+
+        $data = [
+            'title' => $validated['title'],
+            'excerpt' => $validated['excerpt'] ?? null,
+            'body' => $validated['body'],
+            'is_published' => (bool) ($validated['is_published'] ?? false),
+            'published_at' => $this->resolvePublishedAt($validated, (bool) ($validated['is_published'] ?? false), $article->published_at),
+        ];
+
+        // Slug tidak ikut berubah saat judul diedit (tautan publik stabil).
+
+        if ($request->hasFile('cover_image')) {
+            $newCover = $request->file('cover_image')->store('cms/articles', 'public');
+
+            if ($newCover !== false) {
+                if ($article->cover_image !== null) {
+                    Storage::disk('public')->delete($article->cover_image);
+                }
+
+                $data['cover_image'] = $newCover;
+            }
+        }
+
+        $article->update($data);
+
+        AuditLogger::log(
+            'cms.article.updated',
+            'Artikel CMS diperbarui: '.$article->title,
+            $article,
+            ['before' => $before, 'after' => ['title' => $article->title, 'is_published' => $article->is_published]],
+            $request
+        );
+
+        return redirect()->route('cms.articles.index')->with('success', 'Artikel "'.$article->title.'" diperbarui.');
+    }
+
+    public function destroy(Request $request, Article $article): RedirectResponse
+    {
+        $snapshot = ['title' => $article->title, 'slug' => $article->slug];
+        $article->deleteWithFile();
+
+        AuditLogger::log(
+            'cms.article.deleted',
+            'Artikel CMS dihapus: '.$snapshot['title'],
+            $article,
+            $snapshot,
+            $request
+        );
+
+        return redirect()->route('cms.articles.index')->with('success', 'Artikel "'.$snapshot['title'].'" dihapus.');
+    }
+
+    private function validateArticle(Request $request, ?Article $article = null): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['required', 'string'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'is_published' => ['nullable', 'boolean'],
+            'published_at' => ['nullable', 'date'],
+        ], [
+            'cover_image.image' => 'Cover harus berupa gambar (jpeg/png/jpg/webp).',
+            'cover_image.max' => 'Ukuran cover maksimal 5 MB.',
+        ]);
+    }
+
+    /**
+     * published_at: isi manual dipertahankan; publish tanpa tanggal = hari
+     * ini; kembali jadi draf = tanggal dikosongkan.
+     */
+    private function resolvePublishedAt(array $validated, bool $published, ?Carbon $existing = null): ?Carbon
+    {
+        if (! $published) {
+            return null;
+        }
+
+        if (! empty($validated['published_at'])) {
+            return Carbon::parse($validated['published_at'], 'Asia/Jakarta');
+        }
+
+        return $existing ?? Carbon::now('Asia/Jakarta');
+    }
+}

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use App\Models\GalleryItem;
 use App\Models\Image;
 use App\Models\Product;
 use App\Models\Reservation;
@@ -91,6 +93,18 @@ class PageController extends Controller
             'featuredReviews' => $featuredReviews,
             'heroImageUrl' => $heroImage?->url(),
             'openingHours' => Setting::openingHours(),
+            // Teaser CMS: cerita terbaru + strip galeri konten.
+            'latestArticles' => Article::query()
+                ->where('is_published', true)
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get(),
+            'galleryStrip' => GalleryItem::query()
+                ->where('is_published', true)
+                ->orderBy('sort_order')
+                ->limit(6)
+                ->get(),
         ]);
     }
 

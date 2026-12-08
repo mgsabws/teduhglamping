@@ -20,6 +20,7 @@ $roleHome = fn (User $user): string => match ($user->role) {
     User::ROLE_KASIR => '/pos',
     User::ROLE_KASIR_MAKANAN => '/kasir-makanan',
     User::ROLE_CHECKIN => '/checkin',
+    User::ROLE_KONTEN => '/cms/artikel',
     default => '/',
 };
 

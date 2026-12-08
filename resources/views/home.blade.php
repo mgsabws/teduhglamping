@@ -427,6 +427,61 @@
         </div>
     </section>
 
+    {{-- ================= CERITA & GALERI (CMS) ================= --}}
+    @if($latestArticles->isNotEmpty() || $galleryStrip->isNotEmpty())
+        <section id="cerita" class="scroll-mt-24 px-4 py-14 sm:py-16">
+            <div class="mx-auto max-w-6xl">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Cerita dari Teduh</h2>
+                        <p class="mt-2 text-sm text-stone-600">Catatan perjalanan & potret destinasi dari kaki Gunung Raung.</p>
+                    </div>
+                    <a href="{{ route('artikel.index') }}" class="rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-50">Semua artikel</a>
+                </div>
+
+                @if($latestArticles->isNotEmpty())
+                    <div class="mt-8 grid gap-4 md:grid-cols-3">
+                        @foreach($latestArticles as $i => $article)
+                            <a href="{{ route('artikel.show', $article->slug) }}"
+                               class="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md {{ $i === 0 ? 'md:col-span-1' : '' }}">
+                                @if($article->coverUrl())
+                                    <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" loading="lazy"
+                                         class="aspect-[16/10] w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition group-hover:scale-[1.02]">
+                                @else
+                                    <div class="flex aspect-[16/10] items-center justify-center bg-[#E8EDE6] text-3xl">🌿</div>
+                                @endif
+                                <div class="p-4">
+                                    <p class="text-[11px] font-semibold text-stone-500">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
+                                    <h3 class="mt-1 font-display text-lg font-semibold leading-snug text-emerald-950 group-hover:text-emerald-700">{{ $article->title }}</h3>
+                                    @if($article->excerpt)
+                                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ $article->excerpt }}</p>
+                                    @endif
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if($galleryStrip->isNotEmpty())
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-semibold text-stone-600">Galeri</p>
+                            <a href="{{ route('galeri.index') }}" class="text-sm font-bold text-emerald-700 hover:underline">Lihat galeri penuh</a>
+                        </div>
+                        <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                            @foreach($galleryStrip as $shot)
+                                <a href="{{ route('galeri.index') }}" class="overflow-hidden rounded-xl">
+                                    <img src="{{ $shot->url() }}" alt="{{ $shot->caption ?: 'Foto galeri Teduh' }}" loading="lazy"
+                                         class="aspect-square w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition hover:opacity-90">
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
+
     @if($featuredReviews->isNotEmpty())
         {{-- ================= KATA TAMU (TESTIMONI) ================= --}}
         <section id="ulasan" class="scroll-mt-24 px-4">

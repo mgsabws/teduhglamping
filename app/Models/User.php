@@ -20,6 +20,8 @@ class User extends Authenticatable
 
     public const ROLE_KASIR_MAKANAN = 'kasir_makanan';
 
+    public const ROLE_KONTEN = 'konten';
+
     protected $fillable = [
         'name', 'email', 'password', 'role',
         'two_factor_secret', 'two_factor_confirmed_at',

@@ -15,6 +15,10 @@ use App\Http\Controllers\Admin\ShiftHistoryController;
 use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
+use App\Http\Controllers\Cms\Admin\ArticleAdminController;
+use App\Http\Controllers\Cms\Admin\GalleryAdminController;
+use App\Http\Controllers\Cms\ArticleController;
+use App\Http\Controllers\Cms\GalleryController;
 use App\Http\Controllers\GuestCancelController;
 use App\Http\Controllers\GuestETicketController;
 use App\Http\Controllers\GuestRescheduleController;
@@ -182,6 +186,22 @@ Route::middleware(['auth', 'role:kasir'])->name('display.kiosk.')->group(functio
 // Display kiosk kasir makanan & minuman (nomor antrean auto-update polling).
 Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('display.food.')->group(function () {
     Route::view('/display-makanan', 'display.food')->name('index');
+});
+
+// CMS publik — artikel & galeri destinasi (konten editorial).
+Route::get('/artikel', [ArticleController::class, 'index'])->name('artikel.index');
+Route::get('/artikel/{slug}', [ArticleController::class, 'show'])->name('artikel.show');
+Route::get('/galeri', [GalleryController::class, 'index'])->name('galeri.index');
+
+// CMS admin — role admin & role konten (terpisah dari logika transaksi).
+Route::middleware(['auth', 'role:admin,konten'])->prefix('cms')->name('cms.')->group(function () {
+    Route::get('/artikel', [ArticleAdminController::class, 'index'])->name('articles.index');
+    Route::post('/artikel', [ArticleAdminController::class, 'store'])->name('articles.store');
+    Route::put('/artikel/{article}', [ArticleAdminController::class, 'update'])->name('articles.update');
+    Route::delete('/artikel/{article}', [ArticleAdminController::class, 'destroy'])->name('articles.destroy');
+    Route::get('/galeri', [GalleryAdminController::class, 'index'])->name('gallery.index');
+    Route::post('/galeri', [GalleryAdminController::class, 'store'])->name('gallery.store');
+    Route::delete('/galeri/{galleryItem}', [GalleryAdminController::class, 'destroy'])->name('gallery.destroy');
 });
 
 // -------------------------------------------------------------------------
