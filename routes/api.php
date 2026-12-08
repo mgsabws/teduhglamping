@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\ChatbotSpeakController;
 use App\Http\Controllers\Api\CheckInController;
+use App\Http\Controllers\Api\DisplayFoodController;
 use App\Http\Controllers\Api\MidtransController;
 use App\Http\Controllers\Api\PaymentUploadController;
 use App\Http\Controllers\Api\PosController;
@@ -59,6 +60,9 @@ Route::get('/health', function () {
         'db' => $dbOk,
     ], $dbOk ? 200 : 503);
 })->middleware('throttle:60,1')->name('api.health');
+
+// Data display kasir makanan (kiosk): nomor antrean F&B + hitungan online/offline.
+Route::middleware(['auth', 'role:kasir,kasir_makanan', 'web'])->get('/display-makanan', [DisplayFoodController::class, 'index'])->name('api.display-food');
 
 Route::middleware('throttle:10,1')->group(function (): void {
     Route::post('/auth/login', [TokenController::class, 'login'])

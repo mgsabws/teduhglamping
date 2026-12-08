@@ -179,6 +179,11 @@ Route::middleware(['auth', 'role:kasir'])->name('display.kiosk.')->group(functio
     Route::view('/checkin/display', 'checkin.display')->name('index');
 });
 
+// Display kiosk kasir makanan & minuman (nomor antrean auto-update polling).
+Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('display.food.')->group(function () {
+    Route::view('/display-makanan', 'display.food')->name('index');
+});
+
 // -------------------------------------------------------------------------
 // Guest — Order Status
 // -------------------------------------------------------------------------
