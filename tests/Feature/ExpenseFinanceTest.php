@@ -75,14 +75,14 @@ class ExpenseFinanceTest extends TestCase
         $this->actingAs($this->admin());
         $this->seedIncome();
 
-        $this->post('/admin/pengeluaran', [
+        $this->post('/admin/keuangan', [
             'date' => $this->today(),
             'category' => 'belanja',
             'amount' => 30000,
             'note' => 'Gula kopi pasar pagi',
-        ])->assertRedirect(route('admin.expenses.index', ['month' => $this->month()]));
+        ])->assertRedirect(route('admin.keuangan.index', ['month' => $this->month()]));
 
-        $this->post('/admin/pengeluaran', [
+        $this->post('/admin/keuangan', [
             'date' => $this->today(),
             'category' => 'honor',
             'amount' => 10000,
@@ -91,9 +91,9 @@ class ExpenseFinanceTest extends TestCase
         $this->assertSame(2, Expense::query()->count());
         $this->assertSame(2, ActivityLog::where('event', 'expense.created')->count());
 
-        $response = $this->get('/admin/pengeluaran?month='.$this->month());
+        $response = $this->get('/admin/keuangan?month='.$this->month());
 
-        $response->assertOk()->assertSee('Pengeluaran')->assertSee('Belanja Bahan/Produk');
+        $response->assertOk()->assertSee('Keuangan')->assertSee('Belanja Bahan/Produk');
 
         $summary = $response->viewData('summary');
         // Penerimaan: online 100rb + POS tunai 50rb; pengeluaran 40rb → neto 110rb.
@@ -109,66 +109,57 @@ class ExpenseFinanceTest extends TestCase
     {
         // Validasi: kategori tak dikenal & nominal 0 ditolak.
         $this->actingAs($this->admin());
-        $this->post('/admin/pengeluaran', ['date' => $this->today(), 'category' => 'hack', 'amount' => 30000])
+        $this->post('/admin/keuangan', ['date' => $this->today(), 'category' => 'hack', 'amount' => 30000])
             ->assertSessionHasErrors('category');
-        $this->post('/admin/pengeluaran', ['date' => $this->today(), 'category' => 'belanja', 'amount' => 0])
+        $this->post('/admin/keuangan', ['date' => $this->today(), 'category' => 'belanja', 'amount' => 0])
             ->assertSessionHasErrors('amount');
         $this->assertSame(0, Expense::query()->count());
 
         // Update + hapus (diaudit).
         $expense = Expense::create(['date' => $this->today(), 'category' => 'belanja', 'amount' => 25000]);
-        $this->put('/admin/pengeluaran/'.$expense->id, [
+        $this->put('/admin/keuangan/'.$expense->id, [
             'date' => $this->today(), 'category' => 'operasional', 'amount' => 45000, 'note' => 'Listrik',
         ])->assertRedirect();
         $this->assertSame('operasional', $expense->fresh()->category);
         $this->assertSame(45000.0, (float) $expense->fresh()->amount);
         $this->assertSame(1, ActivityLog::where('event', 'expense.updated')->count());
 
-        $this->delete('/admin/pengeluaran/'.$expense->id)->assertRedirect();
+        $this->delete('/admin/keuangan/'.$expense->id)->assertRedirect();
         $this->assertSame(0, Expense::query()->count());
         $this->assertSame(1, ActivityLog::where('event', 'expense.deleted')->count());
 
         // Kasir ditolak (view + tulis + export).
         $this->actingAs($this->kasir());
-        $this->get('/admin/pengeluaran')->assertRedirect();
-        $this->post('/admin/pengeluaran', ['date' => $this->today(), 'category' => 'belanja', 'amount' => 1000])->assertRedirect();
-        $this->get('/admin/rekap-keuangan')->assertRedirect();
+        $this->get('/admin/keuangan')->assertRedirect();
+        $this->post('/admin/keuangan', ['date' => $this->today(), 'category' => 'belanja', 'amount' => 1000])->assertRedirect();
+        $this->get('/admin/keuangan/export')->assertRedirect();
     }
 
-    public function test_expense_and_finance_csv_exports(): void
+    public function test_keuangan_page_renders_lpj_summary_and_csv_export(): void
     {
         $this->actingAs($this->admin());
         $this->seedIncome();
-        $this->post('/admin/pengeluaran', ['date' => $this->today(), 'category' => 'belanja', 'amount' => 30000, 'note' => 'Pemasukan=x, test'])
+        $this->post('/admin/keuangan', ['date' => $this->today(), 'category' => 'maintenance', 'amount' => 30000, 'note' => 'Pemasukan=x, test'])
             ->assertRedirect();
 
-        $csv = $this->get('/admin/pengeluaran/export?month='.$this->month())->streamedContent();
-        $this->assertStringContainsString('Belanja Bahan/Produk', $csv);
-        $this->assertStringContainsString('RINGKASAN', $csv);
-        $this->assertStringContainsString('NETO', $csv);
-        $this->assertStringContainsString('Pemasukan=x', $csv); // formula injection tersanitasi
+        // Halaman gabungan: rincian penerimaan/pengeluaran + neto + form catat.
+        $response = $this->get('/admin/keuangan?month='.$this->month());
+        $response->assertOk()
+            ->assertSee('NETO (Surplus)')
+            ->assertSee('Rincian Penerimaan')
+            ->assertSee('Rincian Pengeluaran per Kategori')
+            ->assertSee('Catat Pengeluaran');
 
-        $csv2 = $this->get('/admin/rekap-keuangan/export?month='.$this->month())->streamedContent();
-        $this->assertStringContainsString('REKAP KEUANGAN BUMDes WISATA TEDUH', $csv2);
-        $this->assertStringContainsString('NETO (PENERIMAAN − PENGELUARAN)', $csv2);
-        $this->assertStringContainsString('150000,00', $csv2); // penerimaan (konvensi CSV cashbook)
-        $this->assertStringContainsString('120000,00', $csv2); // neto (150rb − 30rb)
-    }
-
-    public function test_finance_recap_page_renders_summary_and_blocks_kasir(): void
-    {
-        $this->actingAs($this->admin());
-        $this->seedIncome();
-        Expense::create(['date' => $this->today(), 'category' => 'maintenance', 'amount' => 20000]);
-
-        $response = $this->get('/admin/rekap-keuangan?month='.$this->month());
-
-        $response->assertOk()->assertSee('Rekap')->assertSee('NETO (Surplus)');
         $summary = $response->viewData('summary');
-        $this->assertSame(130000.0, (float) $summary['neto']);
-        $this->assertSame(20000.0, (float) $summary['expenses']['by_category']['maintenance']['total']);
+        $this->assertSame(120000.0, (float) $summary['neto']); // 150rb − 30rb
 
-        $this->actingAs($this->kasir());
-        $this->get('/admin/rekap-keuangan')->assertRedirect();
+        // CSV satu berkas: daftar pengeluaran + rekap LPJ + neto (konvensi cashbook).
+        $csv = $this->get('/admin/keuangan/export?month='.$this->month())->streamedContent();
+        $this->assertStringContainsString('REKAP KEUANGAN BUMDes WISATA TEDUH', $csv);
+        $this->assertStringContainsString('NETO (PENERIMAAN − PENGELUARAN)', $csv);
+        $this->assertStringContainsString('150000,00', $csv); // penerimaan
+        $this->assertStringContainsString('120000,00', $csv); // neto
+        $this->assertStringContainsString('Pemasukan=x', $csv); // formula injection tersanitasi
+        $this->assertStringContainsString(Expense::CATEGORIES['maintenance'], $csv);
     }
 }

@@ -79,7 +79,7 @@ class ExpenseController extends Controller
         );
 
         return redirect()
-            ->route('admin.expenses.index', ['month' => Carbon::parse($validated['date'], 'Asia/Jakarta')->format('Y-m')])
+            ->route('admin.keuangan.index', ['month' => Carbon::parse($validated['date'], 'Asia/Jakarta')->format('Y-m')])
             ->with('success', 'Pengeluaran tercatat.');
     }
 
@@ -105,7 +105,7 @@ class ExpenseController extends Controller
         );
 
         return redirect()
-            ->route('admin.expenses.index', ['month' => Carbon::parse($validated['date'], 'Asia/Jakarta')->format('Y-m')])
+            ->route('admin.keuangan.index', ['month' => Carbon::parse($validated['date'], 'Asia/Jakarta')->format('Y-m')])
             ->with('success', 'Pengeluaran diperbarui.');
     }
 
@@ -130,7 +130,7 @@ class ExpenseController extends Controller
             $request
         );
 
-        return redirect()->route('admin.expenses.index', ['month' => $month])->with('success', 'Pengeluaran dihapus.');
+        return redirect()->route('admin.keuangan.index', ['month' => $month])->with('success', 'Pengeluaran dihapus.');
     }
 
     public function export(Request $request): StreamedResponse
@@ -157,13 +157,20 @@ class ExpenseController extends Controller
 
         $monthLabel = Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y');
         $rows[] = [];
-        $rows[] = ["RINGKASAN {$monthLabel}", '', '', '', ''];
+        $rows[] = ["REKAP KEUANGAN BUMDes WISATA TEDUH — {$monthLabel}", '', '', '', ''];
+        $rows[] = ['PEMASUKAN', 'JUMLAH', 'NOMINAL', '', ''];
         $rows[] = ['Pemasukan online terverifikasi', (string) $summary['online']['count'].' trx', number_format($summary['online']['total'], 2, ',', ''), '', ''];
         foreach ($summary['offline']['by_method'] as $method => $agg) {
             $rows[] = ['POS '.strtoupper((string) $method), (string) $agg['count'].' trx', number_format($agg['total'], 2, ',', ''), '', ''];
         }
         $rows[] = ['TOTAL PENERIMAAN', (string) ($summary['online']['count'] + $summary['offline']['count']).' trx', number_format($summary['penerimaan'], 2, ',', ''), '', ''];
+        $rows[] = [];
+        $rows[] = ['PENGELUARAN PER KATEGORI', 'JUMLAH', 'NOMINAL', '', ''];
+        foreach ($summary['expenses']['by_category'] as $category => $agg) {
+            $rows[] = [Expense::CATEGORIES[$category] ?? $category, (string) $agg['count'].' entri', number_format($agg['total'], 2, ',', ''), '', ''];
+        }
         $rows[] = ['TOTAL PENGELUARAN', (string) $summary['expenses']['count'].' entri', number_format($summary['expenses']['total'], 2, ',', ''), '', ''];
+        $rows[] = [];
         $rows[] = ['NETO (PENERIMAAN − PENGELUARAN)', '', number_format($summary['neto'], 2, ',', ''), '', ''];
 
         $callback = function () use ($rows): void {
@@ -183,7 +190,7 @@ class ExpenseController extends Controller
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"pengeluaran-{$month}.csv\"",
+            'Content-Disposition' => "attachment; filename=\"keuangan-{$month}.csv\"",
         ]);
     }
 
