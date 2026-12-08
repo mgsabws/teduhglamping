@@ -84,13 +84,24 @@ class OccupancyController extends Controller
         // Semua unit bisa diblokir (glamping/aula/alat wisata) — pilihan form.
         $blockableUnits = Unit::query()->orderBy('type')->orderBy('name')->get(['id', 'name', 'type', 'stock']);
 
+        // Penanda 🚫 pada kalender: hari terblokir per unit dalam bulan tampil.
+        $blockedDays = [];
+        $monthEnd = $month->copy()->endOfMonth();
+        foreach ($blocks as $block) {
+            $from = $block->date->max($month);
+            $to = $block->lastNight()->min($monthEnd);
+            for ($cursor = $from->copy(); $cursor <= $to; $cursor->addDay()) {
+                $blockedDays[$block->unit_id][$cursor->day] = $block->reason;
+            }
+        }
+
         // Tracker kamar glamping real-time (merah/kuning/hijau per slot).
         $tracker = app(AvailabilityService::class)->glampingSlotTracker();
 
         return view('admin.occupancy', compact(
             'units', 'occupancy', 'month', 'daysInMonth',
             'averageOccupancy', 'previousMonth', 'nextMonth',
-            'blocks', 'blockableUnits', 'tracker',
+            'blocks', 'blockableUnits', 'tracker', 'blockedDays',
         ));
     }
 

@@ -121,9 +121,13 @@ class DashboardController extends Controller
         // di halaman Okupansi).
         $occupancyTrend = $this->buildOccupancyTrend();
 
+        // Ringkasan tracker kamar glamping (merah/kuning/hijau) — sama dengan
+        // halaman Okupansi, ditampilkan sekilas di dasbor.
+        $tracker = app(AvailabilityService::class)->glampingSlotTracker();
+
         return view('admin.dashboard', compact(
             'stats', 'offlineMethods', 'pendingVerification', 'reviewStats', 'latestReviews',
-            'monthlyRevenue', 'monthlyTarget', 'targetProgress', 'occupancyTrend',
+            'monthlyRevenue', 'monthlyTarget', 'targetProgress', 'occupancyTrend', 'tracker',
         ));
     }
 

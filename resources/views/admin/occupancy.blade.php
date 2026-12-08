@@ -172,6 +172,7 @@
                             </td>
                             @for($day = 1; $day <= $daysInMonth; $day++)
                                 @php
+                                    $blockReason = $blockedDays[$unit->id][$day] ?? null;
                                     $count = $occupancy[$unit->id][$day] ?? 0;
                                     $ratio = $unit->stock > 0 ? $count / $unit->stock : ($count > 0 ? 1 : 0);
                                     $cell = match (true) {
@@ -181,8 +182,13 @@
                                     };
                                 @endphp
                                 <td class="px-0.5 py-1.5 text-center">
-                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-md font-bold tabular-nums ring-1 {{ $cell }}"
-                                          title="{{ $unit->name }} — tanggal {{ $day }} {{ $monthLabel }}: {{ $count }} reservasi dari kapasitas {{ $unit->stock }}">{{ $count > 0 ? $count : '' }}</span>
+                                    @if($blockReason !== null)
+                                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-rose-100 text-[11px] font-bold text-rose-600 ring-1 ring-rose-300"
+                                              title="{{ $unit->name }} — tanggal {{ $day }} {{ $monthLabel }}: TIDAK BISA DIBOOKING ({{ $blockReason ?: 'tanpa alasan' }})">🚫</span>
+                                    @else
+                                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-md font-bold tabular-nums ring-1 {{ $cell }}"
+                                              title="{{ $unit->name }} — tanggal {{ $day }} {{ $monthLabel }}: {{ $count }} reservasi dari kapasitas {{ $unit->stock }}">{{ $count > 0 ? $count : '' }}</span>
+                                    @endif
                                 </td>
                             @endfor
                         </tr>

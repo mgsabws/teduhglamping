@@ -195,6 +195,28 @@
         <p x-show="error" x-cloak class="mt-2 text-[11px] font-semibold text-red-600" x-text="error"></p>
     </section>
 
+    {{-- Tracker kamar glamping — ringkasan real-time (detail di halaman Okupansi) --}}
+    <section data-scroll-reveal class="shrink-0 rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm" style="animation-delay: 140ms;">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-50 to-emerald-50 text-xl ring-1 ring-gray-200">🛏️</span>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-gray-800">Tracker Kamar Glamping — Real-time</p>
+                    <p class="text-[11px] text-gray-500">
+                        <span class="font-bold text-rose-600">🔴 {{ $tracker['summary']['occupied'] }} menginap</span> ·
+                        <span class="font-bold text-amber-600">🟡 {{ $tracker['summary']['booked'] }} dipesan hari ini</span> ·
+                        <span class="font-bold text-emerald-600">🟢 {{ $tracker['summary']['free'] }} bebas</span>
+                        <span class="text-gray-400">(diperbarui {{ $tracker['generated_at'] }} WIB)</span>
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('admin.occupancy') }}"
+               class="rounded-lg border border-gray-200 px-3 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-emerald-300 hover:text-emerald-700">
+                Buka tracker &amp; kalender →
+            </a>
+        </div>
+    </section>
+
     {{-- Tren Okupansi 6 Bulan --}}
     <section data-scroll-reveal class="rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
         <div class="flex items-center justify-between gap-2">

@@ -11,6 +11,7 @@ use App\Services\GlampingPackageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class AvailabilityController extends Controller
 {
@@ -37,7 +38,14 @@ class AvailabilityController extends Controller
             ? Carbon::createFromFormat('Y-m', $validated['month'], 'Asia/Jakarta')->startOfMonth()
             : Carbon::now('Asia/Jakarta')->startOfMonth();
 
-        $result = $this->availability->dailyRemainingByType($month, $month->daysInMonth);
+        // Cache tampilan 60 dtk (kalender publik = display; jalur BOOKING
+        // menghitung live via availableUnits/lockUnitForStay — tidak memakai
+        // cache ini, jadi tidak pernah ada stale booking).
+        $result = Cache::remember(
+            'availability-calendar-'.$month->format('Y-m'),
+            60,
+            fn () => $this->availability->dailyRemainingByType($month, $month->daysInMonth)
+        );
 
         return response()->json([
             'month' => $month->format('Y-m'),
