@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,5 +88,62 @@ class AdminVisitorPageTest extends TestCase
         $this->actingAs($this->kasir());
 
         $this->get('/admin/visitors')->assertRedirect();
+    }
+
+    // ── Tiket walk-in gerbang: jumlah agregat tanpa data pribadi ─────
+
+    private function sellWalkinTickets(int $qty): Product
+    {
+        $product = Product::create([
+            'name' => 'Tiket Walk-in '.uniqid(),
+            'category' => 'tiket_masuk',
+            'price' => 5000,
+            'type' => 'addon',
+            'stock' => 50,
+        ]);
+
+        $checkin = User::create([
+            'name' => 'Petugas Walk-in',
+            'email' => 'walkin-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_CHECKIN,
+        ]);
+
+        $this->actingAs($checkin)
+            ->postJson('/api/pos/checkout', [
+                'payment_method' => 'cash',
+                'items' => [['product_id' => $product->id, 'quantity' => $qty]],
+            ])
+            ->assertStatus(201);
+
+        return $product;
+    }
+
+    public function test_walkin_gate_tickets_counted_in_visitor_totals_without_personal_data(): void
+    {
+        $this->sellWalkinTickets(3);
+
+        // Tiket walk-in otomatis ter-scan (check-in gerbang) & TANPA record
+        // visitor — data tamu hanya JUMLAH agregat (permintaan owner).
+        $this->assertSame(3, Ticket::query()->whereNull('reservation_id')->where('is_used', true)->count());
+        $this->assertSame(0, Visitor::query()->count());
+
+        $this->actingAs($this->admin());
+        $response = $this->get('/admin/visitors');
+
+        $response->assertOk()->assertSee('Tiket Walk-in');
+        $totals = $response->viewData('totals');
+        $this->assertSame(3, (int) $totals->walkin_ticket_count);
+        $this->assertSame(3, (int) $totals->walkin_ticket_today);
+        $this->assertSame(0, (int) $totals->visitor_count);
+    }
+
+    public function test_dashboard_analytics_counts_walkin_tickets_as_visitors(): void
+    {
+        $this->sellWalkinTickets(2);
+
+        $res = $this->actingAs($this->admin())->getJson('/api/admin/dashboard-analytics?days=7');
+
+        $res->assertOk()->assertJsonPath('totals.visitors', 2);
     }
 }

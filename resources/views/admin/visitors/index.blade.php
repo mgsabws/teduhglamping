@@ -45,6 +45,13 @@
                         <span class="block text-sm font-extrabold tabular-nums text-emerald-100">Rp {{ number_format((float) ($totals->spending ?? 0), 0, ',', '.') }}</span>
                     </span>
                 </span>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-teal-400/15 px-3 py-2 ring-1 ring-teal-300/30 backdrop-blur" title="Tiket walk-in gerbang — jual petugas check-in/kasir, otomatis check-in, tanpa nama/HP">
+                    <span class="leading-tight">
+                        <span class="block text-[9px] font-bold text-teal-100/80">Tiket Walk-in</span>
+                        <span class="block text-sm font-extrabold tabular-nums text-teal-100">{{ number_format((int) ($totals->walkin_ticket_count ?? 0)) }}</span>
+                        <span class="block text-[8px] text-teal-100/60">+{{ number_format((int) ($totals->walkin_ticket_today ?? 0)) }} hari ini · otomatis check-in</span>
+                    </span>
+                </span>
             </div>
         </div>
     </section>

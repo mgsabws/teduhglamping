@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PosTransactionDetail;
 use App\Models\Reservation;
 use App\Models\Visitor;
 use Illuminate\View\View;
@@ -44,18 +45,35 @@ class VisitorController extends Controller
             ')
             ->first();
 
-        $totals = (object) [
-            'visitor_count' => Visitor::query()->count(),
-            'booking_count' => (int) ($bookingTotals->booking_count ?? 0),
-            'spending' => (float) ($bookingTotals->spending ?? 0),
-        ];
-
         $repeatVisitorCount = (int) Reservation::query()
             ->selectRaw('visitor_id, COUNT(*) as c')
             ->groupBy('visitor_id')
             ->having('c', '>', 1)
             ->get()
             ->count();
+
+        // Tiket walk-in gerbang (dijual petugas check-in/kasir, otomatis
+        // ter-scan, tanpa nama/HP): masuk data tamu SEBAGAI JUMLAH SAJA —
+        // agregat qty produk tiket_masuk via POS. Transaksi void (soft
+        // delete) otomatis tercuci oleh whereHas default.
+        $walkinTotal = (int) PosTransactionDetail::query()
+            ->whereHas('product', fn ($q) => $q->where('category', 'tiket_masuk'))
+            ->sum('quantity');
+
+        $todayStart = now('Asia/Jakarta')->startOfDay()->utc();
+        $todayEnd = now('Asia/Jakarta')->endOfDay()->utc();
+        $walkinToday = (int) PosTransactionDetail::query()
+            ->whereHas('product', fn ($q) => $q->where('category', 'tiket_masuk'))
+            ->whereHas('transaction', fn ($q) => $q->whereBetween('created_at', [$todayStart, $todayEnd]))
+            ->sum('quantity');
+
+        $totals = (object) [
+            'visitor_count' => Visitor::query()->count(),
+            'booking_count' => (int) ($bookingTotals->booking_count ?? 0),
+            'spending' => (float) ($bookingTotals->spending ?? 0),
+            'walkin_ticket_count' => $walkinTotal,
+            'walkin_ticket_today' => $walkinToday,
+        ];
 
         return view('admin.visitors.index', compact('visitors', 'statsByVisitor', 'totals', 'repeatVisitorCount'));
     }

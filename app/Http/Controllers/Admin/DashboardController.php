@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\PosTransaction;
+use App\Models\PosTransactionDetail;
 use App\Models\Reservation;
 use App\Models\Review;
 use App\Models\Setting;
@@ -288,6 +289,33 @@ class DashboardController extends Controller
 
         $offlineByCashier = array_values($offlineByCashier);
         usort($offlineByCashier, fn ($a, $b) => $b['total_amount'] <=> $a['total_amount']);
+
+        // Tiket walk-in gerbang (dijual petugas check-in/kasir, otomatis
+        // ter-scan, tanpa nama/HP) ikut dihitung sebagai kunjungan pada seri
+        // harian "visitors" — grafik tamu mencakup online + gerbang. Qty
+        // agregat per transaksi; void (soft delete) tercuci whereHas default.
+        $walkinIndexByTx = [];
+        foreach ($posTransactions as $transaction) {
+            $createdJakarta = $transaction->created_at?->copy()->timezone('Asia/Jakarta')->startOfDay();
+            if ($createdJakarta === null) {
+                continue;
+            }
+            $index = (int) $startJakarta->diffInDays($createdJakarta, false);
+            if ($index >= 0 && $index < $days) {
+                $walkinIndexByTx[$transaction->id] = $index;
+            }
+        }
+
+        if ($walkinIndexByTx !== []) {
+            $walkinQty = PosTransactionDetail::query()
+                ->whereHas('product', fn ($q) => $q->where('category', 'tiket_masuk'))
+                ->whereIn('pos_transaction_id', array_keys($walkinIndexByTx))
+                ->get(['pos_transaction_id', 'quantity']);
+
+            foreach ($walkinQty as $detail) {
+                $visitors[$walkinIndexByTx[$detail->pos_transaction_id]] += (int) $detail->quantity;
+            }
+        }
 
         $onlineTotal = array_sum($onlineRevenue);
         $offlineTotal = array_sum($offlineRevenue);
