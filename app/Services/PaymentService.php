@@ -126,7 +126,7 @@ class PaymentService
     /**
      * Tolak pembayaran dan batalkan reservasi beserta pemulihan stok addon.
      */
-    public function reject(Reservation $reservation, ?Request $request = null, string $channel = 'admin'): bool
+    public function reject(Reservation $reservation, ?Request $request = null, string $channel = 'admin', ?string $reason = null): bool
     {
         $beforeStatus = $reservation->status;
         $cancelled = $this->cancellations->cancel($reservation);
@@ -141,6 +141,7 @@ class PaymentService
                     'order_code' => $reservation->order_code,
                     'from_status' => $beforeStatus,
                     'to_status' => 'cancelled',
+                    'reason' => $reason,
                 ],
                 $request,
                 null,

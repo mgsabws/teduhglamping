@@ -22,7 +22,7 @@
      chrome tamu (navbar/bottom-nav/chatbot/footer publik) — diganti NAVBAR +
      FOOTER STAFF bersama yang menghubungkan semua halaman staf per role. --}}
 @php
-    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*', 'persiapan.*', 'kasir.pengeluaran.*');
+    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*', 'persiapan.*', 'kasir.pengeluaran.*', 'kasir.verifikasi.*');
 @endphp
 
 @if($staffMode)
@@ -44,6 +44,7 @@
         default => [
             ['label' => 'POS', 'route' => 'pos.officer.index', 'pattern' => 'pos.officer.index'],
             ['label' => 'Persiapan', 'route' => 'persiapan.index', 'pattern' => 'persiapan.*'],
+            ['label' => 'Verifikasi', 'route' => 'kasir.verifikasi.index', 'pattern' => 'kasir.verifikasi.*'],
             ['label' => 'Pengeluaran', 'route' => 'kasir.pengeluaran.index', 'pattern' => 'kasir.pengeluaran.*'],
             ['label' => 'Riwayat', 'route' => 'pos.officer.riwayat', 'pattern' => 'pos.officer.riwayat'],
         ],
@@ -70,6 +71,25 @@
         </div>
         <div class="flex shrink-0 items-center gap-2">
             <span class="hidden max-w-32 truncate text-[11px] font-semibold text-green-200 md:inline">{{ auth()->user()?->name }}</span>
+
+            {{-- Bel notifikasi in-app (verifikasi menunggu + kedatangan hari ini) --}}
+            <div class="relative" x-data="{ notifOpen: false }" @click.outside="notifOpen = false">
+                <button type="button" @click="notifOpen = !notifOpen"
+                        class="relative flex h-8 w-8 items-center justify-center rounded-lg text-base transition hover:bg-green-800"
+                        aria-label="Notifikasi">
+                    🔔
+                    <span id="notif-badge" class="absolute -right-0.5 -top-0.5 hidden min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[9px] font-extrabold leading-4 text-white ring-2 ring-green-900">0</span>
+                </button>
+                <div x-show="notifOpen" x-cloak x-transition.opacity
+                     class="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
+                    <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500">Notifikasi — persiapan & verifikasi</p>
+                    <div id="notif-items" class="max-h-72 space-y-1 overflow-y-auto overscroll-contain">
+                        <p class="px-2 py-3 text-center text-[11px] text-gray-400">Memuat…</p>
+                    </div>
+                    <p id="notif-updated" class="px-2 pt-1.5 text-[9px] text-gray-400"></p>
+                </div>
+            </div>
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="rounded-lg border border-green-700 px-2 py-1 text-[10px] font-bold text-green-200 transition hover:bg-green-800">Keluar</button>
@@ -77,6 +97,53 @@
         </div>
     </div>
 </nav>
+<script>
+    (function () {
+        const badge = document.getElementById('notif-badge');
+        const itemsEl = document.getElementById('notif-items');
+        const updatedEl = document.getElementById('notif-updated');
+        const url = @json(route('staff.notifications.index'));
+
+        const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        async function poll() {
+            try {
+                const res = await fetch(url, { headers: { Accept: 'application/json' } });
+                if (!res.ok) {
+                    return;
+                }
+
+                const data = await res.json();
+                const total = (data.pending_verifications || 0) + (data.today_checkins || 0);
+
+                badge.textContent = total;
+                badge.classList.toggle('hidden', total === 0);
+
+                if (data.items.length === 0) {
+                    itemsEl.innerHTML = '<p class="px-2 py-3 text-center text-[11px] text-gray-400">Tidak ada notifikasi — semua terkendali. 🎉</p>';
+                } else {
+                    itemsEl.innerHTML = data.items.map((item) => {
+                        const clickable = item.type !== 'verification' || data.can_verify;
+                        const icon = item.type === 'verification' ? '💳' : '🧳';
+                        const text = esc((item.type === 'verification' ? 'Verifikasi: ' : 'Kedatangan: ') + item.label);
+                        const href = clickable ? esc(item.link) : '';
+
+                        return clickable
+                            ? `<a href="${href}" class="block rounded-lg bg-gray-50 px-2 py-1.5 text-[11px] font-semibold text-gray-700 transition hover:bg-emerald-50">${icon} ${text}</a>`
+                            : `<p class="rounded-lg bg-gray-50 px-2 py-1.5 text-[11px] font-semibold text-gray-500">${icon} ${text}</p>`;
+                    }).join('');
+                }
+
+                updatedEl.textContent = 'Diperbarui ' + esc(data.generated_at) + ' WIB · poll 60 dtk';
+            } catch (error) {
+                // gagal poll → badge/panel tetap dengan nilai terakhir
+            }
+        }
+
+        poll();
+        setInterval(poll, 60000);
+    })();
+</script>
 @endif
 
 @unless($staffMode)

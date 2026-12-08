@@ -20,7 +20,9 @@ use App\Http\Controllers\GuestRescheduleController;
 use App\Http\Controllers\GuestReviewController;
 use App\Http\Controllers\GuestStatusController;
 use App\Http\Controllers\KasirExpenseController;
+use App\Http\Controllers\KasirVerificationController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\StaffNotificationController;
 use App\Http\Controllers\StorageFallbackController;
 use Illuminate\Support\Facades\Route;
 
@@ -145,6 +147,25 @@ Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('persiapan.')->gro
 Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('kasir.pengeluaran.')->group(function () {
     Route::get('/pengeluaran', [KasirExpenseController::class, 'index'])->name('index');
     Route::post('/pengeluaran', [KasirExpenseController::class, 'store'])->name('store');
+});
+
+// -------------------------------------------------------------------------
+// Verifikasi pembayaran oleh kasir utama — antrean bukti transfer; memakai
+// PaymentService yang sama dengan admin (audit channel kasir_web) sehingga
+// jejak & notifikasi guest identik.
+// -------------------------------------------------------------------------
+Route::middleware(['auth', 'role:kasir'])->name('kasir.verifikasi.')->group(function () {
+    Route::get('/verifikasi', [KasirVerificationController::class, 'index'])->name('index');
+    Route::put('/verifikasi/{reservation}/verify', [KasirVerificationController::class, 'verify'])->name('verify');
+    Route::put('/verifikasi/{reservation}/reject', [KasirVerificationController::class, 'reject'])->name('reject');
+});
+
+// -------------------------------------------------------------------------
+// Notifikasi in-app navbar staf (dipoll 60 dtk): verifikasi menunggu +
+// kedatangan hari ini.
+// -------------------------------------------------------------------------
+Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('staff.notifications.')->group(function () {
+    Route::get('/staff-notifications', [StaffNotificationController::class, 'index'])->name('index');
 });
 
 // -------------------------------------------------------------------------
