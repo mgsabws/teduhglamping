@@ -74,6 +74,26 @@
             </div>
         </header>
 
+        {{-- Banner sukses scan: konfirmasi produk + harga untuk kasir (auto-hide 3 dtk) --}}
+        <div x-show="scanInfo" x-cloak role="status"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed top-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-emerald-300 bg-emerald-50/95 px-4 py-2.5 shadow-lg backdrop-blur">
+            <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">✓</span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-bold text-emerald-900" x-text="scanInfo?.name"></p>
+                    <p class="text-[11px] font-semibold tabular-nums text-emerald-700">
+                        <span x-text="scanInfo?.priceText"></span> · di keranjang <span x-text="scanInfo?.qty"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
         <div class="flex flex-col flex-1 min-h-0">
             {{-- ============ LEFT: product grid ============ --}}
             <div class="flex-1 p-2 sm:p-5 overflow-y-auto overflow-x-hidden">
@@ -772,6 +792,8 @@ function posKasir() {
         scheduleItem: null,
         scanOpen: false,
         scanError: '',
+        scanInfo: null,
+        scanInfoTimer: null,
         scanManual: '',
         posScanner: null,
         scanHandledAt: 0,
@@ -1417,7 +1439,21 @@ function posKasir() {
                 images: product.images ?? [],
             });
             this.scanError = '';
+            this.showScanInfo(product);
             this.closeScanner();
+        },
+
+        // Konfirmasi scan sukses: nama + harga + qty di keranjang (kasir
+        // memverifikasi produk yang dipindai & harganya — auto-hide 3 dtk).
+        showScanInfo(product) {
+            const inCart = this.cart.find(i => i.key === 'p-' + product.id);
+            this.scanInfo = {
+                name: product.name,
+                priceText: this.formatIDR(product.price),
+                qty: inCart ? inCart.qty : 1,
+            };
+            clearTimeout(this.scanInfoTimer);
+            this.scanInfoTimer = setTimeout(() => { this.scanInfo = null; }, 3000);
         },
 
         submitScanManual() {
