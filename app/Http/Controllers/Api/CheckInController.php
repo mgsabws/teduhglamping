@@ -91,6 +91,109 @@ class CheckInController extends Controller
     }
 
     /**
+     * Persiapan harian per tanggal — apa yang harus disiapkan tim saat ada
+     * tamu check-in/menginap pada tanggal D (permintaan owner, role check-in):
+     * - units: unit terisi malam itu (semantik okupansi sama dengan kalender:
+     *   check_in <= D < check_out; same-day/6 jam menempati hari check-in),
+     *   termasuk alat_wisata (set pendakian) — digrup per unit dengan stok;
+     * - addons: agregat qty produk add-on SEMUA reservasi kandidat (penghuni
+     *   malam itu + kedatangan hari itu) untuk persiapan dapur/tim alat;
+     * - arrivals: kedatangan tanggal D (termasuk tamu tiket-only tanpa unit).
+     * Tanpa angka pendapatan — operasional murni.
+     */
+    public function prep(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date'],
+        ]);
+
+        $dateStr = isset($validated['date'])
+            ? Carbon::parse($validated['date'], 'Asia/Jakarta')->toDateString()
+            : now('Asia/Jakarta')->toDateString();
+
+        $candidates = Reservation::query()
+            ->with(['unit', 'visitor', 'ticket', 'addons.product'])
+            ->whereIn('status', AvailabilityService::BLOCKING_STATUSES)
+            ->where(function ($q) use ($dateStr): void {
+                // Penghuni malam D (unit): check_in <= D <= check_out (>= agar
+                // same-day ikut; clamp di PHP seperti kalender publik).
+                $q->where(function ($q2) use ($dateStr): void {
+                    $q2->whereNotNull('unit_id')
+                        ->whereDate('check_in_date', '<=', $dateStr)
+                        ->whereDate('check_out_date', '>=', $dateStr);
+                })
+                    // kedatangan tepat di D (termasuk tiket-only tanpa unit)
+                    ->orWhere(fn ($q3) => $q3->whereDate('check_in_date', $dateStr));
+            })
+            ->get();
+
+        // Unit terisi malam D (grouped per unit, dengan konteks stok).
+        $stayingByUnit = [];
+        $addonTotals = [];
+
+        foreach ($candidates as $reservation) {
+            $inDate = $reservation->check_in_date?->toDateString();
+            $outDate = $reservation->check_out_date?->toDateString();
+
+            // Add-on dari SEMUA kandidat (penghuni + kedatangan) — bahan yang
+            // perlu disiapkan tim untuk tanggal itu.
+            foreach ($reservation->addons as $addon) {
+                $name = $addon->product?->name ?? ('Produk #'.$addon->product_id);
+                $addonTotals[$name] = ($addonTotals[$name] ?? 0) + (int) $addon->quantity;
+            }
+
+            if ($reservation->unit_id === null || $inDate === null || $outDate === null) {
+                continue;
+            }
+
+            // Clamp same-day (tenda harian/6 jam) & data terbalik: menempati
+            // malam tanggal check-in.
+            $effOut = $outDate > $inDate ? $outDate : Carbon::parse($inDate)->addDay()->toDateString();
+            if ($inDate <= $dateStr && $dateStr < $effOut) {
+                $stayingByUnit[$reservation->unit_id][] = $reservation;
+            }
+        }
+
+        ksort($addonTotals);
+        $addons = [];
+        foreach ($addonTotals as $name => $qty) {
+            $addons[] = ['name' => $name, 'qty' => $qty];
+        }
+
+        $units = [];
+        foreach ($stayingByUnit as $unitId => $group) {
+            $unit = $group[0]->unit;
+            $units[] = [
+                'name' => $unit?->name ?? ('Unit #'.$unitId),
+                'type' => $unit?->type,
+                'booked' => count($group),
+                'stock' => (int) ($unit?->stock ?? 0),
+            ];
+        }
+        usort($units, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+        $arrivals = $candidates
+            ->filter(fn (Reservation $r): bool => $r->check_in_date?->toDateString() === $dateStr)
+            ->sortBy(fn (Reservation $r): string => (string) ($r->check_in_time ?? '00:00'))
+            ->values()
+            ->map(fn (Reservation $r): array => [
+                'order_code' => $r->order_code,
+                'visitor_name' => $r->visitor?->name,
+                'unit_name' => $r->package_name ?: ($r->unit?->name ?: 'Tiket Masuk'),
+                'duration' => $r->package_duration_hours ? $r->package_duration_hours.' jam' : 'Menginap',
+                'status' => $r->status,
+                'checked_in' => $r->ticket?->is_used === true,
+            ]);
+
+        return response()->json([
+            'date' => $dateStr,
+            'units' => $units,
+            'addons' => $addons,
+            'arrivals' => $arrivals,
+        ]);
+    }
+
+    /**
      * Pesanan online & antrean check-in — panel petugas gerbang (pengganti
      * daftar tamu hari ini): SEMUA reservasi aktif dengan check-in hari ini
      * atau mendatang, dikelompokkan per antrean:

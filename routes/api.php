@@ -232,4 +232,8 @@ Route::middleware(['auth:sanctum', 'role:checkin', 'web'])->prefix('checkin')->g
     Route::get('/orders', [CheckInController::class, 'orders'])
         ->name('api.checkin.orders')
         ->middleware('throttle:60,1');
+    // Persiapan harian per tanggal (unit terisi + agregat add-on + kedatangan).
+    Route::get('/prep', [CheckInController::class, 'prep'])
+        ->name('api.checkin.prep')
+        ->middleware('throttle:60,1');
 });
