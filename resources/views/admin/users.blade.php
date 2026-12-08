@@ -122,6 +122,7 @@
                         <option value="kasir">Kasir — POS penuh</option>
                         <option value="kasir_makanan">Kasir Makanan — khusus produk makanan</option>
                         <option value="checkin">Check-in — scanner saja</option>
+                        <option value="konten">Konten — CMS saja (artikel & galeri)</option>
                     </select>
                     <p x-show="form.id === currentUserId" x-cloak class="text-[11px] text-amber-700 mt-1">Anda tidak bisa mengubah role akun sendiri.</p>
                 </div>
@@ -182,6 +183,7 @@ function usersPage(currentUserId) {
             { value: 'kasir', label: 'Kasir', icon: 'shopping-bag' },
             { value: 'kasir_makanan', label: 'Kasir Makanan', icon: 'utensils' },
             { value: 'checkin', label: 'Check-in', icon: 'camera' },
+            { value: 'konten', label: 'Konten (CMS)', icon: 'notepad' },
         ],
 
         get filteredUsers() {
@@ -193,6 +195,7 @@ function usersPage(currentUserId) {
             const icons = {
                 users: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>', 'shield-check': '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 4.5-3.2 8.2-8 9.5-4.8-1.3-8-5-8-9.5V7l8-4z"/>', 'shopping-bag': '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
                 utensils: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v20"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>', camera: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>',
+                notepad: '<path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>',
             };
             return `<svg class="${cls}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${icons[name] || icons['users']}</svg>`;
         },
@@ -203,7 +206,7 @@ function usersPage(currentUserId) {
         },
 
         roleLabel(role) {
-            return { admin: 'ADMIN', kasir: 'KASIR', kasir_makanan: 'KASIR MAKANAN', checkin: 'CHECK-IN' }[role] ?? role.toUpperCase();
+            return { admin: 'ADMIN', kasir: 'KASIR', kasir_makanan: 'KASIR MAKANAN', checkin: 'CHECK-IN', konten: 'KONTEN (CMS)' }[role] ?? role.toUpperCase();
         },
 
         roleBadge(role) {
@@ -212,11 +215,12 @@ function usersPage(currentUserId) {
                 kasir: 'bg-amber-100 text-amber-800',
                 kasir_makanan: 'bg-orange-100 text-orange-800',
                 checkin: 'bg-blue-100 text-blue-800',
+                konten: 'bg-emerald-100 text-emerald-800',
             }[role] ?? 'bg-gray-100 text-gray-600';
         },
 
         avatarColor(role) {
-            return { admin: 'bg-red-600', kasir: 'bg-amber-500', kasir_makanan: 'bg-orange-500', checkin: 'bg-blue-600' }[role] ?? 'bg-gray-500';
+            return { admin: 'bg-red-600', kasir: 'bg-amber-500', kasir_makanan: 'bg-orange-500', checkin: 'bg-blue-600', konten: 'bg-emerald-600' }[role] ?? 'bg-gray-500';
         },
 
         formatDate(iso) {
