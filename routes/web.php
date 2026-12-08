@@ -112,6 +112,14 @@ Route::middleware(['auth', 'role:checkin'])->name('checkin.officer.')->group(fun
 });
 
 // -------------------------------------------------------------------------
+// Persiapan Harian — kasir & check-in (bahan/unit sewa per tanggal check-in
+// tamu: aula, glamping, alat + agregat add-on — guest datang langsung siap)
+// -------------------------------------------------------------------------
+Route::middleware(['auth', 'role:checkin,kasir'])->name('persiapan.')->group(function () {
+    Route::view('/persiapan', 'persiapan')->name('index');
+});
+
+// -------------------------------------------------------------------------
 // Display kiosk — role kasir (dipindah dari check-in atas permintaan owner;
 // halaman TIDAK dihapus, isinya angka pesanan/antrean — bukan pendapatan)
 // -------------------------------------------------------------------------

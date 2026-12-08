@@ -58,76 +58,15 @@
         {{-- Error --}}
         <div x-show="error" x-cloak class="bg-red-900/40 border border-red-700 rounded-xl px-4 py-3 text-sm text-red-200" x-text="error"></div>
 
-        {{-- ===== Persiapan Harian (per tanggal) ===== --}}
-        <section class="rounded-xl border border-teal-800 bg-teal-900/40 p-4">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <h2 class="text-xs font-bold text-teal-200">📋 Persiapan Harian</h2>
-                    <p class="truncate text-[10px] text-teal-500" x-text="'Unit terisi, produk yang disiapkan &amp; kedatangan — ' + prepDateLabel"></p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <template x-for="chip in [{ label: 'Hari Ini', off: 0 }, { label: 'Besok', off: 1 }, { label: 'Lusa', off: 2 }]" :key="chip.off">
-                        <button type="button" @click="setPrepOffset(chip.off)"
-                                class="rounded-lg border px-2.5 py-1 text-[10px] font-bold transition"
-                                :class="prepDate === offsetDate(chip.off) ? 'border-teal-400 bg-teal-500/20 text-teal-200' : 'border-teal-800 text-teal-400 hover:border-teal-600'"
-                                x-text="chip.label"></button>
-                    </template>
-                    <input type="date" x-model="prepDate" @change="loadPrep()" aria-label="Pilih tanggal persiapan"
-                           class="rounded-lg border border-teal-800 bg-teal-950/60 px-2 py-1 text-[10px] text-teal-200 [color-scheme:dark]">
-                </div>
-            </div>
-
-            <p x-show="prepError" x-cloak class="mb-2 text-[11px] text-red-300" x-text="prepError"></p>
-
-            <div class="grid gap-3 lg:grid-cols-3">
-                {{-- Unit terisi malam itu --}}
-                <div class="rounded-xl border border-teal-800/70 bg-teal-950/40 p-3">
-                    <p class="mb-2 text-[10px] font-bold text-teal-400">🏕️ Unit terisi malam itu</p>
-                    <p x-show="prepData.units.length === 0" class="py-3 text-center text-[11px] text-teal-600">Tidak ada unit terisi pada tanggal ini.</p>
-                    <ul class="space-y-1.5">
-                        <template x-for="u in prepData.units" :key="u.name">
-                            <li class="flex items-center justify-between gap-2 text-[11px]">
-                                <span class="min-w-0 truncate font-semibold text-teal-100" x-text="u.name"></span>
-                                <span class="shrink-0 rounded-full bg-teal-500/15 px-2 py-0.5 font-bold tabular-nums text-teal-200" x-text="u.booked + '/' + u.stock"></span>
-                            </li>
-                        </template>
-                    </ul>
-                </div>
-
-                {{-- Produk yang perlu disiapkan (agregat add-on) --}}
-                <div class="rounded-xl border border-amber-800/50 bg-amber-950/20 p-3">
-                    <p class="mb-2 text-[10px] font-bold text-amber-400">🍽️ Produk disiapkan (total add-on)</p>
-                    <p x-show="prepData.addons.length === 0" class="py-3 text-center text-[11px] text-amber-600/70">Tidak ada add-on pada tanggal ini.</p>
-                    <ul class="space-y-1.5">
-                        <template x-for="a in prepData.addons" :key="a.name">
-                            <li class="flex items-center justify-between gap-2 text-[11px]">
-                                <span class="min-w-0 truncate font-semibold text-amber-100" x-text="a.name"></span>
-                                <span class="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 font-bold tabular-nums text-amber-200" x-text="'×' + a.qty"></span>
-                            </li>
-                        </template>
-                    </ul>
-                </div>
-
-                {{-- Kedatangan tanggal itu --}}
-                <div class="rounded-xl border border-green-800/50 bg-green-950/20 p-3">
-                    <p class="mb-2 text-[10px] font-bold text-green-400">🚶 Kedatangan tanggal ini</p>
-                    <p x-show="prepData.arrivals.length === 0" class="py-3 text-center text-[11px] text-green-600/70">Tidak ada kedatangan pada tanggal ini.</p>
-                    <ul class="max-h-56 space-y-2 overflow-y-auto overscroll-contain">
-                        <template x-for="a in prepData.arrivals" :key="a.order_code">
-                            <li class="text-[11px]">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="min-w-0 truncate font-semibold text-green-100" x-text="a.visitor_name ?? 'Tamu'"></span>
-                                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold"
-                                          :class="a.checked_in ? 'bg-green-500/15 text-green-300' : (a.status === 'pending' || a.status === 'waiting_verification' ? 'bg-amber-500/15 text-amber-300' : 'bg-teal-500/15 text-teal-200')"
-                                          x-text="a.checked_in ? '✓ Masuk' : (a.status === 'pending' || a.status === 'waiting_verification' ? 'Verifikasi' : 'Siap')"></span>
-                                </div>
-                                <p class="truncate text-[10px] text-green-400/70" x-text="a.unit_name + ' · ' + a.duration"></p>
-                            </li>
-                        </template>
-                    </ul>
-                </div>
-            </div>
-        </section>
+        {{-- Persiapan Harian → halaman bersama kasir & check-in --}}
+        <a href="{{ route('persiapan.index') }}"
+           class="flex items-center justify-between gap-3 rounded-xl border border-teal-700 bg-gradient-to-r from-teal-900/70 to-emerald-900/40 px-4 py-3.5 transition hover:border-teal-500 active:scale-[0.99]">
+            <span class="min-w-0">
+                <span class="block text-xs font-bold text-teal-200">📋 Persiapan Harian</span>
+                <span class="block text-[10px] text-teal-500">Unit terisi, bahan yang disiapkan &amp; kedatangan per tanggal — kasir &amp; check-in satu pintu</span>
+            </span>
+            <span class="shrink-0 text-teal-300">→</span>
+        </a>
 
         {{-- Daftar per grup antrean --}}
         <template x-for="g in visibleGroups" :key="g.key">
@@ -176,62 +115,12 @@ function pesananPage() {
         dateLabel: '',
         timer: null,
 
-        // Persiapan harian (per tanggal)
-        prepDate: '',
-        prepData: { units: [], addons: [], arrivals: [] },
-        prepError: '',
-
         init() {
             this.dateLabel = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            this.prepDate = this.todayJakartaISO();
             this.load();
-            this.loadPrep();
             this.timer = setInterval(() => {
-                if (!document.hidden) {
-                    this.load(false);
-                    this.loadPrep();
-                }
+                if (!document.hidden) this.load(false);
             }, 30000);
-        },
-
-        todayJakartaISO() {
-            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
-        },
-
-        offsetDate(offset) {
-            const d = new Date(this.todayJakartaISO() + 'T00:00:00');
-            d.setDate(d.getDate() + offset);
-            return d.toLocaleDateString('en-CA');
-        },
-
-        setPrepOffset(offset) {
-            this.prepDate = this.offsetDate(offset);
-            this.loadPrep();
-        },
-
-        get prepDateLabel() {
-            if (!this.prepDate) return '';
-            return new Date(this.prepDate + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-        },
-
-        async loadPrep() {
-            if (!this.prepDate) this.prepDate = this.todayJakartaISO();
-            this.prepError = '';
-            try {
-                const res = await fetch('/api/checkin/prep?date=' + this.prepDate, { headers: { 'Accept': 'application/json' } });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok) {
-                    this.prepData = {
-                        units: data.units || [],
-                        addons: data.addons || [],
-                        arrivals: data.arrivals || [],
-                    };
-                } else {
-                    this.prepError = data.message || 'Gagal memuat data persiapan.';
-                }
-            } catch (e) {
-                this.prepError = 'Koneksi gagal. Periksa jaringan petugas.';
-            }
         },
 
         get visibleGroups() {

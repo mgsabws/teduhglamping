@@ -86,7 +86,7 @@ class CheckinPrepTest extends TestCase
         // Dibatalkan — tidak boleh terhitung di mana pun.
         $this->reservation('cancelled', '2026-12-11', '2026-12-12', $tenda->id);
 
-        $response = $this->getJson('/api/checkin/prep?date=2026-12-11');
+        $response = $this->getJson('/api/prep?date=2026-12-11');
 
         $response->assertOk()->assertJsonPath('date', '2026-12-11');
 
@@ -97,6 +97,16 @@ class CheckinPrepTest extends TestCase
         $this->assertSame(1, $units['Aula Prep']['booked']);
         $this->assertSame(1, $units['Set Alat Prep']['booked']);
         $this->assertCount(3, $units);
+
+        // Rincian menginap malam 11: 4 reservasi ber-unit (tiket-only tanpa
+        // unit tidak masuk; cancelled dikecualikan).
+        $staying = collect($response->json('staying'));
+        $this->assertCount(4, $staying);
+        $samedayStay = $staying->firstWhere('order_code', $sameday->order_code);
+        $this->assertNotNull($samedayStay);
+        $this->assertSame('6 jam', $samedayStay['duration']);
+        $this->assertSame('glamping', $samedayStay['unit_type']);
+        $this->assertSame('14:00', $samedayStay['check_in_time']);
 
         // Agregat add-on: tiket 2; nasi 4+1=5.
         $addons = collect($response->json('addons'))->keyBy('name');
@@ -112,23 +122,36 @@ class CheckinPrepTest extends TestCase
         $this->assertFalse($arrivals->contains(fn ($a) => $a['status'] === 'cancelled'));
     }
 
-    public function test_prep_defaults_to_today_and_rejects_kasir(): void
+    public function test_prep_defaults_to_today_and_accessible_by_kasir_and_checkin(): void
     {
         $this->actingAs($this->petugas());
 
-        $response = $this->getJson('/api/checkin/prep');
+        $response = $this->getJson('/api/prep');
 
         $response->assertOk();
         $this->assertSame(now('Asia/Jakarta')->toDateString(), $response->json('date'));
 
+        // Kasir ikut memakai data persiapan bersama (bukan eksklusif check-in).
         $this->actingAs($this->kasir());
-        $this->getJson('/api/checkin/prep')->assertForbidden();
+        $this->getJson('/api/prep')->assertOk();
     }
 
-    public function test_prep_page_renders_for_officer(): void
+    public function test_persiapan_page_shared_and_pesanan_links_to_it(): void
     {
+        // Halaman /persiapan: check-in & kasir boleh, tamu di luar redirect.
         $this->actingAs($this->petugas());
+        $this->get('/persiapan')->assertOk()->assertSee('Persiapan Harian');
 
+        $this->actingAs($this->kasir());
+        $this->get('/persiapan')->assertOk();
+
+        // Halaman pesanan check-in: tetap render + link menuju persiapan.
+        $this->actingAs($this->petugas());
         $this->get('/checkin/pesanan')->assertOk()->assertSee('Persiapan Harian');
+    }
+
+    public function test_guest_cannot_access_prep_page(): void
+    {
+        $this->get('/persiapan')->assertRedirect();
     }
 }

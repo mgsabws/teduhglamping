@@ -172,6 +172,26 @@ class CheckInController extends Controller
         }
         usort($units, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
 
+        // Rincian per reservasi yang MENGINAP malam D — siapa pakai unit
+        // apa, durasi (6 jam / menginap), sudah masuk atau belum. Petugas
+        // menyiapkan unit (tenda/aula/set alat) sesuai daftar ini.
+        $staying = [];
+        foreach ($stayingByUnit as $group) {
+            foreach ($group as $reservation) {
+                $staying[] = [
+                    'order_code' => $reservation->order_code,
+                    'visitor_name' => $reservation->visitor?->name,
+                    'unit_name' => $reservation->package_name ?: ($reservation->unit?->name ?? 'Unit'),
+                    'unit_type' => $reservation->unit?->type,
+                    'duration' => $reservation->package_duration_hours ? $reservation->package_duration_hours.' jam' : 'Menginap',
+                    'check_in_time' => $reservation->check_in_time ? substr($reservation->check_in_time, 0, 5) : null,
+                    'checked_in' => $reservation->ticket?->is_used === true,
+                    'status' => $reservation->status,
+                ];
+            }
+        }
+        usort($staying, fn (array $a, array $b): int => strcmp((string) $a['check_in_time'], (string) $b['check_in_time']));
+
         $arrivals = $candidates
             ->filter(fn (Reservation $r): bool => $r->check_in_date?->toDateString() === $dateStr)
             ->sortBy(fn (Reservation $r): string => (string) ($r->check_in_time ?? '00:00'))
@@ -190,6 +210,7 @@ class CheckInController extends Controller
             'units' => $units,
             'addons' => $addons,
             'arrivals' => $arrivals,
+            'staying' => $staying,
         ]);
     }
 
