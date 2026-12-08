@@ -144,6 +144,12 @@ class AdminVisitorPageTest extends TestCase
 
         $res = $this->actingAs($this->admin())->getJson('/api/admin/dashboard-analytics?days=7');
 
-        $res->assertOk()->assertJsonPath('totals.visitors', 2);
+        // Totals visitors = gabungan online + walk-in; walk-in punya seri
+        // sendiri (grafik dashboard membedakan keduanya).
+        $res->assertOk()
+            ->assertJsonPath('totals.visitors', 2)
+            ->assertJsonPath('totals.walkin', 2);
+        $this->assertSame(0, array_sum($res->json('visitors')));
+        $this->assertSame(2, array_sum($res->json('walkin')));
     }
 }

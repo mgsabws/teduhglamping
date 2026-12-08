@@ -263,6 +263,7 @@
                 <div class="rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white p-2.5">
                     <p class="flex items-center gap-1.5 text-[10px] font-bold text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Pengunjung</p>
                     <p id="tot-visitors" class="mt-1 text-lg font-extrabold tabular-nums text-gray-900">0</p>
+                    <p class="mt-0.5 text-[9px] font-semibold text-violet-500">walk-in: <span id="tot-walkin" class="tabular-nums">0</span></p>
                 </div>
                 <div class="rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white p-2.5">
                     <p class="flex items-center gap-1.5 text-[10px] font-bold text-gray-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Penjualan</p>
@@ -493,6 +494,8 @@ function targetCard() {
         const total = data.totals?.total_revenue ?? (online + offline);
 
         document.getElementById('tot-visitors').textContent = Number(visitors).toLocaleString('id-ID');
+        const walkinEl = document.getElementById('tot-walkin');
+        if (walkinEl) walkinEl.textContent = Number(data.totals?.walkin ?? 0).toLocaleString('id-ID');
         document.getElementById('tot-sales').textContent = Number(sales).toLocaleString('id-ID');
         setMoneyText('tot-online', online);
         setMoneyText('tot-offline', offline);
@@ -553,8 +556,13 @@ function targetCard() {
                     labels: data.labels,
                     datasets: [
                         {
-                            label: 'Pengunjung', data: data.visitors, yAxisID: 'yCount',
+                            label: 'Tamu Online', data: data.visitors, yAxisID: 'yCount',
                             borderColor: '#0ea5e9', backgroundColor: fillColor('14,165,233'),
+                            borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2,
+                        },
+                        {
+                            label: 'Walk-in', data: data.walkin ?? [], yAxisID: 'yCount',
+                            borderColor: '#8b5cf6', backgroundColor: fillColor('139,92,246'),
                             borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2,
                         },
                         {
@@ -636,9 +644,10 @@ function targetCard() {
         } else if (chart) {
             chart.data.labels = data.labels;
             chart.data.datasets[0].data = data.visitors;
-            chart.data.datasets[1].data = data.sales;
-            chart.data.datasets[2].data = data.online_revenue;
-            chart.data.datasets[3].data = data.offline_revenue;
+            chart.data.datasets[1].data = data.walkin ?? [];
+            chart.data.datasets[2].data = data.sales;
+            chart.data.datasets[3].data = data.online_revenue;
+            chart.data.datasets[4].data = data.offline_revenue;
             chart.update('none');
         }
     }

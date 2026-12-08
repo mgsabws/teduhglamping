@@ -28,6 +28,13 @@ class DashboardController extends Controller
         $todayEndUtc = now('Asia/Jakarta')->endOfDay()->utc();
         $todayReservations = Reservation::whereBetween('created_at', [$todayStartUtc, $todayEndUtc])->count();
 
+        // Tiket walk-in gerbang hari ini (jumlah agregat saja — tanpa data
+        // pribadi; void soft-delete otomatis tercuci).
+        $walkinToday = (int) PosTransactionDetail::query()
+            ->whereHas('product', fn ($q) => $q->where('category', 'tiket_masuk'))
+            ->whereHas('transaction', fn ($q) => $q->whereBetween('created_at', [$todayStartUtc, $todayEndUtc]))
+            ->sum('quantity');
+
         $stats = [
             [
                 'label' => 'Total Reservasi',
@@ -36,8 +43,9 @@ class DashboardController extends Controller
                 'gradient' => 'from-emerald-100 to-emerald-50',
                 'ring' => 'ring-emerald-200/60',
                 'bar' => 'from-emerald-400 to-teal-400',
-                'note' => $todayReservations > 0 ? $todayReservations.' reservasi baru hari ini' : 'Belum ada reservasi hari ini',
-                'noteColor' => $todayReservations > 0 ? 'text-emerald-600' : 'text-gray-400',
+                'note' => ($todayReservations > 0 ? $todayReservations.' reservasi baru hari ini' : 'Belum ada reservasi hari ini')
+                    .($walkinToday > 0 ? ' · '.$walkinToday.' tiket walk-in' : ''),
+                'noteColor' => $todayReservations > 0 || $walkinToday > 0 ? 'text-emerald-600' : 'text-gray-400',
             ],
             [
                 'label' => 'Menunggu Verifikasi',
@@ -291,9 +299,10 @@ class DashboardController extends Controller
         usort($offlineByCashier, fn ($a, $b) => $b['total_amount'] <=> $a['total_amount']);
 
         // Tiket walk-in gerbang (dijual petugas check-in/kasir, otomatis
-        // ter-scan, tanpa nama/HP) ikut dihitung sebagai kunjungan pada seri
-        // harian "visitors" — grafik tamu mencakup online + gerbang. Qty
-        // agregat per transaksi; void (soft delete) tercuci whereHas default.
+        // ter-scan, tanpa nama/HP) — SERI TERPISAH dari tamu online agar
+        // grafik bisa membedakan keduanya; totals.visitors tetap gabungan.
+        // Qty agregat per transaksi; void (soft delete) tercuci whereHas.
+        $walkinVisitors = array_fill(0, $days, 0);
         $walkinIndexByTx = [];
         foreach ($posTransactions as $transaction) {
             $createdJakarta = $transaction->created_at?->copy()->timezone('Asia/Jakarta')->startOfDay();
@@ -313,7 +322,7 @@ class DashboardController extends Controller
                 ->get(['pos_transaction_id', 'quantity']);
 
             foreach ($walkinQty as $detail) {
-                $visitors[$walkinIndexByTx[$detail->pos_transaction_id]] += (int) $detail->quantity;
+                $walkinVisitors[$walkinIndexByTx[$detail->pos_transaction_id]] += (int) $detail->quantity;
             }
         }
 
@@ -324,13 +333,15 @@ class DashboardController extends Controller
             'days' => $days,
             'labels' => $labels,
             'visitors' => $visitors,
+            'walkin' => $walkinVisitors,
             'online_revenue' => $onlineRevenue,
             'offline_revenue' => $offlineRevenue,
             'sales' => $sales,
             'offline_by_cashier' => $offlineByCashier,
             'offline_by_method' => array_values($offlineByMethod),
             'totals' => [
-                'visitors' => array_sum($visitors),
+                'visitors' => array_sum($visitors) + array_sum($walkinVisitors),
+                'walkin' => array_sum($walkinVisitors),
                 'online_revenue' => $onlineTotal,
                 'offline_revenue' => $offlineTotal,
                 'total_revenue' => $onlineTotal + $offlineTotal,
