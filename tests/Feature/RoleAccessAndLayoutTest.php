@@ -106,4 +106,25 @@ class RoleAccessAndLayoutTest extends TestCase
             ->assertSee('Kas')                         // item kas harian
             ->assertSee('pb-24 lg:pb-8', false);       // padding konten di atas nav
     }
+
+    public function test_admin_sidebar_uses_collapsible_group_component(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Sidebar',
+            'email' => 'admin-sb-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_ADMIN,
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Utama')
+            ->assertSee('Manajemen')
+            ->assertSee('Sistem')
+            ->assertSee('toggleNavGroup', false)   // komponen lipat admin-nav-group
+            ->assertSee('navGroups', false);       // state persist localStorage
+    }
 }

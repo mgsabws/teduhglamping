@@ -24,8 +24,11 @@
 @php
     $currentUser = auth()->user();
 
+    // Grup navigasi sidebar — key untuk state lipat Alpine (navGroups,
+    // dipersist di localStorage). "Sistem" default terlipat → sidebar ringkas.
     $menuGroups = [
         [
+            'key' => 'utama',
             'label' => 'Utama',
             'items' => [
                 ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Dashboard'],
@@ -34,6 +37,7 @@
             ],
         ],
         [
+            'key' => 'manajemen',
             'label' => 'Manajemen',
             'items' => [
                 ['route' => 'admin.units', 'pattern' => 'admin.units', 'label' => 'Unit Sewa'],
@@ -47,6 +51,7 @@
             ],
         ],
         [
+            'key' => 'sistem',
             'label' => 'Sistem',
             'items' => [
                 ['route' => 'admin.maintenance', 'pattern' => 'admin.maintenance', 'label' => 'Maintenance'],
@@ -109,32 +114,10 @@
         </div>
 
         {{-- Navigation --}}
-        <nav class="flex-1 py-3 overflow-y-auto overscroll-contain overflow-x-hidden" :class="(collapsed && !sidebarOpen) ? 'px-2' : 'px-3'">
+        <nav class="flex-1 py-2 overflow-y-auto overscroll-contain overflow-x-hidden" :class="(collapsed && !sidebarOpen) ? 'px-2' : 'px-2'">
+            {{-- Grup navigasi ringkas: lipat/buka per grup (komponen admin-nav-group) --}}
             @foreach($menuGroups as $group)
-                <div class="mb-3">
-                    <p class="px-3 mb-1.5 text-[10px] text-emerald-300/50 font-bold"
-                       x-show="!collapsed || sidebarOpen" x-cloak>{{ $group['label'] }}</p>
-                    <div class="space-y-1">
-                        @foreach($group['items'] as $item)
-                            @php $active = request()->routeIs($item['pattern']); @endphp
-                            <a href="{{ route($item['route']) }}" @click="sidebarOpen = false"
-                               title="{{ $item['label'] }}"
-                               :class="(collapsed && !sidebarOpen) ? 'justify-center px-0' : 'justify-start px-3 gap-3'"
-                               class="group relative flex items-center py-2.5 rounded-xl transition-all duration-200 ease-out border-l-2
-                                      {{ $active
-                                          ? 'bg-gradient-to-r from-lime-400/20 to-emerald-400/5 border-lime-400 text-white shadow-[0_0_18px_rgba(163,230,53,0.12)]'
-                                          : 'border-transparent text-emerald-100/90 hover:bg-white/5 hover:text-white hover:translate-x-1' }}">
-                                <span class="flex items-center justify-center w-9 h-9 rounded-lg text-base shrink-0 transition-all duration-200
-                                             {{ $active ? 'bg-lime-400/15 ring-1 ring-lime-300/25 shadow-[0_0_12px_rgba(163,230,53,0.15)]' : 'bg-white/5 group-hover:bg-white/10' }}"><x-sidebar-icon :pattern="$item['pattern']" /></span>
-                                <span class="truncate text-sm font-medium" x-show="!collapsed || sidebarOpen" x-cloak>{{ $item['label'] }}</span>
-                                @if($active)
-                                    <span class="ml-auto mr-1 w-1.5 h-1.5 rounded-full bg-lime-400 shadow-[0_0_10px_rgba(163,230,53,0.9)] shrink-0"
-                                          x-show="!collapsed || sidebarOpen" x-cloak></span>
-                                @endif
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
+                <x-admin-nav-group :group-key="$group['key']" :label="$group['label']" :items="$group['items']" />
             @endforeach
         </nav>
 
@@ -507,11 +490,24 @@ function adminNotifications() {
         soundOn: localStorage.getItem('admin_sound') !== 'off',
         collapsed: localStorage.getItem('admin_sidebar_collapsed') === '1',
         sidebarHidden: localStorage.getItem('admin_sidebar_hidden') === '1',
+        // Grup sidebar yang terbuka — default "Sistem" terlipat (ringkas).
+        navGroups: { utama: true, manajemen: true, sistem: false },
         toast: { message: '', isError: false },
         profileOpen: false,
         init() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('admin_nav_groups') || 'null');
+                if (saved && typeof saved === 'object') {
+                    this.navGroups = { ...this.navGroups, ...saved };
+                }
+            } catch (e) {}
             this.load();
             setInterval(() => this.load(), 15000);
+        },
+
+        toggleNavGroup(key) {
+            this.navGroups[key] = !this.navGroups[key];
+            localStorage.setItem('admin_nav_groups', JSON.stringify(this.navGroups));
         },
         toggleCollapse() {
             this.collapsed = !this.collapsed;
