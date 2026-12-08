@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Reservation;
 use App\Models\Unit;
 use App\Models\UnitBlock;
+use Carbon\CarbonInterval;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
@@ -268,5 +269,144 @@ class AvailabilityService
         }
 
         return $unit;
+    }
+
+    /**
+     * Tracker kamar glamping real-time (per slot logical 1..N sesuai stok):
+     * - MERAH (occupied): tamu sudah check-in & belum check-out — tampilkan
+     *   waktu habis (check-out) + sisa waktu;
+     * - KUNING (booked): dipesan untuk malam/hari ini (paid/confirmed, belum
+     *   check-in, masa menginap mencakup sekarang) — tampilkan jam check-in;
+     * - HIJAU (free): slot bebas malam/hari ini.
+     * Slot diisi berturut-turut: yang menginap dulu, lalu yang memesan —
+     * penomoran slot adalah urutan logis, bukan identitas tenda fisik
+     * (reservasi tidak diikat ke tenda tertentu).
+     *
+     * @return array{slots: list<array{slot:int, status:string, guest:?string, order_code:?string, expires_at:?string, remaining:?string, checkin_label:?string}>, summary: array{occupied:int, booked:int, free:int, capacity:int}, generated_at: string}
+     */
+    public function glampingSlotTracker(): array
+    {
+        $now = Carbon::now('Asia/Jakarta');
+        $today = $now->toDateString();
+
+        $capacity = (int) Unit::query()->where('type', 'glamping')->sum('stock');
+
+        $glamping = fn (Reservation $reservation): bool => $reservation->unit !== null && $reservation->unit->type === 'glamping';
+
+        // MERAH: sudah check-in & belum check-out (apa pun tanggalnya — stay
+        // yang telat di-check-out tetap tampil merah "LEWAT WAKTU").
+        $occupied = Reservation::query()
+            ->with('visitor:id,name')
+            ->where('status', 'checked_in')
+            ->orderBy('check_in_date')
+            ->orderBy('check_in_time')
+            ->get()
+            ->filter($glamping)
+            ->values();
+
+        // KUNING: dipesan untuk hari/malam ini, belum check-in, dan masa
+        // menginapnya belum berakhir (stay same-day yang jam check-out-nya
+        // lewat tidak dihitung — slot kembali bebas).
+        $booked = Reservation::query()
+            ->with('visitor:id,name')
+            ->whereIn('status', ['paid', 'confirmed'])
+            ->whereDate('check_in_date', '<=', $today)
+            ->whereDate('check_out_date', '>=', $today)
+            ->orderBy('check_in_date')
+            ->orderBy('check_in_time')
+            ->get()
+            ->filter($glamping)
+            ->filter(fn (Reservation $reservation): bool => Carbon::parse($reservation->check_out_date->toDateString().' '.($reservation->check_out_time ?? '23:59:59'), 'Asia/Jakarta')->greaterThan($now))
+            ->values();
+
+        $ordered = $occupied->concat($booked);
+
+        // Waktu check-in/out adalah JAM DINDING LOKAL (WIB) — parse eksplisit
+        // Asia/Jakarta (checkOutAt() model mem-parse tanpa zona →UTC, bergeser
+        // 7 jam untuk perbandingan & label).
+        $wallClock = fn (Reservation $r, string $field, string $timeField, string $fallback): ?Carbon => $r->{$field} === null
+            ? null
+            : Carbon::parse($r->{$field}->toDateString().' '.($r->{$timeField} ?? $fallback), 'Asia/Jakarta');
+
+        $slots = [];
+        for ($i = 1; $i <= max(0, $capacity); $i++) {
+            $reservation = $ordered->get($i - 1);
+
+            if ($reservation === null) {
+                $slots[] = [
+                    'slot' => $i,
+                    'status' => 'free',
+                    'guest' => null,
+                    'order_code' => null,
+                    'expires_at' => null,
+                    'remaining' => null,
+                    'checkin_label' => null,
+                ];
+
+                continue;
+            }
+
+            $isOccupied = $reservation->status === 'checked_in';
+            $checkoutAt = $wallClock($reservation, 'check_out_date', 'check_out_time', '23:59:59');
+            $checkinAt = $wallClock($reservation, 'check_in_date', 'check_in_time', '00:00:00');
+            $remaining = null;
+
+            if ($checkoutAt !== null) {
+                $remaining = $checkoutAt->greaterThan($now)
+                    ? $this->humanizeDuration($now->diff($checkoutAt))
+                    : 'LEWAT WAKTU';
+            }
+
+            $slots[] = [
+                'slot' => $i,
+                'status' => $isOccupied ? 'occupied' : 'booked',
+                'guest' => $reservation->visitor?->name,
+                'order_code' => $reservation->order_code,
+                'expires_at' => $checkoutAt?->format('d M Y H:i'),
+                'remaining' => $remaining,
+                'checkin_label' => $checkinAt?->format('d M Y H:i'),
+            ];
+        }
+
+        $occupiedCount = $occupied->count();
+        $bookedCount = $booked->count();
+
+        return [
+            'slots' => $slots,
+            'summary' => [
+                'occupied' => $occupiedCount,
+                'booked' => $bookedCount,
+                'free' => max(0, $capacity - $occupiedCount - $bookedCount),
+                'capacity' => $capacity,
+            ],
+            'generated_at' => $now->format('H:i:s'),
+        ];
+    }
+
+    /**
+     * Durasi ringkas Indonesia: "3 hari 2 jam", "5 jam", "20 menit".
+     * (Carbon::diff() mengembalikan Carbon\CarbonInterval, bukan Illuminate-nya.)
+     */
+    private function humanizeDuration(CarbonInterval $interval): string
+    {
+        $parts = [];
+
+        if ($interval->d > 0) {
+            $parts[] = $interval->d.' hari';
+        }
+
+        if ($interval->h > 0) {
+            $parts[] = $interval->h.' jam';
+        }
+
+        if ($interval->d === 0 && $interval->h === 0 && $interval->i > 0) {
+            $parts[] = $interval->i.' menit';
+        }
+
+        if ($parts === [] && $interval->s > 0) {
+            $parts[] = $interval->s.' detik';
+        }
+
+        return $parts === [] ? '< 1 menit' : implode(' ', $parts);
     }
 }

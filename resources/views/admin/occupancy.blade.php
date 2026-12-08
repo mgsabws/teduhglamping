@@ -34,6 +34,115 @@
         </div>
     </section>
 
+    {{-- ===== Tracker Kamar Glamping — real-time (merah/kuning/hijau) ===== --}}
+    <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm" style="--scroll-reveal-delay: 40ms;">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3">
+            <div>
+                <h2 class="text-sm font-bold text-gray-800">🛏️ Tracker Kamar Glamping — Real-time</h2>
+                <p class="text-[10px] text-gray-400">
+                    <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-rose-500"></span> Masih menginap</span> ·
+                    <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-amber-400"></span> Dipesan hari ini</span> ·
+                    <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> Bebas</span>
+                    — segarkan otomatis tiap 60 dtk (terakhir {{ $tracker['generated_at'] }} WIB)
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="tracker-summary" class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-600">🔴 {{ $tracker['summary']['occupied'] }} · 🟡 {{ $tracker['summary']['booked'] }} · 🟢 {{ $tracker['summary']['free'] }}</span>
+                <button type="button" id="tracker-refresh" class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-600 transition hover:bg-gray-50">↻ Segarkan</button>
+            </div>
+        </div>
+        <div id="tracker-grid" class="grid grid-cols-2 gap-2.5 px-4 py-4 sm:grid-cols-3 xl:grid-cols-6">
+            @foreach($tracker['slots'] as $slot)
+                @php
+                    $statusMeta = [
+                        'occupied' => ['dot' => 'bg-rose-500', 'card' => 'border-rose-300 bg-rose-50', 'label' => 'MENGINAP', 'text' => 'text-rose-700'],
+                        'booked' => ['dot' => 'bg-amber-400', 'card' => 'border-amber-300 bg-amber-50', 'label' => 'DIPESAN', 'text' => 'text-amber-700'],
+                        'free' => ['dot' => 'bg-emerald-400', 'card' => 'border-emerald-200 bg-emerald-50/60', 'label' => 'BEBAS', 'text' => 'text-emerald-700'],
+                    ][$slot['status']];
+                @endphp
+                <div class="rounded-xl border p-3 {{ $statusMeta['card'] }}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-gray-800">Tenda {{ $slot['slot'] }}</span>
+                        <span class="h-2.5 w-2.5 rounded-full {{ $statusMeta['dot'] }}"></span>
+                    </div>
+                    <p class="mt-1 text-[10px] font-extrabold {{ $statusMeta['text'] }}">{{ $statusMeta['label'] }}</p>
+                    @if($slot['guest'])
+                        <p class="mt-1 truncate text-[11px] font-semibold text-gray-700" title="{{ $slot['guest'] }} · {{ $slot['order_code'] }}">{{ $slot['guest'] }}</p>
+                        <p class="text-[9px] text-gray-400">{{ $slot['order_code'] }}</p>
+                    @endif
+                    @if($slot['status'] === 'occupied')
+                        <p class="mt-1 text-[10px] font-semibold text-gray-600">Habis: {{ $slot['expires_at'] }}</p>
+                        <p class="text-[10px] font-bold {{ $slot['remaining'] === 'LEWAT WAKTU' ? 'text-rose-600' : 'text-gray-500' }}">{{ $slot['remaining'] === 'LEWAT WAKTU' ? '⚠ LEWAT WAKTU' : 'sisa '.$slot['remaining'] }}</p>
+                    @elseif($slot['status'] === 'booked')
+                        <p class="mt-1 text-[10px] font-semibold text-gray-600">Check-in: {{ $slot['checkin_label'] }}</p>
+                    @else
+                        <p class="mt-1 text-[10px] text-gray-400">Tersedia malam ini</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            const grid = document.getElementById('tracker-grid');
+            const summaryEl = document.getElementById('tracker-summary');
+            const refreshBtn = document.getElementById('tracker-refresh');
+            const url = @json(route('admin.occupancy.tracker'));
+
+            const meta = {
+                occupied: { dot: 'bg-rose-500', card: 'border-rose-300 bg-rose-50', label: 'MENGINAP', text: 'text-rose-700' },
+                booked: { dot: 'bg-amber-400', card: 'border-amber-300 bg-amber-50', label: 'DIPESAN', text: 'text-amber-700' },
+                free: { dot: 'bg-emerald-400', card: 'border-emerald-200 bg-emerald-50/60', label: 'BEBAS', text: 'text-emerald-700' },
+            };
+
+            const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+            function cardHtml(slot) {
+                const m = meta[slot.status] ?? meta.free;
+                let detail = '';
+
+                if (slot.status === 'occupied') {
+                    const lewat = slot.remaining === 'LEWAT WAKTU';
+                    detail = `<p class="mt-1 text-[10px] font-semibold text-gray-600">Habis: ${esc(slot.expires_at)}</p>`
+                        + `<p class="text-[10px] font-bold ${lewat ? 'text-rose-600' : 'text-gray-500'}">${lewat ? '⚠ LEWAT WAKTU' : 'sisa ' + esc(slot.remaining)}</p>`;
+                } else if (slot.status === 'booked') {
+                    detail = `<p class="mt-1 text-[10px] font-semibold text-gray-600">Check-in: ${esc(slot.checkin_label)}</p>`;
+                } else {
+                    detail = '<p class="mt-1 text-[10px] text-gray-400">Tersedia malam ini</p>';
+                }
+
+                const guest = slot.guest
+                    ? `<p class="mt-1 truncate text-[11px] font-semibold text-gray-700" title="${esc(slot.guest)} · ${esc(slot.order_code)}">${esc(slot.guest)}</p><p class="text-[9px] text-gray-400">${esc(slot.order_code)}</p>`
+                    : '';
+
+                return `<div class="rounded-xl border p-3 ${m.card}">`
+                    + `<div class="flex items-center justify-between"><span class="text-xs font-extrabold text-gray-800">Tenda ${slot.slot}</span><span class="h-2.5 w-2.5 rounded-full ${m.dot}"></span></div>`
+                    + `<p class="mt-1 text-[10px] font-extrabold ${m.text}">${m.label}</p>`
+                    + guest + detail
+                    + `</div>`;
+            }
+
+            async function refresh() {
+                try {
+                    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+                    if (!res.ok) {
+                        return;
+                    }
+
+                    const data = await res.json();
+                    grid.innerHTML = data.slots.map(cardHtml).join('');
+                    summaryEl.textContent = `🔴 ${data.summary.occupied} · 🟡 ${data.summary.booked} · 🟢 ${data.summary.free}`;
+                } catch (error) {
+                    // gagal fetch → nilai server-render tetap tampil
+                }
+            }
+
+            refreshBtn.addEventListener('click', refresh);
+            setInterval(refresh, 60000);
+        })();
+    </script>
+
     {{-- Legenda --}}
     <div data-scroll-reveal class="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200/80 bg-white px-4 py-3 text-[11px] font-semibold text-gray-600 shadow-sm" style="--scroll-reveal-delay: 60ms;">
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-emerald-100 ring-1 ring-emerald-200"></span> Tersedia</span>

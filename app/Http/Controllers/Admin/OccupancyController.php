@@ -7,6 +7,7 @@ use App\Models\Unit;
 use App\Models\UnitBlock;
 use App\Services\AuditLogger;
 use App\Services\AvailabilityService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -83,11 +84,23 @@ class OccupancyController extends Controller
         // Semua unit bisa diblokir (glamping/aula/alat wisata) — pilihan form.
         $blockableUnits = Unit::query()->orderBy('type')->orderBy('name')->get(['id', 'name', 'type', 'stock']);
 
+        // Tracker kamar glamping real-time (merah/kuning/hijau per slot).
+        $tracker = app(AvailabilityService::class)->glampingSlotTracker();
+
         return view('admin.occupancy', compact(
             'units', 'occupancy', 'month', 'daysInMonth',
             'averageOccupancy', 'previousMonth', 'nextMonth',
-            'blocks', 'blockableUnits',
+            'blocks', 'blockableUnits', 'tracker',
         ));
+    }
+
+    /**
+     * JSON tracker kamar glamping — polling ringan dari halaman okupansi
+     * (auto-refresh 60 dtk) tanpa reload halaman.
+     */
+    public function tracker(): JsonResponse
+    {
+        return response()->json(app(AvailabilityService::class)->glampingSlotTracker());
     }
 
     /**

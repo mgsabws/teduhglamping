@@ -51,6 +51,8 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
 
     // Kalender okupansi unit
     Route::get('/occupancy', [OccupancyController::class, 'index'])->name('occupancy');
+    // Tracker kamar glamping real-time (merah/kuning/hijau) — JSON polling
+    Route::get('/occupancy/tracker', [OccupancyController::class, 'tracker'])->name('occupancy.tracker');
     // Blokir tanggal per unit (acara desa/maintenance/liburan)
     Route::post('/unit-blocks', [OccupancyController::class, 'storeBlock'])->name('unit-blocks.store');
     Route::delete('/unit-blocks/{unitBlock}', [OccupancyController::class, 'destroyBlock'])->name('unit-blocks.destroy');
