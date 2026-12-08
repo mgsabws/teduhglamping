@@ -31,8 +31,7 @@
     <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <a href="{{ auth()->user()->role === 'kasir_makanan' ? route('kasir.makanan.index') : route('pos.officer.index') }}"
-                   class="w-9 h-9 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 hover:text-green-700 transition shrink-0" aria-label="Kembali">←</a>
+                {{-- Navigasi ke kasir via tab navbar staff bersama (tidak ada tombol kembali duplikat) --}}
                 <div class="min-w-0">
                     <p class="text-[10px] font-semibold text-green-700">Riwayat Operasional</p>
                     <h1 class="font-bold text-sm sm:text-lg text-gray-900 leading-tight truncate">Riwayat Penjualan</h1>

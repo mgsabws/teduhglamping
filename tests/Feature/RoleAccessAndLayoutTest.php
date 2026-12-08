@@ -64,7 +64,8 @@ class RoleAccessAndLayoutTest extends TestCase
             ->assertOk()
             ->assertDontSee('Status Pesanan')
             ->assertSee('Workspace Kasir')
-            ->assertSee('Navigasi staff');
+            ->assertSee('Navigasi staff')
+            ->assertSee('Riwayat'); // tab navbar staff = navigasi tunggal (header POS sudah dedup)
 
         // Halaman publik: chrome tamu tetap ada (regresi).
         $this->get('/')

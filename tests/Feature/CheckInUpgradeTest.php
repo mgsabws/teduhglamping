@@ -276,7 +276,6 @@ class CheckInUpgradeTest extends TestCase
         $this->actingAs($this->petugas());
 
         $this->get('/checkin')->assertOk();
-        $this->get('/checkin')->assertSee('Persiapan'); // tab nav bawah → halaman persiapan bersama
         $this->get('/checkin/tiket')->assertOk();
         $this->get('/checkin/pesanan')->assertOk()->assertSee('Pesanan Online & Antrean');
 

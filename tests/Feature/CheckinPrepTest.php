@@ -58,7 +58,7 @@ class CheckinPrepTest extends TestCase
 
     public function test_prep_aggregates_units_addons_and_arrivals_for_a_date(): void
     {
-        $this->actingAs($this->petugas());
+        $this->actingAs($this->kasir());
 
         $tenda = Unit::create(['name' => 'Tenda Prep', 'type' => 'glamping', 'price' => 300000, 'capacity' => 2, 'stock' => 6]);
         $aula = Unit::create(['name' => 'Aula Prep', 'type' => 'aula', 'price' => 1500000, 'capacity' => 100, 'stock' => 1]);
@@ -131,20 +131,17 @@ class CheckinPrepTest extends TestCase
         $this->assertFalse($arrivals->contains(fn ($a) => $a['status'] === 'cancelled'));
     }
 
-    public function test_prep_defaults_to_today_and_accessible_by_kasir_and_checkin(): void
+    public function test_prep_is_kasir_only_and_defaults_to_today(): void
     {
-        $this->actingAs($this->petugas());
+        // Kasir: akses API + default tanggal hari ini.
+        $this->actingAs($this->kasir());
 
         $response = $this->getJson('/api/prep');
 
         $response->assertOk();
         $this->assertSame(now('Asia/Jakarta')->toDateString(), $response->json('date'));
 
-        // Kasir ikut memakai data persiapan bersama (bukan eksklusif check-in).
-        $this->actingAs($this->kasir());
-        $this->getJson('/api/prep')->assertOk();
-
-        // Kasir makanan (dapur) juga — butuh agregat bahan add-on.
+        // Kasir makanan (dapur) — agregat bahan add-on.
         $this->actingAs(User::create([
             'name' => 'Kasir Mkn Prep',
             'email' => 'kasir-mkn-prep-'.uniqid().'@simateduh.test',
@@ -152,24 +149,29 @@ class CheckinPrepTest extends TestCase
             'role' => User::ROLE_KASIR_MAKANAN,
         ]));
         $this->getJson('/api/prep')->assertOk();
+
+        // Check-in TIDAK lagi punya akses (persiapan = wilayah kasir saja).
+        $this->actingAs($this->petugas());
+        $this->getJson('/api/prep')->assertForbidden();
     }
 
-    public function test_persiapan_page_shared_and_pesanan_links_to_it(): void
+    public function test_persiapan_page_is_kasir_only(): void
     {
-        // Halaman /persiapan: check-in & kasir & kasir makanan boleh,
-        // tamu di luar redirect.
-        $this->actingAs($this->petugas());
+        // Halaman /persiapan: kasir & kasir makanan boleh; check-in ditolak
+        // (redirect) — view & logika persiapan cukup di dalam kasir.
+        $this->actingAs($this->kasir());
         $this->get('/persiapan')->assertOk()
             ->assertSee('Persiapan Harian')
-            ->assertSee('Cetak')       // tombol cetak lembar tempel
-            ->assertSee('PERSIAPAN HARIAN'); // judul khusus cetak
+            ->assertSee('Cetak')              // tombol cetak lembar tempel
+            ->assertSee('PERSIAPAN HARIAN');  // judul khusus cetak
 
-        $this->actingAs($this->kasir());
-        $this->get('/persiapan')->assertOk();
-
-        // Halaman pesanan check-in: tetap render + link menuju persiapan.
         $this->actingAs($this->petugas());
-        $this->get('/checkin/pesanan')->assertOk()->assertSee('Persiapan Harian');
+        $this->get('/persiapan')->assertRedirect();
+
+        // Halaman pesanan check-in: render tanpa tautan Persiapan.
+        $this->get('/checkin/pesanan')->assertOk()->assertDontSee('Persiapan Harian');
+        $this->actingAs($this->kasir());
+        $this->get('/checkin/pesanan')->assertRedirect();
     }
 
     public function test_guest_cannot_access_prep_page(): void

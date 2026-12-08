@@ -58,11 +58,6 @@
                         <span class="w-6 h-6 rounded-full bg-green-700 text-white flex items-center justify-center text-[10px] font-bold">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                         {{ auth()->user()->name }}
                     </span>
-                    <a href="{{ ($foodOnly ?? false) ? route('kasir.makanan.riwayat') : route('pos.officer.riwayat') }}" class="text-[11px] sm:text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-gray-50 hover:-translate-y-0.5 hover:border-green-500 active:scale-95 transition-all duration-200" aria-label="Riwayat"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="hidden sm:inline">Riwayat</span></span></a>
-                    @unless($foodOnly ?? false)
-                        {{-- Persiapan harian bersama (unit sewa & bahan per tanggal check-in tamu) --}}
-                        <a href="{{ route('persiapan.index') }}" class="text-[11px] sm:text-xs font-semibold text-green-700 border border-green-200 bg-green-50 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-green-100 hover:-translate-y-0.5 active:scale-95 transition-all duration-200" aria-label="Persiapan Harian"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg><span class="hidden sm:inline">Persiapan</span></span></a>
-                    @endunless
                     {{-- Notifikasi pesanan yang perlu disiapkan (dari verifikasi pembayaran) --}}
                     <button type="button" @click="notifOpen = !notifOpen" @click.outside="notifOpen = false"
                             class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl text-green-700 hover:bg-green-50 active:scale-95 transition"
@@ -75,10 +70,6 @@
                             <span class="relative bg-green-600 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center ring-2 ring-white" x-text="notifCount > 99 ? '99+' : notifCount"></span>
                         </span>
                     </button>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="text-[11px] sm:text-xs font-semibold text-red-500 border border-red-200 rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-red-50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200" aria-label="Keluar"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span class="hidden sm:inline">Keluar</span></span></button>
-                    </form>
                 </div>
             </div>
         </header>

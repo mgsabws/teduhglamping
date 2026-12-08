@@ -20,11 +20,6 @@
 @endpush
 
 @section('content')
-@php
-    $backRoute = auth()->user()?->role === \App\Models\User::ROLE_CHECKIN ? route('checkin.officer.index') : route('pos.officer.index');
-    $backLabel = auth()->user()?->role === \App\Models\User::ROLE_CHECKIN ? 'Scanner' : 'POS';
-@endphp
-
 <div x-data="persiapanPage()" x-init="init()" class="mx-auto max-w-5xl px-4 py-6 sm:py-8">
 
     {{-- Judul khusus cetak --}}
@@ -40,14 +35,13 @@
             <div class="flex min-w-0 items-center gap-3.5">
                 <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-lime-300/30 backdrop-blur print:hidden">📋</span>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-bold text-lime-200 print:text-emerald-700">Kasir &amp; Petugas Check-in</p>
+                    <p class="text-[10px] font-bold text-lime-200 print:text-emerald-700">Wilayah Kasir &amp; Kasir Makanan</p>
                     <h1 class="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">Persiapan Harian</h1>
                     <p class="mt-0.5 text-xs text-emerald-100/80 print:text-gray-600">Unit sewa, bahan &amp; kedatangan per tanggal — guest datang, semuanya sudah siap</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 print:hidden">
-                <a href="{{ $backRoute }}"
-                   class="rounded-xl bg-white/10 px-3 py-2 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">← {{ $backLabel }}</a>
+                {{-- Navigasi via tab navbar staff bersama (tidak ada tombol kembali duplikat) --}}
                 <button type="button" onclick="window.print()"
                         class="rounded-xl bg-white/10 px-3 py-2 text-xs font-bold ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20" title="Cetak lembar persiapan">🖨 Cetak</button>
                 <button type="button" @click="loadPrep()"

@@ -58,16 +58,6 @@
         {{-- Error --}}
         <div x-show="error" x-cloak class="bg-red-900/40 border border-red-700 rounded-xl px-4 py-3 text-sm text-red-200" x-text="error"></div>
 
-        {{-- Persiapan Harian → halaman bersama kasir & check-in --}}
-        <a href="{{ route('persiapan.index') }}"
-           class="flex items-center justify-between gap-3 rounded-xl border border-teal-700 bg-gradient-to-r from-teal-900/70 to-emerald-900/40 px-4 py-3.5 transition hover:border-teal-500 active:scale-[0.99]">
-            <span class="min-w-0">
-                <span class="block text-xs font-bold text-teal-200">📋 Persiapan Harian</span>
-                <span class="block text-[10px] text-teal-500">Unit terisi, bahan yang disiapkan &amp; kedatangan per tanggal — kasir &amp; check-in satu pintu</span>
-            </span>
-            <span class="shrink-0 text-teal-300">→</span>
-        </a>
-
         {{-- Daftar per grup antrean --}}
         <template x-for="g in visibleGroups" :key="g.key">
             <section class="bg-teal-900/40 border border-teal-800 rounded-xl overflow-hidden">

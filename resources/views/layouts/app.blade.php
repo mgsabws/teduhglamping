@@ -30,9 +30,10 @@
     $staffRole = auth()->user()?->role;
     $staffRoleLabel = match ($staffRole) {
         \App\Models\User::ROLE_KASIR_MAKANAN => 'Kasir Makanan',
-        \App\Models\User::ROLE_CHECKIN => 'Petugas Check-in',
         default => 'Kasir',
     };
+    // Persiapan = wilayah kasir (check-in fokus scanner/pesanan/antrean via
+    // bottom-nav mereka sendiri — tidak memakai shell staf ini).
     $staffTabs = match ($staffRole) {
         \App\Models\User::ROLE_KASIR_MAKANAN => [
             ['label' => 'Kasir', 'route' => 'kasir.makanan.index', 'pattern' => 'kasir.makanan.index'],
