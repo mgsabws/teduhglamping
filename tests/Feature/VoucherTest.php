@@ -217,6 +217,38 @@ class VoucherTest extends TestCase
         $this->post('/admin/vouchers', ['code' => 'JANJI', 'type' => 'flat', 'value' => 1, 'starts_at' => now()->toDateString(), 'ends_at' => now()->toDateString()])->assertRedirect();
     }
 
+    public function test_code_auto_generated_when_left_empty(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post('/admin/vouchers', [
+            'type' => 'flat',
+            'value' => 10000,
+            'starts_at' => now('Asia/Jakarta')->toDateString(),
+            'ends_at' => now('Asia/Jakarta')->addDays(7)->toDateString(),
+        ])->assertRedirect();
+
+        $voucher = Voucher::firstOrFail();
+        // 8 karakter alfabet tanpa karakter ambigu (tanpa I/O/0/1).
+        $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{8}$/', $voucher->code);
+    }
+
+    public function test_update_without_code_keeps_existing_code(): void
+    {
+        $voucher = $this->makeVoucher(['code' => 'AWAL1234']);
+        $this->actingAs($this->admin());
+
+        $this->put('/admin/vouchers/'.$voucher->id, [
+            'type' => 'flat',
+            'value' => 12000,
+            'starts_at' => now('Asia/Jakarta')->toDateString(),
+            'ends_at' => now('Asia/Jakarta')->addDays(7)->toDateString(),
+        ])->assertRedirect();
+
+        $this->assertSame('AWAL1234', $voucher->fresh()->code);
+        $this->assertEquals(12000.0, (float) $voucher->fresh()->value);
+    }
+
     public function test_deleting_voucher_keeps_reservation_discount_trace(): void
     {
         $tiket = $this->tiketProduct();

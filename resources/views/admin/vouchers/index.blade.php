@@ -31,10 +31,18 @@
             @csrf
             @if($editing) @method('PUT') @endif
             <div>
-                <label class="text-xs font-semibold text-gray-500" for="v-code">Kode *</label>
-                <input id="v-code" type="text" name="code" required maxlength="20" placeholder="mis. TEDUH10"
-                       value="{{ old('code', $editing?->code) }}"
-                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm font-bold uppercase tracking-wide outline-none transition focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-400/30">
+                <label class="text-xs font-semibold text-gray-500" for="v-code">Kode {{ $editing ? '' : '<span class="font-normal text-gray-400">— kosongkan = generate otomatis</span>' }}</label>
+                <div class="mt-1 flex gap-2">
+                    <input id="v-code" type="text" name="code" maxlength="20"
+                           placeholder="{{ $editing ? $editing->code : 'kosong = kode otomatis' }}"
+                           value="{{ old('code', $editing?->code) }}"
+                           class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm font-bold uppercase tracking-wide outline-none transition focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-400/30">
+                    @unless($editing)
+                        <button type="button" onclick="document.getElementById('v-code').value = window.genVoucherCode()"
+                                class="shrink-0 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                                title="Isi kode acak (bisa diganti manual / dibiarkan kosong untuk generate server)">🎲</button>
+                    @endunless
+                </div>
             </div>
             <div>
                 <label class="text-xs font-semibold text-gray-500" for="v-type">Tipe Diskon *</label>
@@ -178,4 +186,17 @@
         Voucher hanya untuk reservasi online (checkout web) · diskon tidak berlaku di POS kasir · semua perubahan tercatat di Log Aktivitas
     </p>
 </div>
+
+<script>
+    // Kandidat kode otomatis (preview di form) — server tetap generate &
+    // menjamin unik bila field dikosongkan.
+    window.genVoucherCode = function () {
+        const ab = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        let c = '';
+        for (let i = 0; i < 8; i++) {
+            c += ab[Math.floor(Math.random() * ab.length)];
+        }
+        return c;
+    };
+</script>
 @endsection

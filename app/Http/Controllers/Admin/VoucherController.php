@@ -43,8 +43,12 @@ class VoucherController extends Controller
     {
         $validated = $this->validateVoucher($request);
 
+        // Kode manual ATAU otomatis: kosong = generate kode unik server-side.
+        $code = strtoupper(trim((string) ($validated['code'] ?? '')));
+        $code = $code !== '' ? $code : $this->generateUniqueCode();
+
         $voucher = Voucher::create([
-            'code' => strtoupper(trim($validated['code'])),
+            'code' => $code,
             'type' => $validated['type'],
             'value' => $validated['value'],
             'max_discount' => $validated['max_discount'] ?? null,
@@ -82,8 +86,12 @@ class VoucherController extends Controller
             'usage_limit' => $voucher->usage_limit,
         ];
 
+        // Kode kosong saat edit = pertahankan kode lama.
+        $code = strtoupper(trim((string) ($validated['code'] ?? '')));
+        $code = $code !== '' ? $code : $voucher->code;
+
         $voucher->update([
-            'code' => strtoupper(trim($validated['code'])),
+            'code' => $code,
             'type' => $validated['type'],
             'value' => $validated['value'],
             'max_discount' => $validated['max_discount'] ?? null,
@@ -145,15 +153,44 @@ class VoucherController extends Controller
         return redirect()->route('admin.vouchers.index')->with('success', 'Voucher '.$snapshot['code'].' dihapus.');
     }
 
+    /**
+     * Kode voucher otomatis: 8 karakter dari alfabet tanpa karakter ambigu
+     * (tanpa I/O/0/1 — aman dibaca/diketik tamu dari layar WA/cetak).
+     * Loop pengecekan uniqueness → unik di database.
+     */
+    private function generateUniqueCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $code = '';
+
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+
+            if (! Voucher::query()->where('code', $code)->exists()) {
+                return $code;
+            }
+        }
+
+        throw new \RuntimeException('Gagal membuat kode voucher unik — coba lagi.');
+    }
+
     private function validateVoucher(Request $request, ?Voucher $voucher = null): array
     {
-        // Normalisasi kode (kapital) SEBELUM validasi — rule unique cocok
-        // dengan kode tersimpan di semua DB (SQLite case-sensitive vs MySQL ci).
-        $request->merge(['code' => strtoupper(trim((string) $request->input('code', '')))]);
+        // Normalisasi kode kapital SEBELUM validasi (rule unique cocok dengan
+        // kode tersimpan di semua DB). Kode kosong = generate otomatis —
+        // nullable sehingga regex/unique dilewati.
+        $codeInput = trim((string) $request->input('code', ''));
+
+        if ($codeInput !== '') {
+            $request->merge(['code' => strtoupper($codeInput)]);
+        }
 
         $rules = [
             'code' => [
-                'required', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/',
+                'nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/',
                 Rule::unique('vouchers', 'code')->ignore($voucher?->id),
             ],
             'type' => ['required', 'in:flat,percent'],
