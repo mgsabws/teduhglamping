@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
+use App\Models\UnitBlock;
+use App\Services\AuditLogger;
 use App\Services\AvailabilityService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -69,9 +72,93 @@ class OccupancyController extends Controller
         $previousMonth = $month->copy()->subMonth()->format('Y-m');
         $nextMonth = $month->copy()->addMonth()->format('Y-m');
 
+        // Blokir tanggal aktif (hari ini ke depan) — acara desa/maintenance/
+        // libur; unit terblokir tidak bisa dipesan baru pada malam-malamnya.
+        $blocks = UnitBlock::query()
+            ->with('unit:id,name,type')
+            ->whereDate('date', '>=', Carbon::now('Asia/Jakarta')->toDateString())
+            ->orderBy('date')
+            ->get();
+
+        // Semua unit bisa diblokir (glamping/aula/alat wisata) — pilihan form.
+        $blockableUnits = Unit::query()->orderBy('type')->orderBy('name')->get(['id', 'name', 'type', 'stock']);
+
         return view('admin.occupancy', compact(
             'units', 'occupancy', 'month', 'daysInMonth',
             'averageOccupancy', 'previousMonth', 'nextMonth',
+            'blocks', 'blockableUnits',
         ));
+    }
+
+    /**
+     * Blokir tanggal per unit (acara desa/maintenance/liburan) — booking
+     * baru pada malam-malam blokir ditolak; reservasi yang sudah ada tetap
+     * sah (check-in tidak terpengaruh).
+     */
+    public function storeBlock(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'unit_id' => ['required', 'exists:units,id'],
+            'date' => ['required', 'date', 'after_or_equal:'.Carbon::now('Asia/Jakarta')->toDateString()],
+            'reason' => ['nullable', 'string', 'max:255'],
+        ], [
+            'date.after_or_equal' => 'Tanggal blokir tidak boleh di masa lampau.',
+        ]);
+
+        // date_to dibandingkan dengan date yang sudah lolos validasi di atas
+        // (dua tahap — $validated belum ada di dalam validate() yang sama).
+        $request->validate([
+            'date_to' => ['nullable', 'date', 'after_or_equal:'.$validated['date']],
+        ], [
+            'date_to.after_or_equal' => 'Tanggal akhir harus sama/sesudah tanggal mulai.',
+        ]);
+
+        $block = UnitBlock::create([
+            'unit_id' => $validated['unit_id'],
+            'date' => $validated['date'],
+            'date_to' => $validated['date_to'] ?? null,
+            'reason' => $validated['reason'] ?? null,
+            'user_id' => $request->user()?->id,
+        ]);
+
+        AuditLogger::log(
+            'unit.blocked',
+            'Unit diblokir: '.($block->unit?->name ?? '#'.$block->unit_id).' '.$block->date->format('d/m/Y')
+                .($block->date_to ? '–'.$block->date_to->format('d/m/Y') : '')
+                .($validated['reason'] ? ' ('.$validated['reason'].')' : ''),
+            $block,
+            [
+                'unit_id' => $validated['unit_id'],
+                'date' => $validated['date'],
+                'date_to' => $validated['date_to'] ?? null,
+                'reason' => $validated['reason'] ?? null,
+            ],
+            $request
+        );
+
+        return redirect()->route('admin.occupancy')->with('success', 'Tanggal berhasil diblokir.');
+    }
+
+    public function destroyBlock(Request $request, UnitBlock $unitBlock): RedirectResponse
+    {
+        $snapshot = [
+            'unit_id' => $unitBlock->unit_id,
+            'unit_name' => $unitBlock->unit?->name,
+            'date' => $unitBlock->date?->toDateString(),
+            'date_to' => $unitBlock->date_to?->toDateString(),
+            'reason' => $unitBlock->reason,
+        ];
+
+        $unitBlock->delete();
+
+        AuditLogger::log(
+            'unit.unblocked',
+            'Blokir dibatalkan: '.($snapshot['unit_name'] ?? '#'.$snapshot['unit_id']).' '.$snapshot['date'],
+            $unitBlock,
+            $snapshot,
+            $request
+        );
+
+        return redirect()->route('admin.occupancy')->with('success', 'Blokir dibatalkan — unit kembali bisa dipesan.');
     }
 }

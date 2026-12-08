@@ -245,6 +245,11 @@ class ReservationController extends Controller
 
                 $unit = null;
                 if ($unitId !== null) {
+                    // Unit terblokir (acara desa/maintenance/liburan) TIDAK
+                    // bisa dipesan baru — check-in reservasi lama tidak
+                    // terpengaruh (blokir hanya di jalur pemesanan ini).
+                    $blockedIds = $this->availability->blockedUnitIds($checkIn, $checkOut);
+
                     if ($package !== null) {
                         // Paket glamping/aula: alokasikan slot kosong dari unit bertipe sama (glamping 6 tenda, aula sesuai kapasitas).
                         $type = $unitForPackage?->type;
@@ -252,6 +257,9 @@ class ReservationController extends Controller
                             ? Unit::query()->where('type', $type)->orderBy('id')->pluck('id')->all()
                             : [];
                         foreach ($candidateIds as $candidateId) {
+                            if (in_array((int) $candidateId, $blockedIds, true)) {
+                                continue; // terblokir — lewati ke kandidat lain
+                            }
                             try {
                                 $unit = $this->availability->lockUnitForStay((int) $candidateId, $checkIn, $checkOut);
                                 break;
@@ -265,6 +273,11 @@ class ReservationController extends Controller
                                 : 'Semua tenda glamping sedang terisi/penuh pada jam ini. Coba lagi nanti atau pilih tanggal lain.');
                         }
                     } else {
+                        if (in_array($unitId, $blockedIds, true)) {
+                            throw new RuntimeException(
+                                'Unit "'.($unitForPackage?->name ?? 'yang dipilih').'" sedang diblokir (acara/liburan/maintenance) pada jadwal ini — silakan pilih tanggal lain.'
+                            );
+                        }
                         $unit = $this->availability->lockUnitForStay($unitId, $checkIn, $checkOut);
                     }
                 }

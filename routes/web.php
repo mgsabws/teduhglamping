@@ -52,6 +52,9 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
 
     // Kalender okupansi unit
     Route::get('/occupancy', [OccupancyController::class, 'index'])->name('occupancy');
+    // Blokir tanggal per unit (acara desa/maintenance/liburan)
+    Route::post('/unit-blocks', [OccupancyController::class, 'storeBlock'])->name('unit-blocks.store');
+    Route::delete('/unit-blocks/{unitBlock}', [OccupancyController::class, 'destroyBlock'])->name('unit-blocks.destroy');
 
     // Riwayat shift kas (buka/tutup + selisih)
     Route::get('/shifts', [ShiftHistoryController::class, 'index'])->name('shifts.index');

@@ -87,4 +87,67 @@
         </div>
     </div>
 </div>
+    {{-- ===== Blokir Tanggal (acara desa / maintenance / libur) ===== --}}
+    <section data-scroll-reveal class="mt-4 overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm sm:mt-5">
+        <div class="border-b border-gray-100 px-4 py-3">
+            <h2 class="text-sm font-bold text-gray-800">🚫 Blokir Tanggal</h2>
+            <p class="text-[10px] text-gray-400">Unit terblokir tidak bisa dipesan BARU pada malam-malamnya — reservasi yang sudah ada tetap sah (check-in tidak terpengaruh)</p>
+        </div>
+
+        <form method="POST" action="{{ route('admin.unit-blocks.store') }}" class="grid gap-2.5 px-4 py-4 sm:grid-cols-2 lg:grid-cols-5">
+            @csrf
+            <div class="lg:col-span-2">
+                <label class="text-xs font-semibold text-gray-500" for="block-unit">Unit *</label>
+                <select id="block-unit" name="unit_id" required
+                        class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
+                    @foreach($blockableUnits as $bu)
+                        <option value="{{ $bu->id }}">{{ $bu->name }} — {{ $bu->type }} (stok {{ $bu->stock }})</option>
+                    @endforeach
+                </select>
+                @error('unit_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500" for="block-date">Mulai *</label>
+                <input id="block-date" type="date" name="date" required min="{{ now('Asia/Jakarta')->toDateString() }}" value="{{ now('Asia/Jakarta')->toDateString() }}"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30 [color-scheme:light]">
+                @error('date')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500" for="block-date-to">Sampai <span class="font-normal text-gray-400">(opsional)</span></label>
+                <input id="block-date-to" type="date" name="date_to" min="{{ now('Asia/Jakarta')->toDateString() }}"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30 [color-scheme:light]">
+                @error('date_to')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500" for="block-reason">Alasan</label>
+                <input id="block-reason" type="text" name="reason" maxlength="255" placeholder="mis. acara desa / maintenance"
+                       class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-400/30">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-5">
+                <button type="submit" class="w-full rounded-xl bg-rose-700 py-2.5 text-sm font-bold text-white transition hover:bg-rose-800 active:scale-[0.98] sm:w-auto sm:px-6">🚫 Blokir Tanggal</button>
+            </div>
+        </form>
+
+        <div class="border-t border-gray-100 px-4 py-3">
+            <p class="mb-2 text-xs font-bold text-gray-500">Blokir aktif (hari ini ke depan)</p>
+            @forelse($blocks as $block)
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-50 py-2 last:border-0">
+                    <div class="min-w-0 text-xs">
+                        <span class="font-bold text-gray-800">{{ $block->unit?->name ?? 'Unit #'.$block->unit_id }}</span>
+                        <span class="text-gray-500">· {{ $block->date->translatedFormat('d M Y') }}{{ $block->date_to ? ' – '.$block->date_to->translatedFormat('d M Y') : '' }}</span>
+                        @if($block->reason)
+                            <span class="text-gray-400">· {{ $block->reason }}</span>
+                        @endif
+                    </div>
+                    <form method="POST" action="{{ route('admin.unit-blocks.destroy', $block) }}"
+                          onsubmit="return confirm('Batalkan blokir {{ $block->unit?->name ?? '' }} {{ $block->date->format('d/m/Y') }}? Unit kembali bisa dipesan.');">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100">Batalkan</button>
+                    </form>
+                </div>
+            @empty
+                <p class="py-2 text-center text-[11px] text-gray-400">Tidak ada blokir aktif — semua unit bisa dipesan.</p>
+            @endforelse
+        </div>
+    </section>
 @endsection

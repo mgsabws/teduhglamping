@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Reservation;
 use App\Models\Unit;
+use App\Models\UnitBlock;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
@@ -21,9 +22,10 @@ class AvailabilityService
         }
 
         $booked = $this->bookedCountPerUnit($checkIn, $checkOut);
+        $blocked = $this->blockedUnitIds($checkIn, $checkOut);
 
         return $query->get()
-            ->filter(fn (Unit $unit): bool => $unit->stock - ($booked[$unit->id] ?? 0) > 0)
+            ->filter(fn (Unit $unit): bool => ! in_array($unit->id, $blocked, true) && $unit->stock - ($booked[$unit->id] ?? 0) > 0)
             ->values();
     }
 
@@ -157,29 +159,90 @@ class AvailabilityService
 
         $counts = $this->monthlyUnitOccupancy($monthStart, $daysInMonth);
 
+        // Unit terblokir pada suatu malam (acara desa/maintenance/liburan) →
+        // stoknya tidak tersedia malam itu (booking baru ditolak). Perhitungan
+        // per unit: blocked → 0; selain itu stock − min(booked, stock) —
+        // ekuivalen dengan rumus agregat lama saat tidak ada blokir.
+        $monthEnd = $monthStart->copy()->day($daysInMonth);
+        $blocksByDay = [];
+        foreach ($this->blocksOverlapping($monthStart->toDateString(), $monthEnd->toDateString()) as $block) {
+            $from = $block->date->max($monthStart);
+            $to = $block->lastNight()->min($monthEnd);
+            $fromStr = $from->toDateString();
+            $toStr = $to->toDateString();
+            for ($day = 1; $day <= $daysInMonth; $day++) {
+                $dateString = $monthStart->copy()->day($day)->toDateString();
+                if ($dateString >= $fromStr && $dateString <= $toStr) {
+                    $blocksByDay[$day][] = $block->unit_id;
+                }
+            }
+        }
+
         $days = [];
         for ($day = 1; $day <= $daysInMonth; $day++) {
-            $bookedByType = ['glamping' => 0, 'aula' => 0];
+            $remainingByType = ['glamping' => 0, 'aula' => 0];
 
-            foreach ($counts as $unitId => $perDay) {
-                $meta = $unitMeta[$unitId] ?? null;
-                if ($meta === null || ! isset($perDay[$day])) {
+            foreach ($unitMeta as $unitId => $meta) {
+                if (in_array($unitId, $blocksByDay[$day] ?? [], true)) {
                     continue;
                 }
-
-                // Okupansi satu malam tidak melebihi kapasitas fisik unit.
-                $bookedByType[$meta['type']] += min($perDay[$day], $meta['stock']);
+                $remainingByType[$meta['type']] += $meta['stock'] - min($counts[$unitId][$day] ?? 0, $meta['stock']);
             }
 
             $days[] = [
                 'date' => $monthStart->copy()->day($day)->toDateString(),
                 'day' => $day,
-                'glamping' => max(0, $stockByType['glamping'] - $bookedByType['glamping']),
-                'aula' => max(0, $stockByType['aula'] - $bookedByType['aula']),
+                'glamping' => $remainingByType['glamping'],
+                'aula' => $remainingByType['aula'],
             ];
         }
 
         return ['days' => $days, 'totals' => $stockByType];
+    }
+
+    /**
+     * Blok yang bertumpang tindih rentang tanggal [from, to] inklusif
+     * (date_to null = satu tanggal). Dipakai kalender bulanan & penolakan
+     * booking baru.
+     *
+     * @return \Illuminate\Support\Collection<int, UnitBlock>
+     */
+    public function blocksOverlapping(string $from, string $to)
+    {
+        return UnitBlock::query()
+            ->where(function ($q) use ($from, $to): void {
+                $q->where(function ($q2) use ($from, $to): void {
+                    $q2->whereNull('date_to')
+                        ->whereDate('date', '>=', $from)
+                        ->whereDate('date', '<=', $to);
+                })->orWhere(function ($q3) use ($from, $to): void {
+                    $q3->whereNotNull('date_to')
+                        ->whereDate('date', '<=', $to)
+                        ->whereDate('date_to', '>=', $from);
+                });
+            })
+            ->get();
+    }
+
+    /**
+     * ID unit yang terblokir pada minimal satu malam dalam window menginap
+     * [checkIn, checkOut) — untuk MENOLAK BOOKING BARU. Check-in reservasi
+     * yang sudah ada tidak terpengaruh (lockUnitForStay sengaja tidak ikut
+     * memblokir agar guest yang sudah memesan tidak gagal masuk gerbang).
+     *
+     * @return list<int>
+     */
+    public function blockedUnitIds(Carbon $checkIn, Carbon $checkOut): array
+    {
+        // Malam terakhir efektif: checkOut−1 hari, minimal checkIn sendiri
+        // (stay same-day/6 jam tetap kena blokir hari itu).
+        $lastNight = $checkOut->copy()->subDay()->max($checkIn);
+
+        return $this->blocksOverlapping($checkIn->toDateString(), $lastNight->toDateString())
+            ->pluck('unit_id')
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function lockUnitForStay(int $unitId, Carbon $checkIn, Carbon $checkOut, ?int $excludeReservationId = null): Unit
