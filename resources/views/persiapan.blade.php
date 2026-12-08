@@ -24,25 +24,48 @@
                 <p class="text-[10px] sm:text-[11px] text-teal-400 leading-tight truncate">Unit sewa, bahan &amp; kedatangan per tanggal — guest datang, semuanya sudah siap</p>
             </div>
         </div>
-        <button type="button" @click="loadPrep()"
-                class="shrink-0 rounded-xl border border-teal-700 px-3 py-1.5 text-[11px] font-bold text-teal-300 hover:bg-teal-900 transition">
-            ↻ Muat Ulang
-        </button>
+        <div class="flex shrink-0 items-center gap-2">
+            <button type="button" onclick="window.print()"
+                    class="rounded-xl border border-teal-700 px-3 py-1.5 text-[11px] font-bold text-teal-300 hover:bg-teal-900 transition" title="Cetak lembar persiapan">
+                🖨 Cetak
+            </button>
+            <button type="button" @click="loadPrep()"
+                    class="rounded-xl border border-teal-700 px-3 py-1.5 text-[11px] font-bold text-teal-300 hover:bg-teal-900 transition">
+                ↻ Muat Ulang
+            </button>
+        </div>
     </header>
 
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-4">
 
-        {{-- Pilih tanggal --}}
-        <div class="flex flex-wrap items-center gap-1.5">
+        {{-- Judul khusus cetak (tempel di dapur/ruang operasional) --}}
+        <div class="hidden print:block mb-2">
+            <h1 class="text-lg font-extrabold text-gray-900">📋 PERSIAPAN HARIAN — <span x-text="prepDateLabel"></span></h1>
+            <p class="text-[10px] text-gray-600">BUMDes Wisata Teduh · SIRESTEDUH — unit sewa, bahan &amp; kedatangan harus siap sebelum tamu datang</p>
+        </div>
+
+        {{-- Pilih tanggal (interaktif; disembunyikan saat cetak) --}}
+        <div class="no-print flex flex-wrap items-center gap-1.5">
+            <button type="button" @click="shiftPrep(-1)" aria-label="Hari sebelumnya"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-800 text-teal-300 transition hover:border-teal-500 active:scale-95">&lsaquo;</button>
             <template x-for="chip in [{ label: 'Hari Ini', off: 0 }, { label: 'Besok', off: 1 }, { label: 'Lusa', off: 2 }]" :key="chip.off">
                 <button type="button" @click="setPrepOffset(chip.off)"
                         class="rounded-lg border px-3 py-1.5 text-[11px] font-bold transition"
                         :class="prepDate === offsetDate(chip.off) ? 'border-teal-400 bg-teal-500/20 text-teal-200' : 'border-teal-800 text-teal-400 hover:border-teal-600'"
                         x-text="chip.label"></button>
             </template>
+            <button type="button" @click="shiftPrep(1)" aria-label="Hari berikutnya"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-800 text-teal-300 transition hover:border-teal-500 active:scale-95">&rsaquo;</button>
             <input type="date" x-model="prepDate" @change="loadPrep()" aria-label="Pilih tanggal persiapan"
                    class="rounded-lg border border-teal-800 bg-teal-950/60 px-2.5 py-1.5 text-[11px] text-teal-200 [color-scheme:dark]">
             <span class="ml-auto text-[11px] font-semibold text-teal-300" x-text="prepDateLabel"></span>
+        </div>
+
+        {{-- Ringkasan singkat (ikut tercetak) --}}
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span class="rounded-full border border-teal-700 px-3 py-1 text-teal-200">🏕️ Unit terisi: <b class="tabular-nums" x-text="prepSummary.units"></b></span>
+            <span class="rounded-full border border-amber-700 px-3 py-1 text-amber-200">🍽️ Produk disiapkan: <b class="tabular-nums" x-text="prepSummary.products"></b> jenis</span>
+            <span class="rounded-full border border-sky-700 px-3 py-1 text-sky-200">🚶 Kedatangan: <b class="tabular-nums" x-text="prepSummary.arrivals"></b> tamu</span>
         </div>
 
         <p x-show="prepError" x-cloak class="bg-red-900/40 border border-red-700 rounded-xl px-4 py-3 text-sm text-red-200" x-text="prepError"></p>
@@ -91,6 +114,8 @@
                                       x-text="s.checked_in ? '✓ Masuk' : 'Belum masuk'"></span>
                             </div>
                             <p class="text-[10px] text-emerald-400/80" x-text="(s.check_in_time ?? '') + ' · ' + s.duration"></p>
+                            <p x-show="s.addons && s.addons.length" class="text-[10px] font-medium text-amber-300/90"
+                               x-text="s.addons.map(function (a) { return a.name + ' ×' + a.qty; }).join(' · ')"></p>
                         </li>
                     </template>
                 </ul>
@@ -119,6 +144,22 @@
         <p class="pb-2 text-center text-[10px] text-teal-600">Diperbarui otomatis tiap 30 detik · verifikasi tiket saat guest datang lewat halaman Scanner · penjualan bahan sewa lewat POS</p>
     </main>
 </div>
+
+<style>
+    /* Lembar cetak persiapan (tempel di dapur/ruang operasional): putih,
+       teks gelap, tanpa kontrol interaktif, kartu utuh per halaman. */
+    @media print {
+        body { background: #fff !important; }
+        header { display: none !important; }
+        .no-print { display: none !important; }
+        main { padding: 0 !important; max-width: 100% !important; }
+        section { break-inside: avoid; border: 1px solid #9ca3af !important; background: #fff !important; }
+        main :is(p, span, li, div, b, h1) { color: #111827 !important; }
+        main span[class*="rounded-full"] { border: 1px solid #9ca3af !important; background: transparent !important; }
+        ul { list-style: none; margin: 0; padding: 0; }
+        .max-h-72 { max-height: none !important; overflow: visible !important; }
+    }
+</style>
 
 <script>
 function persiapanPage() {
@@ -149,6 +190,21 @@ function persiapanPage() {
         setPrepOffset(offset) {
             this.prepDate = this.offsetDate(offset);
             this.loadPrep();
+        },
+
+        shiftPrep(offset) {
+            const d = new Date((this.prepDate || this.todayJakartaISO()) + 'T00:00:00');
+            d.setDate(d.getDate() + offset);
+            this.prepDate = d.toLocaleDateString('en-CA');
+            this.loadPrep();
+        },
+
+        get prepSummary() {
+            return {
+                units: this.prepData.units.reduce((s, u) => s + (u.booked || 0), 0),
+                products: this.prepData.addons.length,
+                arrivals: this.prepData.arrivals.length,
+            };
         },
 
         get prepDateLabel() {

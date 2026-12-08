@@ -173,11 +173,19 @@ class CheckInController extends Controller
         usort($units, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
 
         // Rincian per reservasi yang MENGINAP malam D — siapa pakai unit
-        // apa, durasi (6 jam / menginap), sudah masuk atau belum. Petugas
-        // menyiapkan unit (tenda/aula/set alat) sesuai daftar ini.
+        // apa, durasi (6 jam / menginap), add-on masing-masing, sudah masuk
+        // atau belum. Petugas menyiapkan unit & bahan per tamu dari daftar ini.
         $staying = [];
         foreach ($stayingByUnit as $group) {
             foreach ($group as $reservation) {
+                $rowAddons = $reservation->addons
+                    ->map(fn (ReservationAddon $a): array => [
+                        'name' => $a->product?->name ?? 'Produk',
+                        'qty' => (int) $a->quantity,
+                    ])
+                    ->values()
+                    ->all();
+
                 $staying[] = [
                     'order_code' => $reservation->order_code,
                     'visitor_name' => $reservation->visitor?->name,
@@ -187,6 +195,8 @@ class CheckInController extends Controller
                     'check_in_time' => $reservation->check_in_time ? substr($reservation->check_in_time, 0, 5) : null,
                     'checked_in' => $reservation->ticket?->is_used === true,
                     'status' => $reservation->status,
+                    'addons' => $rowAddons,
+                    'addon_total' => array_sum(array_column($rowAddons, 'qty')),
                 ];
             }
         }

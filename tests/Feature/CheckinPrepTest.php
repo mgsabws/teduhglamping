@@ -103,10 +103,19 @@ class CheckinPrepTest extends TestCase
         $staying = collect($response->json('staying'));
         $this->assertCount(4, $staying);
         $samedayStay = $staying->firstWhere('order_code', $sameday->order_code);
+        $menginapStay = $staying->firstWhere('order_code', $menginap->order_code);
         $this->assertNotNull($samedayStay);
         $this->assertSame('6 jam', $samedayStay['duration']);
         $this->assertSame('glamping', $samedayStay['unit_type']);
         $this->assertSame('14:00', $samedayStay['check_in_time']);
+
+        // Add-on per reservasi (rincian bahan untuk dapur per tamu).
+        $this->assertSame(6, $menginapStay['addon_total']);
+        $names = array_column($menginapStay['addons'], 'name');
+        $this->assertContains('Tiket Prep', $names);
+        $this->assertContains('Nasi Prep', $names);
+        $this->assertSame(1, $samedayStay['addon_total']);
+        $this->assertSame([], $staying->firstWhere('unit_name', 'Aula Prep')['addons']);
 
         // Agregat add-on: tiket 2; nasi 4+1=5.
         $addons = collect($response->json('addons'))->keyBy('name');
@@ -140,7 +149,10 @@ class CheckinPrepTest extends TestCase
     {
         // Halaman /persiapan: check-in & kasir boleh, tamu di luar redirect.
         $this->actingAs($this->petugas());
-        $this->get('/persiapan')->assertOk()->assertSee('Persiapan Harian');
+        $this->get('/persiapan')->assertOk()
+            ->assertSee('Persiapan Harian')
+            ->assertSee('Cetak')       // tombol cetak lembar tempel
+            ->assertSee('PERSIAPAN HARIAN'); // judul khusus cetak
 
         $this->actingAs($this->kasir());
         $this->get('/persiapan')->assertOk();
