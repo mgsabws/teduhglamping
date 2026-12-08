@@ -231,4 +231,19 @@ class VoucherTest extends TestCase
         $this->assertEquals(3000.0, (float) $reservation->discount_amount); // jejak diskon tetap
         $this->assertEquals(7000.0, (float) $reservation->total_price);
     }
+
+    public function test_validity_window_is_inclusive_calendar_day(): void
+    {
+        $tiket = $this->tiketProduct();
+        $checkIn = Carbon::now('Asia/Jakarta')->addDay()->toDateString();
+
+        // ends_at tepat hari check-in → MASIH berlaku (batas hari kalender,
+        // bukan instant UTC — dulu bergeser 7 jam untuk tamu WIB).
+        $this->makeVoucher(['code' => 'BATAS', 'starts_at' => $checkIn, 'ends_at' => $checkIn]);
+        $this->bookWithVoucher($tiket, 'BATAS')->assertStatus(201);
+
+        // starts_at besok → belum berlaku.
+        $this->makeVoucher(['code' => 'BESOK', 'starts_at' => Carbon::now('Asia/Jakarta')->addDays(2)->toDateString(), 'ends_at' => Carbon::now('Asia/Jakarta')->addDays(9)->toDateString()]);
+        $this->bookWithVoucher($tiket, 'BESOK')->assertStatus(409);
+    }
 }

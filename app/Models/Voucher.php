@@ -52,12 +52,21 @@ class Voucher extends Model
     }
 
     /**
-     * Aktif & masa aktif mencakup tanggal check-in reservasi.
+     * Aktif & masa aktif mencakup tanggal (perbandingan TANGGAL KALENDER
+     * string — bebas ambigu zona waktu: cast 'date' menghasilkan Carbon UTC
+     * sementara now('Asia/Jakarta') WIB, perbandingan instant bisa bergeser
+     * 7 jam di batas hari).
      */
     public function isValidForDate(Carbon $date): bool
     {
-        return $this->is_active
-            && $date->between($this->starts_at->copy()->startOfDay(), $this->ends_at->copy()->endOfDay());
+        if (! $this->is_active) {
+            return false;
+        }
+
+        $day = $date->toDateString();
+
+        return $day >= $this->starts_at->toDateString()
+            && $day <= $this->ends_at->toDateString();
     }
 
     /**

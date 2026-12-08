@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\Review;
 use App\Models\Unit;
+use App\Models\Voucher;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -280,6 +281,15 @@ TEXT;
                         : '';
                     $lines[] = sprintf('- %s "%s": Rp %s (%s).%s', $label, $p->name, number_format((float) $p->price, 0, ',', '.'), $stok, $weekendNote);
                 });
+
+                // Promosi voucher aktif — chatbot boleh menawarkan kode promo
+                // (hanya yang aktif & masih dalam masa berlaku hari ini).
+                $todayJakarta = now('Asia/Jakarta');
+                foreach (Voucher::query()->where('is_active', true)->orderBy('starts_at')->get() as $v) {
+                    if ($v->isValidForDate($todayJakarta)) {
+                        $lines[] = sprintf('- Promo aktif: voucher "%s" (%s) — masukkan kode di halaman checkout reservasi online.', $v->code, $v->summaryLabel());
+                    }
+                }
 
                 $lines[] = sprintf('- Pembayaran: transfer bank %s a/n %s (%s), lalu unggah bukti di halaman pembayaran.', config('services.payment.bank'), config('services.payment.account_name'), config('services.payment.account_number'));
                 $lines[] = sprintf('- Konfirmasi bantuan manusia: WhatsApp pengelola %s.', config('services.payment.whatsapp'));

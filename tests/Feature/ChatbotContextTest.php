@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Voucher;
 use App\Services\ChatbotService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -46,5 +47,41 @@ class ChatbotContextTest extends TestCase
 
         $this->assertStringContainsString('Tiket Normal Chat', $context);
         $this->assertStringNotContainsString('Harga weekend', $context);
+    }
+
+    public function test_business_context_promotes_active_voucher_only(): void
+    {
+        Voucher::create([
+            'code' => 'PROMOAKTIF',
+            'type' => 'flat',
+            'value' => 5000,
+            'starts_at' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'ends_at' => now('Asia/Jakarta')->addDays(10)->toDateString(),
+            'is_active' => true,
+        ]);
+        Voucher::create([
+            'code' => 'PROMOLEWAT',
+            'type' => 'flat',
+            'value' => 5000,
+            'starts_at' => now('Asia/Jakarta')->subDays(20)->toDateString(),
+            'ends_at' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'is_active' => true,
+        ]);
+        Voucher::create([
+            'code' => 'PROMONONAKTIF',
+            'type' => 'flat',
+            'value' => 5000,
+            'starts_at' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'ends_at' => now('Asia/Jakarta')->addDays(10)->toDateString(),
+            'is_active' => false,
+        ]);
+
+        $service = app(ChatbotService::class);
+        $method = new \ReflectionMethod($service, 'businessContext');
+        $context = $method->invoke($service);
+
+        $this->assertStringContainsString('PROMOAKTIF', $context);
+        $this->assertStringNotContainsString('PROMOLEWAT', $context);
+        $this->assertStringNotContainsString('PROMONONAKTIF', $context);
     }
 }
