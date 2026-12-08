@@ -216,7 +216,7 @@
                     @php $currentReceipt = $editing->images->first(); @endphp
                     <div class="mt-2 flex flex-wrap items-center gap-3">
                         <a href="{{ $currentReceipt->url() }}" target="_blank" rel="noopener" title="Buka nota penuh">
-                            <img src="{{ $currentReceipt->url() }}" alt="Nota saat ini" class="h-16 w-16 rounded-lg object-cover ring-1 ring-gray-200">
+                            <img src="{{ $currentReceipt->url() }}" alt="Nota saat ini" class="h-16 w-16 rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
                         </a>
                         <label class="flex items-center gap-1.5 text-xs text-gray-500">
                             <input type="checkbox" name="remove_receipt" value="1" class="rounded border-gray-300 text-rose-600 focus:ring-rose-400">
@@ -275,7 +275,7 @@
                                 @if($receipt)
                                     <a href="{{ $receipt->url() }}" target="_blank" rel="noopener" title="{{ $receipt->alt }} — buka nota penuh">
                                         <img src="{{ $receipt->url() }}" alt="Nota pengeluaran #{{ $expense->id }}" loading="lazy"
-                                             class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200 transition hover:ring-emerald-400">
+                                             class="h-10 w-10 rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition hover:outline-emerald-400">
                                     </a>
                                 @else
                                     <span class="text-xs text-gray-300">—</span>
