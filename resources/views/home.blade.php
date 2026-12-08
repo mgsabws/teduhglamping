@@ -536,17 +536,26 @@
             {{-- Makanan Grid --}}
             <div x-show="activeCategory === 'makanan'" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($menuCategories['makanan'] as $product)
-                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-2xl">
-                            <x-icon name="utensils" class="w-6 h-6 text-emerald-600" />
+                    <div class="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-lg">
+                        <div class="aspect-[4/3] w-full overflow-hidden bg-emerald-50">
+                            @if($product->images->first())
+                                <img src="{{ $product->images->first()->url() }}" alt="{{ $product->name }}" loading="lazy"
+                                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @else
+                                <div class="flex h-full w-full items-center justify-center">
+                                    <x-icon name="utensils" class="h-10 w-10 text-emerald-300" />
+                                </div>
+                            @endif
                         </div>
-                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
-                        <p class="mb-3 text-lg font-extrabold text-emerald-700">
-                            Rp {{ number_format($product->price, 0, ',', '.') }}
-                        </p>
-                        <p class="text-xs text-gray-500">
-                            Stok: {{ $product->stock }} tersedia
-                        </p>
+                        <div class="p-4">
+                            <h3 class="mb-1 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                            <p class="mb-2 text-lg font-extrabold text-emerald-700">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                Stok: {{ $product->stock }} tersedia
+                            </p>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -554,17 +563,26 @@
             {{-- Minuman Grid --}}
             <div x-show="activeCategory === 'minuman'" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($menuCategories['minuman'] as $product)
-                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-2xl">
-                            <x-icon name="coffee" class="w-6 h-6 text-blue-600" />
+                    <div class="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-lg">
+                        <div class="aspect-[4/3] w-full overflow-hidden bg-blue-50">
+                            @if($product->images->first())
+                                <img src="{{ $product->images->first()->url() }}" alt="{{ $product->name }}" loading="lazy"
+                                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @else
+                                <div class="flex h-full w-full items-center justify-center">
+                                    <x-icon name="coffee" class="h-10 w-10 text-blue-300" />
+                                </div>
+                            @endif
                         </div>
-                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
-                        <p class="mb-3 text-lg font-extrabold text-blue-700">
-                            Rp {{ number_format($product->price, 0, ',', '.') }}
-                        </p>
-                        <p class="text-xs text-gray-500">
-                            Stok: {{ $product->stock }} tersedia
-                        </p>
+                        <div class="p-4">
+                            <h3 class="mb-1 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                            <p class="mb-2 text-lg font-extrabold text-blue-700">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                Stok: {{ $product->stock }} tersedia
+                            </p>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -572,37 +590,65 @@
             {{-- Souvenir Grid --}}
             <div x-show="activeCategory === 'souvenir'" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($menuCategories['souvenir'] as $product)
-                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-purple-300 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
-                            <x-icon name="gift" class="w-6 h-6 text-purple-600" />
+                    <div class="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-purple-300 hover:shadow-lg">
+                        <div class="aspect-[4/3] w-full overflow-hidden bg-purple-50">
+                            @if($product->images->first())
+                                <img src="{{ $product->images->first()->url() }}" alt="{{ $product->name }}" loading="lazy"
+                                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @else
+                                <div class="flex h-full w-full items-center justify-center">
+                                    <x-icon name="gift" class="h-10 w-10 text-purple-300" />
+                                </div>
+                            @endif
                         </div>
-                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
-                        <p class="mb-3 text-lg font-extrabold text-purple-700">
-                            Rp {{ number_format($product->price, 0, ',', '.') }}
-                        </p>
-                        <p class="text-xs text-gray-500">
-                            Stok: {{ $product->stock }} tersedia
-                        </p>
+                        <div class="p-4">
+                            <h3 class="mb-1 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                            <p class="mb-2 text-lg font-extrabold text-purple-700">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                Stok: {{ $product->stock }} tersedia
+                            </p>
+                        </div>
                     </div>
                 @endforeach
+                @if($menuCategories['souvenir']->isEmpty())
+                    <p class="col-span-full rounded-xl border-2 border-dashed border-purple-200 bg-purple-50/50 px-6 py-12 text-center text-sm text-purple-400">
+                        Belum ada produk suvenir — segera hadir.
+                    </p>
+                @endif
             </div>
 
             {{-- UMKM Grid --}}
             <div x-show="activeCategory === 'produk_umkm'" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($menuCategories['produk_umkm'] as $product)
-                    <div class="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100">
-                            <x-icon name="store" class="w-6 h-6 text-amber-600" />
+                    <div class="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-lg">
+                        <div class="aspect-[4/3] w-full overflow-hidden bg-amber-50">
+                            @if($product->images->first())
+                                <img src="{{ $product->images->first()->url() }}" alt="{{ $product->name }}" loading="lazy"
+                                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @else
+                                <div class="flex h-full w-full items-center justify-center">
+                                    <x-icon name="store" class="h-10 w-10 text-amber-300" />
+                                </div>
+                            @endif
                         </div>
-                        <h3 class="mb-2 text-base font-bold text-gray-900">{{ $product->name }}</h3>
-                        <p class="mb-3 text-lg font-extrabold text-amber-700">
-                            Rp {{ number_format($product->price, 0, ',', '.') }}
-                        </p>
-                        <p class="text-xs text-gray-500">
-                            Stok: {{ $product->stock }} tersedia
-                        </p>
+                        <div class="p-4">
+                            <h3 class="mb-1 text-base font-bold text-gray-900">{{ $product->name }}</h3>
+                            <p class="mb-2 text-lg font-extrabold text-amber-700">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                Stok: {{ $product->stock }} tersedia
+                            </p>
+                        </div>
                     </div>
                 @endforeach
+                @if($menuCategories['produk_umkm']->isEmpty())
+                    <p class="col-span-full rounded-xl border-2 border-dashed border-amber-200 bg-amber-50/50 px-6 py-12 text-center text-sm text-amber-500">
+                        Belum ada produk UMKM — segera hadir.
+                    </p>
+                @endif
             </div>
 
                 {{-- Info --}}

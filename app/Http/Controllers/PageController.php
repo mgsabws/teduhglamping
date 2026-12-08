@@ -23,11 +23,13 @@ class PageController extends Controller
      */
     public function home(): View
     {
+        // with('images') — kartu menu homepage menampilkan foto produk;
+        // eager load agar 45+ produk tidak N+1 query gambar.
         $menuCategories = [
-            'makanan' => Product::query()->where('category', 'makanan')->orderBy('name')->get(),
-            'minuman' => Product::query()->where('category', 'minuman')->orderBy('name')->get(),
-            'souvenir' => Product::query()->where('category', 'souvenir')->orderBy('name')->get(),
-            'produk_umkm' => Product::query()->where('category', 'produk_umkm')->orderBy('name')->get(),
+            'makanan' => Product::query()->where('category', 'makanan')->orderBy('name')->with('images')->get(),
+            'minuman' => Product::query()->where('category', 'minuman')->orderBy('name')->with('images')->get(),
+            'souvenir' => Product::query()->where('category', 'souvenir')->orderBy('name')->with('images')->get(),
+            'produk_umkm' => Product::query()->where('category', 'produk_umkm')->orderBy('name')->with('images')->get(),
         ];
 
         $galleryImages = Image::query()
