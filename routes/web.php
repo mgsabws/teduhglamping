@@ -19,6 +19,7 @@ use App\Http\Controllers\GuestETicketController;
 use App\Http\Controllers\GuestRescheduleController;
 use App\Http\Controllers\GuestReviewController;
 use App\Http\Controllers\GuestStatusController;
+use App\Http\Controllers\KasirExpenseController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StorageFallbackController;
 use Illuminate\Support\Facades\Route;
@@ -134,6 +135,16 @@ Route::middleware(['auth', 'role:checkin'])->name('checkin.officer.')->group(fun
 // -------------------------------------------------------------------------
 Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('persiapan.')->group(function () {
     Route::view('/persiapan', 'persiapan')->name('index');
+});
+
+// -------------------------------------------------------------------------
+// Pengeluaran versi kasir (makanan & minuman) — belanja bahan dicatat oleh
+// kasir yang belanja (user_id = pembuat, foto nota opsional); admin memantau
+// lewat halaman Keuangan. Masing-masing kasir melihat belanjaannya sendiri.
+// -------------------------------------------------------------------------
+Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('kasir.pengeluaran.')->group(function () {
+    Route::get('/pengeluaran', [KasirExpenseController::class, 'index'])->name('index');
+    Route::post('/pengeluaran', [KasirExpenseController::class, 'store'])->name('store');
 });
 
 // -------------------------------------------------------------------------

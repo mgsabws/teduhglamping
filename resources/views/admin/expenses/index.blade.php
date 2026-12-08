@@ -145,6 +145,34 @@
         </div>
     </section>
 
+    {{-- Pengeluaran per kasir pencatat (monitoring owner) --}}
+    @if($byUser->isNotEmpty())
+        <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm">
+            <div class="border-b border-gray-100 px-4 py-3">
+                <h2 class="text-sm font-bold text-gray-800">👥 Pengeluaran per Kasir — {{ $monthLabel }}</h2>
+                <p class="text-[10px] text-gray-400">Kasir makanan & minuman mencatat belanjaannya sendiri — admin cukup memantau</p>
+            </div>
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50/90">
+                    <tr class="border-b border-gray-100 text-left text-xs font-semibold text-gray-500">
+                        <th class="px-4 py-2.5">Kasir</th>
+                        <th class="px-4 py-2.5 text-right">Entri</th>
+                        <th class="px-4 py-2.5 text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach($byUser as $row)
+                        <tr>
+                            <td class="px-4 py-2.5 font-semibold text-gray-800">{{ $row->user?->name ?? '— (tanpa pencatat)' }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums text-gray-600">{{ $row->entries_count }}</td>
+                            <td class="px-4 py-2.5 text-right font-bold tabular-nums text-rose-700">Rp {{ number_format((float) $row->entries_total, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </section>
+    @endif
+
     {{-- Form catat / edit pengeluaran --}}
     <section data-scroll-reveal class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm print:hidden">
         <div class="border-b border-gray-100 px-4 py-3">

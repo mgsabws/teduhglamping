@@ -22,7 +22,7 @@
      chrome tamu (navbar/bottom-nav/chatbot/footer publik) — diganti NAVBAR +
      FOOTER STAFF bersama yang menghubungkan semua halaman staf per role. --}}
 @php
-    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*', 'persiapan.*');
+    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*', 'persiapan.*', 'kasir.pengeluaran.*');
 @endphp
 
 @if($staffMode)
@@ -38,11 +38,13 @@
         \App\Models\User::ROLE_KASIR_MAKANAN => [
             ['label' => 'Kasir', 'route' => 'kasir.makanan.index', 'pattern' => 'kasir.makanan.index'],
             ['label' => 'Persiapan', 'route' => 'persiapan.index', 'pattern' => 'persiapan.*'],
+            ['label' => 'Pengeluaran', 'route' => 'kasir.pengeluaran.index', 'pattern' => 'kasir.pengeluaran.*'],
             ['label' => 'Riwayat', 'route' => 'kasir.makanan.riwayat', 'pattern' => 'kasir.makanan.riwayat'],
         ],
         default => [
             ['label' => 'POS', 'route' => 'pos.officer.index', 'pattern' => 'pos.officer.index'],
             ['label' => 'Persiapan', 'route' => 'persiapan.index', 'pattern' => 'persiapan.*'],
+            ['label' => 'Pengeluaran', 'route' => 'kasir.pengeluaran.index', 'pattern' => 'kasir.pengeluaran.*'],
             ['label' => 'Riwayat', 'route' => 'pos.officer.riwayat', 'pattern' => 'pos.officer.riwayat'],
         ],
     };
