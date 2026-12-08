@@ -1418,6 +1418,13 @@ function posKasir() {
             this.lastScanCode = code;
             this.scanHandledAt = now;
 
+            // GuardQR: e-tiket/reservasi BUKAN produk — arahkan ke scanner
+            // check-in (payload tiket: hash 64 heks atau order code SIRES-/POS-).
+            if (/^[a-fA-F0-9]{64}$/.test(code) || /^(SIRES|POS)-/i.test(code)) {
+                this.scanError = 'Ini QR e-tiket/reservasi — scan di scanner CHECK-IN. Di loket kasir yang discan adalah QR produk atau barcode produk.';
+                return;
+            }
+
             // Barcode EAN-13 langsung, ATAU URL QR label produk (UMKM/suvenir):
             // https://…/produk/{id} — dicocokkan ke produk di loket ini.
             const qrMatch = code.match(/\/produk\/(\d+)(?:[?#].*)?$/);

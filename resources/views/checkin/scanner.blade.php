@@ -441,6 +441,28 @@ function scannerPage() {
             code = (code || '').trim();
             if (!code || this.loading) return;
 
+            // GuardQR: yang discan bukan tiket — arahkan dengan jelas.
+            // Check-in HANYA menerima QR tiket (hash 64 heks) / order code;
+            // QR produk (/produk/) & URL lain = QR pembelian, bukan tiket.
+            if (/\/produk\//.test(code) || /^https?:\/\//i.test(code)) {
+                const data = {
+                    success: false,
+                    status: 'invalid',
+                    message: /\/produk\//.test(code)
+                        ? 'Ini QR PRODUK — untuk pembelian di kasir, bukan check-in. Silakan scan QR tiket reservasi atau ketik order code (SIRES-XXXX).'
+                        : 'Ini QR tautan web — check-in hanya menerima QR tiket reservasi atau order code (SIRES-XXXX).',
+                };
+                this.scanResult = data;
+                this.isError = true;
+                this.pushHistory(data);
+                this.showScanToast(data);
+                this.playScanSound(false);
+                if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+                this.scheduleReset(3500);
+                this.manualHash = '';
+                return;
+            }
+
             // 64 heksadesimal = hash tiket (scan QR); selain itu = order code (SIRES-XXXX).
             const isHash = /^[a-fA-F0-9]{64}$/.test(code);
             const payload = isHash ? { hash: code } : { order_code: code };
