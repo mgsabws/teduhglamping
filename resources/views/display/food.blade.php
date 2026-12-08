@@ -22,9 +22,9 @@
     <div class="flex-1 flex items-center justify-center px-4 py-8">
         <div class="w-full max-w-6xl grid gap-4 sm:gap-5 lg:grid-cols-3">
             <div class="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 p-6 sm:p-8 text-center shadow-2xl lg:col-span-1">
-                <p class="text-xs sm:text-sm font-bold text-amber-100">NOMOR ANTREAN F&amp;B</p>
+                <p class="text-xs sm:text-sm font-bold text-amber-100">NOMOR ANTREAN {{ auth()->user()->role === \App\Models\User::ROLE_KASIR_MAKANAN ? 'KASIR MAKANAN' : 'KASIR UTAMA' }}</p>
                 <p id="queue-number" class="mt-2 text-7xl sm:text-8xl font-extrabold tabular-nums leading-none">0</p>
-                <p class="mt-2 text-[11px] text-amber-100/80">transaksi makanan/minuman hari ini — otomatis berubah saat ada transaksi baru</p>
+                <p class="mt-2 text-[11px] text-amber-100/80">transaksi diproses kasir ini hari ini — line terpisah per role, reset otomatis jam 00:00 WIB</p>
             </div>
 
             <div class="lg:col-span-2 grid gap-4 sm:gap-5 sm:grid-cols-3">
@@ -39,9 +39,9 @@
                     <p class="mt-1 text-[10px] text-amber-400/80">semua POS (kasir &amp; gate)</p>
                 </div>
                 <div class="rounded-2xl bg-amber-900/60 border border-amber-700 p-5 sm:p-6 text-center shadow-2xl">
-                    <p class="text-[11px] sm:text-xs font-bold text-amber-300">ANTREAN F&amp;B HARI INI</p>
+                    <p class="text-[11px] sm:text-xs font-bold text-amber-300">F&amp;B HARI INI (GLOBAL)</p>
                     <p id="stat-food" class="mt-2 text-4xl sm:text-5xl font-extrabold tabular-nums leading-none text-amber-200">0</p>
-                    <p class="mt-1 text-[10px] text-amber-400/80">makanan &amp; minuman saja (sewa/UMKM/souvenir/alat tidak dihitung)</p>
+                    <p class="mt-1 text-[10px] text-amber-400/80">makanan &amp; minuman semua kasir (sewa/UMKM/souvenir/alat tidak dihitung)</p>
                 </div>
             </div>
         </div>
@@ -51,7 +51,7 @@
     <div class="px-4 pb-6">
         <div class="w-full max-w-6xl mx-auto rounded-2xl bg-amber-900/50 border border-amber-800 p-4 sm:p-5 shadow-2xl">
             <div class="flex items-center justify-between">
-                <p class="text-xs sm:text-sm font-bold text-amber-200">🧾 Antrean F&amp;B Terbaru</p>
+                <p class="text-xs sm:text-sm font-bold text-amber-200">🧾 Antrean {{ auth()->user()->role === \App\Models\User::ROLE_KASIR_MAKANAN ? 'Kasir Makanan' : 'Kasir Utama' }} Terbaru</p>
                 <p id="updated" class="text-[10px] text-amber-400/70">memuat…</p>
             </div>
             <div id="queue-list" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -92,7 +92,7 @@
                 document.getElementById('stat-online').textContent = d.online_today;
                 document.getElementById('stat-waiting').textContent = d.online_waiting;
                 document.getElementById('stat-offline').textContent = d.offline_today;
-                document.getElementById('stat-food').textContent = d.queue_number;
+                document.getElementById('stat-food').textContent = d.food_today;
                 document.getElementById('updated').textContent = 'Diperbarui ' + d.generated_at + ' WIB · poll 5 dtk';
 
                 const list = document.getElementById('queue-list');

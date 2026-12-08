@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
@@ -37,13 +38,18 @@ class DisplayFoodTest extends TestCase
         ]);
     }
 
-    private function posTransaction(User $user, float $total, array $lines): PosTransaction
+    private function posTransaction(User $user, float $total, array $lines, ?Carbon $at = null): PosTransaction
     {
         $tx = PosTransaction::create([
             'user_id' => $user->id,
             'total_amount' => $total,
             'payment_method' => 'cash',
         ]);
+
+        if ($at !== null) {
+            $tx->created_at = $at;
+            $tx->save();
+        }
 
         foreach ($lines as [$product, $qty]) {
             PosTransactionDetail::create([
@@ -57,22 +63,23 @@ class DisplayFoodTest extends TestCase
         return $tx;
     }
 
-    public function test_endpoint_counts_food_queue_and_excludes_other_categories(): void
+    public function test_queue_is_per_role_and_resets_daily(): void
     {
-        $kasir = $this->staff(User::ROLE_KASIR);
+        $main = $this->staff(User::ROLE_KASIR);
+        $food = $this->staff(User::ROLE_KASIR_MAKANAN);
 
         $kopi = $this->product('minuman');
         $apek = $this->product('makanan');
         $souvenir = $this->product('souvenir');
 
-        // F&B murni (antrean #1).
-        $this->posTransaction($kasir, 30000, [[$kopi, 2]]);
-        // Campuran F&B + souvenir → tetap masuk antrean F&B (#2).
-        $this->posTransaction($kasir, 40000, [[$apek, 1], [$souvenir, 1]]);
-        // Souvenir murni → TIDAK dihitung antrean F&B.
-        $this->posTransaction($kasir, 10000, [[$souvenir, 1]]);
+        // Line kasir makanan: 2 transaksi hari ini.
+        $this->posTransaction($food, 30000, [[$kopi, 2]]);
+        $this->posTransaction($food, 10000, [[$apek, 1]]);
+        // Line kasir utama: 1 transaksi (campuran — ia mengurus semuanya).
+        $this->posTransaction($main, 20000, [[$kopi, 1], [$souvenir, 1]]);
+        // Transaksi KEMARIN (line makanan) → tidak dihitung (reset 00:00).
+        $this->posTransaction($food, 15000, [[$kopi, 1]], now('Asia/Jakarta')->subDay()->setTime(10, 0));
 
-        // Pesanan online hari ini.
         $visitor = Visitor::create(['name' => 'Tamu Display', 'whatsapp_number' => '0812'.random_int(1000000, 9999999)]);
         Reservation::create([
             'order_code' => 'SIRES-DSP',
@@ -83,30 +90,39 @@ class DisplayFoodTest extends TestCase
             'status' => 'paid',
         ]);
 
-        $this->actingAs($this->staff(User::ROLE_KASIR_MAKANAN));
-
-        $response = $this->getJson('/api/display-makanan');
-
-        $response->assertOk()
+        // Display kasir makanan: nomor line-nya sendiri (2), F&B global 3.
+        $this->actingAs($food);
+        $foodResponse = $this->getJson('/api/display-makanan');
+        $foodResponse->assertOk()
+            ->assertJsonPath('role_label', 'Kasir Makanan')
             ->assertJsonPath('queue_number', 2)
+            ->assertJsonPath('food_today', 3)
             ->assertJsonPath('offline_today', 3)
-            ->assertJsonPath('online_today', 1)
-            ->assertJsonPath('online_waiting', 0);
+            ->assertJsonPath('online_today', 1);
 
-        $items = $response->json('items');
+        $items = $foodResponse->json('items');
         $this->assertCount(2, $items);
         $this->assertSame(1, $items[0]['seq']);
         $this->assertSame(2, $items[1]['seq']);
         $this->assertSame([$kopi->name.' ×2'], $items[0]['products']);
+
+        // Display kasir utama: nomor line BEDA (1 — cuma transaksinya sendiri).
+        $this->actingAs($main);
+        $mainResponse = $this->getJson('/api/display-makanan');
+        $mainResponse->assertOk()
+            ->assertJsonPath('role_label', 'Kasir Utama')
+            ->assertJsonPath('queue_number', 1)
+            ->assertJsonPath('food_today', 3)
+            ->assertJsonPath('offline_today', 3);
     }
 
-    public function test_display_page_and_roles(): void
+    public function test_display_page_labels_and_roles(): void
     {
         $this->actingAs($this->staff(User::ROLE_KASIR));
-        $this->get('/display-makanan')->assertOk()->assertSee('NOMOR ANTREAN');
+        $this->get('/display-makanan')->assertOk()->assertSee('KASIR UTAMA');
 
         $this->actingAs($this->staff(User::ROLE_KASIR_MAKANAN));
-        $this->get('/display-makanan')->assertOk();
+        $this->get('/display-makanan')->assertOk()->assertSee('KASIR MAKANAN');
 
         $this->actingAs($this->staff(User::ROLE_CHECKIN));
         $this->get('/display-makanan')->assertRedirect();

@@ -6,55 +6,60 @@ use App\Http\Controllers\Controller;
 use App\Models\PosTransaction;
 use App\Models\PosTransactionDetail;
 use App\Models\Reservation;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 /**
- * Data display kasir makanan (kiosk): nomor urut antrean F&B yang otomatis
- * berubah saat ada transaksi baru (polling 5 dtk dari halaman display),
- * jumlah antrean offline khusus makanan/minuman (sewa, UMKM/souvenir, dan
- * sewa alat TIDAK dihitung), serta hitungan pesanan online hari ini.
+ * Data display kiosk per ROLE kasir — ada 2 line layanan: kasir makanan
+ * (fokus makanan/minuman sederhana) & kasir utama (mengurus semuanya).
+ * Nomor antrean tiap display = transaksi POS hari ini yang DIPROSES kasir
+ * role tersebut (line terpisah → nomor berbeda antar display), dan otomatis
+ * RESET tiap 00:00 WIB karena hitungan hanya dalam rentang hari ini.
+ * Kartu konteks global: F&B hari ini (semua kasir), pesanan online, dan
+ * total transaksi offline.
  */
 class DisplayFoodController extends Controller
 {
-    /** Kategori produk yang masuk antrean makanan & minuman. */
+    /** Kategori produk yang dihitung sebagai F&B pada kartu konteks. */
     private const FOOD_CATEGORIES = ['makanan', 'minuman'];
 
     public function index(): JsonResponse
     {
+        $role = Auth::user()?->role ?? '';
+        $roleUserIds = User::query()->where('role', $role)->pluck('id');
+
+        // Rentang "hari ini" versi WIB → hitungan reset otomatis jam 00:00.
         $startUtc = now('Asia/Jakarta')->startOfDay()->utc();
         $endUtc = now('Asia/Jakarta')->endOfDay()->utc();
 
-        // Transaksi POS hari ini yang memuat produk makanan/minuman.
-        $foodTransactionIds = PosTransactionDetail::query()
-            ->whereHas('product', fn ($q) => $q->whereIn('category', self::FOOD_CATEGORIES))
-            ->distinct()
-            ->pluck('pos_transaction_id');
-
-        $foodTransactions = PosTransaction::query()
+        // Antrean line role ini: transaksi POS hari ini milik kasir role ini.
+        $queueTransactions = PosTransaction::query()
             ->with(['user:id,name', 'details.product:id,name,category'])
-            ->whereIn('id', $foodTransactionIds)
+            ->whereIn('user_id', $roleUserIds)
             ->whereBetween('created_at', [$startUtc, $endUtc])
             ->orderBy('created_at')
             ->get();
 
-        // Nomor urut antrean = urutan transaksi F&B hari ini (1..N);
-        // transaksi baru → N bertambah → display berubah otomatis.
-        $queueNumber = $foodTransactions->count();
+        $queueNumber = $queueTransactions->count();
 
-        $items = $foodTransactions->values()->map(fn (PosTransaction $tx, int $i): array => [
+        $items = $queueTransactions->values()->map(fn (PosTransaction $tx, int $i): array => [
             'seq' => $i + 1,
             'time' => $tx->created_at?->timezone('Asia/Jakarta')->format('H:i'),
             'cashier' => $tx->user?->name,
             'products' => $tx->details
-                ->filter(fn (PosTransactionDetail $d): bool => in_array($d->product?->category, self::FOOD_CATEGORIES, true))
                 ->map(fn (PosTransactionDetail $d): string => ($d->product?->name ?? 'produk').' ×'.$d->quantity)
                 ->values()
                 ->all(),
             'total' => (float) $tx->total_amount,
         ])->values();
 
-        // Pesanan online hari ini (rentang UTC dari batas WIB — whereDate
-        // pada created_at UTC vs tanggal WIB bisa geser sehari).
+        // Kartu konteks global (semua kasir): F&B hari ini.
+        $foodToday = PosTransaction::query()
+            ->whereBetween('created_at', [$startUtc, $endUtc])
+            ->whereHas('details', fn ($q) => $q->whereHas('product', fn ($p) => $p->whereIn('category', self::FOOD_CATEGORIES)))
+            ->count();
+
         $onlineToday = Reservation::query()
             ->whereBetween('created_at', [$startUtc, $endUtc])
             ->where('status', '!=', 'cancelled')
@@ -70,8 +75,10 @@ class DisplayFoodController extends Controller
             ->count();
 
         return response()->json([
+            'role_label' => $role === User::ROLE_KASIR_MAKANAN ? 'Kasir Makanan' : 'Kasir Utama',
             'queue_number' => $queueNumber,
             'items' => $items,
+            'food_today' => $foodToday,
             'online_today' => $onlineToday,
             'online_waiting' => $onlineWaiting,
             'offline_today' => $offlineToday,
