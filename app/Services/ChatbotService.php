@@ -270,10 +270,15 @@ TEXT;
                     'souvenir' => 'Souvenir', 'baju_merchandise' => 'Merchandise', 'produk_umkm' => 'Produk UMKM', 'addon' => 'Add-on',
                 ];
 
-                Product::query()->orderBy('category')->orderBy('name')->get(['name', 'category', 'price', 'stock'])->each(function (Product $p) use (&$lines, $productLabels): void {
+                Product::query()->orderBy('category')->orderBy('name')->get(['name', 'category', 'price', 'weekend_price', 'stock'])->each(function (Product $p) use (&$lines, $productLabels): void {
                     $label = $productLabels[$p->category] ?? $p->category;
                     $stok = $p->stock > 0 ? 'stok '.$p->stock : 'stok habis';
-                    $lines[] = sprintf('- %s "%s": Rp %s (%s).', $label, $p->name, number_format((float) $p->price, 0, ',', '.'), $stok);
+                    // Harga weekend (Jumat–Minggu) ikut disebut agar chatbot
+                    // tidak Quote harga normal di akhir pekan.
+                    $weekendNote = $p->weekend_price !== null
+                        ? sprintf(' Harga weekend Jumat–Minggu: Rp %s.', number_format((float) $p->weekend_price, 0, ',', '.'))
+                        : '';
+                    $lines[] = sprintf('- %s "%s": Rp %s (%s).%s', $label, $p->name, number_format((float) $p->price, 0, ',', '.'), $stok, $weekendNote);
                 });
 
                 $lines[] = sprintf('- Pembayaran: transfer bank %s a/n %s (%s), lalu unggah bukti di halaman pembayaran.', config('services.payment.bank'), config('services.payment.account_name'), config('services.payment.account_number'));
