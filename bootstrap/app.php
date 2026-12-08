@@ -94,8 +94,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('backups:offsite')->dailyAt('05:00')->timezone('Asia/Jakarta');
 
         // Drill restore bulanan: integritas dump diverifikasi + lapor owner.
-        $schedule->command('backups:drill')->monthlyOnDay(1)->time('06:00')->timezone('Asia/Jakarta');
+        $schedule->command('backups:drill')->monthlyOn(1, '06:00')->timezone('Asia/Jakarta');
 
         // Failed jobs queue dibersihkan bulanan (retry worker = 3x).
-        $schedule->command('queue:prune-failed --hours=720')->monthlyOnDay(1)->time('06:10')->timezone('Asia/Jakarta');
+        $schedule->command('queue:prune-failed --hours=720')->monthlyOn(1, '06:10')->timezone('Asia/Jakarta');
     })->create();
