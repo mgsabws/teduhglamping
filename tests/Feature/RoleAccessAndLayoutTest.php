@@ -67,10 +67,13 @@ class RoleAccessAndLayoutTest extends TestCase
             ->assertSee('Navigasi staff')
             ->assertSee('Riwayat'); // tab navbar staff = navigasi tunggal (header POS sudah dedup)
 
-        // Halaman publik: chrome tamu tetap ada (regresi).
+        // Halaman publik: chrome tamu tetap ada (footer 'Cek Status' + CTA),
+        // tapi label 'Status Pesanan' DISEMBUNYIKAN dari navbar publik atas
+        // permintaan owner — halaman /status tetap hidup via tautan langsung.
         $this->get('/')
             ->assertOk()
-            ->assertSee('Status Pesanan');
+            ->assertSee('Cek Status')
+            ->assertDontSee('Status Pesanan');
 
         // Halaman riwayat kasir juga staff mode + shell staff.
         $this->actingAs($kasir)

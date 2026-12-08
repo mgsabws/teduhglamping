@@ -163,8 +163,6 @@
     ];
     $navItems = [
         $navLink('Beranda', url('/'), '/'),
-        $navLink('Reservasi', url('/checkout'), 'checkout'),
-        $navLink('Status Pesanan', url('/status'), 'status'),
         $navLink('Artikel', url('/artikel'), 'artikel'),
         $navLink('Galeri', url('/galeri'), 'galeri'),
     ];
@@ -195,23 +193,20 @@
             <div class="hidden md:flex items-center gap-1 lg:gap-2">
                 @foreach ($navItems as $item)
                     <a href="{{ $item->href }}"
+                       @if($item->active) aria-current="page" @endif
                        class="relative group px-3 py-2 text-sm lg:text-[15px] font-semibold rounded-lg transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-lime-300 focus-visible:outline-none {{ $item->active ? 'text-lime-300' : 'text-green-50 hover:text-white' }}">
                         {{ $item->label }}
                         <span class="absolute left-3 right-3 -bottom-0.5 h-0.5 rounded-full bg-lime-300 origin-left transition-transform duration-300 {{ $item->active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100' }}"></span>
                     </a>
                 @endforeach
-                
-                {{-- CTA Button --}}
+
+                {{-- CTA tombol reservasi (satu pintu masuk pemesanan) --}}
                 <a href="{{ url('/checkout') }}"
                    class="ml-2 inline-flex items-center gap-2 rounded-xl bg-lime-400 px-4 py-2 text-sm font-bold text-green-950 shadow-lg shadow-lime-500/30 transition-all duration-300 hover:bg-lime-300 hover:shadow-xl hover:shadow-lime-400/40 active:translate-y-0">
                     <x-icon name="ticket" class="w-4 h-4" /> Reservasi
                 </a>
             </div>
-
-           
         </div>
-
-       
     </div>
 </nav>
 @endunless
@@ -247,12 +242,11 @@
 @unless($staffMode)
 {{-- Bottom nav (HP & tablet) — gaya Android bottom navigation --}}
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-green-900/95 backdrop-blur-md border-t border-white/10 shadow-2xl pb-safe">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid grid-cols-4 h-16">
         @php
             $bnItems = [
                 ['label'=>'Beranda','href'=>url('/'),'icon'=>'home','active'=>request()->is('/')],
                 ['label'=>'Reservasi','href'=>url('/checkout'),'icon'=>'ticket','active'=>request()->is('checkout*')],
-                ['label'=>'Status','href'=>url('/status'),'icon'=>'clipboard','active'=>request()->is('status*')],
                 ['label'=>'Artikel','href'=>url('/artikel'),'icon'=>'document','active'=>request()->is('artikel*')],
                 ['label'=>'Galeri','href'=>url('/galeri'),'icon'=>'photo','active'=>request()->is('galeri*')],
             ];

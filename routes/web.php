@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Cms\Admin\ArticleAdminController;
+use App\Http\Controllers\Cms\Admin\CmsDashboardController;
 use App\Http\Controllers\Cms\Admin\GalleryAdminController;
 use App\Http\Controllers\Cms\ArticleController;
 use App\Http\Controllers\Cms\GalleryController;
@@ -195,6 +196,7 @@ Route::get('/galeri', [GalleryController::class, 'index'])->name('galeri.index')
 
 // CMS admin — role admin & role konten (terpisah dari logika transaksi).
 Route::middleware(['auth', 'role:admin,konten'])->prefix('cms')->name('cms.')->group(function () {
+    Route::get('/', [CmsDashboardController::class, 'index'])->name('dashboard');
     Route::get('/artikel', [ArticleAdminController::class, 'index'])->name('articles.index');
     Route::post('/artikel', [ArticleAdminController::class, 'store'])->name('articles.store');
     Route::put('/artikel/{article}', [ArticleAdminController::class, 'update'])->name('articles.update');

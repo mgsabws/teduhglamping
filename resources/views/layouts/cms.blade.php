@@ -16,6 +16,7 @@
             <div class="flex items-center gap-1">
                 @php
                     $cmsTabs = [
+                        ['label' => '🏠 Dasbor', 'route' => 'cms.dashboard', 'pattern' => 'cms.dashboard'],
                         ['label' => '📝 Artikel', 'route' => 'cms.articles.index', 'pattern' => 'cms.articles.*'],
                         ['label' => '🖼️ Galeri', 'route' => 'cms.gallery.index', 'pattern' => 'cms.gallery.*'],
                     ];
