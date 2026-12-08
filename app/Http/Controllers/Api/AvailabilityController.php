@@ -29,6 +29,8 @@ class AvailabilityController extends Controller
     {
         $validated = $request->validate([
             'month' => ['sometimes', 'date_format:Y-m'],
+        ], [
+            'month.date_format' => 'Format bulan harus YYYY-MM (contoh: 2026-12).',
         ]);
 
         $month = isset($validated['month'])

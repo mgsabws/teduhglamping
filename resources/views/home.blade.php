@@ -1123,7 +1123,10 @@ function availabilityCalendar() {
         error: '',
 
         init() {
-            this.month = this.todayISO().slice(0, 7);
+            // todayISO adalah GETTER (properti) — tanpa tanda kurung.
+            // Bug lama: this.todayISO() → TypeError → month '' → klik ‹/›
+            // menghasilkan 'NaN-NaN' → label "Invalid Date" + API 422.
+            this.month = this.todayISO.slice(0, 7);
             this.load();
         },
 
@@ -1132,11 +1135,20 @@ function availabilityCalendar() {
         },
 
         monthLabel() {
-            if (!this.month) return '';
-            return new Date(this.month + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            if (!this.isValidMonth()) return '';
+            const d = new Date(this.month + '-01T00:00:00');
+            return isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        },
+
+        isValidMonth() {
+            return /^\d{4}-\d{2}$/.test(this.month || '');
         },
 
         shift(offset) {
+            // Self-heal: bulan tak valid (mis. sisa bug lama) → reset ke bulan ini.
+            if (!this.isValidMonth()) {
+                this.month = this.todayISO.slice(0, 7);
+            }
             const [y, m] = this.month.split('-').map(Number);
             const d = new Date(y, m - 1 + offset, 1);
             this.month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -1169,6 +1181,10 @@ function availabilityCalendar() {
         },
 
         async load() {
+            // Self-heal: jangan pernah memanggil API dengan bulan tak valid.
+            if (!this.isValidMonth()) {
+                this.month = this.todayISO.slice(0, 7);
+            }
             this.loading = true;
             this.error = '';
             try {
