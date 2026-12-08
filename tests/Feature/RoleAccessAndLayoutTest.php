@@ -47,6 +47,34 @@ class RoleAccessAndLayoutTest extends TestCase
         $this->actingAs($admin)->get('/checkin')->assertRedirect('/');
     }
 
+    public function test_staff_pos_uses_app_shell_without_guest_chrome(): void
+    {
+        $kasir = User::create([
+            'name' => 'Kasir POS',
+            'email' => 'kasir-pos-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_KASIR,
+        ]);
+
+        // Halaman kasir: shell aplikasi TANPA navbar/bottom-nav/footer/chatbot
+        // tamu (staff mode) — marker navbar publik 'Status Pesanan' tak muncul.
+        $this->actingAs($kasir)
+            ->get('/pos')
+            ->assertOk()
+            ->assertDontSee('Status Pesanan');
+
+        // Halaman publik: chrome tamu tetap ada (regresi).
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Status Pesanan');
+
+        // Halaman riwayat kasir juga staff mode.
+        $this->actingAs($kasir)
+            ->get('/riwayat')
+            ->assertOk()
+            ->assertDontSee('Status Pesanan');
+    }
+
     public function test_admin_layout_has_android_style_mobile_bottom_nav(): void
     {
         $admin = User::create([

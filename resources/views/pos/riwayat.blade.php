@@ -1,36 +1,32 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Riwayat Penjualan &mdash; SIRESTEDUH</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        /* Cetak ulang struk 58mm — hanya #struk-riwayat yang tercetak */
-        @media print {
-            @page { size: 58mm auto; margin: 0; }
-            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-            body * { visibility: hidden !important; }
-            #struk-riwayat, #struk-riwayat * { visibility: visible !important; }
-            #struk-riwayat {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 58mm !important;
-                max-width: 58mm !important;
-                margin: 0 !important;
-                padding: 2mm !important;
-                font-size: 10px !important;
-                line-height: 1.3 !important;
-            }
-        }
-    </style>
-</head>
-<body class="bg-gray-100 text-gray-800 antialiased">
+@extends('layouts.app')
 
-<div class="min-h-screen flex flex-col" x-data="riwayatPage()" x-init="init()">
+@section('title', 'Riwayat Penjualan &mdash; SIRESTEDUH')
+
+@push('head')
+    <style>
+    /* Cetak ulang struk 58mm — hanya #struk-riwayat yang tercetak */
+            @media print {
+                @page { size: 58mm auto; margin: 0; }
+                html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+                body * { visibility: hidden !important; }
+                #struk-riwayat, #struk-riwayat * { visibility: visible !important; }
+                #struk-riwayat {
+                    position: absolute !important;
+                    left: 0 !important;
+                    top: 0 !important;
+                    width: 58mm !important;
+                    max-width: 58mm !important;
+                    margin: 0 !important;
+                    padding: 2mm !important;
+                    font-size: 10px !important;
+                    line-height: 1.3 !important;
+                }
+            }
+    </style>
+@endpush
+
+@section('content')
+<div class="min-h-screen flex flex-col bg-gray-100" x-data="riwayatPage()" x-init="init()">
 
     <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -510,5 +506,4 @@ function formatDay(dateStr) {
     return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 }
 </script>
-</body>
-</html>
+@endsection

@@ -18,6 +18,14 @@
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased" data-layout="public" x-data="{ open: false, scrolled: false }">
 
+{{-- Staff mode (POS kasir & kasir makanan): shell aplikasi TANPA navbar tamu,
+     bottom nav tamu, chatbot, dan footer — halaman staf punya header/nav-nya
+     sendiri dan butuh layar penuh. Halaman publik/persiapan tidak terpengaruh. --}}
+@php
+    $staffMode = request()->routeIs('pos.officer.*', 'kasir.makanan.*');
+@endphp
+
+@unless($staffMode)
 {{-- Navbar publik — sticky, animasi halus, responsif HP/tablet/laptop --}}
 @php
     $navLink = fn (string $label, string $href, string $prefix) => (object) [
@@ -74,6 +82,7 @@
        
     </div>
 </nav>
+@endunless
 
 {{-- Flash Messages --}}
 @if(session('success'))
@@ -91,10 +100,11 @@
     </div>
 @endif
 
-<main class="max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8">
+<main class="{{ $staffMode ? 'w-full' : 'max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8' }}">
     @yield('content')
 </main>
 
+@unless($staffMode)
 {{-- Bottom nav (HP & tablet) — gaya Android bottom navigation --}}
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-green-900/95 backdrop-blur-md border-t border-white/10 shadow-2xl pb-safe">
     <div class="grid grid-cols-3 h-16">
@@ -114,7 +124,9 @@
         @endforeach
     </div>
 </nav>
+@endunless
 
+@unless($staffMode)
 {{-- Footer — Complete with links, contact, and social media --}}
 <footer class="bg-green-900 text-green-200 mt-12 relative overflow-hidden pb-24 md:pb-0">
     <div class="navbar-shimmer h-0.75 bg-linear-to-r from-lime-400 via-emerald-300 to-teal-400 opacity-70"></div>
@@ -205,8 +217,11 @@
         </div>
     </div>
 </footer>
+@endunless
 
+@unless($staffMode)
 @include('components.chatbot')
+@endunless
 
 <script>
 if ('serviceWorker' in navigator) {

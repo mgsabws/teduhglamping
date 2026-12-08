@@ -1,43 +1,39 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Kasir — SIRESTEDUH</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+@extends('layouts.app')
+
+@section('title', 'Kasir — SIRESTEDUH')
+
+@push('head')
     <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @media print {
-            @page { size: 58mm auto; margin: 0; }
-            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-            body * { visibility: hidden !important; }
-            #struk-print, #struk-print * { visibility: visible !important; }
-            #struk-print {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 58mm !important;
-                max-width: 58mm !important;
-                padding: 2mm !important;
-                font-size: 10px !important;
-                line-height: 1.3 !important;
-                max-height: none !important;
-                overflow: visible !important;
-                margin: 0 !important;
-                border-radius: 0 !important;
-                box-shadow: none !important;
-                border: 0 !important;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+            .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+            @media print {
+                @page { size: 58mm auto; margin: 0; }
+                html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+                body * { visibility: hidden !important; }
+                #struk-print, #struk-print * { visibility: visible !important; }
+                #struk-print {
+                    position: absolute !important;
+                    left: 0 !important;
+                    top: 0 !important;
+                    width: 58mm !important;
+                    max-width: 58mm !important;
+                    padding: 2mm !important;
+                    font-size: 10px !important;
+                    line-height: 1.3 !important;
+                    max-height: none !important;
+                    overflow: visible !important;
+                    margin: 0 !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                    border: 0 !important;
+                }
             }
-        }
     </style>
-</head>
-<body class="bg-gray-100 text-gray-800 antialiased">
+@endpush
 
-<div class="flex min-h-screen" x-data="posKasir()" x-init="init()">
+@section('content')
+<div class="flex min-h-screen bg-gray-100" x-data="posKasir()" x-init="init()">
     {{-- Loket (tanpa sidebar) --}}
     <div class="flex-1 flex flex-col min-h-screen w-full min-w-0 overflow-x-hidden">
         <header class="sticky top-0 z-20">
@@ -1646,5 +1642,4 @@ function posKasir() {
     };
 }
 </script>
-</body>
-</html>
+@endsection
