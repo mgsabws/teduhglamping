@@ -64,10 +64,12 @@
                             </p>
                         </div>
                         <div class="flex shrink-0 items-center gap-1.5">
-                            @if($article->is_published)
-                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200">TERBIT</span>
-                            @else
+                            @if(! $article->is_published)
                                 <span class="rounded-full bg-stone-100 px-2 py-0.5 text-[9px] font-bold text-stone-500 ring-1 ring-stone-200">DRAF</span>
+                            @elseif($article->published_at && $article->published_at->toDateString() > now('Asia/Jakarta')->toDateString())
+                                <span class="rounded-full bg-sky-100 px-2 py-0.5 text-[9px] font-bold text-sky-700 ring-1 ring-sky-200">TERJADWAL</span>
+                            @else
+                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200">TERBIT</span>
                             @endif
                             <a href="{{ route('cms.articles.index', ['edit' => $article->id]) }}"
                                class="rounded-lg border border-stone-200 px-2 py-1 text-[10px] font-bold text-stone-600 transition hover:border-emerald-300 hover:text-emerald-700">Edit</a>

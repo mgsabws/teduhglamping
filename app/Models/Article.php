@@ -15,8 +15,19 @@ use Illuminate\Support\Str;
 class Article extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'excerpt', 'body', 'cover_image',
+        'title', 'slug', 'excerpt', 'body', 'cover_image', 'category',
         'is_published', 'published_at', 'user_id',
+    ];
+
+    /**
+     * Kategori artikel CMS (key → label UI & filter publik).
+     *
+     * @var array<string, string>
+     */
+    public const CATEGORIES = [
+        'tips' => 'Tips',
+        'berita' => 'Berita',
+        'destinasi' => 'Destinasi',
     ];
 
     protected function casts(): array
@@ -25,6 +36,47 @@ class Article extends Model
             'is_published' => 'boolean',
             'published_at' => 'date',
         ];
+    }
+
+    /**
+     * Tayang publik: disetujui terbit DAN jadwalnya sudah tiba (published_at
+     * null = langsung tayang; tanggal depan = TERJADWAL, tayang otomatis saat
+     * tanggalnya tiba — perbandingan tanggal kalender, tanpa command baru).
+     */
+    public function isLive(): bool
+    {
+        if (! $this->is_published) {
+            return false;
+        }
+
+        return $this->published_at === null
+            || $this->published_at->toDateString() <= now('Asia/Jakarta')->toDateString();
+    }
+
+    /**
+     * Scope konten yang tayang publik (dipakai halaman publik & teaser).
+     */
+    public function scopeLive($query)
+    {
+        return $query
+            ->where('is_published', true)
+            ->where(function ($q): void {
+                // whereDate: kolom datetime vs string tanggal aman di SQLite
+                // maupun MySQL ('2026-12-09 00:00:00' <= '2026-12-09' gagal
+                // sebagai perbandingan string mentah).
+                $q->whereNull('published_at')
+                    ->orWhereDate('published_at', '<=', now('Asia/Jakarta')->toDateString());
+            });
+    }
+
+    /**
+     * Waktu baca menit (kecepatan baca Indonesia ~200 kata/menit, min 1).
+     */
+    public function readingTimeMinutes(): int
+    {
+        $words = str_word_count(strip_tags($this->body));
+
+        return max(1, (int) ceil($words / 200));
     }
 
     public function user(): BelongsTo

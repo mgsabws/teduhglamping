@@ -51,6 +51,7 @@ class ArticleAdminController extends Controller
             'slug' => Article::generateUniqueSlug($validated['title']),
             'excerpt' => $validated['excerpt'] ?? null,
             'body' => $validated['body'],
+            'category' => $validated['category'] ?? null,
             'cover_image' => $cover,
             'is_published' => (bool) ($validated['is_published'] ?? false),
             'published_at' => $this->resolvePublishedAt($validated, (bool) ($validated['is_published'] ?? false)),
@@ -78,6 +79,7 @@ class ArticleAdminController extends Controller
             'title' => $validated['title'],
             'excerpt' => $validated['excerpt'] ?? null,
             'body' => $validated['body'],
+            'category' => $validated['category'] ?? null,
             'is_published' => (bool) ($validated['is_published'] ?? false),
             'published_at' => $this->resolvePublishedAt($validated, (bool) ($validated['is_published'] ?? false), $article->published_at),
         ];
@@ -131,10 +133,12 @@ class ArticleAdminController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
+            'category' => ['nullable', 'in:'.implode(',', array_keys(Article::CATEGORIES))],
             'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'is_published' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ], [
+            'category.in' => 'Kategori artikel tidak valid.',
             'cover_image.image' => 'Cover harus berupa gambar (jpeg/png/jpg/webp).',
             'cover_image.max' => 'Ukuran cover maksimal 5 MB.',
         ]);

@@ -93,9 +93,10 @@ class PageController extends Controller
             'featuredReviews' => $featuredReviews,
             'heroImageUrl' => $heroImage?->url(),
             'openingHours' => Setting::openingHours(),
-            // Teaser CMS: cerita terbaru + strip galeri konten.
+            // Teaser CMS: cerita terbaru + strip galeri konten (hanya yang
+            // tayang — jadwal depan belum tampil).
             'latestArticles' => Article::query()
-                ->where('is_published', true)
+                ->live()
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
                 ->limit(3)

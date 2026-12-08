@@ -13,8 +13,16 @@
     @endif
 
     <div class="mx-auto max-w-2xl px-4 pt-8 sm:px-6">
+        @if(! $article->isLive())
+            <p class="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-800">
+                👁️ Pratinjau {{ $article->published_at && $article->published_at->toDateString() > now('Asia/Jakarta')->toDateString() ? 'TERJADWAL' : 'DRAF' }} — artikel ini belum tayang untuk publik.
+            </p>
+        @endif
+
         <p class="text-xs font-semibold text-stone-500">
             {{ $article->published_at?->translatedFormat('d F Y') }}
+            @if($article->category) · {{ \App\Models\Article::CATEGORIES[$article->category] ?? $article->category }} @endif
+            · {{ $article->readingTimeMinutes() }} mnt baca
             @if($article->user) · oleh {{ $article->user->name }} @endif
         </p>
 

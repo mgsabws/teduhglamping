@@ -18,6 +18,17 @@
                 <input id="a-title" type="text" name="title" required maxlength="200" value="{{ old('title', $editing?->title) }}"
                        class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
             </div>
+            <div>
+                <label class="text-xs font-semibold text-stone-500" for="a-category">Kategori</label>
+                <select id="a-category" name="category"
+                        class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
+                    <option value="">— tanpa kategori —</option>
+                    @foreach(\App\Models\Article::CATEGORIES as $key => $label)
+                        <option value="{{ $key }}" @selected(old('category', $editing?->category) === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('category') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
             <div class="sm:col-span-2">
                 <label class="text-xs font-semibold text-stone-500" for="a-excerpt">Ringkasan (excerpt)</label>
                 <input id="a-excerpt" type="text" name="excerpt" maxlength="500" value="{{ old('excerpt', $editing?->excerpt) }}"
@@ -83,10 +94,12 @@
                         <tr class="hover:bg-emerald-50/40 transition-colors">
                             <td class="px-4 py-3 font-semibold text-stone-800">{{ $article->title }}</td>
                             <td class="px-4 py-3">
-                                @if($article->is_published)
-                                    <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">TERBIT</span>
-                                @else
+                                @if(! $article->is_published)
                                     <span class="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold text-stone-500 ring-1 ring-stone-200">DRAF</span>
+                                @elseif($article->published_at && $article->published_at->toDateString() > now('Asia/Jakarta')->toDateString())
+                                    <span class="rounded-full bg-sky-100 px-2.5 py-1 text-[10px] font-bold text-sky-700 ring-1 ring-sky-200">TERJADWAL</span>
+                                @else
+                                    <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">TERBIT</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 tabular-nums text-stone-600">{{ $article->published_at?->translatedFormat('d M Y') ?? '—' }}</td>

@@ -7,18 +7,40 @@
     <div class="mx-auto max-w-5xl px-4 pt-10 sm:px-6">
 
         {{-- Kepala editorial --}}
-        <header class="mb-10 max-w-2xl">
+        <header class="mb-6 max-w-2xl">
             <h1 class="font-display text-3xl font-bold tracking-tight text-[#14231A] sm:text-4xl">Cerita dari Teduh</h1>
             <p class="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
                 Catatan perjalanan, tips berkemah di kaki Gunung Raung, dan kabar dari wisata alam BUMDes Wisata Teduh.
             </p>
         </header>
 
+        {{-- Filter kategori + pencarian --}}
+        <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <a href="{{ route('artikel.index', array_filter(['q' => $q ?: null])) }}"
+                   class="rounded-full px-3 py-1.5 text-xs font-bold transition {{ $category === '' ? 'bg-[#2F6B4F] text-white' : 'border border-stone-300 bg-white text-stone-600 hover:border-[#2F6B4F]' }}">Semua</a>
+                @foreach(\App\Models\Article::CATEGORIES as $key => $label)
+                    <a href="{{ route('artikel.index', array_filter(['category' => $key, 'q' => $q ?: null])) }}"
+                       class="rounded-full px-3 py-1.5 text-xs font-bold transition {{ $category === $key ? 'bg-[#2F6B4F] text-white' : 'border border-stone-300 bg-white text-stone-600 hover:border-[#2F6B4F]' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+            <form method="GET" action="{{ route('artikel.index') }}" class="flex items-center gap-2">
+                @if($category !== '')<input type="hidden" name="category" value="{{ $category }}">@endif
+                <input type="search" name="q" value="{{ $q }}" maxlength="100" placeholder="Cari artikel…"
+                       class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#2F6B4F] focus:ring-2 focus:ring-[#2F6B4F]/20 sm:w-56">
+                <button type="submit" class="shrink-0 rounded-xl bg-[#2F6B4F] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#255840]">Cari</button>
+            </form>
+        </div>
+
         @if($articles->isEmpty())
             <div class="rounded-2xl border border-stone-200 bg-white px-6 py-12 text-center">
                 <p class="text-3xl">🍃</p>
-                <p class="mt-3 text-sm font-semibold text-stone-600">Belum ada artikel terbit</p>
-                <p class="mt-1 text-xs text-stone-400">Cerita pertama akan muncul di sini segera.</p>
+                <p class="mt-3 text-sm font-semibold text-stone-600">
+                    {{ $q !== '' || $category !== '' ? 'Tidak ada artikel yang cocok' : 'Belum ada artikel terbit' }}
+                </p>
+                <p class="mt-1 text-xs text-stone-400">
+                    {{ $q !== '' || $category !== '' ? 'Coba kata kunci atau kategori lain.' : 'Cerita pertama akan muncul di sini segera.' }}
+                </p>
             </div>
         @else
             {{-- Sorotan: split cover + teks --}}
@@ -34,7 +56,8 @@
                 <div>
                     <p class="text-xs font-semibold text-stone-500">
                         {{ $featured->published_at?->translatedFormat('d F Y') }}
-                        @if($featured->user) · oleh {{ $featured->user->name }} @endif
+                        @if($featured->category) · {{ \App\Models\Article::CATEGORIES[$featured->category] ?? $featured->category }} @endif
+                        · {{ $featured->readingTimeMinutes() }} mnt baca
                     </p>
                     <h2 class="mt-2 font-display text-2xl font-bold leading-snug text-[#14231A] sm:text-3xl">
                         <a href="{{ route('artikel.show', $featured->slug) }}" class="hover:text-[#2F6B4F]">{{ $featured->title }}</a>
@@ -62,7 +85,11 @@
                             @endif
                         </a>
                         <div class="min-w-0">
-                            <p class="text-[11px] font-semibold text-stone-500">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
+                            <p class="text-[11px] font-semibold text-stone-500">
+                                {{ $article->published_at?->translatedFormat('d F Y') }}
+                                @if($article->category) · {{ \App\Models\Article::CATEGORIES[$article->category] ?? $article->category }} @endif
+                                · {{ $article->readingTimeMinutes() }} mnt
+                            </p>
                             <h3 class="mt-1 font-display text-lg font-bold leading-snug text-[#14231A]">
                                 <a href="{{ route('artikel.show', $article->slug) }}" class="hover:text-[#2F6B4F]">{{ $article->title }}</a>
                             </h3>
@@ -73,6 +100,11 @@
                     </article>
                 @endforeach
             </div>
+
+            {{-- Paginasi (9/halaman) --}}
+            @if($articles->hasPages())
+                <div class="mt-10">{!! $articles->links() !!}</div>
+            @endif
         @endif
 
         {{-- Tautan galeri --}}
