@@ -34,12 +34,32 @@ use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\TelegramWebhookController;
 use App\Http\Controllers\Api\TokenController;
 use App\Http\Controllers\Api\UnitController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // Rate limiting via middleware inline (60/mnt public API, 10/mnt check-in) sesuai kebutuhan.
 
 // Module 0 — External API auth (Sanctum Bearer tokens)
 // throttle:10,1 per IP + throttle:api-login per akun+IP (anti brute-force).
+// Health check ringan untuk uptime monitor (UptimeRobot/cron ping) —
+// tidak membocorkan rahasia; status degraded bila database mati.
+Route::get('/health', function () {
+    $dbOk = true;
+
+    try {
+        DB::connection()->getPdo();
+    } catch (Throwable) {
+        $dbOk = false;
+    }
+
+    return response()->json([
+        'status' => $dbOk ? 'ok' : 'degraded',
+        'app' => config('app.name'),
+        'time' => now('Asia/Jakarta')->toIso8601String(),
+        'db' => $dbOk,
+    ], $dbOk ? 200 : 503);
+})->middleware('throttle:60,1')->name('api.health');
+
 Route::middleware('throttle:10,1')->group(function (): void {
     Route::post('/auth/login', [TokenController::class, 'login'])
         ->middleware('throttle:api-login')

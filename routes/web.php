@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\LogPageController;
 use App\Http\Controllers\Admin\OccupancyController;
+use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Admin\ReservationController;
@@ -54,6 +55,8 @@ Route::middleware(['auth', 'role:admin', 'two-factor'])->prefix('admin')->name('
 
     // Kalender okupansi unit
     Route::get('/occupancy', [OccupancyController::class, 'index'])->name('occupancy');
+    // Manajemen paket glamping/aula (owner ubah harga tanpa deploy)
+    Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
     // Tracker kamar glamping real-time (merah/kuning/hijau) — JSON polling
     Route::get('/occupancy/tracker', [OccupancyController::class, 'tracker'])->name('occupancy.tracker');
     // Blokir tanggal per unit (acara desa/maintenance/liburan)
