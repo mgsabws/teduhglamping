@@ -347,7 +347,7 @@
                 </span>
                 <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Ketersediaan Bulan Ini</h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Cek slot glamping &amp; aula sebelum booking — warna menandakan ketersediaan tiap tipe.
+                    Cek slot glamping &amp; aula sebelum booking — setiap tanggal menampilkan <b>sisa slot</b> (hijau = glamping, biru = aula) atau <b>PENUH</b>.
                 </p>
             </div>
 
@@ -368,17 +368,25 @@
                     </template>
                 </div>
 
-                {{-- Sel hari --}}
+                {{-- Sel hari — nilai eksplisit: sisa slot tiap tipe atau PENUH --}}
                 <div class="mt-1.5 grid grid-cols-7 gap-1.5 sm:gap-2" x-show="!loading && !error">
                     <template x-for="blank in leadingBlanks" :key="'b' + blank"><span></span></template>
                     <template x-for="day in days" :key="day.date">
-                        <div class="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border p-1 transition"
+                        <div class="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border p-1 transition"
                              :class="cellClass(day)"
                              :title="day.day + ': glamping ' + day.glamping + ' slot · aula ' + day.aula + ' slot'">
                             <span class="text-[11px] font-bold text-gray-700" x-text="day.day"></span>
-                            <span class="flex gap-1">
-                                <span class="h-1.5 w-1.5 rounded-full" :class="day.glamping > 0 ? 'bg-emerald-500' : 'bg-rose-400'"></span>
-                                <span class="h-1.5 w-1.5 rounded-full" :class="day.aula > 0 ? 'bg-sky-500' : 'bg-rose-400'"></span>
+                            {{-- Hari lampau: bukan ketersediaan --}}
+                            <span x-show="day.date < todayISO" class="text-[10px] font-bold text-gray-300">–</span>
+                            {{-- Kedua tipe habis --}}
+                            <span x-show="day.date >= todayISO && day.glamping <= 0 && day.aula <= 0"
+                                  class="rounded bg-rose-100 px-1 py-px text-[8px] font-extrabold tracking-wide text-rose-700">PENUH</span>
+                            {{-- Sisa slot per tipe: hijau=glamping, biru=aula, merah=tipe itu habis --}}
+                            <span x-show="day.date >= todayISO && (day.glamping > 0 || day.aula > 0)"
+                                  class="flex items-center gap-1 text-[10px] font-extrabold leading-none">
+                                <span :class="day.glamping > 0 ? 'text-emerald-600' : 'text-rose-400'" x-text="day.glamping"></span>
+                                <span class="text-gray-300">·</span>
+                                <span :class="day.aula > 0 ? 'text-sky-600' : 'text-rose-400'" x-text="day.aula"></span>
                             </span>
                         </div>
                     </template>
@@ -389,9 +397,10 @@
 
                 {{-- Legenda --}}
                 <div class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10px] font-semibold text-gray-500">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Glamping tersedia</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-500"></span> Aula tersedia</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-400"></span> Penuh</span>
+                    <span class="inline-flex items-center gap-1.5"><b class="text-emerald-600">6</b> = sisa slot glamping</span>
+                    <span class="inline-flex items-center gap-1.5"><b class="text-sky-600">1</b> = sisa slot aula</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-rose-100 px-1 py-px text-[8px] font-extrabold text-rose-700">PENUH</span> kedua tipe habis</span>
+                    <span class="text-gray-400">angka merah = tipe itu penuh · <b>–</b> = hari lampau</span>
                     <span class="text-gray-400">Kapasitas: glamping <b x-text="totals.glamping"></b> slot · aula <b x-text="totals.aula"></b> slot</span>
                 </div>
 
