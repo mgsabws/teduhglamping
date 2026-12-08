@@ -225,7 +225,7 @@
                                            @keydown.arrow-up.prevent="move(-1)"
                                            @keydown.enter.prevent="go()"
                                            placeholder="Cari reservasi, unit, produk, pengguna, log…"
-                                           class="w-full text-sm font-medium text-gray-800 placeholder-gray-400 outline-none bg-transparent"
+                                           class="w-full text-sm font-medium text-gray-800 placeholder-gray-400 outline-none bg-transparent rounded-lg focus:ring-2 focus:ring-inset focus:ring-emerald-400/70"
                                            autocomplete="off" spellcheck="false">
                                     <span x-show="loading" x-cloak class="w-4 h-4 border-2 border-emerald-200 border-t-emerald-600 rounded-full animate-spin shrink-0"></span>
                                     <kbd class="shrink-0 text-[10px] font-bold text-gray-400 bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5">Esc</kbd>
