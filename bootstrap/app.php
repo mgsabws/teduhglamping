@@ -78,4 +78,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:10')->timezone('Asia/Jakarta');
         $schedule->command('cache:prune-expired')->dailyAt('03:15')->timezone('Asia/Jakarta');
         $schedule->command('cache:clear')->cron('0 3 */3 * *')->timezone('Asia/Jakarta');
+
+        // Backup offsite: dump harian (container backup, ~02:00–03:00 WIB)
+        // dikirim ke Telegram owner — backup fisik hidup di host yang sama
+        // dengan database, arsip eksternal melindungi dari kehilangan VPS.
+        $schedule->command('backups:offsite')->dailyAt('05:00')->timezone('Asia/Jakarta');
     })->create();

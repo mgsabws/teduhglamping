@@ -708,6 +708,11 @@ function initializeDates() {
     
     checkInInput.addEventListener('change', validateDates);
     checkOutInput.addEventListener('change', validateDates);
+    // Ganti tanggal tiket → harga weekend/normal & summary ikut perbarui.
+    tiketDateInput.addEventListener('change', () => {
+        renderTikets();
+        updateTiketSummary();
+    });
 }
 
 function formatDate(date) {
@@ -922,7 +927,8 @@ function renderTikets() {
                 }
             </div>
             <h3 class="mb-1 font-semibold text-emerald-950">${tiket.name}</h3>
-            <p class="text-lg font-bold text-emerald-600">Rp ${formatPrice(tiket.price)}</p>
+            <p class="text-lg font-bold text-emerald-600">Rp ${formatPrice(effectivePrice(tiket, document.getElementById('tiket-date')?.value || ''))}</p>
+            ${tiket.weekend_price !== null && tiket.weekend_price !== undefined && Number(tiket.weekend_price) !== Number(tiket.price) ? '<p class="text-[10px] font-semibold text-amber-600">🌞 Harga weekend berlaku Jumat–Minggu</p>' : ''}
             <p class="mt-1 text-xs text-gray-500">Stok: ${tiket.stock}</p>
         </button>
     `).join('');
@@ -943,14 +949,32 @@ function selectTiket(tiketId) {
 function updateTiketSummary() {
     const summary = document.getElementById('tiket-summary');
     const totalEl = document.getElementById('tiket-total');
-    
+
     if (state.selectedTiket) {
-        const total = state.selectedTiket.price * state.ticketQty;
+        // Harga efektif tanggal tiket (weekend_price Jumat–Minggu) — sama
+        // persis dengan perhitungan server (Product::priceForDate).
+        const unitPrice = effectivePrice(state.selectedTiket, document.getElementById('tiket-date').value);
+        const total = unitPrice * state.ticketQty;
         totalEl.textContent = `Rp ${formatPrice(total)}`;
         summary.classList.remove('hidden');
     } else {
         summary.classList.add('hidden');
     }
+}
+
+// Harga efektif sesuai tanggal: weekend_price (Jumat–Minggu) bila terisi,
+// selain itu harga normal. String tanggal-only di-parse UTC agar hari tidak geser.
+function effectivePrice(item, dateStr) {
+    const regular = Number(item.price) || 0;
+    const weekend = (item.weekend_price !== null && item.weekend_price !== undefined) ? Number(item.weekend_price) : null;
+
+    if (weekend === null || !dateStr) {
+        return regular;
+    }
+
+    const dayOfWeek = new Date(dateStr + 'T00:00:00Z').getUTCDay(); // 0=Minggu, 5=Jumat, 6=Sabtu
+
+    return [0, 5, 6].includes(dayOfWeek) ? weekend : regular;
 }
 
 // Quantity controls

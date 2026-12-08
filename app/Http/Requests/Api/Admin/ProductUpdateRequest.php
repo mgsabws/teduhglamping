@@ -19,6 +19,7 @@ class ProductUpdateRequest extends FormRequest
             'barcode' => ['sometimes', 'nullable', 'string', 'max:64', Rule::unique('products', 'barcode')->ignore($this->route('product'))],
             'category' => ['sometimes', 'required', 'in:tiket_masuk,makanan,minuman,souvenir,baju_merchandise,produk_umkm'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'weekend_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'type' => ['sometimes', 'nullable', 'in:addon,pos'],
             'stock' => ['sometimes', 'required', 'integer', 'min:0'],
             'for_kasir_makanan' => ['sometimes', 'nullable', 'boolean'],

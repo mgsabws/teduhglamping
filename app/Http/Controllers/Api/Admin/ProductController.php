@@ -51,7 +51,7 @@ class ProductController extends Controller
         $product->load('images');
 
         AuditLogger::log('product.created', 'Produk dibuat: '.$product->name, $product, [
-            'product' => $product->only(['id', 'name', 'category', 'price', 'type', 'stock']),
+            'product' => $product->only(['id', 'name', 'category', 'price', 'weekend_price', 'type', 'stock']),
         ], $request, null, $product->name);
 
         return response()->json([
@@ -71,12 +71,12 @@ class ProductController extends Controller
 
     public function update(ProductUpdateRequest $request, Product $product): JsonResponse
     {
-        $before = $product->only(['id', 'name', 'category', 'price', 'type', 'stock', 'for_kasir_makanan']);
+        $before = $product->only(['id', 'name', 'category', 'price', 'weekend_price', 'type', 'stock', 'for_kasir_makanan']);
         $product->update($request->validated());
 
         AuditLogger::log('product.updated', 'Produk diperbarui: '.$product->name, $product, [
             'before' => $before,
-            'after' => $product->fresh()->only(['id', 'name', 'category', 'price', 'type', 'stock', 'for_kasir_makanan']),
+            'after' => $product->fresh()->only(['id', 'name', 'category', 'price', 'weekend_price', 'type', 'stock', 'for_kasir_makanan']),
         ], $request, null, $product->name);
 
         return response()->json([

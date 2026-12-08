@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Direktori Backup Database
+    |--------------------------------------------------------------------------
+    |
+    | Lokasi dump MySQL harian dari container `backup` (docker/backup-loop.sh).
+    | Command `backups:offsite` mengirim file terbaru ke Telegram owner agar
+    | arsip tidak hilang bersamaan dengan VPS.
+    |
+    */
+
+    'backup_directory' => env('BACKUP_DIRECTORY', storage_path('app/backups')),
+
 ];

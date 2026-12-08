@@ -18,6 +18,7 @@ class ProductStoreRequest extends FormRequest
             'barcode' => ['nullable', 'string', 'max:64', 'unique:products,barcode'],
             'category' => ['required', 'in:tiket_masuk,makanan,minuman,souvenir,baju_merchandise,produk_umkm'],
             'price' => ['required', 'numeric', 'min:0'],
+            'weekend_price' => ['nullable', 'numeric', 'min:0'],
             'type' => ['nullable', 'in:addon,pos'],
             'stock' => ['required', 'integer', 'min:0'],
             'for_kasir_makanan' => ['nullable', 'boolean'],

@@ -169,7 +169,12 @@
                                     <span x-text="categoryLabel(product.category)"></span>
                                 </span>
                             </td>
-                            <td data-label="Harga" class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-800" x-text="formatIDR(product.price)"></td>
+                            <td data-label="Harga" class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-800">
+                                <span x-text="formatIDR(product.price)"></span>
+                                <template x-if="product.weekend_price !== null && product.weekend_price !== undefined && product.weekend_price !== ''">
+                                    <span class="mt-0.5 block text-[10px] font-semibold text-amber-600" x-text="'🌞 Weekend: ' + formatIDR(product.weekend_price)"></span>
+                                </template>
+                            </td>
                             <td data-label="Tipe" class="px-4 py-3 text-center">
                                 <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1"
                                       :class="product.type === 'addon' ? 'bg-violet-50 text-violet-700 ring-violet-100' : 'bg-sky-50 text-sky-700 ring-sky-100'">
@@ -281,6 +286,10 @@
                         <label class="text-xs font-semibold text-gray-500">Stok</label>
                         <input type="number" min="0" x-model.number="form.stock" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                     </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Harga Weekend (Rp) <span class="font-normal text-gray-400">— Jumat–Minggu; kosongkan = selalu harga normal</span></label>
+                    <input type="number" min="0" x-model="form.weekend_price" placeholder="kosong = tidak ada harga weekend" class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/30">
                 </div>
 
                 <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
@@ -571,8 +580,8 @@ function productsPage() {
 
         openModal(product = null) {
             this.form = product
-                ? { ...product, barcode: product.barcode ?? '', expired_date: product.expired_date ?? '', for_kasir_makanan: !!product.for_kasir_makanan, images: product.images ?? [] }
-                : { id: null, name: '', barcode: '', category: 'makanan', price: 0, type: 'pos', stock: 0, expired_date: '', for_kasir_makanan: true, images: [] };
+                ? { ...product, barcode: product.barcode ?? '', expired_date: product.expired_date ?? '', weekend_price: product.weekend_price ?? '', for_kasir_makanan: !!product.for_kasir_makanan, images: product.images ?? [] }
+                : { id: null, name: '', barcode: '', category: 'makanan', price: 0, weekend_price: '', type: 'pos', stock: 0, expired_date: '', for_kasir_makanan: true, images: [] };
             this.isModalOpen = true;
         },
 
@@ -704,6 +713,7 @@ function productsPage() {
                 barcode: (this.form.barcode || '').trim() || null,
                 category: this.form.category,
                 price: this.form.price,
+                weekend_price: this.form.weekend_price === '' || this.form.weekend_price === null || this.form.weekend_price === undefined ? null : Number(this.form.weekend_price),
                 type: this.form.type,
                 stock: this.form.stock,
                 for_kasir_makanan: !!this.form.for_kasir_makanan,

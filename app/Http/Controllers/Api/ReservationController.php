@@ -338,17 +338,21 @@ class ReservationController extends Controller
                         throw new RuntimeException('Stok "'.$product->name.'" tidak mencukupi. Sisa stok: '.$product->stock.'.');
                     }
 
+                    // Harga add-on = harga efektif TANGGAL CHECK-IN (weekend
+                    // price Jumat–Minggu bila terisi) — snapshot + total.
+                    $addonPrice = $product->priceForDate($checkIn);
+
                     ReservationAddon::create([
                         'reservation_id' => $reservation->id,
                         'product_id' => $product->id,
                         'quantity' => $addon['quantity'],
-                        'price' => $product->price,
+                        'price' => $addonPrice,
                     ]);
 
                     $product->decrement('stock', $addon['quantity']);
 
                     // Addon price diambil dari DB, bukan dari frontend
-                    $total += (float) $product->price * $addon['quantity'];
+                    $total += $addonPrice * $addon['quantity'];
                 }
 
                 // Update total_price final (unit + addons) — recalculation aman

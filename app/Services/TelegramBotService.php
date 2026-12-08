@@ -112,6 +112,40 @@ class TelegramBotService
     }
 
     /**
+     * Kirim dokumen/file (mis. dump backup harian) ke chat seller.
+     */
+    public function sendDocument(string $bytes, string $filename, string $caption): ?array
+    {
+        $base = $this->baseUrl();
+
+        if ($base === null) {
+            return null;
+        }
+
+        try {
+            $request = $this->http(60)->attach('document', $bytes, $filename);
+
+            $response = $request->post("{$base}/sendDocument", [
+                'chat_id' => config('services.telegram.chat_id'),
+                'caption' => $caption,
+                'parse_mode' => 'HTML',
+            ]);
+
+            if (! $response->successful()) {
+                Log::warning('Telegram sendDocument failed', ['status' => $response->status(), 'body' => $response->body()]);
+
+                return null;
+            }
+
+            return $response->json('result');
+        } catch (\Throwable $e) {
+            Log::warning('Telegram sendDocument exception', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    /**
      * Answer a callback query (removes the loading spinner on the button).
      */
     public function answerCallbackQuery(string $callbackQueryId, string $text = ''): void

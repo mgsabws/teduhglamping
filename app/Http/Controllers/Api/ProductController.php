@@ -28,7 +28,7 @@ class ProductController extends Controller
             ->when($validated['type'] ?? null, fn ($query, string $type) => $query->where('type', $type))
             ->orderBy('name')
             ->with('images')
-            ->get(['id', 'name', 'category', 'price', 'type', 'stock']);
+            ->get(['id', 'name', 'category', 'price', 'weekend_price', 'type', 'stock']);
 
         return response()->json(['data' => $products->map(fn (Product $product): array => $this->withImages($product))->values()]);
     }

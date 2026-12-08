@@ -64,13 +64,19 @@ class PosController extends Controller
 
         $products = $query->get();
 
+        // Harga efektif HARI INI (weekend_price Jumat–Minggu bila terisi) —
+        // tampilan POS harus sama dengan yang ditagih saat jual.
+        $today = Carbon::now('Asia/Jakarta');
+
         return response()->json([
             'data' => $products->map(fn (Product $product): array => [
                 'id' => $product->id,
                 'name' => $product->name,
                 'barcode' => $product->barcode,
                 'category' => $product->category,
-                'price' => $product->price,
+                'price' => $product->priceForDate($today),
+                'regular_price' => (float) $product->price,
+                'weekend_price' => $product->weekend_price !== null ? (float) $product->weekend_price : null,
                 'type' => $product->type,
                 'stock' => $product->stock,
                 'images' => $this->presentImages($product),
@@ -446,7 +452,8 @@ class PosController extends Controller
             throw new RuntimeException("Stok {$product->name} tidak mencukupi.");
         }
 
-        $subtotal = (float) $product->price * $qty;
+        // Harga efektif hari penjualan (weekend_price Jumat–Minggu bila terisi).
+        $subtotal = $product->priceForDate(Carbon::now('Asia/Jakarta')) * $qty;
 
         PosTransactionDetail::create([
             'pos_transaction_id' => $transaction->id,
