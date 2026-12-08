@@ -102,12 +102,21 @@ Route::middleware(['auth', 'role:kasir_makanan'])->name('kasir.makanan.')->group
 // -------------------------------------------------------------------------
 // Check-in Officer
 // -------------------------------------------------------------------------
+// Role check-in: cukup scanner + jual tiket + pesanan online & antrean
+// (permintaan owner — laporan/keuangan khusus admin & kasir; display kiosk
+// dipindah ke role kasir). Riwayat check-in dihapus dari role ini.
 Route::middleware(['auth', 'role:checkin'])->name('checkin.officer.')->group(function () {
     Route::view('/checkin', 'checkin.scanner')->name('index');
     Route::view('/checkin/tiket', 'checkin.tiket')->name('tiket');
-    Route::view('/riwayat-checkin', 'checkin.riwayat')->name('riwayat');
-    Route::view('/checkin/tamu', 'checkin.tamu')->name('tamu');
-    Route::view('/checkin/display', 'checkin.display')->name('display');
+    Route::view('/checkin/pesanan', 'checkin.pesanan')->name('pesanan');
+});
+
+// -------------------------------------------------------------------------
+// Display kiosk — role kasir (dipindah dari check-in atas permintaan owner;
+// halaman TIDAK dihapus, isinya angka pesanan/antrean — bukan pendapatan)
+// -------------------------------------------------------------------------
+Route::middleware(['auth', 'role:kasir'])->name('display.kiosk.')->group(function () {
+    Route::view('/checkin/display', 'checkin.display')->name('index');
 });
 
 // -------------------------------------------------------------------------

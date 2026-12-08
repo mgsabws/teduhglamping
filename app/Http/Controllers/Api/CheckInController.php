@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Payment;
-use App\Models\PosTransaction;
 use App\Models\PosTransactionDetail;
 use App\Models\Reservation;
 use App\Models\ReservationAddon;
@@ -54,9 +52,10 @@ class CheckInController extends Controller
 
         $totalScanned = (int) $daily->sum('total');
 
-        // Metrik gerbang (mode display): tiket terjual & omzet hari ini.
-        // Tiket = qty produk kategori tiket_masuk (POS + addon online);
-        // omzet = transaksi POS + pembayaran online terverifikasi.
+        // Metrik gerbang (mode display): pesanan & antrean — BUKAN pendapatan
+        // (permintaan owner: tampilan check-in/kasir dalam bentuk pesanan
+        // online & antrean, bukan angka revenue). Tiket = qty produk kategori
+        // tiket_masuk (POS + addon online).
         $posTicketQty = (int) PosTransactionDetail::query()
             ->whereHas('transaction', fn ($q) => $q->whereBetween('created_at', [$todayStart, $todayEnd]))
             ->whereHas('product', fn ($q) => $q->where('category', 'tiket_masuk'))
@@ -67,21 +66,24 @@ class CheckInController extends Controller
             ->whereHas('reservation', fn ($q) => $q->whereBetween('created_at', [$todayStart, $todayEnd]))
             ->sum('quantity');
 
-        $posRevenue = (float) PosTransaction::query()
-            ->whereBetween('created_at', [$todayStart, $todayEnd])
-            ->sum('total_amount');
+        // Kedatangan online hari ini (check-in_date == hari ini, status
+        // blocking) + antrean yang belum di-scan tiketnya.
+        $arrivals = Reservation::query()
+            ->with('ticket')
+            ->whereIn('status', AvailabilityService::BLOCKING_STATUSES)
+            ->whereDate('check_in_date', $today)
+            ->get();
 
-        $onlineRevenue = (float) Payment::query()
-            ->join('reservations', 'reservations.id', '=', 'payments.reservation_id')
-            ->where('payments.status', 'verified')
-            ->whereBetween('payments.verified_at', [$todayStart, $todayEnd])
-            ->sum('reservations.total_price');
+        $pendingCheckin = $arrivals
+            ->filter(fn (Reservation $r): bool => $r->ticket === null || ! $r->ticket->is_used)
+            ->count();
 
         return response()->json([
             'checked_in_today' => $checkedInToday,
             'total_scanned' => $totalScanned,
             'tickets_sold_today' => $posTicketQty + $onlineTicketQty,
-            'revenue_today' => $posRevenue + $onlineRevenue,
+            'orders_today' => $arrivals->count(),
+            'pending_checkin' => $pendingCheckin,
             'from' => $from,
             'to' => $to,
             'daily' => $daily,
@@ -89,39 +91,60 @@ class CheckInController extends Controller
     }
 
     /**
-     * Daftar reservasi yang dijadwalkan check-in HARI INI (hadir/belum) —
-     * panel petugas gerbang.
+     * Pesanan online & antrean check-in — panel petugas gerbang (pengganti
+     * daftar tamu hari ini): SEMUA reservasi aktif dengan check-in hari ini
+     * atau mendatang, dikelompokkan per antrean:
+     * - menunggu_verifikasi: pembayaran belum terverifikasi (pending /
+     *   waiting_verification);
+     * - siap_checkin: terverifikasi (paid/confirmed) belum di-scan;
+     * - sudah_masuk: tiket sudah di-scan check-in.
+     * Tanpa angka pendapatan — keuangan adalah wilayah admin/kasir.
      */
-    public function todayList(Request $request): JsonResponse
+    public function orders(Request $request): JsonResponse
     {
         $today = now('Asia/Jakarta')->toDateString();
 
         $reservations = Reservation::query()
             ->with(['visitor', 'unit', 'ticket'])
-            ->whereDate('check_in_date', $today)
-            ->whereIn('status', Reservation::PAID_STATUSES)
+            ->whereIn('status', AvailabilityService::BLOCKING_STATUSES)
+            ->whereDate('check_in_date', '>=', $today)
+            ->orderBy('check_in_date')
             ->orderBy('check_in_time')
             ->get();
 
-        $data = $reservations->map(fn (Reservation $r): array => [
+        $isCheckedIn = fn (Reservation $r): bool => $r->ticket?->is_used === true;
+
+        $row = fn (Reservation $r): array => [
             'order_code' => $r->order_code,
             'visitor_name' => $r->visitor?->name,
             'unit_name' => $r->package_name ?: ($r->unit?->name ?: 'Tiket Masuk'),
+            'check_in_date' => $r->check_in_date?->toDateString(),
             'check_in_time' => $r->check_in_time ? substr($r->check_in_time, 0, 5) : null,
             'status' => $r->status,
-            'checked_in' => $r->ticket?->is_used === true,
-        ])->values();
+            'checked_in' => $isCheckedIn($r),
+        ];
 
-        $checkedIn = $data->where('checked_in', true)->count();
+        $groups = [
+            'menunggu_verifikasi' => $reservations
+                ->whereIn('status', ['pending', 'waiting_verification'])
+                ->map($row)->values(),
+            'siap_checkin' => $reservations
+                ->filter(fn (Reservation $r): bool => ! $isCheckedIn($r) && ! in_array($r->status, ['pending', 'waiting_verification'], true))
+                ->map($row)->values(),
+            'sudah_masuk' => $reservations
+                ->filter($isCheckedIn)
+                ->map($row)->values(),
+        ];
 
         return response()->json([
             'date' => $today,
             'summary' => [
-                'total' => $data->count(),
-                'checked_in' => $checkedIn,
-                'pending' => $data->count() - $checkedIn,
+                'menunggu_verifikasi' => $groups['menunggu_verifikasi']->count(),
+                'siap_checkin' => $groups['siap_checkin']->count(),
+                'sudah_masuk' => $groups['sudah_masuk']->count(),
+                'total' => $reservations->count(),
             ],
-            'data' => $data,
+            'groups' => $groups,
         ]);
     }
 

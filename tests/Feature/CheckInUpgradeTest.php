@@ -188,37 +188,51 @@ class CheckInUpgradeTest extends TestCase
         $this->postJson('/api/checkin/undo', ['order_code' => 'SIRES-KOSONG'])->assertNotFound();
     }
 
-    // ── Daftar tamu hari ini ─────────────────────────────────────────
+    // ── Pesanan online & antrean check-in ────────────────────────────
 
-    public function test_today_list_shows_scheduled_reservations_with_status(): void
+    public function test_orders_endpoint_groups_arrivals_by_queue(): void
     {
         $this->actingAs($this->petugas());
 
-        $today = now('Asia/Jakarta')->toDateString();
-        $hadir = $this->reservation('confirmed');
-        $belum = $this->reservation('paid');
+        $verif = $this->reservation('waiting_verification');
+        $siap = $this->reservation('paid');
+        $this->reservation('paid', now('Asia/Jakarta')->addDay()->toDateString()); // mendatang — ikut antrean
         $this->reservation('cancelled'); // excluded
-        $this->reservation('paid', now('Asia/Jakarta')->addDay()->toDateString()); // tanggal lain — excluded
 
-        $response = $this->getJson('/api/checkin/today-list');
+        $response = $this->getJson('/api/checkin/orders');
 
         $response->assertOk();
-        $this->assertSame(2, $response->json('summary.total'));
+        $this->assertSame(3, $response->json('summary.total'));
+        $this->assertSame(1, $response->json('summary.menunggu_verifikasi'));
+        $this->assertSame(2, $response->json('summary.siap_checkin'));
+        $this->assertSame(0, $response->json('summary.sudah_masuk'));
 
-        $data = collect($response->json('data'))->keyBy('order_code');
-        $this->assertFalse((bool) $data[$hadir->order_code]['checked_in']);
-        $this->assertFalse((bool) $data[$belum->order_code]['checked_in']);
+        // Scan satu yang siap → pindah grup ke sudah_masuk.
+        $this->postJson('/api/checkin/validate', ['order_code' => $siap->order_code])->assertOk();
 
-        // Scan satu → flag hadir berubah.
-        $this->postJson('/api/checkin/validate', ['order_code' => $belum->order_code])->assertOk();
-        $after = collect($this->getJson('/api/checkin/today-list')->json('data'))->keyBy('order_code');
-        $this->assertTrue((bool) $after[$belum->order_code]['checked_in']);
-        $this->assertSame(1, $this->getJson('/api/checkin/today-list')->json('summary.checked_in'));
+        $after = $this->getJson('/api/checkin/orders')->json('summary');
+        $this->assertSame(1, $after['siap_checkin']);
+        $this->assertSame(1, $after['sudah_masuk']);
+
+        $groups = collect($this->getJson('/api/checkin/orders')->json('groups.siap_checkin'))->keyBy('order_code');
+        $this->assertArrayNotHasKey($siap->order_code, $groups);
     }
 
-    // ── Statistik gerbang (display kiosk) ────────────────────────────
+    public function test_orders_endpoint_rejects_kasir(): void
+    {
+        $this->actingAs(User::create([
+            'name' => 'Kasir Orders',
+            'email' => 'kasir-orders-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_KASIR,
+        ]));
 
-    public function test_stats_include_tickets_sold_and_revenue_today(): void
+        $this->getJson('/api/checkin/orders')->assertForbidden();
+    }
+
+    // ── Statistik gerbang (display kiosk — pesanan/antrean, bukan revenue) ──
+
+    public function test_stats_include_tickets_sold_and_orders_without_revenue(): void
     {
         $this->actingAs($this->petugas());
 
@@ -244,29 +258,46 @@ class CheckInUpgradeTest extends TestCase
 
         $response->assertOk();
         $this->assertSame(2, $response->json('tickets_sold_today'));
-        $this->assertSame(130000.0, (float) $response->json('revenue_today')); // POS 30rb + online 100rb
+        // Kedatangan online hari ini + antrean belum scan — PENGHANTIAN
+        // revenue dihapus dari tampilan gerbang (keuangan wilayah admin/kasir).
+        $this->assertSame(1, $response->json('orders_today'));
+        $this->assertSame(1, $response->json('pending_checkin'));
+        $this->assertArrayNotHasKey('revenue_today', $response->json());
+
+        // Kasir (pemegang display kiosk) boleh membaca stats.
+        $this->actingAs($kasir);
+        $this->getJson('/api/checkin/stats')->assertOk();
     }
 
-    // ── Halaman baru ─────────────────────────────────────────────────
+    // ── Halaman per role (check-in: scanner/tiket/pesanan; display: kasir) ──
 
     public function test_checkin_pages_render_for_officer(): void
     {
         $this->actingAs($this->petugas());
 
-        $this->get('/checkin/tamu')->assertOk()->assertSee('Tamu Hari Ini');
-        $this->get('/checkin/display')->assertOk()->assertSee('CHECK-IN HARI INI');
+        $this->get('/checkin')->assertOk();
+        $this->get('/checkin/tiket')->assertOk();
+        $this->get('/checkin/pesanan')->assertOk()->assertSee('Pesanan Online & Antrean');
+
+        // Riwayat check-in dihapus dari role ini (laporan = wilayah admin/kasir).
+        $this->get('/riwayat-checkin')->assertNotFound();
+        // Display kiosk pindah ke kasir.
+        $this->get('/checkin/display')->assertRedirect();
     }
 
-    public function test_kasir_cannot_access_checkin_pages(): void
+    public function test_display_kiosk_and_order_access_per_role(): void
     {
-        $this->actingAs(User::create([
+        $kasir = User::create([
             'name' => 'Kasir CI',
             'email' => 'kasir-ci-'.uniqid().'@simateduh.test',
             'password' => bcrypt('secret'),
             'role' => User::ROLE_KASIR,
-        ]));
+        ]);
 
-        $this->get('/checkin/tamu')->assertRedirect();
-        $this->get('/checkin/display')->assertRedirect();
+        // Kasir: display kiosk YA, halaman pesanan check-in TIDAK.
+        $this->actingAs($kasir);
+        $this->get('/checkin/display')->assertOk()->assertSee('CHECK-IN HARI INI');
+        $this->get('/checkin/pesanan')->assertRedirect();
+        $this->get('/checkin')->assertRedirect();
     }
 }

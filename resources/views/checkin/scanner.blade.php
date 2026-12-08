@@ -65,7 +65,7 @@
             <div class="rounded-xl border border-teal-800 bg-teal-900/40 p-3 shadow-sm">
                 <p class="text-[10px] font-semibold text-teal-300">Tiket Terjual Hari Ini</p>
                 <p class="mt-0.5 text-xl font-extrabold tabular-nums text-amber-300" x-text="ticketsSoldToday">0</p>
-                <p class="text-[10px] text-teal-500 truncate">omzet <span class="tabular-nums text-teal-300" x-text="formatIDR(todaySales.total_amount)"></span></p>
+                <p class="text-[10px] text-teal-500 truncate">POS + online · pesanan: <a href="{{ route('checkin.officer.pesanan') }}" class="text-teal-300 underline">antrean</a></p>
             </div>
         </section>
 
@@ -238,7 +238,6 @@ function scannerPage() {
         scanner: null,
         history: [],
         checkedInToday: 0,
-        todaySales: { total_amount: 0, total_transactions: 0 },
         ticketsSoldToday: 0,
         toast: { show: false, type: 'success', title: '', message: '' },
         resetTimer: null,
@@ -335,20 +334,14 @@ function scannerPage() {
         },
 
         async loadStats() {
-            const d = todayJakarta();
+            // Angka gerbang dari /api/checkin/stats (jumlah tiket & check-in —
+            // bukan omzet; keuangan adalah wilayah admin/kasir).
             try {
-                const [sRes, rRes] = await Promise.all([
-                    fetch('/api/checkin/stats', { headers: { 'Accept': 'application/json' } }),
-                    fetch(`/api/pos/riwayat?from=${d}&to=${d}`, { headers: { 'Accept': 'application/json' } }),
-                ]);
+                const sRes = await fetch('/api/checkin/stats', { headers: { 'Accept': 'application/json' } });
                 if (sRes.ok) {
                     const sd = await sRes.json();
                     this.checkedInToday = sd.checked_in_today ?? 0;
-                }
-                if (rRes.ok) {
-                    const rd = await rRes.json();
-                    this.todaySales = rd.summary || this.todaySales;
-                    this.ticketsSoldToday = (rd.items_sold || []).reduce((s, i) => s + Number(i.qty || 0), 0);
+                    this.ticketsSoldToday = sd.tickets_sold_today ?? 0;
                 }
             } catch (e) {}
         },
@@ -562,9 +555,6 @@ function scannerPage() {
             try { this.scanner?.resume(); } catch (e) {}
         },
 
-        formatIDR(value) {
-            return 'Rp ' + Math.round(Number(value) || 0).toLocaleString('id-ID');
-        },
     };
 }
 </script>

@@ -32,9 +32,9 @@
                 <p class="mt-2 text-[11px] text-teal-400">hari ini (POS + online)</p>
             </div>
             <div class="rounded-2xl bg-teal-900/60 border border-teal-700 p-6 sm:p-8 text-center shadow-2xl">
-                <p class="text-xs sm:text-sm font-bold text-teal-300">OMZET HARI INI</p>
-                <p class="mt-2 text-4xl sm:text-5xl font-extrabold tabular-nums leading-tight text-lime-300" x-text="formatIDR(stats.revenue_today ?? 0)"></p>
-                <p class="mt-2 text-[11px] text-teal-400">POS + pembayaran terverifikasi</p>
+                <p class="text-xs sm:text-sm font-bold text-teal-300">PESANAN ONLINE HARI INI</p>
+                <p class="mt-2 text-6xl sm:text-7xl font-extrabold tabular-nums leading-none text-lime-300" x-text="stats.orders_today ?? 0"></p>
+                <p class="mt-2 text-[11px] text-teal-400">antrean belum check-in: <span class="font-bold tabular-nums text-teal-200" x-text="stats.pending_checkin ?? 0"></span></p>
             </div>
         </div>
     </div>
@@ -42,8 +42,8 @@
     {{-- Footer kecil --}}
     <div class="pb-6 text-center">
         <p class="text-[11px] text-teal-500">BUMDes Wisata Teduh · SIRESTEDUH — ketuk layar untuk fullscreen</p>
-        <a href="{{ route('checkin.officer.index') }}" @click.stop
-           class="inline-block mt-2 text-[11px] font-bold text-teal-400 hover:text-teal-200 transition">← Kembali ke Scanner</a>
+        <a href="{{ route('pos.officer.index') }}" @click.stop
+           class="inline-block mt-2 text-[11px] font-bold text-teal-400 hover:text-teal-200 transition">← Kembali ke POS</a>
     </div>
 </div>
 
@@ -84,9 +84,6 @@ function displayPage() {
             }
         },
 
-        formatIDR(value) {
-            return 'Rp ' + Math.round(Number(value) || 0).toLocaleString('id-ID');
-        },
     };
 }
 </script>
