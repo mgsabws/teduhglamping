@@ -134,14 +134,23 @@
                     }).join('');
                 }
 
-                updatedEl.textContent = 'Diperbarui ' + esc(data.generated_at) + ' WIB · poll 60 dtk';
+                updatedEl.textContent = 'Diperbarui ' + esc(data.generated_at) + ' WIB · poll 20 dtk';
             } catch (error) {
                 // gagal poll → badge/panel tetap dengan nilai terakhir
             }
         }
 
         poll();
-        setInterval(poll, 60000);
+        setInterval(poll, 20000);
+
+        // Hilangkan notif SEGERA saat kasir kembali ke tab (verifikasi bisa
+        // terjadi di tab lain / perangkat lain) — tanpa menunggu interval.
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                poll();
+            }
+        });
+        window.addEventListener('focus', poll);
     })();
 </script>
 @endif

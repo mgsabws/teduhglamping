@@ -73,6 +73,13 @@ class KasirVerificationTest extends TestCase
         $log = ActivityLog::where('event', 'payment.verified')->latest('id')->firstOrFail();
         $this->assertSame($kasir->id, $log->user_id);
         $this->assertSame('kasir_web', $log->properties['channel']);
+
+        // Notifikasi kasir HARUS hilang segera setelah diverifikasi —
+        // hitungan endpoint langsung nol (badge navbar ikut nol di poll
+        // berikutnya / refresh tab).
+        $this->getJson('/staff-notifications')
+            ->assertOk()
+            ->assertJsonPath('pending_verifications', 0);
     }
 
     public function test_kasir_rejects_with_reason_and_reservation_cancelled(): void
@@ -95,6 +102,9 @@ class KasirVerificationTest extends TestCase
         $log = ActivityLog::where('event', 'payment.rejected')->latest('id')->firstOrFail();
         $this->assertSame('Bukti tidak sesuai nominal', $log->properties['reason']);
         $this->assertSame('kasir_web', $log->properties['channel']);
+
+        // Notifikasi juga hilang setelah ditolak.
+        $this->getJson('/staff-notifications')->assertOk()->assertJsonPath('pending_verifications', 0);
     }
 
     public function test_non_kasir_roles_rejected(): void
