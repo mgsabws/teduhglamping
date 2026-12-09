@@ -141,13 +141,21 @@
                 <div class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-xl">
                     <div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
                     <div class="relative">
-                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-100">
+                        <details class="group" open>
+            <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-100"">
+
                             <x-icon name="tent" class="w-7 h-7 text-emerald-600" />
                         </div>
                         <p class="mb-1 text-3xl font-extrabold text-emerald-950">{{ $unitCount }}</p>
                         <p class="text-sm font-semibold text-gray-600">Unit Tersedia</p>
                         <p class="mt-2 text-xs text-gray-500">Glamping, Aula, Alat Wisata</p>
-                    </div>
+                    <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span class="group-open:hidden">Buka bagian ini</span>
+                    <span class="hidden group-open:inline">Sembunyikan</span>
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+
                 </div>
                 
                 {{-- Stat 2: Packages --}}
@@ -215,7 +223,8 @@
                     </div>
                 </div>
             </div>
-        </div>
+            </details>
+</div>
     </section>
 
     {{-- ================= UNITS ================= --}}
@@ -439,12 +448,20 @@
         {{-- ================= KATA TAMU (TESTIMONI) ================= --}}
         <section id="ulasan" class="scroll-mt-24 px-4">
             <div class="mx-auto max-w-6xl">
-                <div class="mb-6 text-center">
+                <details class="group">
+            <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden mb-6 text-center"">
+
                     <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Kata Tamu</h2>
                     <p class="mx-auto max-w-2xl text-base text-gray-600">
                         Ulasan jujur dari tamu yang sudah berkunjung — langsung dari sistem reservasi kami.
                     </p>
-                </div>
+                <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span class="group-open:hidden">Buka bagian ini</span>
+                    <span class="hidden group-open:inline">Sembunyikan</span>
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+
 
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($featuredReviews as $review)
@@ -469,7 +486,8 @@
                         </figure>
                     @endforeach
                 </div>
-            </div>
+            </details>
+</div>
         </section>
     @endif
 
@@ -478,7 +496,9 @@
     <section id="menu" class="px-4" x-data="{ menuOpen: true, activeCategory: 'makanan' }">
         <div class="mx-auto max-w-6xl">
             {{-- Toggle Button --}}
-            <div class="mb-4 text-center">
+            <details class="group">
+            <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden mb-4 text-center"">
+
                 <button 
                     @click="menuOpen = !menuOpen"
                     class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:bg-emerald-100 hover:shadow-md"
@@ -496,7 +516,13 @@
                     <p class="mx-auto max-w-2xl text-base text-gray-600">
                         Nikmati berbagai menu makanan dan minuman segar di BUMDes Wisata Teduh
                     </p>
-                </div>
+                <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span class="group-open:hidden">Buka bagian ini</span>
+                    <span class="hidden group-open:inline">Sembunyikan</span>
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+
 
                 {{-- Filter Tabs --}}
                 <div class="mb-6 flex flex-wrap justify-center gap-2">
@@ -670,14 +696,17 @@
                     </p>
                 </div>
             </div>
-        </div>
+            </details>
+</div>
     </section>
 
 
     {{-- ================= DAYA TARIK & FASILITAS ================= --}}
     <section class="px-4">
         <div class="mx-auto max-w-6xl">
-            <div class="mb-8 text-center">
+            <details class="group">
+            <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden mb-8 text-center"">
+
                 <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Daya Tarik &amp; Fasilitas
                 </h2>
@@ -685,7 +714,13 @@
                     Destinasi wisata alam &amp; area berkemah berkonsep pedesaan di kaki Gunung Raung —
                     ramah keluarga, dikelola BUMDes setempat
                 </p>
-            </div>
+            <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span class="group-open:hidden">Buka bagian ini</span>
+                    <span class="hidden group-open:inline">Sembunyikan</span>
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div class="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
@@ -761,20 +796,29 @@
                     </svg>
                 </a>
             </div>
+            </details>
 </div>
     </section>
 
     {{-- ================= LOCATION & MAP ================= --}}
     <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="mb-8 text-center">
+            <details class="group">
+            <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden mb-8 text-center"">
+
                 <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Bagaimana Cara ke Sana?
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
                     Di kaki Gunung Raung — sekaligus pos registrasi pendakian jalur Sumberwringin
                 </p>
-            </div>
+            <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span class="group-open:hidden">Buka bagian ini</span>
+                    <span class="hidden group-open:inline">Sembunyikan</span>
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+
             
             <div class="grid gap-8 lg:grid-cols-2">
                 {{-- Map --}}
@@ -926,20 +970,29 @@
                     </a>
                 </div>
             </div>
+            </details>
 </div>
     </section>
 
     {{-- ================= HOW IT WORKS ================= --}}
     <section class="bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="mb-12 text-center">
+            <details class="group">
+            <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden mb-12 text-center"">
+
                 <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
                     Cara Pesan
                 </h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
                     Tiga langkah sederhana, liburan Anda siap
                 </p>
-            </div>
+            <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span class="group-open:hidden">Buka bagian ini</span>
+                    <span class="hidden group-open:inline">Sembunyikan</span>
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+
             
             <div class="grid gap-8 md:grid-cols-3">
                 {{-- Step 1 --}}
@@ -1035,6 +1088,7 @@
                     </p>
                 </div>
             </div>
+            </details>
 </div>
     </section>
 
