@@ -203,6 +203,7 @@ Route::middleware(['auth', 'role:admin,konten'])->prefix('cms')->name('cms.')->g
     Route::delete('/artikel/{article}', [ArticleAdminController::class, 'destroy'])->name('articles.destroy');
     Route::get('/galeri', [GalleryAdminController::class, 'index'])->name('gallery.index');
     Route::post('/galeri', [GalleryAdminController::class, 'store'])->name('gallery.store');
+    Route::put('/galeri/{galleryItem}', [GalleryAdminController::class, 'update'])->name('gallery.update');
     Route::delete('/galeri/{galleryItem}', [GalleryAdminController::class, 'destroy'])->name('gallery.destroy');
 });
 

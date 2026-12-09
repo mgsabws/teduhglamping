@@ -69,6 +69,33 @@ class GalleryAdminController extends Controller
         return redirect()->route('cms.gallery.index')->with('success', $uploaded.' foto galeri terunggah.');
     }
 
+    public function update(Request $request, GalleryItem $galleryItem): RedirectResponse
+    {
+        $validated = $request->validate([
+            'caption' => ['nullable', 'string', 'max:255'],
+            'is_published' => ['nullable', 'boolean'],
+        ], [
+            'caption.max' => 'Caption maksimal 255 karakter.',
+        ]);
+
+        $before = ['caption' => $galleryItem->caption, 'is_published' => $galleryItem->is_published];
+
+        $galleryItem->update([
+            'caption' => $validated['caption'] ?? null,
+            'is_published' => (bool) ($validated['is_published'] ?? false),
+        ]);
+
+        AuditLogger::log(
+            'cms.gallery.updated',
+            'Foto galeri CMS diperbarui: '.($galleryItem->caption ?: basename($galleryItem->image)),
+            $galleryItem,
+            ['before' => $before, 'after' => ['caption' => $galleryItem->caption, 'is_published' => $galleryItem->is_published]],
+            $request
+        );
+
+        return redirect()->route('cms.gallery.index')->with('success', 'Foto galeri diperbarui.');
+    }
+
     public function destroy(Request $request, GalleryItem $galleryItem): RedirectResponse
     {
         $snapshot = ['image' => $galleryItem->image, 'caption' => $galleryItem->caption];

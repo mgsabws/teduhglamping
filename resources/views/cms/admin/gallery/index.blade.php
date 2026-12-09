@@ -44,10 +44,13 @@
         @else
             <div class="grid grid-cols-2 gap-3 px-5 py-4 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach($items as $item)
-                    <figure class="group overflow-hidden rounded-lg border border-stone-200">
+                    <figure class="group overflow-hidden rounded-lg border border-stone-200 {{ $item->is_published ? '' : 'opacity-70' }}">
                         <div class="relative">
                             <img src="{{ $item->url() }}" alt="{{ $item->caption ?: 'Foto galeri' }}" loading="lazy"
                                  class="aspect-square w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
+                            @unless($item->is_published)
+                                <span class="absolute left-1.5 top-1.5 rounded-md bg-stone-900/80 px-1.5 py-0.5 text-[9px] font-bold text-white">Tidak tayang</span>
+                            @endunless
                             <form method="POST" action="{{ route('cms.gallery.destroy', $item) }}"
                                   onsubmit="return confirm('Hapus foto ini dari galeri? File ikut terhapus.');"
                                   class="absolute right-1.5 top-1.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
@@ -56,6 +59,22 @@
                             </form>
                         </div>
                         <figcaption class="px-2 py-1.5 text-[11px] leading-snug text-stone-500">{{ $item->caption ?: '—' }}</figcaption>
+                        {{-- Edit inline: caption + toggle tayang (native details, tanpa JS) --}}
+                        <details class="border-t border-stone-100">
+                            <summary class="cursor-pointer select-none px-2 py-1.5 text-[10px] font-bold text-emerald-700 transition hover:text-emerald-900">Edit</summary>
+                            <form method="POST" action="{{ route('cms.gallery.update', $item) }}" class="grid gap-2 px-2 pb-2">
+                                @csrf @method('PUT')
+                                <input type="text" name="caption" maxlength="255" value="{{ $item->caption }}" placeholder="Caption foto"
+                                       class="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 text-[11px] outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                <label class="flex items-center gap-1.5 text-[10px] font-semibold text-stone-600">
+                                    <input type="hidden" name="is_published" value="0">
+                                    <input type="checkbox" name="is_published" value="1" @checked($item->is_published)
+                                           class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+                                    Tampilkan di galeri publik
+                                </label>
+                                <button type="submit" class="rounded-md bg-emerald-700 px-2.5 py-1.5 text-[10px] font-bold text-white transition hover:bg-emerald-800">Simpan perubahan</button>
+                            </form>
+                        </details>
                     </figure>
                 @endforeach
             </div>

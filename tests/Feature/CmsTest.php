@@ -126,6 +126,25 @@ class CmsTest extends TestCase
         $this->get('/cms/galeri')->assertRedirect();
     }
 
+    public function test_gallery_item_edit_caption_and_publish_toggle(): void
+    {
+        $this->actingAs($this->user(User::ROLE_KONTEN));
+
+        $item = GalleryItem::create(['image' => 'cms/gallery/e.jpg', 'caption' => 'Caption lama', 'is_published' => true]);
+
+        $this->put('/cms/galeri/'.$item->id, ['caption' => 'Caption baru', 'is_published' => '1'])
+            ->assertRedirect(route('cms.gallery.index'));
+        $this->assertSame('Caption baru', $item->fresh()->caption);
+
+        // Toggle tayang off → hilang dari galeri publik.
+        $this->put('/cms/galeri/'.$item->id, ['caption' => 'Caption baru'])->assertRedirect();
+        $this->assertFalse($item->fresh()->is_published);
+        $this->get('/galeri')->assertOk()->assertDontSee('Caption baru');
+
+        // Dua PUT (edit caption + toggle tayang) → dua event audit.
+        $this->assertSame(2, ActivityLog::where('event', 'cms.gallery.updated')->count());
+    }
+
     public function test_homepage_teaser_shows_latest_published_article(): void
     {
         Article::create([
