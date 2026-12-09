@@ -77,6 +77,62 @@
         </div>
     </section>
 
+
+    {{-- ================= CERITA & GALERI (CMS) ================= --}}
+    @if($latestArticles->isNotEmpty() || $galleryStrip->isNotEmpty())
+        <section id="cerita" class="scroll-mt-24 px-4 py-14 sm:py-16">
+            <div class="mx-auto max-w-6xl">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Cerita dari Teduh</h2>
+                        <p class="mt-2 text-sm text-stone-600">Catatan perjalanan & potret destinasi dari kaki Gunung Raung.</p>
+                    </div>
+                    <a href="{{ route('artikel.index') }}" class="rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-50">Semua artikel</a>
+                </div>
+
+                @if($latestArticles->isNotEmpty())
+                    <div class="mt-8 grid gap-4 md:grid-cols-3">
+                        @foreach($latestArticles as $i => $article)
+                            <a href="{{ route('artikel.show', $article->slug) }}"
+                               class="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md {{ $i === 0 ? 'md:col-span-1' : '' }}">
+                                @if($article->coverUrl())
+                                    <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" loading="lazy"
+                                         class="aspect-[16/10] w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition group-hover:scale-[1.02]">
+                                @else
+                                    <div class="flex aspect-[16/10] items-center justify-center bg-[#E8EDE6] text-3xl">🌿</div>
+                                @endif
+                                <div class="p-4">
+                                    <p class="text-[11px] font-semibold text-stone-500">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
+                                    <h3 class="mt-1 font-display text-lg font-semibold leading-snug text-emerald-950 group-hover:text-emerald-700">{{ $article->title }}</h3>
+                                    @if($article->excerpt)
+                                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ $article->excerpt }}</p>
+                                    @endif
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if($galleryStrip->isNotEmpty())
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-semibold text-stone-600">Galeri</p>
+                            <a href="{{ route('galeri.index') }}" class="text-sm font-bold text-emerald-700 hover:underline">Lihat galeri penuh</a>
+                        </div>
+                        <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                            @foreach($galleryStrip as $shot)
+                                <a href="{{ route('galeri.index') }}" class="overflow-hidden rounded-xl">
+                                    <img src="{{ $shot->url() }}" alt="{{ $shot->caption ?: 'Foto galeri Teduh' }}" loading="lazy"
+                                         class="aspect-square w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition hover:opacity-90">
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
+
     {{-- ================= STATS ================= --}}
     <section class="px-4">
         <div class="mx-auto max-w-6xl">
@@ -427,60 +483,6 @@
         </div>
     </section>
 
-    {{-- ================= CERITA & GALERI (CMS) ================= --}}
-    @if($latestArticles->isNotEmpty() || $galleryStrip->isNotEmpty())
-        <section id="cerita" class="scroll-mt-24 px-4 py-14 sm:py-16">
-            <div class="mx-auto max-w-6xl">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h2 class="font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Cerita dari Teduh</h2>
-                        <p class="mt-2 text-sm text-stone-600">Catatan perjalanan & potret destinasi dari kaki Gunung Raung.</p>
-                    </div>
-                    <a href="{{ route('artikel.index') }}" class="rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-50">Semua artikel</a>
-                </div>
-
-                @if($latestArticles->isNotEmpty())
-                    <div class="mt-8 grid gap-4 md:grid-cols-3">
-                        @foreach($latestArticles as $i => $article)
-                            <a href="{{ route('artikel.show', $article->slug) }}"
-                               class="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md {{ $i === 0 ? 'md:col-span-1' : '' }}">
-                                @if($article->coverUrl())
-                                    <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" loading="lazy"
-                                         class="aspect-[16/10] w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition group-hover:scale-[1.02]">
-                                @else
-                                    <div class="flex aspect-[16/10] items-center justify-center bg-[#E8EDE6] text-3xl">🌿</div>
-                                @endif
-                                <div class="p-4">
-                                    <p class="text-[11px] font-semibold text-stone-500">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
-                                    <h3 class="mt-1 font-display text-lg font-semibold leading-snug text-emerald-950 group-hover:text-emerald-700">{{ $article->title }}</h3>
-                                    @if($article->excerpt)
-                                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ $article->excerpt }}</p>
-                                    @endif
-                                </div>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-
-                @if($galleryStrip->isNotEmpty())
-                    <div class="mt-8">
-                        <div class="flex items-center justify-between">
-                            <p class="text-sm font-semibold text-stone-600">Galeri</p>
-                            <a href="{{ route('galeri.index') }}" class="text-sm font-bold text-emerald-700 hover:underline">Lihat galeri penuh</a>
-                        </div>
-                        <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                            @foreach($galleryStrip as $shot)
-                                <a href="{{ route('galeri.index') }}" class="overflow-hidden rounded-xl">
-                                    <img src="{{ $shot->url() }}" alt="{{ $shot->caption ?: 'Foto galeri Teduh' }}" loading="lazy"
-                                         class="aspect-square w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition hover:opacity-90">
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-            </div>
-        </section>
-    @endif
 
     @if($featuredReviews->isNotEmpty())
         {{-- ================= KATA TAMU (TESTIMONI) ================= --}}
@@ -519,6 +521,46 @@
             </div>
         </section>
     @endif
+
+
+    {{-- ================= GALLERY ================= --}}
+    <section class="px-4">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-8 text-center">
+                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
+                    Suasana di Teduh
+                </h2>
+                <p class="mx-auto max-w-2xl text-base text-gray-600">
+                    Lihat keindahan alam dan fasilitas yang tersedia di BUMDes Wisata Teduh
+                </p>
+            </div>
+            
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($galleryImages as $image)
+                    <div class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-xl">
+                        <img src="{{ asset('storage/' . $image->path) }}" 
+                             alt="{{ $image->imageable->name ?? 'Wisata Teduh' }}"
+                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 outline outline-1 -outline-offset-1 outline-black/10"
+                             loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full transition-transform duration-300 group-hover:translate-y-0">
+                            <p class="text-sm font-bold text-white">{{ $image->imageable->name ?? 'Wisata Teduh' }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            
+            <div class="mt-6 text-center">
+                <a href="{{ route('checkout') }}" 
+                   class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md">
+                    Lihat Semua Unit
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
 
     {{-- ================= MENU MAKANAN & MINUMAN ================= --}}
     <section id="menu" class="px-4" x-data="{ menuOpen: true, activeCategory: 'makanan' }">
@@ -719,44 +761,6 @@
         </div>
     </section>
 
-    {{-- ================= GALLERY ================= --}}
-    <section class="px-4">
-        <div class="mx-auto max-w-6xl">
-            <div class="mb-8 text-center">
-                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
-                    Suasana di Teduh
-                </h2>
-                <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Lihat keindahan alam dan fasilitas yang tersedia di BUMDes Wisata Teduh
-                </p>
-            </div>
-            
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach($galleryImages as $image)
-                    <div class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-xl">
-                        <img src="{{ asset('storage/' . $image->path) }}" 
-                             alt="{{ $image->imageable->name ?? 'Wisata Teduh' }}"
-                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 outline outline-1 -outline-offset-1 outline-black/10"
-                             loading="lazy">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-                        <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full transition-transform duration-300 group-hover:translate-y-0">
-                            <p class="text-sm font-bold text-white">{{ $image->imageable->name ?? 'Wisata Teduh' }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-            
-            <div class="mt-6 text-center">
-                <a href="{{ route('checkout') }}" 
-                   class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md">
-                    Lihat Semua Unit
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-    </section>
 
     {{-- ================= DAYA TARIK & FASILITAS ================= --}}
     <section class="px-4">
