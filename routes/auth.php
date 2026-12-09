@@ -15,14 +15,7 @@ Route::get('/login', fn () => view('auth.login'))->name('login');
 /**
  * Halaman tujuan per role setelah login.
  */
-$roleHome = fn (User $user): string => match ($user->role) {
-    User::ROLE_ADMIN => '/admin',
-    User::ROLE_KASIR => '/pos',
-    User::ROLE_KASIR_MAKANAN => '/kasir-makanan',
-    User::ROLE_CHECKIN => '/checkin',
-    User::ROLE_KONTEN => '/cms',
-    default => '/',
-};
+$roleHome = fn (User $user): string => $user->dashboardUrl();
 
 /**
  * User yang sedang menuntaskan tantangan 2FA (flag di session, belum

@@ -49,6 +49,23 @@ class User extends Authenticatable
         return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
     }
 
+    /**
+     * URL halaman kerja sesuai role — satu sumber untuk roleHome (setelah
+     * login) dan tombol 'Dasbor Saya' di navbar publik saat user role
+     * sedang melihat halaman publik.
+     */
+    public function dashboardUrl(): string
+    {
+        return match ($this->role) {
+            self::ROLE_ADMIN => '/admin',
+            self::ROLE_KASIR => '/pos',
+            self::ROLE_KASIR_MAKANAN => '/kasir-makanan',
+            self::ROLE_CHECKIN => '/checkin',
+            self::ROLE_KONTEN => '/cms',
+            default => '/',
+        };
+    }
+
     public function posTransactions(): HasMany
     {
         return $this->hasMany(PosTransaction::class);

@@ -213,6 +213,14 @@
                     </a>
                 @endforeach
 
+                {{-- User role yang login: pintasan kembali ke halaman kerja --}}
+                @if(auth()->check())
+                    <a href="{{ auth()->user()->dashboardUrl() }}"
+                       class="ml-2 inline-flex items-center gap-1.5 rounded-xl border border-green-400/40 px-3 py-2 text-sm font-bold text-green-100 transition-all duration-300 hover:border-lime-300 hover:text-white active:translate-y-0">
+                        <x-icon name="home" class="w-4 h-4" /> Dasbor Saya
+                    </a>
+                @endif
+
                 {{-- CTA tombol reservasi (satu pintu masuk pemesanan) --}}
                 <a href="{{ url('/checkout') }}"
                    class="ml-2 inline-flex items-center gap-2 rounded-xl bg-lime-400 px-4 py-2 text-sm font-bold text-green-950 shadow-lg shadow-lime-500/30 transition-all duration-300 hover:bg-lime-300 hover:shadow-xl hover:shadow-lime-400/40 active:translate-y-0">
@@ -255,15 +263,21 @@
 @unless($staffMode)
 {{-- Bottom nav (HP & tablet) — gaya Android bottom navigation --}}
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-green-900/95 backdrop-blur-md border-t border-white/10 shadow-2xl pb-safe">
-    <div class="grid grid-cols-4 h-16">
-        @php
-            $bnItems = [
-                ['label'=>'Beranda','href'=>url('/'),'icon'=>'home','active'=>request()->is('/')],
-                ['label'=>'Reservasi','href'=>url('/checkout'),'icon'=>'ticket','active'=>request()->is('checkout*')],
-                ['label'=>'Artikel','href'=>url('/artikel'),'icon'=>'document','active'=>request()->is('artikel*')],
-                ['label'=>'Galeri','href'=>url('/galeri'),'icon'=>'photo','active'=>request()->is('galeri*')],
-            ];
-        @endphp
+    @php
+        $bnItems = [
+            ['label'=>'Beranda','href'=>url('/'),'icon'=>'home','active'=>request()->is('/')],
+            ['label'=>'Reservasi','href'=>url('/checkout'),'icon'=>'ticket','active'=>request()->is('checkout*')],
+            ['label'=>'Artikel','href'=>url('/artikel'),'icon'=>'document','active'=>request()->is('artikel*')],
+            ['label'=>'Galeri','href'=>url('/galeri'),'icon'=>'photo','active'=>request()->is('galeri*')],
+        ];
+
+        // User role yang login melihat halaman publik: tambah pintasan
+        // kembali ke halaman kerjanya di bottom-nav (5 kolom saat login).
+        if (auth()->check()) {
+            $bnItems[] = ['label'=>'Dasbor','href'=>auth()->user()->dashboardUrl(),'icon'=>'building','active'=>false];
+        }
+    @endphp
+    <div class="grid h-16 {{ count($bnItems) === 5 ? 'grid-cols-5' : 'grid-cols-4' }}">
         @foreach ($bnItems as $it)
             <a href="{{ $it['href'] }}"
                class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all duration-200 active:scale-90 {{ $it['active'] ? 'text-lime-300' : 'text-green-100 hover:text-white' }}">
