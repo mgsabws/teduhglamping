@@ -39,15 +39,35 @@ class ArticleController extends Controller
             });
         }
 
-        $articles = Cache::remember(
+        $page = max(1, (int) $request->integer('page', 1));
+
+        // Cache payload ARRAY (JSON-safe) — bukan object paginator:
+        // serialisasi object di database store terbukti rapuh (incomplete
+        // object saat unserialize). Paginator dibangun segar per request.
+        $payload = Cache::remember(
             'artikel-index-v'.(int) Cache::get('cms-articles-version', 0).'-'.md5($request->fullUrl()),
             60,
-            fn () => $query
-                ->orderByDesc('is_pinned')
-                ->orderByDesc('published_at')
-                ->orderByDesc('id')
-                ->paginate(9)
-                ->withQueryString()
+            function () use ($query, $page): array {
+                $total = (clone $query)->count();
+                $rows = $query
+                    ->orderByDesc('is_pinned')
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->forPage($page, 9)
+                    ->get()
+                    ->map(fn (Article $article): array => $article->toArray())
+                    ->all();
+
+                return ['rows' => $rows, 'total' => $total];
+            }
+        );
+
+        $articles = new \Illuminate\Pagination\LengthAwarePaginator(
+            Article::hydrate($payload['rows']),
+            $payload['total'],
+            9,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
         );
 
         return view('cms.articles.index', [
