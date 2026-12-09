@@ -27,22 +27,29 @@
 
         {{-- Konten editorial rata kiri — tipografi Fraunces berbicara sendiri --}}
         <div class="relative z-10 mx-auto flex w-full max-w-7xl items-center px-5 py-24 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
-            <div class="max-w-2xl">
+            <div class="max-w-3xl">
                 {{-- Garis emas tipis — penanda editorial, bukan dekorasi --}}
                 <div class="mb-7 h-px w-16 bg-amber-200/70"></div>
                 <p class="mb-4 font-display text-sm italic tracking-wide text-emerald-100/70">
                     Kaki Gunung Raung &middot; Sumberwringin, Bondowoso
                 </p>
 
-                {{-- Judul filosofis: nama "Teduh" = naungan & tempat pulang --}}
-                <h1 class="font-display text-[2.6rem] font-semibold leading-[1.06] sm:text-6xl lg:text-7xl">
-                    Pergi untuk melangkah,<br>pulang untuk berteduh.
+                {{-- Judul owner: ikhtiar duniawi vs jiwa yang ditenangkan --}}
+                <h1 class="font-display text-[1.7rem] font-semibold leading-[1.2] sm:text-3xl lg:text-4xl">
+                    Pergi untuk berikhtiar di dunia luar,<br>pulang untuk menenangkan jiwa.
                 </h1>
 
-                <p class="mt-6 max-w-xl text-base leading-relaxed text-emerald-100/90 sm:text-lg">
-                    Teduh &mdash; jeda alam di kaki Raung, tempat langkah melambat dan hati penuh.
-                    Glamping, aula, alat wisata, dan tiket masuk: pesan online, pembayaran
-                    diverifikasi cepat, check-in cukup scan QR e-ticket.
+                <p class="mt-6 max-w-2xl text-base leading-relaxed text-emerald-100/90 sm:text-lg">
+                    Teduh &mdash; ruang hening di kaki Raung yang sarat wibawa semesta dan
+                    sakralnya warisan Nyonteng Kolbuk. Tempat melepas apa yang bukan kuasa
+                    kita, berserah pada ketetapan-Nya, dan menyelami rasa syukur di antara
+                    kabut serta bisikan alam yang menjaga marwah leluhur.
+                </p>
+
+                <p class="mt-4 max-w-2xl text-sm leading-relaxed text-emerald-100/75 sm:text-base">
+                    Sederhanakan langkahmu menuju jeda: glamping, aula, alat wisata, hingga
+                    tiket masuk bisa dipesan online. Verifikasi cepat, tiba tinggal scan QR
+                    e-ticket, agar waktumu utuh untuk bertafakur menyatu dengan semesta.
                 </p>
 
                 <div class="mt-10 flex flex-col gap-3 sm:flex-row">
