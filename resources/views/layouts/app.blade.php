@@ -21,10 +21,7 @@
         @if(!empty($seo['url']))<meta property="og:url" content="{{ $seo['url'] }}">@endif
         @if(!empty($seo['jsonld']))<script type="application/ld+json">{!! $seo['jsonld'] !!}</script>@endif
     @endisset
-    {{-- Fraunces (display heading) — Google Fonts; body tetap Inter self-host --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    {{-- Font self-host via @fontsource (app.css) — Roboto body + Fraunces display --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @stack('head')

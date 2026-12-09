@@ -1,11 +1,20 @@
 @import 'tailwindcss';
+/* Font self-host (@fontsource) — build stabil tanpa fetch CDN saat build
+   & runtime tanpa ketergantungan Google Fonts. */
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/roboto/700.css';
+@import '@fontsource/roboto/900.css';
+@import '@fontsource/fraunces/500.css';
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/fraunces/700.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
     /* Display: Fraunces (serif organik — hangat, karakter wisata alam).
-       UI/body: Inter (self-host @fontsource) — utility font-display. */
+       UI/body: Roboto (self-host @fontsource) — utility font-display. */
     --font-display: "Fraunces", ui-serif, Georgia, serif;
 }
 
