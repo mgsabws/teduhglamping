@@ -74,13 +74,17 @@ class PageController extends Controller
             ->take(6)
             ->get();
 
-        // Foto hero dari galeri unit glamping (self-hosted — tanpa hotlink eksternal);
-        // null → hero tetap gradient emerald yang anggun.
+        // Foto hero: foto brand owner (public/images/hero-teduh.jpeg —
+        // cottage A-frame di hutan Teduh); fallback galeri unit glamping
+        // (self-hosted — tanpa hotlink eksternal); null → gradient emerald.
         $heroImage = Unit::query()
             ->where('type', 'glamping')
             ->with('images')
             ->whereHas('images')
             ->first()?->images->first();
+
+        $brandHero = 'images/hero-teduh.jpeg';
+        $hasBrandHero = is_file(public_path($brandHero));
 
         return view('home', [
             'unitCount' => Unit::query()->count(),
@@ -91,7 +95,8 @@ class PageController extends Controller
             'menuCategories' => $menuCategories,
             'galleryImages' => $galleryImages,
             'featuredReviews' => $featuredReviews,
-            'heroImageUrl' => $heroImage?->url(),
+            'heroImageUrl' => $hasBrandHero ? asset($brandHero) : $heroImage?->url(),
+            'heroImageSmUrl' => $hasBrandHero ? asset('images/hero-teduh-sm.jpeg') : null,
             'openingHours' => Setting::openingHours(),
             // Teaser CMS: cerita terbaru + strip galeri konten (hanya yang
             // tayang — jadwal depan belum tampil).

@@ -9,23 +9,29 @@
 <div class="space-y-16 sm:space-y-20">
 
     {{-- ================= HERO ================= --}}
-    <section class="relative overflow-hidden rounded-xl bg-emerald-950 text-white shadow-2xl">
-        {{-- Foto latar dari galeri unit (self-hosted); gradient emerald bila belum ada foto --}}
+    {{-- Mewah & editorial: foto brand cottage A-frame full-bleed di mobile,
+         tipografi Fraunces besar, aksen garis emas, fade kabut ke halaman
+         (pengganti wave). Gradient emerald bila foto belum ada. --}}
+    <section class="relative -mx-4 flex min-h-[600px] overflow-hidden bg-emerald-950 text-white shadow-2xl sm:mx-0 sm:min-h-[640px] sm:rounded-2xl lg:min-h-[700px]">
         @if($heroImageUrl)
-            <img src="{{ $heroImageUrl }}" alt="Suasana glamping BUMDes Wisata Teduh"
-                 class="absolute inset-0 h-full w-full object-cover" loading="eager">
-            <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/80 to-emerald-900/45"></div>
+            <img src="{{ $heroImageUrl }}"
+                 @if($heroImageSmUrl) srcset="{{ $heroImageSmUrl }} 1200w, {{ $heroImageUrl }} 2000w" sizes="100vw" @endif
+                 alt="Deretan cottage A-frame kayu BUMDes Wisata Teduh di tengah hutan kaki Gunung Raung"
+                 class="absolute inset-0 h-full w-full object-cover object-center" loading="eager" fetchpriority="high">
+            {{-- Kabut emerald: teks rata kiri terbaca, foto tetap bernafas di kanan --}}
+            <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-950/70 to-emerald-900/25"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/55 via-transparent to-emerald-950/25"></div>
         @else
             <div class="absolute inset-0 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800"></div>
         @endif
 
-        {{-- Pendar teduh di sudut kiri bawah --}}
-        <div class="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-lime-400/10 blur-3xl"></div>
-
-        {{-- Konten: editorial rata kiri — tipografi Fraunces berbicara sendiri --}}
-        <div class="relative z-10 px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+        {{-- Konten editorial rata kiri — tipografi Fraunces berbicara sendiri --}}
+        <div class="relative z-10 mx-auto flex w-full max-w-7xl items-center px-5 py-24 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
             <div class="max-w-2xl">
-                <h1 class="font-display text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">
+                {{-- Garis emas tipis — penanda editorial, bukan dekorasi --}}
+                <div class="mb-7 h-px w-16 bg-amber-200/70"></div>
+
+                <h1 class="font-display text-[2.6rem] font-semibold leading-[1.06] sm:text-6xl lg:text-7xl">
                     Pergi ke alam,<br>pulang dengan cerita.
                 </h1>
 
@@ -33,34 +39,34 @@
                     Glamping, aula, alat wisata, dan tiket masuk &mdash; pesan online, pembayaran diverifikasi cepat, check-in cukup scan QR e-ticket.
                 </p>
 
-                <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+                <div class="mt-10 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('checkout') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-7 py-3.5 text-base font-bold text-emerald-950 shadow-lg shadow-lime-500/25 transition hover:bg-lime-300 active:scale-95">
+                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-7 py-3.5 text-base font-bold text-emerald-950 shadow-lg shadow-emerald-950/40 transition hover:bg-white active:scale-95">
                         <x-icon name="tent" class="w-5 h-5" />
                         Reservasi Menginap
                     </a>
                     <a href="#ketersediaan"
-                       class="inline-flex items-center justify-center rounded-xl border-2 border-white/25 bg-white/5 px-7 py-3.5 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/15 active:scale-95">
+                       class="inline-flex items-center justify-center rounded-xl border border-white/30 bg-white/5 px-7 py-3.5 text-base font-bold text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/15 active:scale-95">
                         Cek Ketersediaan
                     </a>
                 </div>
 
-                {{-- Penanda kepercayaan --}}
-                <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-emerald-100/75">
+                {{-- Penanda kepercayaan — ringan dengan aksen emas --}}
+                <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[13px] font-medium text-emerald-100/80">
                     <span class="inline-flex items-center gap-2">
-                        <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="h-4 w-4 text-amber-200" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
                         </svg>
                         Konfirmasi Cepat
                     </span>
                     <span class="inline-flex items-center gap-2">
-                        <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="h-4 w-4 text-amber-200" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/>
                         </svg>
                         E-ticket QR
                     </span>
                     <span class="inline-flex items-center gap-2">
-                        <svg class="h-5 w-5 text-lime-300" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="h-4 w-4 text-amber-200" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
                         </svg>
                         Pembayaran Aman
@@ -69,14 +75,9 @@
             </div>
         </div>
 
-        {{-- Bottom Wave --}}
-        <div class="absolute bottom-0 left-0 right-0">
-            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H0Z" fill="rgb(249 250 251)"/>
-            </svg>
-        </div>
+        {{-- Fade kabut ke halaman berikutnya --}}
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-gray-50"></div>
     </section>
-
 
     {{-- ================= CERITA & GALERI (CMS) ================= --}}
     @if($latestArticles->isNotEmpty() || $galleryStrip->isNotEmpty())
