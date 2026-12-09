@@ -29,9 +29,9 @@
                class="group relative flex items-center py-2 rounded-xl transition-all duration-200 ease-out border-l-2
                       {{ $active
                           ? 'bg-gradient-to-r from-lime-400/20 to-emerald-400/5 border-lime-400 text-white'
-                          : 'border-transparent text-emerald-100/90 hover:bg-white/5 hover:text-white hover:translate-x-1' }}">
+                          : 'border-transparent text-emerald-100/80 hover:bg-white/5 hover:text-white hover:translate-x-1' }}">
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base transition-all duration-200
-                             {{ $active ? 'bg-lime-400/15 ring-1 ring-lime-300/25' : 'bg-white/5 group-hover:bg-white/10 opacity-75 group-hover:opacity-100' }}">
+                             {{ $active ? 'bg-lime-400/15 ring-1 ring-lime-300/25' : 'bg-white/5 group-hover:bg-white/10 opacity-60 group-hover:opacity-100' }}">
                     <x-sidebar-icon :pattern="$item['pattern']"/>
                 </span>
                 <span class="truncate text-[13px] font-medium" x-show="!collapsed || sidebarOpen" x-cloak>{{ $item['label'] }}</span>
