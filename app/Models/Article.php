@@ -17,7 +17,7 @@ class Article extends Model
 {
     protected $fillable = [
         'title', 'slug', 'excerpt', 'body', 'cover_image', 'category',
-        'is_published', 'is_pinned', 'reads_count', 'published_at', 'user_id',
+        'is_published', 'is_pinned', 'reads_count', 'published_at', 'published_notified_at', 'user_id',
     ];
 
     /**
@@ -38,6 +38,7 @@ class Article extends Model
             'is_pinned' => 'boolean',
             'reads_count' => 'integer',
             'published_at' => 'date',
+            'published_notified_at' => 'datetime',
         ];
     }
 

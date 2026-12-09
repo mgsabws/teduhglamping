@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -38,12 +39,16 @@ class ArticleController extends Controller
             });
         }
 
-        $articles = $query
-            ->orderByDesc('is_pinned')
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->paginate(9)
-            ->withQueryString();
+        $articles = Cache::remember(
+            'artikel-index-v'.(int) Cache::get('cms-articles-version', 0).'-'.md5($request->fullUrl()),
+            60,
+            fn () => $query
+                ->orderByDesc('is_pinned')
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->paginate(9)
+                ->withQueryString()
+        );
 
         return view('cms.articles.index', [
             'articles' => $articles,

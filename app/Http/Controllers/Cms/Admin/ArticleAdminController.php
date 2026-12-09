@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -61,6 +62,7 @@ class ArticleAdminController extends Controller
         ]);
 
         $this->storeArticleImages($article, $request);
+        $this->bumpIndexCacheVersion();
 
         AuditLogger::log(
             'cms.article.created',
@@ -107,6 +109,7 @@ class ArticleAdminController extends Controller
 
         // Foto tambahan: unggahan baru DITAMBAH ke daftar yang ada.
         $this->storeArticleImages($article, $request);
+        $this->bumpIndexCacheVersion();
 
         AuditLogger::log(
             'cms.article.updated',
@@ -123,6 +126,7 @@ class ArticleAdminController extends Controller
     {
         $snapshot = ['title' => $article->title, 'slug' => $article->slug];
         $article->deleteWithFile();
+        $this->bumpIndexCacheVersion();
 
         AuditLogger::log(
             'cms.article.deleted',
@@ -218,5 +222,15 @@ class ArticleAdminController extends Controller
         }
 
         return $existing ?? Carbon::now('Asia/Jakarta');
+    }
+
+    /**
+     * Versi cache index dinaikkan setiap konten artikel berubah — kunci
+     * cache lama otomatis yatim (TTL 60 dtk), halaman berikutnya segar
+     * tanpa invalidasi pola yang tidak didukung semua store.
+     */
+    private function bumpIndexCacheVersion(): void
+    {
+        Cache::increment('cms-articles-version');
     }
 }

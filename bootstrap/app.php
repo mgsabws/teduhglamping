@@ -96,6 +96,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Drill restore bulanan: integritas dump diverifikasi + lapor owner.
         $schedule->command('backups:drill')->monthlyOn(1, '06:00')->timezone('Asia/Jakarta');
 
+        // Notifikasi Telegram owner saat artikel baru tayang (jadwal
+        // otomatis tengah malam / publish manual) — anti-dobel per artikel.
+        $schedule->command('cms:notify-published')->hourly();
+
         // Failed jobs queue dibersihkan bulanan (retry worker = 3x).
         $schedule->command('queue:prune-failed --hours=720')->monthlyOn(1, '06:10')->timezone('Asia/Jakarta');
     })->create();
