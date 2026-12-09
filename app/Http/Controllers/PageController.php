@@ -97,6 +97,7 @@ class PageController extends Controller
             'featuredReviews' => $featuredReviews,
             'heroImageUrl' => $hasBrandHero ? asset($brandHero) : $heroImage?->url(),
             'heroImageSmUrl' => $hasBrandHero ? asset('images/hero-teduh-sm.jpeg') : null,
+            'socialLinks' => Setting::socialLinks(),
             'openingHours' => Setting::openingHours(),
             // Teaser CMS: cerita terbaru + strip galeri konten (hanya yang
             // tayang — jadwal depan belum tampil).

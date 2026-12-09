@@ -59,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.app', function ($view): void {
             $view->with('openingHours', Setting::openingHours());
 
+            // Tautan media sosial resmi (CMS → Pengaturan) untuk footer
+            // publik — query di luar Blade, satu sumber (Setting). Kartu
+            // kontak beranda menerimanya dari PageController (data child view).
+            $view->with('socialLinks', Setting::socialLinks());
+
             // Badge bel notifikasi staff SERVER-RENDERED di setiap page load
             // (shell kasir) — benar seketika termasuk redirect setelah
             // verifikasi; polling JS hanya untuk pembaruan live antar-tab.

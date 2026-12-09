@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Cms\Admin\ArticleAdminController;
 use App\Http\Controllers\Cms\Admin\CmsDashboardController;
+use App\Http\Controllers\Cms\Admin\CmsSettingsController;
 use App\Http\Controllers\Cms\Admin\GalleryAdminController;
 use App\Http\Controllers\Cms\ArticleController;
 use App\Http\Controllers\Cms\GalleryController;
@@ -209,6 +210,8 @@ Route::middleware(['auth', 'role:admin,konten'])->prefix('cms')->name('cms.')->g
     Route::put('/galeri/{galleryItem}', [GalleryAdminController::class, 'update'])->name('gallery.update');
     Route::put('/galeri/{galleryItem}/move', [GalleryAdminController::class, 'move'])->name('gallery.move');
     Route::delete('/galeri/{galleryItem}', [GalleryAdminController::class, 'destroy'])->name('gallery.destroy');
+    Route::get('/pengaturan', [CmsSettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/pengaturan', [CmsSettingsController::class, 'update'])->name('settings.update');
 });
 
 // -------------------------------------------------------------------------

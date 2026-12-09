@@ -57,6 +57,21 @@ class Setting extends Model
     }
 
     /**
+     * Tautan media sosial resmi (CMS → Pengaturan): Instagram & TikTok.
+     * Kunci: social_instagram_url / social_tiktok_url — null bila belum
+     * diisi. Ditampilkan di footer publik & kartu kontak beranda.
+     *
+     * @return array{instagram: ?string, tiktok: ?string}
+     */
+    public static function socialLinks(): array
+    {
+        return [
+            'instagram' => static::get('social_instagram_url') ?: null,
+            'tiktok' => static::get('social_tiktok_url') ?: null,
+        ];
+    }
+
+    /**
      * Jam operasional (hari kerja & akhir pekan) — satu sumber kebenaran
      * untuk kartu jam di beranda dan footer (diedit via halaman Maintenance).
      *
