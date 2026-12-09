@@ -54,11 +54,13 @@
             <div class="divide-y divide-stone-100">
                 @forelse($latestArticles as $article)
                     @php
+                        // Konvensi app-wide: label status badge KAPITAL
+                        // (samakan dengan tabel artikel & badge voucher/user).
                         $status = ! $article->is_published
-                            ? ['label' => 'Draf', 'dot' => 'bg-stone-400']
+                            ? ['label' => 'DRAF', 'dot' => 'bg-stone-400']
                             : ($article->published_at && $article->published_at->toDateString() > now('Asia/Jakarta')->toDateString()
-                                ? ['label' => 'Terjadwal', 'dot' => 'bg-sky-500']
-                                : ['label' => 'Terbit', 'dot' => 'bg-emerald-600']);
+                                ? ['label' => 'TERJADWAL', 'dot' => 'bg-sky-500']
+                                : ['label' => 'TERBIT', 'dot' => 'bg-emerald-600']);
                     @endphp
                     <div class="flex items-center justify-between gap-3 px-5 py-3">
                         <div class="min-w-0">
