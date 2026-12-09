@@ -2,103 +2,104 @@
 @section('page-title', 'Dasbor CMS')
 
 @section('content')
-<div class="space-y-5">
+<div class="space-y-6">
 
-    {{-- Hero sapaan --}}
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-950 to-stone-950 px-5 py-5 text-white shadow-lg sm:px-6">
-        <div class="relative flex min-w-0 items-center gap-3.5">
-            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl ring-1 ring-emerald-300/30 backdrop-blur">🌿</span>
-            <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Pengelola konten SIRESTEDUH</p>
-                <h1 class="mt-0.5 font-display text-xl font-semibold sm:text-2xl">Dasbor CMS</h1>
-                <p class="mt-0.5 text-xs text-emerald-100/80">Ringkasan artikel & galeri — tautan cepat ke kelola konten</p>
+    {{-- Header editorial + aksi cepat --}}
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="font-display text-2xl font-semibold text-stone-900 sm:text-3xl">Dasbor CMS</h1>
+            <p class="mt-1 text-sm text-stone-500">Ringkasan konten Teduh — tulis cerita, rawat galeri, lihat hasilnya.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('cms.articles.index') }}"
+               class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 active:scale-[0.98]">Tulis artikel</a>
+            <a href="{{ route('cms.gallery.index') }}"
+               class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-700 transition hover:border-emerald-400 hover:text-emerald-800">Kelola galeri</a>
+            <a href="{{ route('artikel.index') }}" target="_blank" rel="noopener"
+               class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-700 transition hover:border-emerald-400 hover:text-emerald-800">Lihat halaman publik</a>
+        </div>
+    </header>
+
+    {{-- Ledger: statistik inline dengan hairline divider (bukan kotak-kotak) --}}
+    <section class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+        <div class="grid grid-cols-2 divide-y divide-stone-100 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div class="px-5 py-4">
+                <p class="text-2xl font-bold tabular-nums text-emerald-800">{{ $stats['articles_published'] }}</p>
+                <p class="mt-0.5 text-xs text-stone-500">Artikel terbit</p>
+            </div>
+            <div class="px-5 py-4">
+                <p class="text-2xl font-bold tabular-nums text-stone-700">{{ $stats['articles_draft'] }}</p>
+                <p class="mt-0.5 text-xs text-stone-500">Draf belum tayang</p>
+            </div>
+            <div class="px-5 py-4">
+                <p class="text-2xl font-bold tabular-nums text-stone-700">{{ $stats['articles_total'] }}</p>
+                <p class="mt-0.5 text-xs text-stone-500">Total artikel</p>
+            </div>
+            <div class="px-5 py-4">
+                <p class="text-2xl font-bold tabular-nums text-stone-700">{{ $stats['gallery_total'] }}</p>
+                <p class="mt-0.5 text-xs text-stone-500">Foto galeri</p>
             </div>
         </div>
     </section>
 
-    {{-- Kartu statistik --}}
-    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-600">Artikel terbit</p>
-            <p class="mt-1 text-2xl font-extrabold tabular-nums text-emerald-900">{{ $stats['articles_published'] }}</p>
-            <p class="text-[10px] text-emerald-600/70">tampil di /artikel</p>
-        </div>
-        <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-amber-600">Draf</p>
-            <p class="mt-1 text-2xl font-extrabold tabular-nums text-amber-900">{{ $stats['articles_draft'] }}</p>
-            <p class="text-[10px] text-amber-600/70">belum tayang</p>
-        </div>
-        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-stone-500">Total artikel</p>
-            <p class="mt-1 text-2xl font-extrabold tabular-nums text-stone-800">{{ $stats['articles_total'] }}</p>
-            <p class="text-[10px] text-stone-400">semua status</p>
-        </div>
-        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-stone-500">Foto galeri</p>
-            <p class="mt-1 text-2xl font-extrabold tabular-nums text-stone-800">{{ $stats['gallery_total'] }}</p>
-            <p class="text-[10px] text-stone-400">tampil di /galeri</p>
-        </div>
-    </section>
+    {{-- Area kerja: artikel (2/3) + galeri (1/3) --}}
+    <div class="grid gap-6 lg:grid-cols-3">
 
-    {{-- Pintasan --}}
-    <section class="flex flex-wrap gap-2">
-        <a href="{{ route('cms.articles.index') }}" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800 active:scale-[0.98]">✍️ Kelola artikel</a>
-        <a href="{{ route('cms.gallery.index') }}" class="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50">🖼️ Kelola galeri</a>
-        <a href="{{ route('artikel.index') }}" target="_blank" rel="noopener" class="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-stone-600 transition hover:bg-stone-50">👁️ Lihat halaman publik</a>
-    </section>
-
-    <div class="grid gap-5 lg:grid-cols-2">
         {{-- Artikel terbaru --}}
-        <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-            <div class="border-b border-stone-100 px-5 py-3">
-                <h2 class="text-sm font-bold text-stone-800">📝 Artikel terbaru</h2>
+        <section class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm lg:col-span-2">
+            <div class="flex items-center justify-between border-b border-stone-100 px-5 py-3">
+                <h2 class="font-display text-base font-semibold text-stone-900">Artikel terbaru</h2>
+                <a href="{{ route('cms.articles.index') }}" class="text-xs font-bold text-emerald-700 transition hover:text-emerald-900">Semua artikel</a>
             </div>
             <div class="divide-y divide-stone-100">
                 @forelse($latestArticles as $article)
+                    @php
+                        $status = ! $article->is_published
+                            ? ['label' => 'Draf', 'dot' => 'bg-stone-400']
+                            : ($article->published_at && $article->published_at->toDateString() > now('Asia/Jakarta')->toDateString()
+                                ? ['label' => 'Terjadwal', 'dot' => 'bg-sky-500']
+                                : ['label' => 'Terbit', 'dot' => 'bg-emerald-600']);
+                    @endphp
                     <div class="flex items-center justify-between gap-3 px-5 py-3">
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-semibold text-stone-800">{{ $article->title }}</p>
-                            <p class="text-[10px] text-stone-400">
+                            <a href="{{ route('cms.articles.index', ['edit' => $article->id]) }}"
+                               class="block truncate font-display text-sm font-semibold text-stone-900 transition hover:text-emerald-800">{{ $article->title }}</a>
+                            <p class="mt-0.5 text-[11px] text-stone-400">
                                 {{ $article->published_at?->translatedFormat('d M Y') ?? 'tanpa tanggal' }}
                                 @if($article->user) · {{ $article->user->name }} @endif
+                                @if($article->category) · {{ \App\Models\Article::CATEGORIES[$article->category] ?? $article->category }} @endif
                             </p>
                         </div>
-                        <div class="flex shrink-0 items-center gap-1.5">
-                            @if(! $article->is_published)
-                                <span class="rounded-full bg-stone-100 px-2 py-0.5 text-[9px] font-bold text-stone-500 ring-1 ring-stone-200">DRAF</span>
-                            @elseif($article->published_at && $article->published_at->toDateString() > now('Asia/Jakarta')->toDateString())
-                                <span class="rounded-full bg-sky-100 px-2 py-0.5 text-[9px] font-bold text-sky-700 ring-1 ring-sky-200">TERJADWAL</span>
-                            @else
-                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200">TERBIT</span>
-                            @endif
-                            <a href="{{ route('cms.articles.index', ['edit' => $article->id]) }}"
-                               class="rounded-lg border border-stone-200 px-2 py-1 text-[10px] font-bold text-stone-600 transition hover:border-emerald-300 hover:text-emerald-700">Edit</a>
-                        </div>
+                        <span class="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-stone-600">
+                            <span class="h-1.5 w-1.5 rounded-full {{ $status['dot'] }}"></span>{{ $status['label'] }}
+                        </span>
                     </div>
                 @empty
-                    <p class="px-5 py-8 text-center text-sm text-stone-400">Belum ada artikel.</p>
+                    <p class="px-5 py-10 text-center text-sm text-stone-400">
+                        Belum ada artikel. <a href="{{ route('cms.articles.index') }}" class="font-bold text-emerald-700 hover:underline">Tulis yang pertama</a>.
+                    </p>
                 @endforelse
             </div>
         </section>
 
         {{-- Galeri terbaru --}}
-        <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-            <div class="border-b border-stone-100 px-5 py-3">
-                <h2 class="text-sm font-bold text-stone-800">🖼️ Foto galeri terbaru</h2>
+        <section class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-stone-100 px-5 py-3">
+                <h2 class="font-display text-base font-semibold text-stone-900">Galeri terbaru</h2>
+                <a href="{{ route('cms.gallery.index') }}" class="text-xs font-bold text-emerald-700 transition hover:text-emerald-900">Kelola</a>
             </div>
             @if($latestGallery->isEmpty())
-                <p class="px-5 py-8 text-center text-sm text-stone-400">Galeri kosong.</p>
+                <p class="px-5 py-10 text-center text-sm text-stone-400">
+                    Galeri kosong. <a href="{{ route('cms.gallery.index') }}" class="font-bold text-emerald-700 hover:underline">Unggah foto pertama</a>.
+                </p>
             @else
-                <div class="grid grid-cols-4 gap-2 px-5 py-4">
+                <div class="grid grid-cols-3 gap-2 px-5 py-4">
                     @foreach($latestGallery as $item)
                         <img src="{{ $item->url() }}" alt="{{ $item->caption ?: 'Foto galeri' }}" loading="lazy"
                              title="{{ $item->caption ?: '' }}"
                              class="aspect-square w-full rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
                     @endforeach
                 </div>
-                <p class="px-5 pb-4 text-[10px] text-stone-400">
-                    <a href="{{ route('cms.gallery.index') }}" class="font-bold text-emerald-700 hover:underline">Kelola galeri →</a>
-                </p>
             @endif
         </section>
     </div>
