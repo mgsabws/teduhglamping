@@ -59,6 +59,20 @@
                             </form>
                         </div>
                         <figcaption class="px-2 py-1.5 text-[11px] leading-snug text-stone-500">{{ $item->caption ?: '—' }}</figcaption>
+                        {{-- Urutkan: tukar posisi dengan tetangga tampilan --}}
+                        <div class="flex items-center gap-1 border-t border-stone-100 px-2 py-1.5">
+                            <form method="POST" action="{{ route('cms.gallery.move', $item) }}">
+                                @csrf @method('PUT')
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="rounded-md border border-stone-300 px-2 py-0.5 text-[11px] font-bold text-stone-600 transition hover:border-emerald-400 hover:text-emerald-700" aria-label="Naikkan urutan foto">↑</button>
+                            </form>
+                            <form method="POST" action="{{ route('cms.gallery.move', $item) }}">
+                                @csrf @method('PUT')
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="rounded-md border border-stone-300 px-2 py-0.5 text-[11px] font-bold text-stone-600 transition hover:border-emerald-400 hover:text-emerald-700" aria-label="Turunkan urutan foto">↓</button>
+                            </form>
+                            <span class="ml-auto text-[10px] tabular-nums text-stone-400">#{{ $item->sort_order }}</span>
+                        </div>
                         {{-- Edit inline: caption + toggle tayang (native details, tanpa JS) --}}
                         <details class="border-t border-stone-100">
                             <summary class="cursor-pointer select-none px-2 py-1.5 text-[10px] font-bold text-emerald-700 transition hover:text-emerald-900">Edit</summary>

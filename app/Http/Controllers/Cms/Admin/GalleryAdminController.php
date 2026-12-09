@@ -96,6 +96,36 @@ class GalleryAdminController extends Controller
         return redirect()->route('cms.gallery.index')->with('success', 'Foto galeri diperbarui.');
     }
 
+    /**
+     * Urutkan galeri: tukar sort_order dengan tetangga tampilan (naik/turun).
+     */
+    public function move(Request $request, GalleryItem $galleryItem): RedirectResponse
+    {
+        $validated = $request->validate([
+            'direction' => ['required', 'in:up,down'],
+        ]);
+
+        $neighbor = $validated['direction'] === 'up'
+            ? GalleryItem::query()->where('sort_order', '<', $galleryItem->sort_order)->orderByDesc('sort_order')->first()
+            : GalleryItem::query()->where('sort_order', '>', $galleryItem->sort_order)->orderBy('sort_order')->first();
+
+        if ($neighbor !== null) {
+            $currentSort = $galleryItem->sort_order;
+            $galleryItem->update(['sort_order' => $neighbor->sort_order]);
+            $neighbor->update(['sort_order' => $currentSort]);
+
+            AuditLogger::log(
+                'cms.gallery.moved',
+                'Urutan galeri '.($validated['direction'] === 'up' ? 'naik' : 'turun').': '.($galleryItem->caption ?: basename($galleryItem->image)),
+                $galleryItem,
+                ['sort_order' => $galleryItem->sort_order],
+                $request
+            );
+        }
+
+        return redirect()->route('cms.gallery.index');
+    }
+
     public function destroy(Request $request, GalleryItem $galleryItem): RedirectResponse
     {
         $snapshot = ['image' => $galleryItem->image, 'caption' => $galleryItem->caption];

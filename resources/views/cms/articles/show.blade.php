@@ -23,6 +23,7 @@
             {{ $article->published_at?->translatedFormat('d F Y') }}
             @if($article->category) · {{ \App\Models\Article::CATEGORIES[$article->category] ?? $article->category }} @endif
             · {{ $article->readingTimeMinutes() }} mnt baca
+            @if($article->reads_count > 0) · dibaca {{ $article->reads_count }}× @endif
             @if($article->user) · oleh {{ $article->user->name }} @endif
         </p>
 
@@ -40,6 +41,19 @@
                 <p>{!! nl2br(e($paragraph)) !!}</p>
             @endforeach
         </div>
+
+        {{-- Foto tambahan artikel --}}
+        @if($article->images->isNotEmpty())
+            <div class="mt-8">
+                <h2 class="font-display text-lg font-semibold text-stone-900">Foto</h2>
+                <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    @foreach($article->images as $img)
+                        <img src="{{ route('storage.fallback', ['path' => $img->path], false) }}" alt="{{ $img->alt ?: 'Foto artikel' }}" loading="lazy"
+                             class="aspect-[4/3] w-full rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         {{-- Bagikan via WhatsApp (suara brand) --}}
         <div class="mt-8 flex items-center gap-3 border-t border-stone-200 pt-6">

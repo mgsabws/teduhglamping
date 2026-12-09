@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Cms\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Models\Image;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,9 +55,12 @@ class ArticleAdminController extends Controller
             'category' => $validated['category'] ?? null,
             'cover_image' => $cover,
             'is_published' => (bool) ($validated['is_published'] ?? false),
+            'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
             'published_at' => $this->resolvePublishedAt($validated, (bool) ($validated['is_published'] ?? false)),
             'user_id' => $request->user()?->id,
         ]);
+
+        $this->storeArticleImages($article, $request);
 
         AuditLogger::log(
             'cms.article.created',
@@ -81,6 +85,7 @@ class ArticleAdminController extends Controller
             'body' => $validated['body'],
             'category' => $validated['category'] ?? null,
             'is_published' => (bool) ($validated['is_published'] ?? false),
+            'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
             'published_at' => $this->resolvePublishedAt($validated, (bool) ($validated['is_published'] ?? false), $article->published_at),
         ];
 
@@ -99,6 +104,9 @@ class ArticleAdminController extends Controller
         }
 
         $article->update($data);
+
+        // Foto tambahan: unggahan baru DITAMBAH ke daftar yang ada.
+        $this->storeArticleImages($article, $request);
 
         AuditLogger::log(
             'cms.article.updated',
@@ -127,6 +135,51 @@ class ArticleAdminController extends Controller
         return redirect()->route('cms.articles.index')->with('success', 'Artikel "'.$snapshot['title'].'" dihapus.');
     }
 
+    /**
+     * Hapus satu foto tambahan artikel (cek ownership: hanya milik artikel
+     * tersebut — anti IDOR seperti pola ImageController).
+     */
+    public function destroyImage(Request $request, Article $article, Image $image): RedirectResponse
+    {
+        if ($image->imageable_type !== Article::class || (int) $image->imageable_id !== (int) $article->id) {
+            abort(404);
+        }
+
+        Storage::disk('public')->delete($image->path);
+        $image->delete();
+
+        AuditLogger::log(
+            'cms.article_image.deleted',
+            'Foto artikel dihapus: '.$article->title,
+            $image,
+            ['article_id' => $article->id, 'image_path' => $image->path],
+            $request
+        );
+
+        return redirect()->route('cms.articles.index', ['edit' => $article->id])->with('success', 'Foto artikel dihapus.');
+    }
+
+    /**
+     * Simpan foto tambahan (batch max 5) ke folder artikel — pola folder
+     * sama dengan cover & galeri (disk public).
+     */
+    private function storeArticleImages(Article $article, Request $request): void
+    {
+        foreach ($request->file('images', []) as $file) {
+            $path = $file->store('cms/articles/'.$article->id, 'public');
+
+            if ($path === false) {
+                continue;
+            }
+
+            $article->images()->create([
+                'path' => $path,
+                'alt' => $file->getClientOriginalName(),
+                'order' => ((int) $article->images()->max('order')) + 1,
+            ]);
+        }
+    }
+
     private function validateArticle(Request $request, ?Article $article = null): array
     {
         return $request->validate([
@@ -135,10 +188,16 @@ class ArticleAdminController extends Controller
             'body' => ['required', 'string'],
             'category' => ['nullable', 'in:'.implode(',', array_keys(Article::CATEGORIES))],
             'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'images' => ['nullable', 'array', 'max:5'],
+            'images.*' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'is_published' => ['nullable', 'boolean'],
+            'is_pinned' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ], [
             'category.in' => 'Kategori artikel tidak valid.',
+            'images.max' => 'Foto tambahan maksimal 5 per artikel.',
+            'images.*.image' => 'Foto tambahan harus berupa gambar (jpeg/png/jpg/webp).',
+            'images.*.max' => 'Ukuran foto tambahan maksimal 5 MB.',
             'cover_image.image' => 'Cover harus berupa gambar (jpeg/png/jpg/webp).',
             'cover_image.max' => 'Ukuran cover maksimal 5 MB.',
         ]);

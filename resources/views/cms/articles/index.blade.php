@@ -55,6 +55,7 @@
                 </a>
                 <div>
                     <p class="text-xs font-semibold text-stone-500">
+                        @if($featured->is_pinned)<span class="mr-1 rounded-full bg-lime-300/60 px-2 py-0.5 text-[10px] font-bold text-emerald-900">Unggulan</span>@endif
                         {{ $featured->published_at?->translatedFormat('d F Y') }}
                         @if($featured->category) · {{ \App\Models\Article::CATEGORIES[$featured->category] ?? $featured->category }} @endif
                         · {{ $featured->readingTimeMinutes() }} mnt baca
@@ -86,6 +87,7 @@
                         </a>
                         <div class="min-w-0">
                             <p class="text-[11px] font-semibold text-stone-500">
+                                @if($article->is_pinned)<span class="mr-1 rounded-full bg-lime-300/60 px-1.5 py-0.5 text-[9px] font-bold text-emerald-900">Unggulan</span>@endif
                                 {{ $article->published_at?->translatedFormat('d F Y') }}
                                 @if($article->category) · {{ \App\Models\Article::CATEGORIES[$article->category] ?? $article->category }} @endif
                                 · {{ $article->readingTimeMinutes() }} mnt

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -16,7 +17,7 @@ class Article extends Model
 {
     protected $fillable = [
         'title', 'slug', 'excerpt', 'body', 'cover_image', 'category',
-        'is_published', 'published_at', 'user_id',
+        'is_published', 'is_pinned', 'reads_count', 'published_at', 'user_id',
     ];
 
     /**
@@ -34,8 +35,19 @@ class Article extends Model
     {
         return [
             'is_published' => 'boolean',
+            'is_pinned' => 'boolean',
+            'reads_count' => 'integer',
             'published_at' => 'date',
         ];
+    }
+
+    /**
+     * Foto tambahan dalam artikel (strip di halaman baca) — pakai tabel
+     * images polymorphic yang sudah ada (pola gambar produk/unit).
+     */
+    public function images(): MorphMany
+    {
+        return $this->morphMany(Image::class, 'imageable')->orderBy('order')->orderBy('id');
     }
 
     /**

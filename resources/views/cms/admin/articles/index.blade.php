@@ -49,7 +49,7 @@
                 @endif
                 @error('cover_image') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
-            <div class="flex flex-col gap-2">
+            <div>
                 <label class="text-xs font-semibold text-stone-600" for="a-date">Tanggal tayang</label>
                 <input id="a-date" type="date" name="published_at" value="{{ old('published_at', $editing?->published_at?->toDateString() ?? now('Asia/Jakarta')->toDateString()) }}"
                        class="rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 [color-scheme:light]">
@@ -59,6 +59,33 @@
                            class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
                     Tayangkan (tanggal depan = terjadwal, tayang otomatis saatnya)
                 </label>
+                <label class="mt-1 inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
+                    <input type="checkbox" name="is_pinned" value="1" @checked(old('is_pinned', $editing?->is_pinned))
+                           class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+                    Pin unggulan (paling atas /artikel)
+                </label>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="text-xs font-semibold text-stone-600" for="a-images">Foto tambahan (maks 5, tampil di halaman baca)</label>
+                <input id="a-images" type="file" name="images[]" multiple accept="image/jpeg,image/png,image/jpg,image/webp"
+                       class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                @error('images') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @error('images.*') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @if($editing && $editing->images->isNotEmpty())
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        @foreach($editing->images as $img)
+                            <div class="relative">
+                                <img src="{{ route('storage.fallback', ['path' => $img->path], false) }}" alt="{{ $img->alt ?: 'Foto artikel' }}"
+                                     class="h-16 w-20 rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
+                                <form method="POST" action="{{ route('cms.articles.images.destroy', [$editing, $img]) }}"
+                                      onsubmit="return confirm('Hapus foto ini dari artikel? File ikut terhapus.');">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="absolute -right-1.5 -top-1.5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow" aria-label="Hapus foto">✕</button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
             <div class="sm:col-span-2">
                 <button type="submit" class="w-full rounded-lg bg-emerald-700 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800 active:scale-[0.98] sm:w-auto sm:px-6">
@@ -85,6 +112,7 @@
                         <th class="px-5 py-3">Judul</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Tayang</th>
+                        <th class="px-4 py-3">Dibaca</th>
                         <th class="px-4 py-3">Penulis</th>
                         <th class="px-4 py-3 pr-5 text-right">Aksi</th>
                     </tr>
@@ -106,6 +134,7 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3 tabular-nums text-stone-600">{{ $article->published_at?->translatedFormat('d M Y') ?? '—' }}</td>
+                            <td class="px-4 py-3 tabular-nums text-stone-600">{{ $article->reads_count }}×</td>
                             <td class="px-4 py-3 text-xs text-stone-500">{{ $article->user?->name ?? '—' }}</td>
                             <td class="px-4 py-3 pr-5">
                                 <div class="flex items-center justify-end gap-1.5">
@@ -122,7 +151,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-stone-400">Belum ada artikel — tulis yang pertama di form atas.</td></tr>
+                        <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-stone-400">Belum ada artikel — tulis yang pertama di form atas.</td></tr>
                     @endforelse
                 </tbody>
             </table>

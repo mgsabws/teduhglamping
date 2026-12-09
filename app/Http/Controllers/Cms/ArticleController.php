@@ -39,6 +39,7 @@ class ArticleController extends Controller
         }
 
         $articles = $query
+            ->orderByDesc('is_pinned')
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(9)
@@ -70,12 +71,39 @@ class ArticleController extends Controller
 
         abort_unless($article->isLive() || $canPreview, 404);
 
-        $related = Article::query()
-            ->live()
-            ->whereKeyNot($article->id)
-            ->orderByDesc('published_at')
-            ->limit(3)
-            ->get();
+        // Penghitung reads: hanya tayangan publik (preview draf admin/konten
+        // tidak dihitung).
+        if ($article->isLive() && ! $canPreview) {
+            $article->increment('reads_count');
+        }
+
+        $article->load('images', 'user');
+
+        // "Baca juga": prioritaskan kategori sama, lengkapi dengan terbaru
+        // bila kurang dari 3.
+        $related = collect();
+
+        if ($article->category !== null) {
+            $related = Article::query()
+                ->live()
+                ->where('category', $article->category)
+                ->whereKeyNot($article->id)
+                ->orderByDesc('published_at')
+                ->limit(3)
+                ->get();
+        }
+
+        if ($related->count() < 3) {
+            $related = $related->concat(
+                Article::query()
+                    ->live()
+                    ->whereKeyNot($article->id)
+                    ->when($article->category !== null, fn ($q) => $q->where('category', '!=', $article->category))
+                    ->orderByDesc('published_at')
+                    ->limit(3 - $related->count())
+                    ->get()
+            );
+        }
 
         // SEO per artikel: OG (kartu share WA/IG/FB) + JSON-LD Article.
         $description = $article->excerpt ?: mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($article->body))), 0, 160);
