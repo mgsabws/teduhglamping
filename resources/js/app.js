@@ -54,3 +54,46 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
 }
+
+// Bottom bar auto-hide (mobile): scroll turun → bar tersembunyi (meluncur ke
+// bawah layar), scroll naik → bar muncul kembali. Elemen Blade ditandai
+// atribut data-autohide-bar: bottom-nav publik/admin/CMS, nav check-in, bar
+// keranjang POS, dock mobile (Masuk + WA). Gaya transisi di app.css.
+(() => {
+    const bars = document.querySelectorAll('[data-autohide-bar]');
+    if (!bars.length) {
+        return;
+    }
+
+    const SHOW_AT = 48; // px — dekat puncak halaman: bar selalu tampil
+    const DELTA = 6;    // px — gerak scroll minimum pemicu sembunyi/tampil
+
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const setHidden = (hidden) => {
+        bars.forEach((bar) => bar.classList.toggle('autohide-hidden', hidden));
+    };
+
+    const update = () => {
+        ticking = false;
+        const y = window.scrollY;
+        const delta = y - lastY;
+        lastY = y;
+
+        if (y <= SHOW_AT) {
+            setHidden(false);
+        } else if (delta >= DELTA) {
+            setHidden(true);
+        } else if (delta <= -DELTA) {
+            setHidden(false);
+        }
+    };
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+        }
+    }, { passive: true });
+})();

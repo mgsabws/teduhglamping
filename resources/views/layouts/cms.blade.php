@@ -52,7 +52,7 @@
 
 {{-- Bottom-nav mobile (gaya Android seperti admin/staff): tab di BAWAH,
      bukan di atas — Keluar sebagai item terakhir --}}
-<nav class="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)]" aria-label="Menu CMS mobile">
+<nav data-autohide-bar class="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)]" aria-label="Menu CMS mobile">
     <div class="grid h-16 grid-cols-4">
         @foreach($cmsTabs as $tab)
             @php

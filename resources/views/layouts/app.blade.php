@@ -259,7 +259,7 @@
 
 @unless($staffMode)
 {{-- Bottom nav (HP & tablet) — gaya Android bottom navigation --}}
-<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-green-900/95 backdrop-blur-md border-t border-white/10 shadow-2xl pb-safe">
+<nav data-autohide-bar class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-green-900/95 backdrop-blur-md border-t border-white/10 shadow-2xl pb-safe">
     @php
         $bnItems = [
             ['label'=>'Beranda','href'=>url('/'),'icon'=>'home','active'=>request()->is('/')],
@@ -378,7 +378,7 @@
 @unless($staffMode)
 {{-- Dock mobile (footer publik disembunyikan di HP): Masuk + WhatsApp
      melayang di atas bottom-nav; gelembung chatbot sudah melayang sendiri --}}
-<div class="md:hidden fixed right-4 bottom-36 z-40 flex flex-col items-end gap-2 print:hidden">
+<div data-autohide-bar class="md:hidden fixed right-4 bottom-36 z-40 flex flex-col items-end gap-2 print:hidden">
     @unless(auth()->check())
         <a href="{{ route('login') }}"
            class="rounded-full bg-green-900/90 px-3.5 py-2 text-[11px] font-bold text-white shadow-lg ring-1 ring-white/10 backdrop-blur transition active:scale-95">

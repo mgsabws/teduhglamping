@@ -1,6 +1,6 @@
 {{-- Bottom navigation bar — role check-in: scanner, pesanan & antrean, jual tiket.
      Display kiosk & riwayat sudah pindah ke role kasir/admin (permintaan owner). --}}
-<nav class="fixed inset-x-0 bottom-0 z-40 bg-teal-900/95 backdrop-blur border-t border-teal-800 pb-safe">
+<nav data-autohide-bar class="fixed inset-x-0 bottom-0 z-40 bg-teal-900/95 backdrop-blur border-t border-teal-800 pb-safe">
     <div class="grid grid-cols-3 h-16 max-w-5xl mx-auto">
         @php
             $is = fn (string $route) => request()->routeIs($route);

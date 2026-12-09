@@ -748,7 +748,7 @@
             </div>
 
             {{-- Sticky footer: Rincian — selalu terlihat & di tengah saat keranjang berisi --}}
-            <div x-show="cart.length > 0" x-cloak
+            <div data-autohide-bar x-show="cart.length > 0" x-cloak
                  class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur px-3 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-1 text-center shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold text-gray-400 leading-tight">Rincian &middot; <span x-text="cartCount"></span> item<span x-show="discount > 0" class="text-green-600"> · diskon −<span x-text="formatIDR(discount)"></span></span></p>

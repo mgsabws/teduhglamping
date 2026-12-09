@@ -46,6 +46,18 @@
     animation-delay: var(--scroll-reveal-delay, 0ms);
 }
 
+/* Bottom bar auto-hide (mobile): scroll turun menyembunyikan bar, scroll
+   naik memunculkannya kembali. Elemen Blade diberi atribut data-autohide-bar
+   (bottom-nav publik/admin/CMS, nav check-in, bar keranjang POS, dock mobile).
+   Efek dibatasi < md (keluhan owner = HP); logika scroll di app.js. */
+[data-autohide-bar] { transition: transform 300ms ease; }
+@media (max-width: 767px) {
+    [data-autohide-bar].autohide-hidden { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-autohide-bar] { transition: none; }
+}
+
 /* Motion pass: lift/scale dekoratif pada card & button dihapus.
    Motion hanya menjawab aksi user (open/close, konfirmasi, active:scale). */
 
