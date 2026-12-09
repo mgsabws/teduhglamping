@@ -104,7 +104,7 @@
                collapsed ? 'lg:w-20' : 'lg:w-64',
                (collapsed && !sidebarOpen) ? 'sidebar-collapsed' : ''
            ]"
-           class="w-72 bg-gradient-to-b from-emerald-950 via-[#063729] to-emerald-950 text-white flex flex-col fixed inset-y-0 left-0 z-40 shadow-2xl shadow-emerald-950/40 border-r border-emerald-400/15 transition-[transform,width,visibility] duration-300 ease-in-out bot-bubble-hover">
+           class="w-72 bg-gradient-to-b from-emerald-950/80 via-[#063729]/70 to-emerald-950/80 backdrop-blur-xl text-white flex flex-col fixed inset-y-0 left-0 z-40 shadow-2xl shadow-emerald-950/40 border-r border-emerald-400/15 transition-[transform,width,visibility] duration-300 ease-in-out bot-bubble-hover">
         <div class="h-px bg-gradient-to-r from-transparent via-lime-300/40 to-transparent shrink-0"></div>
         <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/[0.04] to-transparent"></div>
 
