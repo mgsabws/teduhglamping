@@ -143,20 +143,12 @@
                     <p class="text-[10px] text-lime-300/90 font-bold">Super Admin</p>
                 </div>
             </button>
-            <div class="mt-2 grid gap-2" :class="(collapsed && !sidebarOpen) ? 'grid-cols-1' : 'grid-cols-2'">
+            <div class="mt-2 grid grid-cols-1 gap-2">
                 <a href="{{ url('/') }}" title="Lihat Situs Publik"
                    :class="(collapsed && !sidebarOpen) ? 'justify-center px-0' : 'justify-center gap-1.5 px-2'"
                    class="flex items-center text-[11px] font-semibold py-2 rounded-xl bg-white/10 hover:bg-white/15 ring-1 ring-white/10 transition-all duration-200">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.949M15.655 3.855A9 9 0 1112 3c.97 0 1.89.2 2.72.565M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span x-show="!collapsed || sidebarOpen" x-cloak>Situs</span>
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" title="Keluar"
-                            :class="(collapsed && !sidebarOpen) ? 'justify-center px-0' : 'justify-center gap-1.5 px-2'"
-                            class="w-full flex items-center text-[11px] font-semibold py-2 rounded-xl text-red-100 hover:text-white bg-red-500/10 hover:bg-red-500/20 ring-1 ring-red-400/20 hover:ring-red-400/40 transition-all duration-200">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span x-show="!collapsed || sidebarOpen" x-cloak>Keluar</span>
-                    </button>
-                </form>
             </div>
         </div>
     </aside>
@@ -409,6 +401,16 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Keluar: pojok kanan atas navbar --}}
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" title="Keluar" aria-label="Keluar"
+                            class="inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-red-600 ring-1 ring-red-200 transition hover:bg-red-50 hover:ring-red-300 active:scale-95">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </form>
             </div>
         </header>
 
