@@ -3,6 +3,11 @@
 
 @push('head')
     <meta name="description" content="Teduh Glamping & Pos Registrasi Pendakian Gunung Raung Sumberwringin — destinasi wisata alam berkonsep pedesaan di kaki Gunung Raung, Kab. Bondowoso: glamping tepi sungai, sendang alami, Teduh Café, dan aula. Reservasi online 24 jam via SIRESTEDUH.">
+    {{-- Widget embed resmi Instagram (blockquote .instagram-media) — hanya
+         dimuat bila owner menyematkan postingan IG di CMS → Pengaturan --}}
+    @if(($socialEmbeds['instagram'] ?? null))
+        <script async src="https://www.instagram.com/embed.js"></script>
+    @endif
 @endpush
 
 @section('content')
@@ -1137,6 +1142,97 @@
             </details>
 </div>
     </section>
+
+    {{-- ================= SOSIAL MEDIA (EMBED RESMI IG & TIKTOK) ================= --}}
+    {{-- Tautan profil & konten sematan dikelola via CMS → Pengaturan.
+         Postingan IG dirender widget resmi (embed.js); video TikTok iframe
+         embed resmi tiktok.com/embed/v2. Section terbuka default agar hasil
+         koneksi terlihat; kosong → kartu CTA profil; semuanya kosong →
+         section tidak dirender. --}}
+    @php
+        $hasSocialSection = ($socialLinks['instagram'] ?? null)
+            || ($socialLinks['tiktok'] ?? null)
+            || ($socialEmbeds['instagram'] ?? null)
+            || ($socialEmbeds['tiktok'] ?? null);
+    @endphp
+    @if($hasSocialSection)
+    <section class="bg-gradient-to-br from-stone-50 to-emerald-50/60 px-4 py-12 sm:py-16">
+        <div class="mx-auto max-w-5xl">
+            <details class="group" open>
+                <summary class="block cursor-pointer list-none text-center [&::-webkit-details-marker]:hidden">
+                    <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Jejak Teduh di Sosial Media</h2>
+                    <p class="mx-auto max-w-2xl text-base text-gray-600">
+                        Postingan & video resmi dari Instagram dan TikTok BUMDes Wisata Teduh.
+                    </p>
+                    <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                        <span class="group-open:hidden">Buka bagian ini</span>
+                        <span class="hidden group-open:inline">Sembunyikan</span>
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </span>
+                </summary>
+
+                <div class="mt-10 grid gap-6 lg:grid-cols-2">
+                    {{-- Instagram: widget embed resmi postingan --}}
+                    <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+                        <div class="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-3">
+                            <span class="flex items-center gap-2.5 text-sm font-bold text-stone-800">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 via-rose-500 to-purple-600 text-white">
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                                </span>
+                                Instagram
+                            </span>
+                            @if($socialLinks['instagram'] ?? null)
+                                <a href="{{ $socialLinks['instagram'] }}" target="_blank" rel="noopener"
+                                   class="text-xs font-bold text-emerald-700 transition hover:text-emerald-900">Lihat profil</a>
+                            @endif
+                        </div>
+                        <div class="px-5 py-4">
+                            @if($socialEmbeds['instagram'] ?? null)
+                                <blockquote class="instagram-media" data-instgrm-permalink="{{ $socialEmbeds['instagram'] }}" data-instgrm-version="14"
+                                            style="background:#fff; border:1px solid #dbdbdb; border-radius:12px; margin:0 auto; max-width:100%; min-width:0; width:100%;">
+                                    <a href="{{ $socialEmbeds['instagram'] }}" target="_blank" rel="noopener"
+                                       class="block px-4 py-3 text-center text-sm font-semibold text-stone-500">Lihat postingan di Instagram</a>
+                                </blockquote>
+                            @else
+                                <p class="py-6 text-center text-sm text-stone-500">
+                                    Belum ada postingan tersemat — salin URL postingan IG di <span class="font-semibold">CMS → Pengaturan</span>.
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- TikTok: iframe embed resmi video --}}
+                    <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+                        <div class="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-3">
+                            <span class="flex items-center gap-2.5 text-sm font-bold text-stone-800">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-white">
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                                </span>
+                                TikTok
+                            </span>
+                            @if($socialLinks['tiktok'] ?? null)
+                                <a href="{{ $socialLinks['tiktok'] }}" target="_blank" rel="noopener"
+                                   class="text-xs font-bold text-emerald-700 transition hover:text-emerald-900">Lihat profil</a>
+                            @endif
+                        </div>
+                        <div class="flex justify-center px-5 py-4">
+                            @if($socialTiktokEmbedId)
+                                <iframe src="https://www.tiktok.com/embed/v2/{{ $socialTiktokEmbedId }}"
+                                        style="width:325px;max-width:100%;height:600px;border:0;"
+                                        class="rounded-lg" loading="lazy"
+                                        allow="encrypted-media; fullscreen" title="Video TikTok Teduh"></iframe>
+                            @else
+                                <p class="py-6 text-center text-sm text-stone-500">
+                                    Belum ada video tersemat — salin URL video TikTok di <span class="font-semibold">CMS → Pengaturan</span>.
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </section>
+    @endif
 
     {{-- ================= CTA ================= --}}
     <section class="px-4">

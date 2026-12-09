@@ -71,6 +71,51 @@ class CmsSocialSettingsTest extends TestCase
         $this->assertNull(Setting::get('social_tiktok_url'));
     }
 
+    public function test_embed_urls_validated_and_saved(): void
+    {
+        $admin = $this->user(User::ROLE_ADMIN);
+
+        // URL postingan IG (/p/) & video TikTok valid → tersimpan.
+        $this->actingAs($admin)->put('/cms/pengaturan', [
+            'instagram_embed' => 'https://www.instagram.com/p/Cx1AbCdEfGh/',
+            'tiktok_embed' => 'https://www.tiktok.com/@teduhglamping/video/7123456789012345678',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertSame('https://www.instagram.com/p/Cx1AbCdEfGh/', Setting::get('social_instagram_embed_url'));
+        $this->assertSame('https://www.tiktok.com/@teduhglamping/video/7123456789012345678', Setting::get('social_tiktok_embed_url'));
+
+        // URL profil (bukan postingan) & host asing → ditolak per-field.
+        $this->actingAs($admin)->from('/cms/pengaturan')->put('/cms/pengaturan', [
+            'instagram_embed' => 'https://www.instagram.com/teduhglamping',
+            'tiktok_embed' => 'https://vt.tiktok.com/abc',
+        ])->assertRedirect('/cms/pengaturan')
+            ->assertSessionHasErrors(['instagram_embed', 'tiktok_embed']);
+    }
+
+    public function test_home_renders_official_embeds_when_set(): void
+    {
+        Setting::set('social_instagram_url', 'https://www.instagram.com/teduhglamping');
+        Setting::set('social_tiktok_url', 'https://www.tiktok.com/@teduhglamping');
+        Setting::set('social_instagram_embed_url', 'https://www.instagram.com/p/Cx1AbCdEfGh/');
+        Setting::set('social_tiktok_embed_url', 'https://www.tiktok.com/@teduhglamping/video/7123456789012345678');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Jejak Teduh di Sosial Media')
+            // Widget resmi: blockquote IG + embed.js + iframe TikTok v2.
+            ->assertSee('instagram-media', false)
+            ->assertSee('instagram.com/embed.js', false)
+            ->assertSee('tiktok.com/embed/v2/7123456789012345678', false);
+    }
+
+    public function test_home_social_section_absent_when_nothing_set(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Jejak Teduh di Sosial Media')
+            ->assertDontSee('instagram.com/embed.js', false);
+    }
+
     public function test_footer_and_home_show_social_links_when_set(): void
     {
         Setting::set('social_instagram_url', 'https://www.instagram.com/teduhglamping');

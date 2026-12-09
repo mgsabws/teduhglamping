@@ -72,6 +72,34 @@ class Setting extends Model
     }
 
     /**
+     * URL konten sosial yang disematkan di beranda (CMS → Pengaturan):
+     * postingan Instagram & video TikTok — kunci social_instagram_embed_url
+     * / social_tiktok_embed_url. Dirender lewat widget embed resmi platform.
+     *
+     * @return array{instagram: ?string, tiktok: ?string}
+     */
+    public static function socialEmbeds(): array
+    {
+        return [
+            'instagram' => static::get('social_instagram_embed_url') ?: null,
+            'tiktok' => static::get('social_tiktok_embed_url') ?: null,
+        ];
+    }
+
+    /**
+     * ID video TikTok dari URL postingan (untuk iframe embed resmi
+     * tiktok.com/embed/v2/{id}); null bila bukan URL video TikTok valid.
+     */
+    public static function tiktokEmbedId(?string $url): ?string
+    {
+        if ($url === null || ! preg_match('#tiktok\.com/@[^/]+/video/(\d+)#', $url, $matches)) {
+            return null;
+        }
+
+        return $matches[1];
+    }
+
+    /**
      * Jam operasional (hari kerja & akhir pekan) — satu sumber kebenaran
      * untuk kartu jam di beranda dan footer (diedit via halaman Maintenance).
      *

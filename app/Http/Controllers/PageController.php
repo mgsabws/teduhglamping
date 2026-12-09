@@ -98,6 +98,8 @@ class PageController extends Controller
             'heroImageUrl' => $hasBrandHero ? asset($brandHero) : $heroImage?->url(),
             'heroImageSmUrl' => $hasBrandHero ? asset('images/hero-teduh-sm.jpeg') : null,
             'socialLinks' => Setting::socialLinks(),
+            'socialEmbeds' => $socialEmbeds = Setting::socialEmbeds(),
+            'socialTiktokEmbedId' => Setting::tiktokEmbedId($socialEmbeds['tiktok']),
             'openingHours' => Setting::openingHours(),
             // Teaser CMS: cerita terbaru + strip galeri konten (hanya yang
             // tayang — jadwal depan belum tampil).
