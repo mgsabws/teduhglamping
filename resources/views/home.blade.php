@@ -218,55 +218,6 @@
         </div>
     </section>
 
-    {{-- ================= FEATURES ================= --}}
-    <section class="px-4">
-        <div class="mx-auto max-w-6xl">
-            <div class="mb-10 text-center">
-                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
-                    Fitur Unggulan
-                </h2>
-                <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Sistem reservasi yang dirancang untuk pengalaman terbaik Anda
-                </p>
-            </div>
-            
-            <div class="grid gap-6 md:grid-cols-3">
-                {{-- Feature 1 --}}
-                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-xl">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100">
-                        <x-icon name="calendar" class="w-6 h-6 text-emerald-600" />
-                    </div>
-                    <h3 class="mb-2 text-lg font-bold text-gray-900">Ketersediaan Real-time</h3>
-                    <p class="text-sm leading-relaxed text-gray-600">
-                        Slot unit dan paket dihitung otomatis sesuai tanggal & jam kunjungan. Tidak ada double booking.
-                    </p>
-                </div>
-                
-                {{-- Feature 2 --}}
-                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-lime-300 hover:shadow-xl">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-lime-100">
-                        <x-icon name="ticket" class="w-6 h-6 text-lime-600" />
-                    </div>
-                    <h3 class="mb-2 text-lg font-bold text-gray-900">E-Ticket QR Instan</h3>
-                    <p class="text-sm leading-relaxed text-gray-600">
-                        Tiket dikirim ke WhatsApp dan dipindai saat check-in. Tanpa antre, tanpa cetak kertas.
-                    </p>
-                </div>
-                
-                {{-- Feature 3 --}}
-                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-xl">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100">
-                        <x-icon name="credit-card" class="w-6 h-6 text-amber-600" />
-                    </div>
-                    <h3 class="mb-2 text-lg font-bold text-gray-900">Pembayaran Fleksibel</h3>
-                    <p class="text-sm leading-relaxed text-gray-600">
-                        Transfer manual dengan unggah bukti, atau pembayaran instan via Midtrans (QRIS, VA, E-Wallet).
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
     {{-- ================= UNITS ================= --}}
     <section id="unit-tersedia" class="scroll-mt-24 px-4">
         <div class="mx-auto max-w-6xl">
@@ -522,45 +473,6 @@
         </section>
     @endif
 
-
-    {{-- ================= GALLERY ================= --}}
-    <section class="px-4">
-        <div class="mx-auto max-w-6xl">
-            <div class="mb-8 text-center">
-                <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
-                    Suasana di Teduh
-                </h2>
-                <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Lihat keindahan alam dan fasilitas yang tersedia di BUMDes Wisata Teduh
-                </p>
-            </div>
-            
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach($galleryImages as $image)
-                    <div class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-xl">
-                        <img src="{{ asset('storage/' . $image->path) }}" 
-                             alt="{{ $image->imageable->name ?? 'Wisata Teduh' }}"
-                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 outline outline-1 -outline-offset-1 outline-black/10"
-                             loading="lazy">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-                        <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full transition-transform duration-300 group-hover:translate-y-0">
-                            <p class="text-sm font-bold text-white">{{ $image->imageable->name ?? 'Wisata Teduh' }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-            
-            <div class="mt-6 text-center">
-                <a href="{{ route('checkout') }}" 
-                   class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md">
-                    Lihat Semua Unit
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-    </section>
 
     {{-- ================= MENU MAKANAN & MINUMAN ================= --}}
     <section id="menu" class="px-4" x-data="{ menuOpen: true, activeCategory: 'makanan' }">
@@ -823,7 +735,33 @@
             <p class="mt-5 rounded-xl border border-lime-200 bg-lime-50/70 px-4 py-3 text-center text-xs sm:text-sm text-emerald-900">
                 🍽️ <strong>Tips:</strong> disarankan tidak membawa makanan dari luar — kafe &amp; warung di dalam area menyajikan menu dengan harga terjangkau.
             </p>
-        </div>
+        
+            
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($galleryImages as $image)
+                    <div class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-xl">
+                        <img src="{{ asset('storage/' . $image->path) }}" 
+                             alt="{{ $image->imageable->name ?? 'Wisata Teduh' }}"
+                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 outline outline-1 -outline-offset-1 outline-black/10"
+                             loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full transition-transform duration-300 group-hover:translate-y-0">
+                            <p class="text-sm font-bold text-white">{{ $image->imageable->name ?? 'Wisata Teduh' }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            
+            <div class="mt-6 text-center">
+                <a href="{{ route('checkout') }}" 
+                   class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md">
+                    Lihat Semua Unit
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+            </div>
+</div>
     </section>
 
     {{-- ================= LOCATION & MAP ================= --}}
@@ -936,7 +874,59 @@
                     </div>
                 </div>
             </div>
-        </div>
+        
+                
+                <div class="grid gap-6 sm:grid-cols-3">
+                    {{-- WhatsApp --}}
+                    <a href="https://wa.me/{{ '62' . ltrim(preg_replace('/\D/', '', (string) config('services.payment.whatsapp')), '0') }}" 
+                       target="_blank" rel="noopener"
+                       class="group rounded-xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center transition-all duration-200 hover:border-emerald-400 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md">
+                            <x-icon name="chat-bubble" class="w-6 h-6" />
+                        </div>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">WhatsApp</h3>
+                        <p class="mb-3 text-sm text-gray-600">Respon cepat & ramah</p>
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                            Chat Sekarang
+                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </span>
+                    </a>
+                    
+                    {{-- Lokasi --}}
+                    <a href="https://www.google.com/maps/search/?api=1&query=Teduh+Glamping+Sumberwringin+Bondowoso" 
+                       target="_blank" rel="noopener"
+                       class="group rounded-xl border-2 border-lime-200 bg-lime-50 p-6 text-center transition-all duration-200 hover:border-lime-400 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-lime-600 text-white shadow-md">
+                            <x-icon name="map-pin" class="w-6 h-6" />
+                        </div>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Lokasi</h3>
+                        <p class="mb-3 text-sm text-gray-600">Sumberwringin, Kab. Bondowoso</p>
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-lime-700">
+                            Buka di Google Maps
+                        </span>
+                    </a>
+                    
+                    {{-- Telepon --}}
+                    @php
+                        $waNumber = (string) config('services.payment.whatsapp');
+                        $waIntl = str_starts_with($waNumber, '0') ? '+62'.substr($waNumber, 1) : $waNumber;
+                    @endphp
+                    <a href="tel:{{ $waIntl }}" 
+                       class="group rounded-xl border-2 border-amber-200 bg-amber-50 p-6 text-center transition-all duration-200 hover:border-amber-400 hover:shadow-lg">
+                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-amber-600 text-white shadow-md">
+                            <x-icon name="phone" class="w-6 h-6" />
+                        </div>
+                        <h3 class="mb-2 text-lg font-bold text-gray-900">Telepon / WhatsApp</h3>
+                        <p class="mb-3 text-sm text-gray-600">{{ $waNumber }}</p>
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700">
+                            Telepon Sekarang
+                        </span>
+                    </a>
+                </div>
+            </div>
+</div>
     </section>
 
     {{-- ================= HOW IT WORKS ================= --}}
@@ -1006,73 +996,46 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+                    <div class="mb-6 mt-10 text-center">
+                <h3 class="font-display text-xl font-semibold text-emerald-950">Keunggulan sistem reservasi</h3>
+            </div>
 
-    {{-- ================= CONTACT ================= --}}
-    <section class="px-4">
-        <div class="mx-auto max-w-4xl">
-            <div class="rounded-xl border border-emerald-200 bg-white p-8 shadow-lg sm:p-12">
-                <div class="mb-8 text-center">
-                    <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">
-                        Ada Pertanyaan?
-                    </h2>
-                    <p class="mx-auto max-w-2xl text-base text-gray-600">
-                        Tim kami siap membantu Anda. Hubungi via WhatsApp, atau kunjungi langsung lokasi kami.
+            
+            <div class="grid gap-6 md:grid-cols-3">
+                {{-- Feature 1 --}}
+                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-xl">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100">
+                        <x-icon name="calendar" class="w-6 h-6 text-emerald-600" />
+                    </div>
+                    <h3 class="mb-2 text-lg font-bold text-gray-900">Ketersediaan Real-time</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        Slot unit dan paket dihitung otomatis sesuai tanggal & jam kunjungan. Tidak ada double booking.
                     </p>
                 </div>
                 
-                <div class="grid gap-6 sm:grid-cols-3">
-                    {{-- WhatsApp --}}
-                    <a href="https://wa.me/{{ '62' . ltrim(preg_replace('/\D/', '', (string) config('services.payment.whatsapp')), '0') }}" 
-                       target="_blank" rel="noopener"
-                       class="group rounded-xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center transition-all duration-200 hover:border-emerald-400 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md">
-                            <x-icon name="chat-bubble" class="w-6 h-6" />
-                        </div>
-                        <h3 class="mb-2 text-lg font-bold text-gray-900">WhatsApp</h3>
-                        <p class="mb-3 text-sm text-gray-600">Respon cepat & ramah</p>
-                        <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                            Chat Sekarang
-                            <svg class="h-3 w-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                            </svg>
-                        </span>
-                    </a>
-                    
-                    {{-- Lokasi --}}
-                    <a href="https://www.google.com/maps/search/?api=1&query=Teduh+Glamping+Sumberwringin+Bondowoso" 
-                       target="_blank" rel="noopener"
-                       class="group rounded-xl border-2 border-lime-200 bg-lime-50 p-6 text-center transition-all duration-200 hover:border-lime-400 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-lime-600 text-white shadow-md">
-                            <x-icon name="map-pin" class="w-6 h-6" />
-                        </div>
-                        <h3 class="mb-2 text-lg font-bold text-gray-900">Lokasi</h3>
-                        <p class="mb-3 text-sm text-gray-600">Sumberwringin, Kab. Bondowoso</p>
-                        <span class="inline-flex items-center gap-1 text-xs font-bold text-lime-700">
-                            Buka di Google Maps
-                        </span>
-                    </a>
-                    
-                    {{-- Telepon --}}
-                    @php
-                        $waNumber = (string) config('services.payment.whatsapp');
-                        $waIntl = str_starts_with($waNumber, '0') ? '+62'.substr($waNumber, 1) : $waNumber;
-                    @endphp
-                    <a href="tel:{{ $waIntl }}" 
-                       class="group rounded-xl border-2 border-amber-200 bg-amber-50 p-6 text-center transition-all duration-200 hover:border-amber-400 hover:shadow-lg">
-                        <div class="mb-3 flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-amber-600 text-white shadow-md">
-                            <x-icon name="phone" class="w-6 h-6" />
-                        </div>
-                        <h3 class="mb-2 text-lg font-bold text-gray-900">Telepon / WhatsApp</h3>
-                        <p class="mb-3 text-sm text-gray-600">{{ $waNumber }}</p>
-                        <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700">
-                            Telepon Sekarang
-                        </span>
-                    </a>
+                {{-- Feature 2 --}}
+                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-lime-300 hover:shadow-xl">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-lime-100">
+                        <x-icon name="ticket" class="w-6 h-6 text-lime-600" />
+                    </div>
+                    <h3 class="mb-2 text-lg font-bold text-gray-900">E-Ticket QR Instan</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        Tiket dikirim ke WhatsApp dan dipindai saat check-in. Tanpa antre, tanpa cetak kertas.
+                    </p>
+                </div>
+                
+                {{-- Feature 3 --}}
+                <div class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-amber-300 hover:shadow-xl">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100">
+                        <x-icon name="credit-card" class="w-6 h-6 text-amber-600" />
+                    </div>
+                    <h3 class="mb-2 text-lg font-bold text-gray-900">Pembayaran Fleksibel</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        Transfer manual dengan unggah bukti, atau pembayaran instan via Midtrans (QRIS, VA, E-Wallet).
+                    </p>
                 </div>
             </div>
-        </div>
+</div>
     </section>
 
     {{-- ================= CTA ================= --}}
