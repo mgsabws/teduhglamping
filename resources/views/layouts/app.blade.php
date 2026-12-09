@@ -8,6 +8,19 @@
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <title>@yield('title', 'SIRESTEDUH') &mdash; BUMDes Wisata Teduh</title>
+    {{-- SEO per halaman: controller mengisi $seo (deskripsi, OG, JSON-LD);
+         tanpa $seo memakai deskripsi default situs --}}
+    <meta name="description" content="{{ $seo['description'] ?? 'Wisata alam & glamping BUMDes Wisata Teduh di kaki Gunung Raung — tenda, aula, alat wisata, dan tiket masuk. Pesan online, e-ticket QR, kopi arabika petani lokal.' }}">
+    @isset($seo)
+        <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:title" content="{{ $seo['title'] ?? '' }}">
+        @if(!empty($seo['description']))<meta property="og:description" content="{{ $seo['description'] }}">@endif
+        @if(!empty($seo['image']))<meta property="og:image" content="{{ $seo['image'] }}">@endif
+        @if(!empty($seo['url']))<meta property="og:url" content="{{ $seo['url'] }}">@endif
+        @if(!empty($seo['jsonld']))<script type="application/ld+json">{!! $seo['jsonld'] !!}</script>@endif
+    @endisset
     {{-- Fraunces (display heading) — Google Fonts; body tetap Inter self-host --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

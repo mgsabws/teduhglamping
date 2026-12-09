@@ -20,6 +20,7 @@ use App\Http\Controllers\Cms\Admin\CmsDashboardController;
 use App\Http\Controllers\Cms\Admin\GalleryAdminController;
 use App\Http\Controllers\Cms\ArticleController;
 use App\Http\Controllers\Cms\GalleryController;
+use App\Http\Controllers\Cms\SitemapController;
 use App\Http\Controllers\GuestCancelController;
 use App\Http\Controllers\GuestETicketController;
 use App\Http\Controllers\GuestRescheduleController;
@@ -193,6 +194,7 @@ Route::middleware(['auth', 'role:kasir,kasir_makanan'])->name('display.food.')->
 Route::get('/artikel', [ArticleController::class, 'index'])->name('artikel.index');
 Route::get('/artikel/{slug}', [ArticleController::class, 'show'])->name('artikel.show');
 Route::get('/galeri', [GalleryController::class, 'index'])->name('galeri.index');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // CMS admin — role admin & role konten (terpisah dari logika transaksi).
 Route::middleware(['auth', 'role:admin,konten'])->prefix('cms')->name('cms.')->group(function () {

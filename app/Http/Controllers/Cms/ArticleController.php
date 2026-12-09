@@ -50,6 +50,12 @@ class ArticleController extends Controller
             'rest' => $articles->skip(1)->values(),
             'q' => $validated['q'] ?? '',
             'category' => $validated['category'] ?? '',
+            'seo' => [
+                'type' => 'website',
+                'title' => 'Cerita dari Teduh — Artikel & Catatan Wisata',
+                'description' => 'Catatan perjalanan, tips berkemah di kaki Gunung Raung, dan kabar dari wisata alam BUMDes Wisata Teduh.',
+                'url' => route('artikel.index', array_filter(['category' => $validated['category'] ?? null])),
+            ],
         ]);
     }
 
@@ -71,6 +77,35 @@ class ArticleController extends Controller
             ->limit(3)
             ->get();
 
-        return view('cms.articles.show', compact('article', 'related'));
+        // SEO per artikel: OG (kartu share WA/IG/FB) + JSON-LD Article.
+        $description = $article->excerpt ?: mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($article->body))), 0, 160);
+        $imageUrl = $article->cover_image !== null
+            ? route('storage.fallback', ['path' => $article->cover_image], true)
+            : null;
+        $pageUrl = route('artikel.show', $article->slug, true);
+
+        $seo = [
+            'type' => 'article',
+            'title' => $article->title,
+            'description' => $description,
+            'url' => $pageUrl,
+        ];
+
+        if ($imageUrl !== null) {
+            $seo['image'] = $imageUrl;
+        }
+
+        $seo['jsonld'] = json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $article->title,
+            'description' => $description,
+            'datePublished' => $article->published_at?->toDateString(),
+            'author' => ['@type' => 'Person', 'name' => $article->user?->name ?? 'Tim BUMDes Wisata Teduh'],
+            'mainEntityOfPage' => $pageUrl,
+            'inLanguage' => 'id',
+        ] + ($imageUrl !== null ? ['image' => $imageUrl] : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return view('cms.articles.show', compact('article', 'related', 'seo'));
     }
 }
