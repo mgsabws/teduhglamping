@@ -30,13 +30,19 @@
             <div class="max-w-2xl">
                 {{-- Garis emas tipis — penanda editorial, bukan dekorasi --}}
                 <div class="mb-7 h-px w-16 bg-amber-200/70"></div>
+                <p class="mb-4 font-display text-sm italic tracking-wide text-emerald-100/70">
+                    Kaki Gunung Raung &middot; Sumberwringin, Bondowoso
+                </p>
 
+                {{-- Judul filosofis: nama "Teduh" = naungan & tempat pulang --}}
                 <h1 class="font-display text-[2.6rem] font-semibold leading-[1.06] sm:text-6xl lg:text-7xl">
-                    Pergi ke alam,<br>pulang dengan cerita.
+                    Pergi untuk melangkah,<br>pulang untuk berteduh.
                 </h1>
 
                 <p class="mt-6 max-w-xl text-base leading-relaxed text-emerald-100/90 sm:text-lg">
-                    Glamping, aula, alat wisata, dan tiket masuk &mdash; pesan online, pembayaran diverifikasi cepat, check-in cukup scan QR e-ticket.
+                    Teduh &mdash; jeda alam di kaki Raung, tempat langkah melambat dan hati penuh.
+                    Glamping, aula, alat wisata, dan tiket masuk: pesan online, pembayaran
+                    diverifikasi cepat, check-in cukup scan QR e-ticket.
                 </p>
 
                 <div class="mt-10 flex flex-col gap-3 sm:flex-row">
