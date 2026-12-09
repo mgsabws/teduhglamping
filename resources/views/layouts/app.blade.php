@@ -267,12 +267,17 @@
         $bnItems = [
             ['label'=>'Beranda','href'=>url('/'),'icon'=>'home','active'=>request()->is('/')],
             ['label'=>'Reservasi','href'=>url('/checkout'),'icon'=>'ticket','active'=>request()->is('checkout*')],
-            ['label'=>'Artikel','href'=>url('/artikel'),'icon'=>'document','active'=>request()->is('artikel*')],
-            ['label'=>'Galeri','href'=>url('/galeri'),'icon'=>'photo','active'=>request()->is('galeri*')],
         ];
 
-        // User role yang login melihat halaman publik: tambah pintasan
-        // kembali ke halaman kerjanya di bottom-nav (5 kolom saat login).
+        // Guest: 'Cek Status' masuk bottom-nav (footer publik disembunyikan
+        // di mobile); user login: Diganti pintasan Dasbor (5 kolom dua-duanya).
+        if (! auth()->check()) {
+            $bnItems[] = ['label'=>'Status','href'=>url('/status'),'icon'=>'clipboard','active'=>request()->is('status*')];
+        }
+
+        $bnItems[] = ['label'=>'Artikel','href'=>url('/artikel'),'icon'=>'document','active'=>request()->is('artikel*')];
+        $bnItems[] = ['label'=>'Galeri','href'=>url('/galeri'),'icon'=>'photo','active'=>request()->is('galeri*')];
+
         if (auth()->check()) {
             $bnItems[] = ['label'=>'Dasbor','href'=>auth()->user()->dashboardUrl(),'icon'=>'building','active'=>false];
         }
@@ -291,7 +296,7 @@
 
 @unless($staffMode)
 {{-- Footer — Complete with links, contact, and social media --}}
-<footer class="bg-green-900 text-green-200 mt-12 relative overflow-hidden pb-24 md:pb-0">
+<footer class="hidden bg-green-900 text-green-200 mt-12 relative overflow-hidden md:block">
     <div class="navbar-shimmer h-0.75 bg-linear-to-r from-lime-400 via-emerald-300 to-teal-400 opacity-70"></div>
 
     <div class="max-w-7xl mx-auto px-4 py-12">
@@ -374,6 +379,22 @@
 @endunless
 
 @unless($staffMode)
+{{-- Dock mobile (footer publik disembunyikan di HP): Masuk + WhatsApp
+     melayang di atas bottom-nav; gelembung chatbot sudah melayang sendiri --}}
+<div class="md:hidden fixed right-4 bottom-36 z-40 flex flex-col items-end gap-2 print:hidden">
+    @unless(auth()->check())
+        <a href="{{ route('login') }}"
+           class="rounded-full bg-green-900/90 px-3.5 py-2 text-[11px] font-bold text-white shadow-lg ring-1 ring-white/10 backdrop-blur transition active:scale-95">
+            Masuk
+        </a>
+    @endunless
+    <a href="https://wa.me/{{ '62' . ltrim(preg_replace('/\D/', '', (string) config('services.payment.whatsapp')), '0') }}"
+       target="_blank" rel="noopener" aria-label="Chat WhatsApp"
+       class="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-1 ring-white/20 transition active:scale-95">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+    </a>
+</div>
+
 @include('components.chatbot')
 @endunless
 
