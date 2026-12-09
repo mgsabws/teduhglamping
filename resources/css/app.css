@@ -46,13 +46,16 @@
     animation-delay: var(--scroll-reveal-delay, 0ms);
 }
 
-/* Bottom bar auto-hide (mobile): scroll turun menyembunyikan bar, scroll
-   naik memunculkannya kembali. Elemen Blade diberi atribut data-autohide-bar
-   (bottom-nav publik/admin/CMS, nav check-in, bar keranjang POS, dock mobile).
-   Efek dibatasi < md (keluhan owner = HP); logika scroll di app.js. */
+/* Bottom/top bar auto-hide (mobile & tablet): scroll turun menyembunyikan
+   bar, scroll naik memunculkannya kembali. Elemen Blade diberi atribut
+   data-autohide-bar (bottom-nav publik/admin/CMS, nav check-in, bar keranjang
+   POS, dock mobile) atau data-autohide-bar="top" (header sticky admin —
+   sembunyi ke atas). Logika scroll di resources/js/app.js. Gate < lg karena
+   bottom-nav admin tampil sampai lg. */
 [data-autohide-bar] { transition: transform 300ms ease; }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
     [data-autohide-bar].autohide-hidden { transform: translateY(100%); }
+    [data-autohide-bar="top"].autohide-hidden { transform: translateY(-100%); }
 }
 @media (prefers-reduced-motion: reduce) {
     [data-autohide-bar] { transition: none; }

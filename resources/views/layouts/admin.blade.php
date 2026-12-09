@@ -157,7 +157,7 @@
     <div :class="sidebarHidden ? 'lg:ml-0' : (collapsed ? 'lg:ml-20' : 'lg:ml-64')" class="flex-1 flex flex-col min-h-screen transition-[margin] duration-300 ease-in-out">
 
         {{-- Navbar / Header --}}
-        <header class="h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20 shadow-sm shadow-slate-200/40">
+        <header data-autohide-bar="top" class="h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20 shadow-sm shadow-slate-200/40">
             {{-- Left --}}
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button type="button" @click="sidebarOpen = true"

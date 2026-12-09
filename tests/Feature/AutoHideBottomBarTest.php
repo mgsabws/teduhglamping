@@ -58,7 +58,9 @@ class AutoHideBottomBarTest extends TestCase
 
         $this->actingAs($admin)->get('/admin')
             ->assertOk()
-            ->assertSee('data-autohide-bar', false);
+            ->assertSee('data-autohide-bar', false)
+            // Header sticky admin ikut auto-hide (sembunyi ke atas).
+            ->assertSee('data-autohide-bar="top"', false);
 
         $this->actingAs($konten)->get('/cms')
             ->assertOk()
