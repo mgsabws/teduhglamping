@@ -100,6 +100,8 @@
                 </div>
             </div>
 
+            <a href="{{ route('two-factor.setup') }}" title="Keamanan 2FA — QR authenticator"
+               class="rounded-lg border border-green-700 px-2 py-1 text-[10px] font-bold text-green-200 transition hover:bg-green-800">2FA</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="rounded-lg border border-green-700 px-2 py-1 text-[10px] font-bold text-green-200 transition hover:bg-green-800">Keluar</button>
@@ -215,6 +217,12 @@
                     <a href="{{ auth()->user()->dashboardUrl() }}"
                        class="ml-2 inline-flex items-center gap-1.5 rounded-xl border border-green-400/40 px-3 py-2 text-sm font-bold text-green-100 transition-all duration-300 hover:border-lime-300 hover:text-white active:translate-y-0">
                         <x-icon name="home" class="w-4 h-4" /> Dasbor Saya
+                    </a>
+                    {{-- Keamanan 2FA: halaman QR authenticator (semua role) --}}
+                    <a href="{{ route('two-factor.setup') }}" title="Keamanan 2FA — QR authenticator"
+                       class="ml-1 hidden items-center gap-1 rounded-xl border border-green-400/40 px-2.5 py-2 text-sm font-bold text-green-100 transition-all duration-300 hover:border-lime-300 hover:text-white active:translate-y-0 sm:inline-flex">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.031 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        2FA
                     </a>
                 @endif
 
