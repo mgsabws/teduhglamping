@@ -97,3 +97,103 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
         }
     }, { passive: true });
 })();
+
+// Editor artikel gaya Word (CMS): permukaan contenteditable + toolbar
+// execCommand (H2/H3, B/I/U/S, daftar, kutipan, rata teks, tautan). HTML
+// disinkronkan ke input tersembunyi saat submit; penjaga keamanan akhir =
+// RichTextSanitizer di server (whitelist tag/atribut).
+(() => {
+    const editors = document.querySelectorAll('[data-rich-editor]');
+    if (!editors.length) {
+        return;
+    }
+
+    const INLINE_COMMANDS = [
+        'bold', 'italic', 'underline', 'strikeThrough',
+        'insertUnorderedList', 'insertOrderedList',
+        'justifyLeft', 'justifyCenter', 'justifyRight',
+    ];
+
+    editors.forEach((editor) => {
+        const surface = editor.querySelector('.rich-editor-surface');
+        const output = editor.querySelector('[data-rich-output]');
+
+        if (!surface || !output) {
+            return;
+        }
+
+        const sync = () => {
+            output.value = surface.innerHTML;
+        };
+
+        const syncActiveState = () => {
+            editor.querySelectorAll('[data-cmd]').forEach((button) => {
+                const cmd = button.dataset.cmd;
+                let active = false;
+
+                try {
+                    if (cmd === 'formatBlock') {
+                        active = String(document.queryCommandValue('formatBlock')).toUpperCase() === button.dataset.block;
+                    } else if (INLINE_COMMANDS.includes(cmd)) {
+                        active = document.queryCommandState(cmd);
+                    }
+                } catch (error) {
+                    active = false;
+                }
+
+                button.classList.toggle('is-active', active);
+            });
+        };
+
+        surface.addEventListener('input', sync);
+        surface.addEventListener('blur', () => {
+            // :empty placeholder hanya muncul bila surface benar-benar kosong.
+            if (surface.textContent.trim() === '' && !surface.querySelector('li, img')) {
+                surface.innerHTML = '';
+            }
+            sync();
+        });
+
+        const form = editor.closest('form');
+        if (form) {
+            form.addEventListener('submit', sync);
+        }
+
+        editor.querySelectorAll('[data-cmd]').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                surface.focus();
+
+                const cmd = button.dataset.cmd;
+
+                if (cmd === 'createLink') {
+                    const url = window.prompt('URL tautan (dimulai http:// atau https://):', 'https://');
+                    if (url && url.trim() !== '' && url.trim() !== 'https://') {
+                        document.execCommand('createLink', false, url.trim());
+                    }
+                } else if (cmd === 'formatBlock') {
+                    document.execCommand('formatBlock', false, button.dataset.block);
+                } else {
+                    document.execCommand(cmd, false, null);
+                }
+
+                sync();
+                syncActiveState();
+            });
+        });
+
+        ['keyup', 'mouseup', 'focus'].forEach((eventName) => {
+            surface.addEventListener(eventName, syncActiveState);
+        });
+
+        document.addEventListener('selectionchange', () => {
+            const selection = document.getSelection();
+            if (selection && selection.anchorNode && surface.contains(selection.anchorNode)) {
+                syncActiveState();
+            }
+        });
+
+        // Isi awal (old()/DB) langsung tersedia bila form tidak diubah.
+        sync();
+    });
+})();

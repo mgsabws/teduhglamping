@@ -35,12 +35,22 @@
             <p class="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">{{ $article->excerpt }}</p>
         @endif
 
-        {{-- Badan artikel: paragraf teks polos, di-escape aman --}}
-        <div class="mt-6 space-y-4 text-[15px] leading-relaxed text-stone-700 sm:text-base">
-            @foreach($article->paragraphs() as $paragraph)
-                <p>{!! nl2br(e($paragraph)) !!}</p>
-            @endforeach
-        </div>
+        {{-- Badan artikel: HTML tersanitasi (editor gaya Word CMS) atau teks
+             polos warisan (di-escape) — deteksi tag block pertama --}}
+        @php
+            $bodyHasMarkup = str_contains($article->body, '<') && strip_tags($article->body) !== $article->body;
+        @endphp
+        @if($bodyHasMarkup)
+            <div class="article-body mt-6 text-[15px] leading-relaxed text-stone-700 sm:text-base">
+                {!! $article->body !!}
+            </div>
+        @else
+            <div class="mt-6 space-y-4 text-[15px] leading-relaxed text-stone-700 sm:text-base">
+                @foreach($article->paragraphs() as $paragraph)
+                    <p>{!! nl2br(e($paragraph)) !!}</p>
+                @endforeach
+            </div>
+        @endif
 
         {{-- Foto tambahan artikel --}}
         @if($article->images->isNotEmpty())

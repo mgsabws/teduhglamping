@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Image;
 use App\Services\AuditLogger;
+use App\Services\RichTextSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -186,7 +187,7 @@ class ArticleAdminController extends Controller
 
     private function validateArticle(Request $request, ?Article $article = null): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
@@ -205,6 +206,13 @@ class ArticleAdminController extends Controller
             'cover_image.image' => 'Cover harus berupa gambar (jpeg/png/jpg/webp).',
             'cover_image.max' => 'Ukuran cover maksimal 5 MB.',
         ]);
+
+        // Badan dari editor WYSIWYG (gaya Word) → HTML tersanitasi whitelist
+        // (RichTextSanitizer): tag/atribut berbahaya dibuang, teks polos lama
+        // dinormalkan menjadi paragraf <p>.
+        $validated['body'] = app(RichTextSanitizer::class)->clean((string) $validated['body']);
+
+        return $validated;
     }
 
     /**

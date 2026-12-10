@@ -61,6 +61,41 @@
     [data-autohide-bar] { transition: none; }
 }
 
+/* Editor artikel gaya Word (CMS): placeholder, tombol toolbar aktif. */
+.rich-editor-surface:empty::before {
+    content: attr(data-placeholder);
+    color: #a8a29e;
+    pointer-events: none;
+}
+.rich-editor-btn.is-active {
+    background: #d1fae5;
+    color: #047857;
+}
+.rich-editor-surface blockquote {
+    border-left: 3px solid #a7f3d0;
+    padding-left: 0.9rem;
+    font-style: italic;
+    color: #57534e;
+}
+.rich-editor-surface ul { list-style: disc; padding-left: 1.5rem; }
+.rich-editor-surface ol { list-style: decimal; padding-left: 1.5rem; }
+.rich-editor-surface h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: #1c1917; margin-top: 1.2rem; }
+.rich-editor-surface h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: #1c1917; margin-top: 1rem; }
+.rich-editor-surface a { color: #047857; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Prose artikel publik (body HTML tersanitasi dari editor CMS). */
+.article-body > * + * { margin-top: 1rem; }
+.article-body h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: #1c1917; margin-top: 2rem; }
+.article-body h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: #1c1917; margin-top: 1.5rem; }
+.article-body h4 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: #1c1917; margin-top: 1.25rem; }
+.article-body ul { list-style: disc; padding-left: 1.5rem; }
+.article-body ol { list-style: decimal; padding-left: 1.5rem; }
+.article-body li { margin-top: 0.35rem; }
+.article-body li > ul, .article-body li > ol { margin-top: 0.35rem; }
+.article-body blockquote { border-left: 3px solid #a7f3d0; padding-left: 1rem; font-style: italic; color: #57534e; }
+.article-body a { color: #047857; text-decoration: underline; text-underline-offset: 2px; }
+.article-body strong { color: #292524; }
+
 /* Motion pass: lift/scale dekoratif pada card & button dihapus.
    Motion hanya menjawab aksi user (open/close, konfirmasi, active:scale). */
 

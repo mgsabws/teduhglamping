@@ -36,9 +36,8 @@
             </div>
             <div class="sm:col-span-2">
                 <label class="text-xs font-semibold text-stone-600" for="a-body">Isi artikel</label>
-                <textarea id="a-body" name="body" required rows="10"
-                          class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm leading-relaxed outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">{{ old('body', $editing?->body) }}</textarea>
-                <p class="mt-1 text-[11px] text-stone-400">Paragraf baru = baris kosong. Teks tampil apa adanya (aman, tanpa HTML).</p>
+                <x-rich-editor id="a-body" name="body" :value="old('body', $editing?->body ?? '')" />
+                <p class="mt-1 text-[11px] text-stone-400">Editor gaya Word — pilih teks lalu format (tebal, judul, daftar, kutipan, rata, tautan). HTML tersanitasi otomatis saat disimpan.</p>
             </div>
             <div>
                 <label class="text-xs font-semibold text-stone-600" for="a-cover">Cover gambar</label>
