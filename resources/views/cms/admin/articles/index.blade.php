@@ -8,11 +8,23 @@
     <section class="overflow-hidden rounded-xl border border-stone-200 border-l-4 border-l-emerald-600 bg-white shadow-sm">
         <div class="border-b border-stone-100 px-5 py-3">
             <h2 class="font-display text-base font-semibold text-stone-900">{{ $editing ? 'Edit artikel: '.$editing->title : 'Tulis artikel baru' }}</h2>
-            <p class="mt-0.5 text-xs text-stone-400">Judul menjadi slug otomatis · paragraf dipisah baris kosong · cover & kategori opsional</p>
+            <p class="mt-0.5 text-xs text-stone-400">Judul menjadi slug otomatis · isi lewat editor (format teks seperti Word) · cover & kategori opsional</p>
         </div>
         <form method="POST" action="{{ $editing ? route('cms.articles.update', $editing) : route('cms.articles.store') }}" enctype="multipart/form-data" class="grid gap-4 px-5 py-4 sm:grid-cols-2">
             @csrf
             @if($editing) @method('PUT') @endif
+            @if($errors->any())
+                {{-- Banner global: alasan gagal simpan SELALU terlihat,
+                     tidak tersembunyi di bawah scroll. --}}
+                <div class="sm:col-span-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3">
+                    <p class="text-xs font-bold text-rose-700">Belum bisa disimpan — periksa isian berikut:</p>
+                    <ul class="mt-1 list-inside list-disc text-xs text-rose-600">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <div class="sm:col-span-2">
                 <label class="text-xs font-semibold text-stone-600" for="a-title">Judul</label>
                 <input id="a-title" type="text" name="title" required maxlength="200" value="{{ old('title', $editing?->title) }}"
@@ -70,21 +82,6 @@
                        class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                 @error('images') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 @error('images.*') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                @if($editing && $editing->images->isNotEmpty())
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach($editing->images as $img)
-                            <div class="relative">
-                                <img src="{{ route('storage.fallback', ['path' => $img->path], false) }}" alt="{{ $img->alt ?: 'Foto artikel' }}"
-                                     class="h-16 w-20 rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
-                                <form method="POST" action="{{ route('cms.articles.images.destroy', [$editing, $img]) }}"
-                                      onsubmit="return confirm('Hapus foto ini dari artikel? File ikut terhapus.');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="absolute -right-1.5 -top-1.5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow" aria-label="Hapus foto">✕</button>
-                                </form>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
             </div>
             <div class="sm:col-span-2">
                 <button type="submit" class="w-full rounded-lg bg-emerald-700 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800 active:scale-[0.98] sm:w-auto sm:px-6">
@@ -97,6 +94,27 @@
             @error('title') <p class="text-xs text-rose-600 sm:col-span-2">{{ $message }}</p> @enderror
             @error('body') <p class="text-xs text-rose-600 sm:col-span-2">{{ $message }}</p> @enderror
         </form>
+
+        {{-- Foto terpasang: form hapus DI LUAR form utama (form bersarang
+             diabaikan browser → tombol ✕ malah mensubmit form simpan). --}}
+        @if($editing && $editing->images->isNotEmpty())
+            <div class="border-t border-stone-100 px-5 py-4">
+                <p class="text-xs font-semibold text-stone-600">Foto terpasang (klik ✕ untuk menghapus)</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach($editing->images as $img)
+                        <div class="relative">
+                            <img src="{{ route('storage.fallback', ['path' => $img->path], false) }}" alt="{{ $img->alt ?: 'Foto artikel' }}"
+                                 class="h-16 w-20 rounded-lg object-cover outline outline-1 outline-offset-[-1px] outline-black/10">
+                            <form method="POST" action="{{ route('cms.articles.images.destroy', [$editing, $img]) }}"
+                                  onsubmit="return confirm('Hapus foto ini dari artikel? File ikut terhapus.');">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="absolute -right-1.5 -top-1.5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow" aria-label="Hapus foto">✕</button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </section>
 
     {{-- Ledger daftar artikel --}}

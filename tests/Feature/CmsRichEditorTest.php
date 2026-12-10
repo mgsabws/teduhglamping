@@ -73,6 +73,19 @@ class CmsRichEditorTest extends TestCase
         $this->assertStringNotContainsString('Comic', $saved);
     }
 
+    public function test_save_without_body_fails_with_visible_error(): void
+    {
+        // Tanpa isi editor → redirect kembali dengan error terlihat
+        // (bukan blokir senyap browser dari input hidden required).
+        $this->actingAs($this->konten())
+            ->from('/cms/artikel')
+            ->post('/cms/artikel', ['title' => 'Tanpa Isi'])
+            ->assertRedirect('/cms/artikel')
+            ->assertSessionHasErrors('body');
+
+        $this->assertDatabaseMissing('articles', ['title' => 'Tanpa Isi']);
+    }
+
     public function test_html_body_is_sanitized_on_save(): void
     {
         $body = '<p>Haloo <strong>tebal</strong> dan <em>miring</em>.</p>'

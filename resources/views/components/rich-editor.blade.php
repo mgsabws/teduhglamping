@@ -120,7 +120,9 @@
          contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi artikel"
          data-placeholder="{{ $placeholder }}" spellcheck="true">{!! $editorHtml !!}</div>
 
-    {{-- HTML editor disinkronkan ke input ini saat submit — sanitizer server
-         (RichTextSanitizer) yang menjadi penjaga keamanan akhir. --}}
-    <input type="hidden" name="{{ $name }}" data-rich-output required>
+    {{-- HTML editor disinkronkan ke input ini saat submit — TANPA atribut
+         required: input tersembunyi yang gagal validasi bikin browser
+         memblokir submit tanpa pesan terlihat ("tidak bisa menyimpan").
+         Penjaga isi = validasi server (RichTextSanitizer + banner error). --}}
+    <input type="hidden" name="{{ $name }}" data-rich-output>
 </div>

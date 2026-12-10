@@ -199,6 +199,7 @@ class ArticleAdminController extends Controller
             'is_pinned' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ], [
+            'body.required' => 'Isi artikel belum ditulis — ketik di editor "Isi artikel" di atas.',
             'category.in' => 'Kategori artikel tidak valid.',
             'images.max' => 'Foto tambahan maksimal 5 per artikel.',
             'images.*.image' => 'Foto tambahan harus berupa gambar (jpeg/png/jpg/webp).',
