@@ -21,7 +21,7 @@ docker compose exec -T mysql sh -c "mysql -uroot -p\"\$MYSQL_ROOT_PASSWORD\" -e 
 
 echo ">> menjalankan test suite di MySQL..."
 set +e
-DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3307 DB_DATABASE="${DB}" DB_USERNAME=sail DB_PASSWORD=password vendor/bin/phpunit "$@"
+DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3307 DB_DATABASE="${DB}" DB_USERNAME=sail DB_PASSWORD="$(grep -E "^DB_PASSWORD=" .env | head -1 | cut -d= -f2-)" vendor/bin/phpunit "$@"
 EXIT=$?
 set -e
 

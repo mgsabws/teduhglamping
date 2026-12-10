@@ -44,7 +44,6 @@ services:
       - DB_PORT=3307
       - DB_DATABASE=laravel
       - DB_USERNAME=sail
-      - DB_PASSWORD=password
     depends_on:
       mysql:
         condition: service_healthy
@@ -72,7 +71,6 @@ services:
       - DB_PORT=3307
       - DB_DATABASE=laravel
       - DB_USERNAME=sail
-      - DB_PASSWORD=password
     command: php artisan schedule:work
     depends_on:
       mysql:
@@ -98,7 +96,6 @@ services:
       - DB_PORT=3307
       - DB_DATABASE=laravel
       - DB_USERNAME=sail
-      - DB_PASSWORD=password
     command: php artisan queue:work --sleep=3 --tries=3 --timeout=90 --max-time=3600
     depends_on:
       mysql:
@@ -112,8 +109,8 @@ services:
     environment:
       - MYSQL_DATABASE=laravel
       - MYSQL_USER=sail
-      - MYSQL_PASSWORD=password
-      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_PASSWORD=${SAIL_DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
     ports:
       - "127.0.0.1:3307:3306" # localhost-only; app container pakai alamat ini
     volumes:
@@ -134,7 +131,7 @@ services:
     restart: unless-stopped
     network_mode: host # konsisten dengan service lain (bridge NAT host sedang rusak)
     environment:
-      - MYSQL_PWD=password
+      - MYSQL_PWD=${SAIL_DB_PASSWORD}
     entrypoint: ["sh", "/backup-loop.sh"]
     volumes:
       - ./storage/app/backups:/backups

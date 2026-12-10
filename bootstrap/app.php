@@ -100,6 +100,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // otomatis tengah malam / publish manual) — anti-dobel per artikel.
         $schedule->command('cms:notify-published')->hourly();
 
+        // Alert brute-force login (audit F2): ≥5 login gagal/10 menit per IP
+        // → Telegram owner. Deteksi pasif dari audit log, tiap 5 menit.
+        $schedule->command('security:alert-brute-force')->everyFiveMinutes()->timezone('Asia/Jakarta');
+
         // Failed jobs queue dibersihkan bulanan (retry worker = 3x).
         $schedule->command('queue:prune-failed --hours=720')->monthlyOn(1, '06:10')->timezone('Asia/Jakarta');
     })->create();
