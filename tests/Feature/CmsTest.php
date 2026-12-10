@@ -160,4 +160,29 @@ class CmsTest extends TestCase
             ->assertSee('Kabar Teduh Terbit')
             ->assertSee('Cerita dari Teduh');
     }
+
+    public function test_homepage_shows_max_five_latest_articles_and_older_list(): void
+    {
+        // 12 artikel tayang — tanggal berbeda agar urutan deterministik.
+        foreach (range(1, 12) as $i) {
+            Article::create([
+                'title' => "Artikel {$i} Teduh",
+                'slug' => 'artikel-'.$i.'-teduh',
+                'body' => 'Isi.',
+                'is_published' => true,
+                'published_at' => now('Asia/Jakarta')->subDays(12 - $i),
+            ]);
+        }
+
+        $response = $this->get('/');
+
+        // Paling atas: terbaru (#12) featured; teaser maksimal 5.
+        $response->assertOk()->assertSee('Artikel 12 Teduh');
+        $response->assertViewHas('latestArticles', fn ($articles): bool => $articles->count() === 5);
+
+        // Di bawah: daftar "Artikel lain" (#7-#3); yang lebih lama tak tampil.
+        $response->assertSee('Artikel lain');
+        $response->assertSee('Artikel 7 Teduh');
+        $response->assertDontSee('Artikel 2 Teduh');
+    }
 }

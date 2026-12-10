@@ -110,25 +110,75 @@
                 </div>
 
                 @if($latestArticles->isNotEmpty())
-                    <div class="mt-8 grid gap-4 md:grid-cols-3">
-                        @foreach($latestArticles as $i => $article)
-                            <a href="{{ route('artikel.show', $article->slug) }}"
-                               class="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md {{ $i === 0 ? 'md:col-span-1' : '' }}">
-                                @if($article->coverUrl())
-                                    <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" loading="lazy"
-                                         class="aspect-[16/10] w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition group-hover:scale-[1.02]">
-                                @else
-                                    <div class="flex aspect-[16/10] items-center justify-center bg-[#E8EDE6] text-3xl">🌿</div>
-                                @endif
-                                <div class="p-4">
-                                    <p class="text-[11px] font-semibold text-stone-500">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
-                                    <h3 class="mt-1 font-display text-lg font-semibold leading-snug text-emerald-950 group-hover:text-emerald-700">{{ $article->title }}</h3>
-                                    @if($article->excerpt)
-                                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ $article->excerpt }}</p>
+                    @php
+                        $featuredArticle = $latestArticles->first();
+                        $restArticles = $latestArticles->skip(1);
+                    @endphp
+
+                    {{-- Artikel terbaru #1: featured card lebar (paling atas) --}}
+                    <a href="{{ route('artikel.show', $featuredArticle->slug) }}"
+                       class="group mt-8 grid overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md md:grid-cols-2">
+                        @if($featuredArticle->coverUrl())
+                            <img src="{{ $featuredArticle->coverUrl() }}" alt="{{ $featuredArticle->title }}" loading="lazy"
+                                 class="aspect-[16/10] w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition group-hover:scale-[1.02] md:aspect-auto md:h-full">
+                        @else
+                            <div class="flex aspect-[16/10] items-center justify-center bg-[#E8EDE6] text-3xl md:aspect-auto md:h-full">🌿</div>
+                        @endif
+                        <div class="flex flex-col justify-center p-6 sm:p-8">
+                            <p class="text-[11px] font-semibold text-stone-500">
+                                {{ $featuredArticle->published_at?->translatedFormat('d F Y') }}
+                                @if($featuredArticle->category) · {{ \App\Models\Article::CATEGORIES[$featuredArticle->category] ?? $featuredArticle->category }} @endif
+                            </p>
+                            <h3 class="mt-2 font-display text-2xl font-semibold leading-snug text-emerald-950 group-hover:text-emerald-700 sm:text-3xl">
+                                {{ $featuredArticle->title }}
+                            </h3>
+                            @if($featuredArticle->excerpt)
+                                <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-stone-500">{{ $featuredArticle->excerpt }}</p>
+                            @endif
+                            <span class="mt-4 text-xs font-bold text-emerald-700 group-hover:underline">Baca artikel</span>
+                        </div>
+                    </a>
+
+                    {{-- Artikel terbaru #2-#5: grid ringkas --}}
+                    @if($restArticles->isNotEmpty())
+                        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach($restArticles as $article)
+                                <a href="{{ route('artikel.show', $article->slug) }}"
+                                   class="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md">
+                                    @if($article->coverUrl())
+                                        <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" loading="lazy"
+                                             class="aspect-[16/10] w-full object-cover outline outline-1 outline-offset-[-1px] outline-black/10 transition group-hover:scale-[1.02]">
+                                    @else
+                                        <div class="flex aspect-[16/10] items-center justify-center bg-[#E8EDE6] text-3xl">🌿</div>
                                     @endif
-                                </div>
-                            </a>
-                        @endforeach
+                                    <div class="p-4">
+                                        <p class="text-[11px] font-semibold text-stone-500">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
+                                        <h3 class="mt-1 font-display text-base font-semibold leading-snug text-emerald-950 group-hover:text-emerald-700">{{ $article->title }}</h3>
+                                        @if($article->excerpt)
+                                            <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ $article->excerpt }}</p>
+                                        @endif
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                @endif
+
+                {{-- Artikel lain (di bawah 5 terbaru): daftar ringkas judul + tanggal --}}
+                @if($olderArticles->isNotEmpty())
+                    <div class="mt-6 rounded-2xl border border-stone-200 bg-white px-5 py-4">
+                        <p class="text-sm font-semibold text-stone-600">Artikel lain</p>
+                        <ul class="mt-1 divide-y divide-stone-100">
+                            @foreach($olderArticles as $other)
+                                <li>
+                                    <a href="{{ route('artikel.show', $other->slug) }}"
+                                       class="group flex items-center justify-between gap-3 py-2.5">
+                                        <span class="truncate font-display text-sm font-semibold text-stone-800 transition group-hover:text-emerald-700">{{ $other->title }}</span>
+                                        <span class="shrink-0 text-[11px] text-stone-400">{{ $other->published_at?->translatedFormat('d M Y') }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
 

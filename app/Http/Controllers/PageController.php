@@ -86,6 +86,26 @@ class PageController extends Controller
         $brandHero = 'images/hero-teduh.jpeg';
         $hasBrandHero = is_file(public_path($brandHero));
 
+        // Teaser CMS: artikel terbaru di BERANDA PALING ATAS — maksimal 5
+        // (1 featured + 4 grid); sisanya ("artikel lain") di bawah sebagai
+        // daftar ringkas. Hanya yang tayang (jadwal depan belum tampil).
+        $latestArticles = Article::query()
+            ->live()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get();
+
+        $olderArticles = Article::query()
+            ->live()
+            ->whereNotIn('id', $latestArticles->pluck('id'))
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get();
+
+        $socialEmbeds = Setting::socialEmbeds();
+
         return view('home', [
             'unitCount' => Unit::query()->count(),
             'packageCount' => count(GlampingPackageService::all()) + count(AulaPackageService::all()),
@@ -98,17 +118,11 @@ class PageController extends Controller
             'heroImageUrl' => $hasBrandHero ? asset($brandHero) : $heroImage?->url(),
             'heroImageSmUrl' => $hasBrandHero ? asset('images/hero-teduh-sm.jpeg') : null,
             'socialLinks' => Setting::socialLinks(),
-            'socialEmbeds' => $socialEmbeds = Setting::socialEmbeds(),
+            'socialEmbeds' => $socialEmbeds,
             'socialTiktokEmbedId' => Setting::tiktokEmbedId($socialEmbeds['tiktok']),
             'openingHours' => Setting::openingHours(),
-            // Teaser CMS: cerita terbaru + strip galeri konten (hanya yang
-            // tayang — jadwal depan belum tampil).
-            'latestArticles' => Article::query()
-                ->live()
-                ->orderByDesc('published_at')
-                ->orderByDesc('id')
-                ->limit(3)
-                ->get(),
+            'latestArticles' => $latestArticles,
+            'olderArticles' => $olderArticles,
             'galleryStrip' => GalleryItem::query()
                 ->where('is_published', true)
                 ->orderBy('sort_order')
