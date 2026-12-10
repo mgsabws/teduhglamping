@@ -9,9 +9,40 @@
     // Teks polos (artikel lama) ditampilkan dengan baris; HTML editor apa adanya.
     $editorHtml = str_contains((string) $value, '<') ? $value : nl2br(e($value));
 
-    // Grup toolbar gaya Word: [tombol, pemisah]. Tiap tombol: cmd execCommand,
-    // block (untuk formatBlock), label HTML, title.
+    // Grup toolbar gaya Word. Tiap entri:
+    // - tombol (default): cmd execCommand (+block untuk formatBlock)
+    // - select: role (fontName/fontSize) + options
+    // - color: role (foreColor/hiliteColor) + label + bar swatch
     $groups = [
+        [
+            ['cmd' => 'undo', 'label' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4M3 10l4 4"/></svg>', 'title' => 'Urungkan'],
+            ['cmd' => 'redo', 'label' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 00-5 5v2M21 10l-4-4M21 10l-4 4"/></svg>', 'title' => 'Ulangi'],
+        ],
+        [
+            ['type' => 'select', 'role' => 'fontName', 'title' => 'Jenis huruf (font)', 'options' => [
+                '' => 'Font',
+                'Arial' => 'Arial',
+                'Helvetica' => 'Helvetica',
+                'Times New Roman' => 'Times New Roman',
+                'Georgia' => 'Georgia',
+                'Trebuchet MS' => 'Trebuchet MS',
+                'Verdana' => 'Verdana',
+                'Courier New' => 'Courier New',
+                'Roboto' => 'Roboto',
+                'Fraunces' => 'Fraunces',
+            ]],
+            ['type' => 'select', 'role' => 'fontSize', 'title' => 'Ukuran huruf (px)', 'options' => [
+                '' => 'Ukuran',
+                '12' => '12',
+                '14' => '14',
+                '16' => '16',
+                '18' => '18',
+                '20' => '20',
+                '24' => '24',
+                '28' => '28',
+                '32' => '32',
+            ]],
+        ],
         [
             ['cmd' => 'formatBlock', 'block' => 'H2', 'label' => 'H2', 'title' => 'Judul bagian'],
             ['cmd' => 'formatBlock', 'block' => 'H3', 'label' => 'H3', 'title' => 'Subjudul'],
@@ -22,10 +53,17 @@
             ['cmd' => 'italic', 'label' => '<span class="italic font-serif">I</span>', 'title' => 'Miring'],
             ['cmd' => 'underline', 'label' => '<span class="underline">U</span>', 'title' => 'Garis bawah'],
             ['cmd' => 'strikeThrough', 'label' => '<span class="line-through">S</span>', 'title' => 'Coret'],
+            ['cmd' => 'superscript', 'label' => '<span class="text-[12px] font-semibold">x²</span>', 'title' => 'Pangkat (superscript)'],
+            ['cmd' => 'subscript', 'label' => '<span class="text-[12px] font-semibold">x₂</span>', 'title' => 'Bawah (subscript)'],
+            ['type' => 'color', 'role' => 'foreColor', 'title' => 'Warna teks', 'value' => '#1c1917',
+             'label' => '<span class="text-[13px] font-black leading-none">A</span><span class="mt-0.5 h-1 w-5 rounded-sm" data-role="foreColor-bar" style="background:#1c1917"></span>'],
+            ['type' => 'color', 'role' => 'hiliteColor', 'title' => 'Warna highlight', 'value' => '#fef08a',
+             'label' => '<span class="text-[13px] font-black leading-none">A</span><span class="mt-0.5 h-1 w-5 rounded-sm" data-role="hiliteColor-bar" style="background:#fef08a"></span>'],
         ],
         [
             ['cmd' => 'insertUnorderedList', 'label' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>', 'title' => 'Daftar titik'],
             ['cmd' => 'insertOrderedList', 'label' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M8 6h13M8 12h13M8 18h13M3 6h1v3M3 9h1.5M3 12.5h1.6L3 15h1.8M3.2 18.5h1.4"/></svg>', 'title' => 'Daftar angka'],
+            ['cmd' => 'insertHorizontalRule', 'label' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 12h16"/></svg>', 'title' => 'Garis pemisah'],
         ],
         [
             ['cmd' => 'justifyLeft', 'label' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg>', 'title' => 'Rata kiri'],
@@ -46,14 +84,34 @@
             @if($groupIndex > 0)
                 <span class="mx-1 h-5 w-px bg-stone-200" aria-hidden="true"></span>
             @endif
-            @foreach($group as $button)
-                <button type="button"
-                        data-cmd="{{ $button['cmd'] }}"
-                        @if(isset($button['block'])) data-block="{{ $button['block'] }}" @endif
-                        title="{{ $button['title'] }}" aria-label="{{ $button['title'] }}"
-                        class="rich-editor-btn inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[13px] font-semibold text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-800 active:scale-95">
-                    {!! $button['label'] !!}
-                </button>
+            @foreach($group as $control)
+                @php $type = $control['type'] ?? 'button'; @endphp
+
+                @if($type === 'select')
+                    <select data-role="{{ $control['role'] }}" title="{{ $control['title'] }}" aria-label="{{ $control['title'] }}"
+                            class="h-8 rounded-md border border-stone-200 bg-white px-1.5 text-[12px] font-semibold text-stone-600 outline-none transition hover:border-stone-300 focus:border-emerald-500">
+                        @foreach($control['options'] as $optionValue => $optionLabel)
+                            <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
+                        @endforeach
+                    </select>
+
+                @elseif($type === 'color')
+                    <label title="{{ $control['title'] }}" aria-label="{{ $control['title'] }}"
+                           class="relative inline-flex h-8 cursor-pointer flex-col items-center justify-center gap-0 rounded-md px-1.5 text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-800 active:scale-95">
+                        {!! $control['label'] !!}
+                        <input type="color" data-role="{{ $control['role'] }}" value="{{ $control['value'] }}"
+                               class="absolute inset-0 h-full w-full cursor-pointer opacity-0" tabindex="-1">
+                    </label>
+
+                @else
+                    <button type="button"
+                            data-cmd="{{ $control['cmd'] }}"
+                            @if(isset($control['block'])) data-block="{{ $control['block'] }}" @endif
+                            title="{{ $control['title'] }}" aria-label="{{ $control['title'] }}"
+                            class="rich-editor-btn inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[13px] font-semibold text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-800 active:scale-95">
+                        {!! $control['label'] !!}
+                    </button>
+                @endif
             @endforeach
         @endforeach
     </div>

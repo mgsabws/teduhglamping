@@ -28,7 +28,49 @@ class CmsRichEditorTest extends TestCase
             ->assertSee('data-rich-editor', false)
             ->assertSee('contenteditable="true"', false)
             ->assertSee('data-cmd="bold"', false)
-            ->assertSee('data-cmd="formatBlock"', false);
+            ->assertSee('data-cmd="formatBlock"', false)
+            // Kontrol Word-like lengkap: font, ukuran, warna, highlight,
+            // undo/redo, pangkat, garis pemisah.
+            ->assertSee('data-role="fontName"', false)
+            ->assertSee('data-role="fontSize"', false)
+            ->assertSee('data-role="foreColor"', false)
+            ->assertSee('data-role="hiliteColor"', false)
+            ->assertSee('data-cmd="undo"', false)
+            ->assertSee('data-cmd="superscript"', false)
+            ->assertSee('data-cmd="insertHorizontalRule"', false);
+    }
+
+    public function test_font_and_color_formatting_survive_sanitizer(): void
+    {
+        $body = '<p><font face="Georgia" color="#b91c1c" size="3">Georgia merah</font></p>'
+            .'<p><span style="font-family: Arial; font-size: 18px; color: rgb(28, 25, 23); background-color: #fef08a">gaya word</span></p>'
+            .'<p><span style="background-image: url(javascript:x); position: fixed">serangan gaya</span></p>'
+            .'<p><font face="Comic Sans MS">family tidak dikenal</font></p>'
+            .'<hr><p>luas x<sup>2</sup> dan air H<sub>2</sub>O</p>';
+
+        $this->actingAs($this->konten())->post('/cms/artikel', [
+            'title' => 'Format Word Lengkap',
+            'body' => $body,
+            'is_published' => 1,
+        ])->assertRedirect();
+
+        $saved = Article::firstOrFail()->body;
+
+        // Format font & warna aman dipertahankan.
+        $this->assertStringContainsString('<font face="Georgia"', $saved);
+        $this->assertStringContainsString('color="#b91c1c"', $saved);
+        $this->assertStringContainsString('font-family: arial', $saved);
+        $this->assertStringContainsString('font-size: 18px', $saved);
+        $this->assertStringContainsString('background-color: #fef08a', $saved);
+        $this->assertStringContainsString('rgb(28, 25, 23)', $saved);
+        $this->assertStringContainsString('<hr>', $saved);
+        $this->assertStringContainsString('<sup>2</sup>', $saved);
+        $this->assertStringContainsString('<sub>2</sub>', $saved);
+
+        // Gaya berbahaya / family asing dibuang.
+        $this->assertStringNotContainsString('url(', $saved);
+        $this->assertStringNotContainsString('position', $saved);
+        $this->assertStringNotContainsString('Comic', $saved);
     }
 
     public function test_html_body_is_sanitized_on_save(): void

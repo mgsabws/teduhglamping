@@ -82,6 +82,7 @@
 .rich-editor-surface h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: #1c1917; margin-top: 1.2rem; }
 .rich-editor-surface h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: #1c1917; margin-top: 1rem; }
 .rich-editor-surface a { color: #047857; text-decoration: underline; text-underline-offset: 2px; }
+.rich-editor-surface hr { border: 0; border-top: 1px solid #e7e5e4; margin: 1.25rem 0; }
 
 /* Prose artikel publik (body HTML tersanitasi dari editor CMS). */
 .article-body > * + * { margin-top: 1rem; }
@@ -95,6 +96,8 @@
 .article-body blockquote { border-left: 3px solid #a7f3d0; padding-left: 1rem; font-style: italic; color: #57534e; }
 .article-body a { color: #047857; text-decoration: underline; text-underline-offset: 2px; }
 .article-body strong { color: #292524; }
+.article-body hr { border: 0; border-top: 1px solid #e7e5e4; margin: 2rem 0; }
+.article-body sup, .article-body sub { line-height: 0; }
 
 /* Motion pass: lift/scale dekoratif pada card & button dihapus.
    Motion hanya menjawab aksi user (open/close, konfirmasi, active:scale). */

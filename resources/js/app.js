@@ -112,6 +112,7 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
         'bold', 'italic', 'underline', 'strikeThrough',
         'insertUnorderedList', 'insertOrderedList',
         'justifyLeft', 'justifyCenter', 'justifyRight',
+        'superscript', 'subscript',
     ];
 
     editors.forEach((editor) => {
@@ -173,12 +174,59 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
                     }
                 } else if (cmd === 'formatBlock') {
                     document.execCommand('formatBlock', false, button.dataset.block);
+                } else if (cmd === 'insertHorizontalRule') {
+                    document.execCommand('insertHorizontalRule', false, null);
                 } else {
                     document.execCommand(cmd, false, null);
                 }
 
                 sync();
                 syncActiveState();
+            });
+        });
+
+        // Dropdown jenis huruf (fontName) — execCommand membungkus <font face>.
+        const fontSelect = editor.querySelector('[data-role="fontName"]');
+        fontSelect?.addEventListener('change', () => {
+            surface.focus();
+            if (fontSelect.value) {
+                document.execCommand('fontName', false, fontSelect.value);
+            }
+            sync();
+        });
+
+        // Dropdown ukuran (px) — dipetakan ke fontSize 1-7 lalu dinormalkan
+        // menjadi <span style="font-size: Npx"> agar seragam di semua browser.
+        const sizeSelect = editor.querySelector('[data-role="fontSize"]');
+        sizeSelect?.addEventListener('change', () => {
+            if (!sizeSelect.value) {
+                return;
+            }
+
+            surface.focus();
+            document.execCommand('fontSize', false, '7');
+            surface.querySelectorAll('font[size="7"]').forEach((font) => {
+                const span = document.createElement('span');
+                span.style.fontSize = sizeSelect.value + 'px';
+                span.innerHTML = font.innerHTML;
+                font.replaceWith(span);
+            });
+            sizeSelect.value = '';
+            sync();
+        });
+
+        // Color picker: warna teks & highlight (swatch ikut berubah).
+        ['foreColor', 'hiliteColor'].forEach((role) => {
+            const input = editor.querySelector('[data-role="' + role + '"]');
+            const bar = editor.querySelector('[data-role="' + role + '-bar"]');
+
+            input?.addEventListener('input', () => {
+                surface.focus();
+                document.execCommand(role, false, input.value);
+                if (bar) {
+                    bar.style.background = input.value;
+                }
+                sync();
             });
         });
 
