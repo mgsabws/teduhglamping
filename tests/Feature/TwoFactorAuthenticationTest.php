@@ -243,4 +243,41 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->get('/two-factor-challenge')->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_logged_in_user_can_regenerate_qr_for_new_device(): void
+    {
+        $user = $this->makeUser(User::ROLE_ADMIN, 'regen');
+        $user->forceFill([
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ])->save();
+
+        $this->actingAs($user);
+
+        // 2FA aktif: halaman setup TANPA QR (status enabled).
+        $this->get('/two-factor/setup')
+            ->assertOk()
+            ->assertSee('2FA Sudah Aktif')
+            ->assertDontSee('data:image/png;base64', false);
+
+        // "Ganti perangkat" → secret baru + flag regen → QR tampil.
+        $this->post('/two-factor/regenerate')->assertRedirect(route('two-factor.setup'));
+
+        $this->get('/two-factor/setup')
+            ->assertOk()
+            ->assertSee('data:image/png;base64', false);
+
+        // Konfirmasi kode baru → secret lama tertimpa.
+        // Helper global session() — BUKAN $this->session() (TestCase::session
+        // untuk set data, bukan get).
+        $newSecret = (string) session()->get('2fa.setup_secret');
+        $this->assertNotSame('JBSWY3DPEHPK3PXP', $newSecret);
+
+        $code = app(TotpService::class)->codeAt($newSecret);
+        $this->post('/two-factor/setup', ['code' => $code])
+            ->assertRedirect()
+            ->assertSessionHas('status', '2FA diperbarui — mulai sekarang gunakan kode dari aplikasi authenticator baru Anda.');
+
+        $this->assertSame($newSecret, $user->fresh()->two_factor_secret);
+    }
 }

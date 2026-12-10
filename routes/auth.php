@@ -222,7 +222,11 @@ Route::middleware('auth')->group(function () use ($roleHome): void {
 
         $user = $request->user();
 
-        if ($user->hasTwoFactor()) {
+        // Flag regen: user ter-autentikasi sedang pasang ulang (ganti perangkat)
+        // — secret baru di session, QR ditampilkan meski 2FA lama aktif.
+        $regenerating = $request->session()->has('2fa.regen');
+
+        if ($user->hasTwoFactor() && ! $regenerating) {
             return view('auth.two-factor-setup', [
                 'status' => 'enabled',
             ]);
@@ -246,13 +250,38 @@ Route::middleware('auth')->group(function () use ($roleHome): void {
         ]);
     })->name('two-factor.setup');
 
+    // Pasang ulang 2FA (ganti perangkat): secret baru di session + flag regen,
+    // lalu halaman setup menampilkan QR baru. Konfirmasi via POST setup yang
+    // sama (overwrite secret lama setelah kode baru valid).
+    Route::post('/two-factor/regenerate', function (Request $request) {
+        /** @var TotpService $totp */
+        $totp = app(TotpService::class);
+
+        $user = $request->user();
+
+        $request->session()->put('2fa.setup_secret', $totp->generateSecret());
+        $request->session()->put('2fa.regen', true);
+
+        AuditLogger::log(
+            'auth.2fa.regen_started',
+            'Mulai pasang ulang 2FA (ganti perangkat): '.$user->email,
+            $user,
+            ['email' => $user->email, 'role' => $user->role],
+            $request
+        );
+
+        return redirect()->route('two-factor.setup');
+    })->name('two-factor.regenerate');
+
     Route::post('/two-factor/setup', function (Request $request) use ($roleHome) {
         /** @var TotpService $totp */
         $totp = app(TotpService::class);
 
         $user = $request->user();
 
-        if ($user->hasTwoFactor()) {
+        $regenerating = $request->session()->has('2fa.regen');
+
+        if ($user->hasTwoFactor() && ! $regenerating) {
             return back()->withErrors(['code' => '2FA sudah aktif untuk akun ini.']);
         }
 
@@ -280,11 +309,11 @@ Route::middleware('auth')->group(function () use ($roleHome): void {
         $user->two_factor_confirmed_at = now();
         $user->save();
 
-        $request->session()->forget('2fa.setup_secret');
+        $request->session()->forget(['2fa.setup_secret', '2fa.regen']);
 
         AuditLogger::log(
-            'auth.2fa.enabled',
-            '2FA diaktifkan: '.$user->email,
+            $regenerating ? 'auth.2fa.reenrolled' : 'auth.2fa.enabled',
+            ($regenerating ? '2FA dipasang ulang (ganti perangkat): ' : '2FA diaktifkan: ').$user->email,
             $user,
             ['email' => $user->email, 'role' => $user->role],
             $request
@@ -293,7 +322,12 @@ Route::middleware('auth')->group(function () use ($roleHome): void {
         // Setup selesai → langsung ke dashboard role terkait (kode pemulihan
         // dihapus atas permintaan owner). Ponsel hilang: admin lain dapat memakai
         // tombol "Reset 2FA" di menu Pengguna.
-        return redirect()->to($roleHome($user))->with('status', '2FA berhasil diaktifkan.');
+        return redirect()->to($roleHome($user))->with(
+            'status',
+            $regenerating
+                ? '2FA diperbarui — mulai sekarang gunakan kode dari aplikasi authenticator baru Anda.'
+                : '2FA berhasil diaktifkan.'
+        );
     })->name('two-factor.enable');
 
     Route::post('/two-factor/disable', function (Request $request) {

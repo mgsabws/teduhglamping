@@ -85,6 +85,24 @@
                     </p>
                 </div>
 
+                {{-- Ganti perangkat / pasang ulang: QR baru untuk authenticator baru --}}
+                <details class="mb-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+                    <summary class="cursor-pointer text-xs font-bold text-stone-600 [&::-webkit-details-marker]:hidden">
+                        Ganti perangkat / pasang ulang QR
+                    </summary>
+                    <p class="mt-2 text-xs leading-relaxed text-stone-500">
+                        Pindah HP atau install ulang Google Authenticator? Buat QR baru — setelah kode
+                        baru dikonfirmasi, akun authenticator yang lama tidak berlaku lagi.
+                    </p>
+                    <form method="POST" action="{{ route('two-factor.regenerate') }}"
+                          onsubmit="return confirm('Buat QR 2FA baru? Authenticator lama tidak akan berlaku setelah kode baru dikonfirmasi.');">
+                        @csrf
+                        <button type="submit" class="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:bg-stone-100 active:scale-[0.98]">
+                            Buat QR baru
+                        </button>
+                    </form>
+                </details>
+
                 @php
                     $roleHomePath = match (auth()->user()->role) {
                         \App\Models\User::ROLE_ADMIN => '/admin',
