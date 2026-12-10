@@ -143,6 +143,46 @@ class CmsRichEditorTest extends TestCase
             ->assertSee('article-body', false);
     }
 
+    public function test_editor_formatting_appears_identically_on_public_page(): void
+    {
+        // Alur penuh: POST editor (format Word lengkap) → simpan tersanitasi
+        // → halaman publik merender SEMUA format sama seperti di editor.
+        $body = '<p style="text-align: center"><font face="Georgia" color="#b91c1c">Georgia merah tengah</font></p>'
+            .'<p><span style="font-family: Arial; font-size: 18px; background-color: #fef08a">highlight kuning 18px</span></p>'
+            .'<h2>Judul Bagian</h2>'
+            .'<ul><li>poin <sup>pangkat</sup> dan <sub>bawah</sub></li></ul>'
+            .'<blockquote>kutipan wise</blockquote>'
+            .'<hr>'
+            .'<p><a href="https://apsen.my.id/artikel">tautan resmi</a></p>';
+
+        $this->actingAs($this->konten())->post('/cms/artikel', [
+            'title' => 'Fidelity WYSIWYG',
+            'body' => $body,
+            'is_published' => 1,
+            'published_at' => now('Asia/Jakarta')->toDateString(),
+        ])->assertRedirect();
+
+        $slug = Article::firstOrFail()->slug;
+
+        $this->get('/artikel/'.$slug)
+            ->assertOk()
+            ->assertSee('article-body', false)
+            // Font & warna (attribute + inline style) lolos apa adanya.
+            ->assertSee('<font face="Georgia"', false)
+            ->assertSee('color="#b91c1c"', false)
+            ->assertSee('text-align: center', false)
+            ->assertSee('font-family: arial', false)
+            ->assertSee('font-size: 18px', false)
+            ->assertSee('background-color: #fef08a', false)
+            // Struktur.
+            ->assertSee('<h2>Judul Bagian</h2>', false)
+            ->assertSee('<sup>pangkat</sup>', false)
+            ->assertSee('<sub>bawah</sub>', false)
+            ->assertSee('<blockquote>kutipan wise</blockquote>', false)
+            ->assertSee('<hr>', false)
+            ->assertSee('rel="noopener noreferrer"', false);
+    }
+
     public function test_legacy_plain_article_still_renders_escaped(): void
     {
         Article::create([
