@@ -2,8 +2,8 @@
 @section('title', 'Masuk')
 
 @section('content')
-    <h1 class="font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Masuk</h1>
-    <p class="mt-2 text-sm leading-relaxed text-stone-500">
+    <h1 class="font-display text-2xl font-semibold text-emerald-950">Masuk</h1>
+    <p class="mt-1.5 text-xs leading-relaxed text-stone-500">
         Lanjutkan ke dasbor Anda. Akun dibuat oleh admin &mdash; hubungi pengelola bila belum memiliki akses.
     </p>
 
@@ -20,14 +20,14 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
+    <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
 
         <div>
             <label for="email" class="mb-1.5 block text-xs font-bold text-stone-600">Email</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}" required
                    autocomplete="username" inputmode="email" autofocus
-                   class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                   class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                    placeholder="nama@domain.com">
         </div>
 
@@ -59,12 +59,12 @@
         </label>
 
         <button type="submit"
-                class="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-900 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                class="w-full rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-900 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
             Masuk
         </button>
     </form>
 
-    <p class="mt-10 text-center text-xs leading-relaxed text-stone-400">
+    <p class="mt-6 text-center text-[11px] leading-relaxed text-stone-400">
         Lupa kata sandi? Hubungi admin &mdash; pemulihan akun dilakukan dari dasbor, bukan mandiri.
     </p>
 @endsection
