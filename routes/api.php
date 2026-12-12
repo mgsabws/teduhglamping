@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\ActivityController;
 use App\Http\Controllers\Api\Admin\AulaPackageController;
+use App\Http\Controllers\Api\Admin\CredentialsController;
 use App\Http\Controllers\Api\Admin\ETicketSendController;
 use App\Http\Controllers\Api\Admin\GlampingPackageController;
 use App\Http\Controllers\Api\Admin\GlobalSearchController;
@@ -147,6 +148,10 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     // Jam operasional venue
     Route::get('/settings/opening-hours', [OpeningHoursController::class, 'show'])->name('api.admin.settings.opening-hours.show');
     Route::put('/settings/opening-hours', [OpeningHoursController::class, 'update'])->name('api.admin.settings.opening-hours.update');
+
+    // Credentials (Midtrans, Fonnte, Telegram)
+    Route::get('/settings/credentials', [CredentialsController::class, 'show'])->name('api.admin.settings.credentials.show');
+    Route::put('/settings/credentials', [CredentialsController::class, 'update'])->name('api.admin.settings.credentials.update');
 
     // Log viewer
     Route::get('/logs', [LogController::class, 'files'])->name('api.admin.logs.files');

@@ -7,10 +7,12 @@ use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Services\ChatbotService;
 use App\Services\ReservationCancellationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Carbon;
+use ReflectionMethod;
 use Tests\TestCase;
 
 class VoucherTest extends TestCase
@@ -281,6 +283,39 @@ class VoucherTest extends TestCase
         // Kuota bebas → guest lain masih bisa memakai voucher yang sama.
         $this->bookWithVoucher($tiket, 'KUOTA')->assertStatus(201);
         $this->assertSame(1, $voucher->fresh()->used_count);
+    }
+
+    public function test_chatbot_hides_voucher_when_quota_is_exhausted(): void
+    {
+        $this->makeVoucher(['code' => 'MASIHADA', 'usage_limit' => 2]);
+        $habis = $this->makeVoucher(['code' => 'KUOTAHABIS', 'usage_limit' => 1]);
+        $habis->used_count = 1;
+        $habis->save();
+
+        $service = app(ChatbotService::class);
+        $context = (new ReflectionMethod($service, 'businessContext'))->invoke($service);
+
+        $this->assertStringContainsString('MASIHADA', $context);
+        $this->assertStringNotContainsString('KUOTAHABIS', $context);
+    }
+
+    public function test_public_home_shows_promo_only_while_quota_available(): void
+    {
+        $voucher = $this->makeVoucher(['code' => 'BANNERAKTIF', 'usage_limit' => 2]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Promo tersedia')
+            ->assertSee('BANNERAKTIF')
+            ->assertSee('Salin teks promo');
+
+        $voucher->used_count = 2;
+        $voucher->save();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Promo tersedia')
+            ->assertDontSee('BANNERAKTIF');
     }
 
     public function test_validity_window_is_inclusive_calendar_day(): void

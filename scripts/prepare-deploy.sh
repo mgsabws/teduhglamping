@@ -89,6 +89,10 @@ zip -rq "$OUT" . \
   -x ".env" \
   -x ".env.*" \
   -x "!.env.example" \
+  -x "auth.json" \
+  -x "cookies.txt" \
+  -x "storage/*.key" \
+  -x "storage/app/backups/*" \
   -x "storage/logs/*" \
   -x "storage/framework/cache/data/*" \
   -x "storage/framework/sessions/*" \

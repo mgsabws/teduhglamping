@@ -109,7 +109,7 @@ class ReportController extends Controller
         $reconciliation = [
             'online' => [
                 'midtrans' => [
-                    'label' => 'Midtrans (OTomatis)',
+                    'label' => 'Midtrans (Otomatis)',
                     'transactions' => $midtransRows->count(),
                     'total_amount' => $midtransAmount,
                     'estimated_fee_rate' => $mdrRate,
@@ -247,7 +247,7 @@ class ReportController extends Controller
     {
         $reservations = Reservation::query()
             ->with(['visitor', 'unit', 'payment'])
-            ->whereIn('status', Reservation::PAID_STATUSES)
+            ->whereIn('status', Reservation::REVENUE_STATUSES)
             ->whereBetween('created_at', [$startAt, $endAt])
             ->latest('created_at')
             ->get();

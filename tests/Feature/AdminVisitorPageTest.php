@@ -138,6 +138,26 @@ class AdminVisitorPageTest extends TestCase
         $this->assertSame(0, (int) $totals->visitor_count);
     }
 
+    public function test_dashboard_analytics_includes_checked_out_reservation_revenue(): void
+    {
+        $visitor = Visitor::create(['name' => 'Tamu Checked Out', 'whatsapp_number' => '081200009999']);
+        Reservation::create([
+            'order_code' => 'SIRES-CHECKED-OUT',
+            'visitor_id' => $visitor->id,
+            'check_in_date' => now()->subDay()->toDateString(),
+            'check_out_date' => now()->toDateString(),
+            'total_price' => 25000,
+            'status' => 'checked_out',
+        ]);
+
+        $res = $this->actingAs($this->admin())->getJson('/api/admin/dashboard-analytics?days=7');
+
+        $res->assertOk();
+        $this->assertTrue((float) array_sum($res->json('online_revenue')) === 25000.0);
+        $this->assertTrue((float) $res->json('totals.online_revenue') === 25000.0);
+        $this->assertSame(1, array_sum($res->json('sales')));
+    }
+
     public function test_dashboard_analytics_counts_walkin_tickets_as_visitors(): void
     {
         $this->sellWalkinTickets(2);

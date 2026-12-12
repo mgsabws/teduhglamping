@@ -25,7 +25,7 @@ class KasirVerificationController extends Controller
         // Antrean = bukti terunggah (payment pending + proof) dengan reservasi
         // masih menunggu pembayaran — pola status alur upload produksi.
         $payments = Payment::query()
-            ->with(['reservation.visitor', 'reservation.unit'])
+            ->with(['reservation.visitor', 'reservation.unit', 'reservation.addons.product'])
             ->where('status', 'pending')
             ->whereNotNull('proof_image')
             ->whereHas('reservation', fn ($q) => $q->whereIn('status', ['pending', 'waiting_verification']))

@@ -204,8 +204,8 @@ class SiresteduhApiTest extends TestCase
             'order_code' => 'SIRES-TICKET99',
             'visitor_id' => $visitor->id,
             'unit_id' => $unit->id,
-            'check_in_date' => '2026-12-01',
-            'check_out_date' => '2026-12-02',
+            'check_in_date' => now('Asia/Jakarta')->toDateString(),
+            'check_out_date' => now('Asia/Jakarta')->addDay()->toDateString(),
             'total_price' => 300000.00,
             'status' => 'confirmed',
         ]);

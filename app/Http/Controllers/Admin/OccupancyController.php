@@ -16,13 +16,6 @@ use Illuminate\View\View;
 class OccupancyController extends Controller
 {
     /**
-     * Tipe unit yang dikelola per malam (tenda/glamping & aula).
-     *
-     * @var list<string>
-     */
-    private const TRACKED_TYPES = ['glamping', 'aula'];
-
-    /**
      * Kalender okupansi bulanan: berapa reservasi aktif yang menempati
      * tiap unit per tanggal. Semantik okupansi diambil dari
      * AvailabilityService::monthlyUnitOccupancy() — sumber yang sama dengan
@@ -41,8 +34,10 @@ class OccupancyController extends Controller
 
         $daysInMonth = $month->daysInMonth;
 
+        // Semua produk sewa (glamping, aula, alat_wisata, dll.) wajib tampil —
+        // okupansi bukan hanya tenda/aula. Reservasi per unit sudah dihitung
+        // AvailabilityService::monthlyUnitOccupancy() tanpa filter tipe.
         $units = Unit::query()
-            ->whereIn('type', self::TRACKED_TYPES)
             ->orderBy('type')
             ->orderBy('name')
             ->get();
@@ -75,9 +70,19 @@ class OccupancyController extends Controller
 
         // Blokir tanggal aktif (hari ini ke depan) — acara desa/maintenance/
         // libur; unit terblokir tidak bisa dipesan baru pada malam-malamnya.
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
         $blocks = UnitBlock::query()
             ->with('unit:id,name,type')
-            ->whereDate('date', '>=', Carbon::now('Asia/Jakarta')->toDateString())
+            ->where(function ($query) use ($today): void {
+                $query
+                    ->whereDate('date', '>=', $today)
+                    ->orWhere(function ($ongoing) use ($today): void {
+                        $ongoing
+                            ->whereDate('date', '<', $today)
+                            ->whereNotNull('date_to')
+                            ->whereDate('date_to', '>=', $today);
+                    });
+            })
             ->orderBy('date')
             ->get();
 

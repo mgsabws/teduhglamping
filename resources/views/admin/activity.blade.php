@@ -51,6 +51,7 @@
                     <option value="kasir">Kasir</option>
                     <option value="kasir_makanan">Kasir Makanan (F&amp;B)</option>
                     <option value="checkin">Check-in</option>
+                    <option value="konten">Konten</option>
                 </select>
             </div>
             <div class="lg:col-span-2 xl:col-span-3 lg:hidden">
@@ -492,7 +493,7 @@ function activityPage() {
             return '';
         },
         roleLabel(role) {
-            return { admin: 'ADMIN', kasir: 'KASIR', kasir_makanan: 'KASIR F&B', checkin: 'CHECK-IN', guest: 'TAMU' }[role] ?? (role || '-').toUpperCase();
+            return { admin: 'ADMIN', kasir: 'KASIR', kasir_makanan: 'KASIR F&B', checkin: 'CHECK-IN', konten: 'KONTEN', guest: 'TAMU' }[role] ?? (role || '-').toUpperCase();
         },
         methodBadge(method) {
             return { GET: 'bg-green-100 text-green-800', POST: 'bg-blue-100 text-blue-800', PUT: 'bg-amber-100 text-amber-800', PATCH: 'bg-amber-100 text-amber-800', DELETE: 'bg-red-100 text-red-800' }[method] ?? 'bg-gray-100 text-gray-600';

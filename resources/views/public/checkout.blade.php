@@ -3,6 +3,7 @@
 @section('title', 'Booking — SIRESTEDUH')
 
 @section('content')
+@php($ticketTabActive = request('tab') === 'tiket' && ! request()->filled('unit_id'))
 <div class="mx-auto max-w-4xl px-4 py-8">
     
     {{-- Header --}}
@@ -16,43 +17,47 @@
         <div class="flex items-center justify-center gap-2">
             <div id="step-1-indicator" class="flex items-center gap-2">
                 <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">1</div>
-                <span class="hidden text-sm font-medium text-gray-700 sm:inline">Pilih Unit</span>
+                <span id="step-1-label" class="hidden text-sm font-medium text-gray-700 sm:inline">Pilih Unit</span>
             </div>
             <div class="h-px w-4 bg-gray-300 sm:w-8"></div>
             <div id="step-2-indicator" class="flex items-center gap-2 opacity-50">
                 <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-bold text-white">2</div>
-                <span class="hidden text-sm font-medium text-gray-700 sm:inline">Jadwal</span>
+                <span id="step-2-label" class="hidden text-sm font-medium text-gray-700 sm:inline">Jadwal</span>
             </div>
             <div class="h-px w-4 bg-gray-300 sm:w-8"></div>
             <div id="step-3-indicator" class="flex items-center gap-2 opacity-50">
                 <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-bold text-white">3</div>
-                <span class="hidden text-sm font-medium text-gray-700 sm:inline">Data</span>
+                <span id="step-3-label" class="hidden text-sm font-medium text-gray-700 sm:inline">Data</span>
             </div>
         </div>
     </div>
 
-    {{-- Tab Switcher --}}
-    <div class="mb-6 flex gap-1 rounded-xl bg-gray-100 p-1 sm:gap-2">
+    {{-- Tab Switcher — tiket disembunyikan saat masuk dari sewa (unit_id) --}}
+    <div id="tab-switcher" class="mb-6 flex gap-1 rounded-xl bg-gray-100 p-1 sm:gap-2">
         <button 
             type="button"
             id="tab-unit"
-            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'text-gray-600 hover:text-emerald-950' : 'bg-white text-emerald-700 shadow-sm' }}"
+            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ $ticketTabActive ? 'text-gray-600 hover:text-emerald-950' : 'bg-white text-emerald-700 shadow-sm' }}"
         >
             <x-icon name="tent" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Unit
         </button>
+        @unless(request()->filled('unit_id'))
         <button 
             type="button"
             id="tab-tiket"
-            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ request('tab') === 'tiket' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-600 hover:text-emerald-950' }}"
+            class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 sm:text-sm {{ $ticketTabActive ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-600 hover:text-emerald-950' }}"
         >
             <x-icon name="ticket" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Tiket
         </button>
+        @endunless
     </div>
 
     {{-- UNIT BOOKING FORM --}}
-    <div id="unit-form" class="{{ request('tab') === 'tiket' ? 'hidden' : '' }}">
+    <div id="unit-form" class="{{ $ticketTabActive ? 'hidden' : '' }}">
         <form id="booking-form" class="space-y-6">
             
+            {{-- ========== STEP 1 (HP): pilih unit + jadwal ========== --}}
+            <div id="unit-step-1" class="space-y-6 lg:block">
             {{-- Pilih Unit --}}
             <div class="rounded-xl border border-emerald-100 bg-white p-5">
                 <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">1. Pilih Unit</h2>
@@ -117,6 +122,15 @@
                 </div>
             </div>
 
+            {{-- Lanjut ke data pemesan (khusus HP; desktop tetap tampil semua) --}}
+            <button type="button" id="unit-next-btn"
+                    class="hidden w-full rounded-xl bg-emerald-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-emerald-700 active:scale-95 lg:hidden">
+                Lanjut isi data &rarr;
+            </button>
+            </div>
+
+            {{-- ========== STEP 2 (HP): data pemesan ========== --}}
+            <div id="unit-step-2" class="space-y-6 hidden lg:block">
             {{-- Data Pemesan --}}
             <div id="data-section" class="rounded-xl border border-emerald-100 bg-white p-5 hidden">
                 <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">3. Data Pemesan</h2>
@@ -258,14 +272,19 @@
                 </div>
             </div>
 
-            {{-- Kode Voucher (opsional) --}}
+            {{-- Kode Voucher — tampil di langkah data pemesan HANYA bila ada promo aktif --}}
+            @if($promoVoucher)
             <div class="rounded-xl border border-violet-100 bg-violet-50/60 p-4">
                 <label for="unit-voucher" class="mb-1 block text-sm font-medium text-gray-700">
                     🎟️ Kode Voucher <span class="text-xs font-normal text-gray-400">(opsional — diskon dihitung otomatis)</span>
                 </label>
-                <input type="text" id="unit-voucher" maxlength="20" placeholder="mis. TEDUH10"
+                <p class="mb-2 text-xs text-violet-700">
+                    Promo aktif: <span class="font-mono font-bold">{{ $promoVoucher->code }}</span> &mdash; {{ $promoVoucher->summaryLabel() }}
+                </p>
+                <input type="text" id="unit-voucher" maxlength="20" placeholder="mis. {{ $promoVoucher->code }}"
                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-mono text-sm uppercase tracking-wide text-emerald-950 placeholder:normal-case placeholder:tracking-normal focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
             </div>
+            @endif
 
             {{-- Submit --}}
             <button 
@@ -276,13 +295,16 @@
             >
                 Konfirmasi Booking
             </button>
+            </div>
         </form>
     </div>
 
     {{-- TIKET BOOKING FORM --}}
-    <div id="tiket-form" class="{{ request('tab') === 'tiket' ? '' : 'hidden' }}">
+    <div id="tiket-form" class="{{ $ticketTabActive ? '' : 'hidden' }}">
         <form id="ticket-form" class="space-y-6">
             
+            {{-- ========== STEP 1 (HP): pilih tiket ========== --}}
+            <div id="tiket-step-1" class="space-y-6 lg:block">
             {{-- Pilih Tiket --}}
             <div class="rounded-xl border border-emerald-100 bg-white p-5">
                 <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">Pilih Tiket</h2>
@@ -297,6 +319,15 @@
                 </div>
             </div>
 
+            {{-- Lanjut ke data pembeli (khusus HP) --}}
+            <button type="button" id="tiket-next-btn"
+                    class="hidden w-full rounded-xl bg-emerald-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-emerald-700 active:scale-95 lg:hidden">
+                Lanjut isi data &rarr;
+            </button>
+            </div>
+
+            {{-- ========== STEP 2 (HP): data pembeli & ringkasan ========== --}}
+            <div id="tiket-step-2" class="space-y-6 hidden lg:block">
             {{-- Data Cepat --}}
             <div class="rounded-xl border border-emerald-100 bg-white p-5">
                 <h2 class="mb-4 font-display text-lg font-semibold text-emerald-950">Data & Tanggal</h2>
@@ -377,14 +408,19 @@
                 </div>
             </div>
 
-            {{-- Kode Voucher (opsional) --}}
+            {{-- Kode Voucher — tampil di langkah data pembeli HANYA bila ada promo aktif --}}
+            @if($promoVoucher)
             <div class="rounded-xl border border-violet-100 bg-violet-50/60 p-4">
                 <label for="tiket-voucher" class="mb-1 block text-sm font-medium text-gray-700">
                     🎟️ Kode Voucher <span class="text-xs font-normal text-gray-400">(opsional — diskon dihitung otomatis)</span>
                 </label>
-                <input type="text" id="tiket-voucher" maxlength="20" placeholder="mis. TEDUH10"
+                <p class="mb-2 text-xs text-violet-700">
+                    Promo aktif: <span class="font-mono font-bold">{{ $promoVoucher->code }}</span> &mdash; {{ $promoVoucher->summaryLabel() }}
+                </p>
+                <input type="text" id="tiket-voucher" maxlength="20" placeholder="mis. {{ $promoVoucher->code }}"
                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-mono text-sm uppercase tracking-wide text-emerald-950 placeholder:normal-case placeholder:tracking-normal focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
             </div>
+            @endif
 
             {{-- Submit --}}
             <button 
@@ -399,28 +435,8 @@
             <p class="text-center text-xs text-gray-500">
                 E-ticket langsung dikirim setelah pembayaran terverifikasi
             </p>
+            </div>
         </form>
-    </div>
-
-    {{-- Success State --}}
-    <div id="success-state" class="hidden">
-        <div class="rounded-xl bg-white border border-emerald-200 p-8 text-center">
-            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                <svg class="h-8 w-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                </svg>
-            </div>
-            <h3 class="mb-2 text-2xl font-bold text-emerald-950">Booking Berhasil!</h3>
-            <p class="mb-6 text-gray-600">Booking berhasil dibuat! Anda akan diarahkan ke halaman pembayaran...</p>
-            <div class="space-y-3">
-                <a href="#" id="payment-link" class="block w-full rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700">
-                    Lanjut ke Pembayaran
-                </a>
-                <a href="/" class="block w-full rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 transition hover:bg-emerald-50/60">
-                    Kembali ke Beranda
-                </a>
-            </div>
-        </div>
     </div>
 
     {{-- ================= PAYMENT SECTION (In-Page) ================= --}}
@@ -437,34 +453,28 @@
                 <p class="text-gray-600">Silakan lakukan pembayaran untuk konfirmasi booking Anda</p>
             </div>
 
-            {{-- Order Summary --}}
-            <div class="mb-6 rounded-xl border border-emerald-100 bg-white p-6 shadow-sm">
-                <h3 class="mb-4 text-lg font-bold text-emerald-950">Detail Pesanan</h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Kode Booking:</span>
-                        <span id="payment-order-code" class="font-mono font-bold text-emerald-950">SIRES-XXXX</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Unit/Tiket:</span>
-                        <span id="payment-unit" class="font-semibold text-emerald-950">-</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Tanggal Kunjungan:</span>
-                        <span id="payment-date" class="font-semibold text-emerald-950">-</span>
-                    </div>
-                    <div class="flex justify-between border-t border-emerald-100 pt-3">
-                        <span class="text-gray-600">Total Pembayaran:</span>
-                        <span id="payment-total" class="text-xl font-bold text-emerald-700">Rp 0</span>
-                    </div>
-                    <p id="payment-discount" class="hidden mt-1 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 ring-1 ring-violet-200"></p>
-                </div>
+            {{-- Ringkasan ringkas — total jadi fokus --}}
+            <div class="mb-6 rounded-xl border border-emerald-100 bg-white p-6 text-center shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Total Pembayaran</p>
+                <p id="payment-total" class="mt-1 text-3xl font-bold text-emerald-700">Rp 0</p>
+                <p id="payment-discount" class="hidden mt-2 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 ring-1 ring-violet-200"></p>
+                <p class="mt-3 font-mono text-xs text-gray-500">Kode booking: <span id="payment-order-code" class="font-bold text-emerald-950">SIRES-XXXX</span></p>
+            </div>
+
+            {{-- Pilih metode --}}
+            <p class="mb-2 text-sm font-bold text-emerald-950">Metode Pembayaran</p>
+            <div id="payment-method-switch" class="mb-6 grid gap-1 rounded-xl bg-gray-100 p-1 {{ config('services.midtrans.enabled') ? 'grid-cols-2' : 'grid-cols-1' }}">
+                @if(config('services.midtrans.enabled'))
+                <button type="button" id="pay-method-midtrans" aria-pressed="true"
+                        class="rounded-lg bg-white px-3 py-2.5 text-sm font-bold text-purple-700 shadow-sm transition">Bayar Otomatis</button>
+                @endif
+                <button type="button" id="pay-method-manual" aria-pressed="{{ config('services.midtrans.enabled') ? 'false' : 'true' }}"
+                        class="rounded-lg px-3 py-2.5 text-sm font-bold text-gray-600 transition">Transfer Manual</button>
             </div>
 
             {{-- Payment Methods --}}
             <div class="mb-6">
-                <h3 class="mb-4 text-lg font-bold text-emerald-950">Metode Pembayaran</h3>
-                
+                <div id="panel-midtrans">
                 {{-- Midtrans (Instant Payment) --}}
                 @if(config('services.midtrans.enabled'))
                 <div class="mb-4 rounded-xl border-2 border-purple-300 bg-gradient-to-br from-purple-50 to-blue-50 p-6 shadow-md">
@@ -511,9 +521,12 @@
                     <p class="mt-3 text-center text-xs text-gray-600">
                         <x-icon name="lock" class="w-3.5 h-3.5 inline-block align-[-2px] mr-0.5" /> Pembayaran aman & terenkripsi oleh Midtrans
                     </p>
+                    <p class="mt-2 text-center text-xs font-semibold text-emerald-700">Terverifikasi otomatis &mdash; tidak perlu upload bukti.</p>
                 </div>
                 @endif
-                
+                </div>
+
+                <div id="panel-manual" class="hidden">
                 {{-- Divider --}}
                 @if(config('services.midtrans.enabled'))
                 <div class="relative mb-6">
@@ -590,7 +603,6 @@
                         </button>
                     </form>
                 </div>
-            </div>
 
             {{-- WhatsApp Confirmation --}}
             <div class="rounded-xl border border-blue-200 bg-blue-50 p-6">
@@ -609,6 +621,7 @@
                             <x-icon name="chat-bubble" class="w-4 h-4" /> Konfirmasi WhatsApp
                         </a>
                     </div>
+                </div>
                 </div>
             </div>
 
@@ -631,8 +644,9 @@ const state = {
     units: [],
     tikets: [],
     ticketQty: 1,
-    currentTab: '{{ request('tab', 'unit') }}',
-    currentOrderCode: null
+    currentTab: '{{ $ticketTabActive ? 'tiket' : 'unit' }}',
+    currentOrderCode: null,
+    paymentMethod: 'manual'
 };
 
 // DOM elements
@@ -643,7 +657,6 @@ const packageSection = document.getElementById('package-section');
 const checkOutContainer = document.getElementById('check-out-date-container');
 const submitBtn = document.getElementById('submit-btn');
 const tiketSubmitBtn = document.getElementById('tiket-submit-btn');
-const successState = document.getElementById('success-state');
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -676,31 +689,44 @@ document.addEventListener('DOMContentLoaded', () => {
         // Hide forms and show payment section
         document.getElementById('unit-form').classList.add('hidden');
         document.getElementById('tiket-form').classList.add('hidden');
+        document.getElementById('step-indicator').classList.add('hidden');
         document.getElementById('payment-section').classList.remove('hidden');
+        selectPaymentMethod(document.getElementById('pay-method-midtrans') ? 'midtrans' : 'manual');
     }
 });
 
 // Tab switching
 function switchTab(tab) {
+    const tiketTab = document.getElementById('tab-tiket');
+    // Setelah masuk mode sewa, opsi tiket sengaja disembunyikan.
+    if (tab === 'tiket' && (!tiketTab || tiketTab.hasAttribute('hidden'))) {
+        return;
+    }
+
     state.currentTab = tab;
     
     const unitForm = document.getElementById('unit-form');
     const tiketForm = document.getElementById('tiket-form');
     const unitTab = document.getElementById('tab-unit');
-    const tiketTab = document.getElementById('tab-tiket');
     
     if (tab === 'unit') {
         unitForm.classList.remove('hidden');
         tiketForm.classList.add('hidden');
         unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
-        tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-gray-600 hover:text-emerald-950';
+        if (tiketTab) {
+            tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-gray-600 hover:text-emerald-950';
+        }
     } else {
         unitForm.classList.add('hidden');
         tiketForm.classList.remove('hidden');
         unitTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition text-gray-600 hover:text-emerald-950';
-        tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
+        if (tiketTab) {
+            tiketTab.className = 'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition bg-white text-emerald-700 shadow-sm';
+        }
     }
-    
+
+    updateStepLabels();
+
     // Update URL without reload
     const url = new URL(window.location);
     url.searchParams.set('tab', tab);
@@ -800,19 +826,26 @@ function renderUnits() {
 function selectUnit(unitId) {
     state.selectedUnit = state.units.find(u => u.id === unitId);
     renderUnits();
+
+    // Mode sewa: tombol/opsi pembelian tiket tidak boleh muncul lagi.
+    document.getElementById('tab-tiket')?.setAttribute('hidden', '');
     
     const isPackaged = ['glamping', 'aula'].includes(state.selectedUnit.type);
     const isGlamping = state.selectedUnit.type === 'glamping';
     
     // Show step indicator
     document.getElementById('step-indicator').classList.remove('hidden');
-    
+    updateStepLabels();
+
     // Update step indicators
     updateStepIndicators();
     
     // Show schedule section
     scheduleSection.classList.remove('hidden');
-    
+
+    // HP: form data pemesan dibuka lewat tombol "Lanjut", bukan langsung.
+    document.getElementById('unit-next-btn')?.classList.remove('hidden');
+
     if (isPackaged) {
         packageSection.classList.remove('hidden');
         checkOutContainer.classList.add('hidden');
@@ -839,35 +872,54 @@ function selectUnit(unitId) {
     updateSubmitButton();
 }
 
+// Label indikator mengikuti tab yang aktif (unit vs tiket).
+function updateStepLabels() {
+    const labels = state.currentTab === 'tiket'
+        ? ['Pilih Tiket', 'Data Pembeli', 'Pembayaran']
+        : ['Pilih Unit', 'Jadwal', 'Data'];
+
+    ['step-1-label', 'step-2-label', 'step-3-label'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent = labels[i];
+        }
+    });
+}
+
 // Update step indicators
 function updateStepIndicators() {
     const step1 = document.getElementById('step-1-indicator');
     const step2 = document.getElementById('step-2-indicator');
     const step3 = document.getElementById('step-3-indicator');
-    
-    // Step 1: Unit selected
-    if (state.selectedUnit) {
-        step1.classList.remove('opacity-50');
-        step1.querySelector('div').classList.remove('bg-gray-300');
-        step1.querySelector('div').classList.add('bg-emerald-600');
+    const isTiket = state.currentTab === 'tiket';
+
+    const light = (el) => {
+        el.classList.remove('opacity-50');
+        el.querySelector('div').classList.remove('bg-gray-300');
+        el.querySelector('div').classList.add('bg-emerald-600');
+    };
+
+    // Step 1: pilihan dibuat (unit / tiket)
+    if (isTiket ? state.selectedTiket : state.selectedUnit) {
+        light(step1);
     }
-    
-    // Step 2: Package/dates selected
-    const isPackaged = state.selectedUnit && ['glamping', 'aula'].includes(state.selectedUnit.type);
-    const packageSelected = isPackaged && document.getElementById('package-select').value;
-    const datesSelected = !isPackaged && document.getElementById('check-out-date').value;
-    
-    if (packageSelected || datesSelected) {
-        step2.classList.remove('opacity-50');
-        step2.querySelector('div').classList.remove('bg-gray-300');
-        step2.querySelector('div').classList.add('bg-emerald-600');
+
+    // Step 2: jadwal dipilih (unit) atau data pembeli dibuka (tiket)
+    const step2Done = isTiket
+        ? getComputedStyle(document.getElementById('tiket-step-2')).display !== 'none'
+        : (() => {
+            const isPackaged = state.selectedUnit && ['glamping', 'aula'].includes(state.selectedUnit.type);
+            return (isPackaged && document.getElementById('package-select').value)
+                || (!isPackaged && document.getElementById('check-out-date').value);
+        })();
+    if (step2Done) {
+        light(step2);
     }
-    
-    // Step 3: Data section visible
-    if (!document.getElementById('data-section').classList.contains('hidden')) {
-        step3.classList.remove('opacity-50');
-        step3.querySelector('div').classList.remove('bg-gray-300');
-        step3.querySelector('div').classList.add('bg-emerald-600');
+
+    // Step 3: data terisi (unit). Tiket: indikator pembayaran disembunyikan
+    // saat masuk pembayaran, jadi tidak perlu dinyalakan di sini.
+    if (!isTiket && getComputedStyle(document.getElementById('data-section')).display !== 'none') {
+        light(step3);
     }
 }
 
@@ -962,6 +1014,14 @@ function selectTiket(tiketId) {
     renderTikets();
     updateTiketSummary();
     updateTiketSubmitButton();
+
+    // Indikator langkah ikut aktif untuk alur tiket.
+    document.getElementById('step-indicator').classList.remove('hidden');
+    updateStepLabels();
+    updateStepIndicators();
+
+    // HP: lanjut ke data pembeli setelah tiket dipilih.
+    document.getElementById('tiket-next-btn')?.classList.remove('hidden');
 }
 
 // Update ticket summary
@@ -1014,6 +1074,25 @@ function setupEventListeners() {
             updateTiketSummary();
         }
     });
+
+    // Langkah HP: pilihan → data pembeli
+    document.getElementById('unit-next-btn')?.addEventListener('click', () => {
+        document.getElementById('unit-step-1').classList.add('hidden');
+        document.getElementById('unit-step-2').classList.remove('hidden');
+        document.getElementById('data-section').classList.remove('hidden');
+        updateStepIndicators();
+        document.getElementById('unit-step-2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('tiket-next-btn')?.addEventListener('click', () => {
+        document.getElementById('tiket-step-1').classList.add('hidden');
+        document.getElementById('tiket-step-2').classList.remove('hidden');
+        updateStepIndicators();
+        document.getElementById('tiket-step-2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Pilihan metode pembayaran
+    document.getElementById('pay-method-midtrans')?.addEventListener('click', () => selectPaymentMethod('midtrans'));
+    document.getElementById('pay-method-manual')?.addEventListener('click', () => selectPaymentMethod('manual'));
 
     // Form submissions
     document.getElementById('booking-form').addEventListener('submit', submitBooking);
@@ -1265,11 +1344,12 @@ function showSuccess(orderCode) {
     // Hide forms
     document.getElementById('unit-form').classList.add('hidden');
     document.getElementById('tiket-form').classList.add('hidden');
-    document.getElementById('success-state').classList.add('hidden');
-    
+    document.getElementById('step-indicator').classList.add('hidden');
+
     // Show payment section
     const paymentSection = document.getElementById('payment-section');
     paymentSection.classList.remove('hidden');
+    selectPaymentMethod(document.getElementById('pay-method-midtrans') ? 'midtrans' : 'manual');
     
     // Store order code
     state.currentOrderCode = orderCode;
@@ -1304,8 +1384,6 @@ async function loadPaymentInfo(orderCode) {
                 discountEl.classList.add('hidden');
             }
         }
-        document.getElementById('payment-unit').textContent = data.reservation.unit?.name || 'Tiket Masuk';
-        document.getElementById('payment-date').textContent = data.reservation.check_in_date;
         
     } catch (error) {
         console.error('Error loading payment info:', error);
@@ -1313,6 +1391,34 @@ async function loadPaymentInfo(orderCode) {
 }
 
 // ================= PAYMENT SECTION FUNCTIONS =================
+
+// Metode aktif: Midtrans = auto verify (tanpa upload bukti), manual = upload.
+function selectPaymentMethod(method) {
+    const hasMidtrans = document.getElementById('pay-method-midtrans') !== null;
+    const auto = hasMidtrans && method === 'midtrans';
+    const mid = document.getElementById('pay-method-midtrans');
+    const manual = document.getElementById('pay-method-manual');
+
+    document.getElementById('panel-midtrans')?.classList.toggle('hidden', !auto);
+    document.getElementById('panel-manual')?.classList.toggle('hidden', auto);
+
+    const setButton = (btn, active, activeColor) => {
+        if (!btn) {
+            return;
+        }
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-gray-600', !active);
+        btn.classList.toggle('text-purple-700', active && activeColor === 'purple');
+        btn.classList.toggle('text-emerald-700', active && activeColor === 'emerald');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    };
+
+    setButton(mid, auto, 'purple');
+    setButton(manual, !auto, 'emerald');
+
+    state.paymentMethod = auto ? 'midtrans' : 'manual';
+}
 
 // Copy to clipboard
 function copyToClipboard(text) {

@@ -11,6 +11,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Percayai header X-Forwarded-* HANYA dari loopback: cloudflared berjalan
         // native di host yang sama dan meneruskan request ke 127.0.0.1:80.
+        // ::1 disertakan karena "localhost" bisa resolve ke IPv6 lebih dulu;
+        // tanpa itu, request lewat jalur IPv6 akan dianggap HTTP biasa.
         // Trust '*' mengizinkan klien mana pun memalsukan X-Forwarded-For untuk
         // menembus rate limiting berbasis IP dan memalsukan IP di audit log.
         $middleware->trustProxies(at: '127.0.0.1,::1');
@@ -35,9 +38,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Blade + Alpine memanggil API dari origin yang sama; session cookie
         // (SameSite=Lax) dipakai untuk autentikasi API berbasis role.
+        //
+        // ValidateCsrfToken SENGAJA dikomentari. Aktifkan hanya setelah frontend
+        // mengirim header X-XSRF-TOKEN (axios otomatis; fetch() perlu disetel
+        // manual). Tanpa itu semua POST/PUT/DELETE ke /api gagal 419.
         $middleware->api(prepend: [
             EncryptCookies::class,
             StartSession::class,
+            // ValidateCsrfToken::class,
         ]);
 
         // Mode maintenance: hanya admin yang boleh akses saat diaktifkan.
@@ -76,8 +84,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('reservations:auto-checkout')->hourly();
 
         // Notifikasi operasional admin & tamu (Grup A rekomendasi fitur).
-        $schedule->command('products:alert-low-stock')->dailyAt('08:00')->timezone('Asia/Jakarta');
-        $schedule->command('products:alert-expiring')->dailyAt('08:30')->timezone('Asia/Jakarta');
+        // Stok rendah + kedaluwarsa DIGABUNG jadi satu pesan 08:00 WIB.
+        $schedule->command('products:alert-daily')->dailyAt('08:00')->timezone('Asia/Jakarta');
         $schedule->command('reservations:send-checkin-reminders')->dailyAt('19:00')->timezone('Asia/Jakarta');
         $schedule->command('reports:send-daily-summary')->dailyAt('21:00')->timezone('Asia/Jakarta');
         $schedule->command('reservations:alert-pending-verification')->hourly();

@@ -29,6 +29,33 @@ class AlertExpiringProducts extends Command
     public function handle(TelegramBotService $telegram): int
     {
         $days = max(0, (int) $this->option('days'));
+        $message = $this->buildMessage($days);
+
+        if ($message === null) {
+            $this->info("Tidak ada produk kedaluwarsa dalam {$days} hari ke depan.");
+
+            return self::SUCCESS;
+        }
+
+        if (! $telegram->isConfigured()) {
+            $this->warn('Telegram belum dikonfigurasi — alert hanya dicetak.');
+            $this->warn($message);
+
+            return self::SUCCESS;
+        }
+
+        $telegram->sendMessage($message);
+        $this->info('Alert kedaluwarsa terkirim via Telegram.');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Teks alert kedaluwarsa (parse HTML Telegram), atau null bila tidak ada.
+     * Dipakai command mandiri maupun ringkasan harian gabungan.
+     */
+    public function buildMessage(int $days = 3): ?string
+    {
         $today = Carbon::now('Asia/Jakarta')->startOfDay();
         $horizon = $today->copy()->addDays($days);
 
@@ -39,9 +66,7 @@ class AlertExpiringProducts extends Command
             ->get(['name', 'category', 'stock', 'expired_date']);
 
         if ($expiring->isEmpty()) {
-            $this->info("Tidak ada produk kedaluwarsa dalam {$days} hari ke depan.");
-
-            return self::SUCCESS;
+            return null;
         }
 
         $lines = $expiring->map(function (Product $p) use ($today): string {
@@ -63,20 +88,7 @@ class AlertExpiringProducts extends Command
             return '• <b>'.e($p->name).'</b> ('.e($p->category).') — '.$label.' · stok: '.$p->stock;
         })->implode("\n");
 
-        if (! $telegram->isConfigured()) {
-            $this->warn('Telegram belum dikonfigurasi — alert hanya dicetak.');
-            $this->warn($lines);
-
-            return self::SUCCESS;
-        }
-
-        $telegram->sendMessage(
-            "⏳ <b>PRODUK KEDALUWARSA / AKAN KEDALUWARSA</b> (≤ {$days} hari)\n\n{$lines}\n\n"
-            .'Cek rotasi stok di gerai & marking down bila perlu. Kelola lewat dashboard Admin → Produk.'
-        );
-
-        $this->info('Alert kedaluwarsa terkirim via Telegram: '.$expiring->count().' produk.');
-
-        return self::SUCCESS;
+        return "⏳ <b>PRODUK KEDALUWARSA / AKAN KEDALUWARSA</b> (≤ {$days} hari)\n\n{$lines}\n\n"
+            .'Cek rotasi stok di gerai & marking down bila perlu. Kelola lewat dashboard Admin → Produk.';
     }
 }

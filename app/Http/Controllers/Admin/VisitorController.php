@@ -11,13 +11,6 @@ use Illuminate\View\View;
 class VisitorController extends Controller
 {
     /**
-     * Status reservasi yang dihitung sebagai kunjungan nyata & pengeluaran.
-     *
-     * @var list<string>
-     */
-    private const SPEND_STATUSES = ['paid', 'confirmed', 'checked_in', 'checked_out'];
-
-    /**
      * CRM sederhana: daftar tamu dengan jumlah reservasi, total pengeluaran,
      * dan kunjungan terakhir — agregat dalam satu query grouped (anti N+1).
      */
@@ -33,7 +26,7 @@ class VisitorController extends Controller
             ->groupBy('visitor_id')
             ->selectRaw('visitor_id,
                 COUNT(*) as bookings,
-                SUM(CASE WHEN status IN ('.implode(',', array_map(fn ($s) => "'$s'", self::SPEND_STATUSES)).') THEN total_price ELSE 0 END) as spending,
+                SUM(CASE WHEN status IN ('.implode(',', array_map(fn ($s) => "'$s'", Reservation::REVENUE_STATUSES)).') THEN total_price ELSE 0 END) as spending,
                 MAX(check_in_date) as last_visit')
             ->get()
             ->keyBy('visitor_id');
@@ -41,7 +34,7 @@ class VisitorController extends Controller
         $bookingTotals = Reservation::query()
             ->selectRaw('
                 COUNT(*) as booking_count,
-                SUM(CASE WHEN status IN ('.implode(',', array_map(fn ($s) => "'$s'", self::SPEND_STATUSES)).') THEN total_price ELSE 0 END) as spending
+                SUM(CASE WHEN status IN ('.implode(',', array_map(fn ($s) => "'$s'", Reservation::REVENUE_STATUSES)).') THEN total_price ELSE 0 END) as spending
             ')
             ->first();
 

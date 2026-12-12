@@ -56,6 +56,75 @@
         </div>
     </div>
 
+    {{-- Credentials: Midtrans --}}
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 class="font-bold text-gray-800">Midtrans Payment Gateway</h2>
+        <p class="text-xs text-gray-400 mt-1">Atur kredensial Midtrans untuk pembayaran online (QRIS, e-wallet, transfer bank).</p>
+        <div class="mt-4 space-y-3">
+            <div class="flex items-center gap-3">
+                <input type="checkbox" x-model="credentials.midtrans.enabled" id="midtrans-enabled"
+                       class="w-5 h-5 cursor-pointer">
+                <label for="midtrans-enabled" class="text-sm font-semibold text-gray-700 cursor-pointer">Aktifkan Midtrans</label>
+            </div>
+            <div x-show="credentials.midtrans.enabled" x-cloak class="space-y-3 pl-8 border-l-2 border-gray-200">
+                <div>
+                    <label class="text-xs font-semibold text-gray-600">Server Key</label>
+                    <input type="text" x-model="credentials.midtrans.server_key" placeholder="Contoh: SB-Mid-server-xxxxx"
+                           class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-600">Client Key</label>
+                    <input type="text" x-model="credentials.midtrans.client_key" placeholder="Contoh: SB-Mid-client-xxxxx"
+                           class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+                </div>
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" x-model="credentials.midtrans.is_production" id="midtrans-prod"
+                           class="w-5 h-5 cursor-pointer">
+                    <label for="midtrans-prod" class="text-sm text-gray-700 cursor-pointer">Mode Production (jangan aktifkan tanpa persiapan)</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Credentials: Fonnte WhatsApp --}}
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 class="font-bold text-gray-800">Fonnte WhatsApp API</h2>
+        <p class="text-xs text-gray-400 mt-1">Token API Fonnte untuk mengirim pesan WhatsApp ke tamu (notifikasi booking, pengingat check-in, dll).</p>
+        <div class="mt-3">
+            <label class="text-xs font-semibold text-gray-600">API Token</label>
+            <input type="text" x-model="credentials.fonnte.token" placeholder="Dapatkan dari dashboard Fonnte"
+                   class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+            <p class="text-[11px] text-gray-500 mt-1">Token ini diperlukan untuk fitur notifikasi WhatsApp. Biarkan kosong jika tidak ingin menggunakan.</p>
+        </div>
+    </div>
+
+    {{-- Credentials: Telegram --}}
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 class="font-bold text-gray-800">Telegram Bot</h2>
+        <p class="text-xs text-gray-400 mt-1">Atur bot token & chat ID untuk notifikasi Telegram ke owner (laporan harian, error alerts, backup status).</p>
+        <div class="mt-3 space-y-3">
+            <div>
+                <label class="text-xs font-semibold text-gray-600">Bot Token</label>
+                <input type="text" x-model="credentials.telegram.bot_token" placeholder="Dapatkan dari @BotFather di Telegram"
+                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+                <p class="text-[11px] text-gray-500 mt-1">Format: <code class="bg-gray-100 px-1.5 py-0.5 rounded">1234567890:ABCDefGHIjklmnoPQRstUvwxyz</code></p>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-600">Chat ID Admin</label>
+                <input type="text" x-model="credentials.telegram.chat_id" placeholder="Contoh: -1001234567890 atau 987654321"
+                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+                <p class="text-[11px] text-gray-500 mt-1">ID chat Telegram personal atau group admin untuk menerima notifikasi. Dapatkan dari <code class="bg-gray-100 px-1.5 py-0.5 rounded">@userinfobot</code></p>
+            </div>
+        </div>
+    </div>
+
+    {{-- Save Credentials Button --}}
+    <button @click="saveCredentials()" :disabled="credentialsSaving"
+            :class="credentialsSaving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
+            class="w-full font-bold text-white rounded-xl px-5 py-3 transition text-base">
+        <span x-text="credentialsSaving ? 'Menyimpan Credentials...' : 'Simpan Semua Credentials'"></span>
+    </button>
+
     {{-- QRIS Kasir (Digital) --}}
     <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 class="font-bold text-gray-800">QRIS Kasir (Digital)</h2>
@@ -128,6 +197,12 @@ function maintenancePage() {
         qrisUploading: false,
         hours: { weekday: '08.00 - 22.00', weekend: '07.00 - 23.00' },
         hoursSaving: false,
+        credentials: {
+            midtrans: { enabled: false, server_key: '', client_key: '', is_production: false },
+            fonnte: { token: '' },
+            telegram: { bot_token: '', chat_id: '' },
+        },
+        credentialsSaving: false,
         toast: { message: '', isError: false },
 
         async load() {
@@ -141,6 +216,41 @@ function maintenancePage() {
             }
             await this.loadQris();
             await this.loadHours();
+            await this.loadCredentials();
+        },
+
+        async loadCredentials() {
+            try {
+                const res = await fetch('/api/admin/settings/credentials', { headers: { Accept: 'application/json' } });
+                if (res.ok) {
+                    const data = await res.json();
+                    this.credentials = data;
+                }
+            } catch (e) {
+                console.error('Gagal memuat credentials:', e);
+            }
+        },
+
+        async saveCredentials() {
+            this.credentialsSaving = true;
+            try {
+                const res = await fetch('/api/admin/settings/credentials', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: JSON.stringify(this.credentials),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    this.showToast(data.message || 'Credentials tersimpan.');
+                } else {
+                    const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                    this.showToast(first ?? data.message ?? 'Gagal menyimpan credentials.', true);
+                }
+            } catch (e) {
+                this.showToast('Koneksi gagal.', true);
+            } finally {
+                this.credentialsSaving = false;
+            }
         },
 
         async loadHours() {

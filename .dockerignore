@@ -27,9 +27,15 @@ vendor
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
+**/auth.json
+**/cookies.txt
+**/storage/*.key
 /database/database.sqlite
 /public/build
 /tests
 LICENSE
 README.md
 bootstrap/cache/*.php
+deploy
+storage/app/backups
+storage/logs

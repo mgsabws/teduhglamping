@@ -283,10 +283,11 @@ TEXT;
                 });
 
                 // Promosi voucher aktif — chatbot boleh menawarkan kode promo
-                // (hanya yang aktif & masih dalam masa berlaku hari ini).
+                // hanya yang aktif, masih berlaku hari ini, DAN kuotanya masih
+                // ada (voucher habis tak boleh ditawarkan lagi).
                 $todayJakarta = now('Asia/Jakarta');
                 foreach (Voucher::query()->where('is_active', true)->orderBy('starts_at')->get() as $v) {
-                    if ($v->isValidForDate($todayJakarta)) {
+                    if ($v->isValidForDate($todayJakarta) && $v->hasQuota()) {
                         $lines[] = sprintf('- Promo aktif: voucher "%s" (%s) — masukkan kode di halaman checkout reservasi online.', $v->code, $v->summaryLabel());
                     }
                 }

@@ -165,7 +165,7 @@ class DashboardController extends Controller
     {
         $result = app(AvailabilityService::class)->dailyRemainingByType($month, $month->daysInMonth);
         $totals = $result['totals'];
-        $capacityPerDay = (int) ($totals['glamping'] ?? 0) + (int) ($totals['aula'] ?? 0);
+        $capacityPerDay = array_sum(array_map('intval', $totals));
 
         if ($capacityPerDay <= 0 || $month->daysInMonth <= 0) {
             return 0;
@@ -173,7 +173,7 @@ class DashboardController extends Controller
 
         $occupiedDaySlots = 0;
         foreach ($result['days'] as $day) {
-            foreach (['glamping', 'aula'] as $type) {
+            foreach (array_keys($totals) as $type) {
                 $stock = (int) ($totals[$type] ?? 0);
                 $remaining = (int) ($day[$type] ?? $stock);
                 $occupiedDaySlots += max(0, $stock - $remaining);
@@ -259,7 +259,7 @@ class DashboardController extends Controller
             }
 
             $visitors[$index]++;
-            if (in_array($reservation->status, Reservation::PAID_STATUSES, true)) {
+            if (in_array($reservation->status, Reservation::REVENUE_STATUSES, true)) {
                 $sales[$index]++;
                 $onlineRevenue[$index] += (float) $reservation->total_price;
             }

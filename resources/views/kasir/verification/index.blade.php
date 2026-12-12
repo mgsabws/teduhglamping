@@ -56,8 +56,13 @@
                     <p class="text-sm font-bold text-gray-800">{{ $reservation?->visitor?->name ?? '—' }}</p>
                     <p class="text-[11px] text-gray-500">{{ $reservation?->visitor?->whatsapp_number ?? '—' }}</p>
                     <p class="mt-1 text-[11px] text-gray-500">
-                        🏕️ {{ $reservation?->unit?->name ?? 'tiket/add-on' }} · check-in {{ $reservation?->check_in_date?->translatedFormat('d M Y') ?? '—' }}
+                        🏕️ {{ $reservation?->unit?->name ?? 'Tiket Masuk' }} · check-in {{ $reservation?->check_in_date?->translatedFormat('d M Y') ?? '—' }}
                     </p>
+                    @if($reservation?->addons?->isNotEmpty())
+                        <p class="mt-0.5 text-[10px] text-violet-700">
+                            📦 {{ $reservation->addons->map(fn ($a) => ($a->product?->name ?? 'Produk').' ×'.$a->quantity)->implode(', ') }}
+                        </p>
+                    @endif
                     <p class="text-[10px] text-gray-400">Bukti diunggah {{ $payment->updated_at?->translatedFormat('d M Y H:i') }} WIB</p>
                     @if($reservation && $reservation->status !== 'waiting_verification')
                         <p class="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 ring-1 ring-amber-200">Status reservasi: {{ $reservation->status }} — periksa sebelum memproses</p>

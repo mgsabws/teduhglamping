@@ -43,6 +43,20 @@ class ReportReconciliationTest extends TestCase
         ]);
     }
 
+    public function test_checked_out_reservations_remain_in_revenue_report(): void
+    {
+        $this->actingAs($this->admin());
+        $this->reservation('checked_out', 175000);
+
+        $today = now('Asia/Jakarta')->toDateString();
+        $response = $this->getJson("/api/admin/reports?from={$today}&to={$today}");
+
+        $response->assertOk();
+        $this->assertSame(175000.0, (float) $response->json('summary.online_revenue'));
+        $this->assertSame(175000.0, (float) $response->json('summary.total_revenue'));
+        $this->assertSame(1, $response->json('summary.online_transactions'));
+    }
+
     public function test_reconciliation_breaks_down_channels_with_estimated_mdr(): void
     {
         $this->actingAs($this->admin());

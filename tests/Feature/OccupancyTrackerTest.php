@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Reservation;
+use App\Models\Ticket;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Visitor;
@@ -92,6 +93,41 @@ class OccupancyTrackerTest extends TestCase
 
         $summary = $response->json('summary');
         $this->assertSame(['occupied' => 1, 'booked' => 1, 'free' => 0, 'capacity' => 2], $summary);
+    }
+
+    public function test_scanned_confirmed_reservation_counts_as_in_use(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-09 09:00:00', 'Asia/Jakarta'));
+
+        $unit = $this->tenda(2);
+
+        // Scan gate mengubah paid → confirmed (bukan 'checked_in'), tetapi
+        // tiketnya sudah is_used — harus tampil SEDANG DIGUNAKAN, bukan DIPESAN.
+        $scanned = $this->stay($unit, 'confirmed', [
+            'check_in_date' => '2026-12-09',
+            'check_out_date' => '2026-12-10',
+            'check_out_time' => '12:00:00',
+        ]);
+        Ticket::create([
+            'reservation_id' => $scanned->id,
+            'unique_hash_sha256' => bin2hex(random_bytes(32)),
+            'is_used' => true,
+            'used_at' => now(),
+        ]);
+
+        // Yang belum di-scan tetap DIPESAN.
+        $this->stay($unit, 'confirmed', [
+            'check_in_date' => '2026-12-09',
+            'check_out_date' => '2026-12-10',
+            'check_out_time' => '12:00:00',
+        ]);
+
+        $response = $this->actingAs($this->admin())->getJson('/admin/occupancy/tracker');
+        $slots = $response->json('slots');
+
+        $this->assertSame('occupied', $slots[0]['status']);
+        $this->assertSame('booked', $slots[1]['status']);
+        $this->assertSame(['occupied' => 1, 'booked' => 1, 'free' => 0, 'capacity' => 2], $response->json('summary'));
     }
 
     public function test_checked_in_past_checkout_still_occupied_with_warning(): void

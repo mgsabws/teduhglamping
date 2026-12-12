@@ -22,6 +22,9 @@ class Reservation extends Model
      */
     public const PAID_STATUSES = ['paid', 'confirmed'];
 
+    /** @var list<string> */
+    public const REVENUE_STATUSES = ['paid', 'confirmed', 'checked_in', 'checked_out'];
+
     public const ORDER_CODE_PREFIX_ONLINE = 'SIRES-';
 
     public const ORDER_CODE_PREFIX_POS = 'POS-';

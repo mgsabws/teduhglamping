@@ -17,7 +17,7 @@ class ActivityController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:150'],
-            'role' => ['nullable', 'in:all,admin,kasir,kasir_makanan,checkin,guest'],
+            'role' => ['nullable', 'in:all,admin,kasir,kasir_makanan,checkin,konten,guest'],
             'event' => ['nullable', 'string', 'max:100'],
             'subject' => ['nullable', 'string', 'max:120'],
             'ip' => ['nullable', 'string', 'max:45'],

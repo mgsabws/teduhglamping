@@ -105,6 +105,37 @@ class CheckInUpgradeTest extends TestCase
         $this->assertNotNull($reservation);
     }
 
+    // ── Guard tanggal pemesanan (scan wajib di hari H) ────────────────
+
+    public function test_checkin_before_booking_date_is_rejected(): void
+    {
+        $this->actingAs($this->petugas());
+        $reservation = $this->reservation('paid', now('Asia/Jakarta')->addDay()->toDateString());
+
+        $response = $this->postJson('/api/checkin/validate', ['order_code' => $reservation->order_code]);
+
+        $response->assertStatus(409)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('status', 'invalid_date');
+        $this->assertStringContainsString('tanggal pemesanan', (string) $response->json('message'));
+
+        $this->assertFalse((bool) $reservation->fresh()->ticket->is_used);
+        $this->assertSame('paid', $reservation->fresh()->status);
+        $this->assertNotNull(ActivityLog::where('event', 'checkin.rejected')->first());
+    }
+
+    public function test_checkin_after_booking_date_is_rejected(): void
+    {
+        $this->actingAs($this->petugas());
+        $reservation = $this->reservation('paid', now('Asia/Jakarta')->subDay()->toDateString());
+
+        $response = $this->postJson('/api/checkin/validate', ['hash' => $reservation->ticket->unique_hash_sha256]);
+
+        $response->assertStatus(409)
+            ->assertJsonPath('status', 'invalid_date');
+        $this->assertFalse((bool) $reservation->fresh()->ticket->is_used);
+    }
+
     // ── Guard status reservasi (batal / belum lunas) ─────────────────
 
     public function test_cancelled_reservation_ticket_is_rejected_at_checkin(): void

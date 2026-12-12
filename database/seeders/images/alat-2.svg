@@ -12,6 +12,6 @@
   <rect width="800" height="600" fill="url(#g)"/>
   <rect width="800" height="600" fill="url(#r)"/>
   <text x="400" y="300" text-anchor="middle" dominant-baseline="middle" font-size="180">🎒</text>
-  <text x="400" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#ffffff" font-weight="700">Carrier & Tenda</text>
+  <text x="400" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#ffffff" font-weight="700">Carrier &amp; Tenda</text>
   <text x="400" y="490" text-anchor="middle" font-family="Helvetica, Arial" font-size="22" fill="#ffffff" opacity="0.92">Carrier 60L · tenda 4 orang</text>
 </svg>

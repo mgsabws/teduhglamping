@@ -133,6 +133,30 @@ class OperationalAlertsTest extends TestCase
 
     // ── 2. Rekap harian (Telegram) ──────────────────────────────────
 
+    public function test_daily_product_alert_merges_low_stock_and_expiry_into_one_message(): void
+    {
+        Product::create(['name' => 'Kopi Gabung', 'category' => 'makanan', 'price' => 10000, 'type' => 'pos', 'stock' => 2]);
+        Product::create([
+            'name' => 'Kue Gabung',
+            'category' => 'makanan',
+            'price' => 15000,
+            'type' => 'pos',
+            'stock' => 10,
+            'expired_date' => now('Asia/Jakarta')->addDay()->toDateString(),
+        ]);
+
+        Http::fake(['*' => Http::response(['ok' => true], 200)]);
+
+        $this->artisan('products:alert-daily')->assertSuccessful();
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'sendMessage')
+            && str_contains($request['text'], 'STOK PRODUK RENDAH')
+            && str_contains($request['text'], 'Kopi Gabung')
+            && str_contains($request['text'], 'KEDALUWARSA')
+            && str_contains($request['text'], 'Kue Gabung'));
+    }
+
     public function test_daily_summary_aggregates_online_and_pos_revenue(): void
     {
         $cashier = User::create([
@@ -163,7 +187,60 @@ class OperationalAlertsTest extends TestCase
 
         Http::assertSent(fn ($request) => str_contains($request['text'], 'REKAP HARIAN')
             && str_contains($request['text'], 'Rp 150.000')
-            && str_contains($request['text'], 'cash'));
+            && str_contains($request['text'], 'cash')
+            && str_contains($request['text'], 'BULAN INI')
+            && str_contains($request['text'], 'Total bulan ini: Rp 150.000')
+            && str_contains($request['text'], 'KESELURUHAN')
+            && str_contains($request['text'], 'Total: Rp 150.000'));
+    }
+
+    public function test_daily_summary_includes_channels_cashier_and_product_counts(): void
+    {
+        $cashier = User::create([
+            'name' => 'Kasir Lengkap',
+            'email' => 'kasir-lengkap-'.uniqid().'@simateduh.test',
+            'password' => bcrypt('secret'),
+            'role' => User::ROLE_KASIR_MAKANAN,
+        ]);
+
+        $reservation = $this->makeReservation('paid', null, 'SIRES-LENGKAP');
+        Payment::create([
+            'reservation_id' => $reservation->id,
+            'method' => 'qris',
+            'provider' => 'midtrans',
+            'status' => 'verified',
+            'verified_at' => now(),
+        ]);
+        DB::table('pos_transactions')->insert([
+            'user_id' => $cashier->id,
+            'total_amount' => 25000,
+            'payment_method' => 'qris',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        Product::create(['name' => 'Stok Tipis', 'category' => 'makanan', 'price' => 10000, 'type' => 'pos', 'stock' => 2]);
+        Product::create([
+            'name' => 'Segera Expired',
+            'category' => 'minuman',
+            'price' => 5000,
+            'type' => 'pos',
+            'stock' => 10,
+            'expired_date' => now('Asia/Jakarta')->addDay()->toDateString(),
+        ]);
+
+        Http::fake(['*' => Http::response(['ok' => true], 200)]);
+
+        $this->artisan('reports:send-daily-summary')->assertSuccessful();
+
+        Http::assertSent(fn ($request) => str_contains($request['text'], 'PENDAPATAN ONLINE')
+            && str_contains($request['text'], 'Midtrans (otomatis)')
+            && str_contains($request['text'], 'PER KASIR')
+            && str_contains($request['text'], 'Kasir Lengkap')
+            && str_contains($request['text'], 'Kasir F&B')
+            && str_contains($request['text'], 'PRODUK: 2 item')
+            && str_contains($request['text'], 'makanan 1')
+            && str_contains($request['text'], 'Stok ≤')
+            && str_contains($request['text'], 'Expired ≤ 3 hari'));
     }
 
     // ── 3. Reminder check-in H-1 (WhatsApp/Fonnte) ──────────────────

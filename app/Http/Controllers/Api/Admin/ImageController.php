@@ -89,9 +89,10 @@ class ImageController extends Controller
 
         $created = [];
         $storedPaths = [];
+        $removePlaceholder = false;
 
         try {
-            DB::transaction(function () use ($request, $model, $folder, &$created, &$storedPaths): void {
+            DB::transaction(function () use ($request, $model, $folder, &$created, &$storedPaths, &$removePlaceholder): void {
                 // Placeholder SVG buatan products:ensure-images (order 0)
                 // digantikan foto asli pertama — jika tidak dihapus, sort
                 // (order, id) di homepage/POS selalu memilih placeholder.
@@ -100,10 +101,7 @@ class ImageController extends Controller
                     $placeholder = $model->images()->where('path', $placeholderPath)->first();
                     if ($placeholder !== null) {
                         $placeholder->delete();
-                        $abs = storage_path('app/public/'.$placeholderPath);
-                        if (is_file($abs)) {
-                            @unlink($abs);
-                        }
+                        $removePlaceholder = true;
                     }
                 }
 
@@ -144,6 +142,15 @@ class ImageController extends Controller
                     ];
                 }
             });
+
+            if ($model instanceof Product && $removePlaceholder) {
+                $placeholderPath = 'products/product-'.$model->id.'.svg';
+                $absolutePlaceholderPath = storage_path('app/public/'.$placeholderPath);
+
+                if (is_file($absolutePlaceholderPath)) {
+                    @unlink($absolutePlaceholderPath);
+                }
+            }
         } catch (Throwable $e) {
             Storage::disk('public')->delete($storedPaths);
             report($e);

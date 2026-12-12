@@ -35,6 +35,22 @@ class CmsEditorialTest extends TestCase
         ], $overrides));
     }
 
+    public function test_scheduled_publish_date_is_not_shifted_by_jakarta_offset(): void
+    {
+        $this->actingAs($this->user(User::ROLE_KONTEN));
+
+        $this->post('/cms/artikel', [
+            'title' => 'Artikel Terjadwal',
+            'body' => 'Isi.',
+            'is_published' => true,
+            'published_at' => '2027-07-01',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $article = Article::query()->where('title', 'Artikel Terjadwal')->firstOrFail();
+
+        $this->assertSame('2027-07-01', $article->published_at->toDateString());
+    }
+
     public function test_pinned_article_sorted_first(): void
     {
         $pinned = $this->article('lama', ['title' => 'Judul Lama Dipin', 'is_pinned' => true, 'published_at' => now('Asia/Jakarta')->subDays(5)]);

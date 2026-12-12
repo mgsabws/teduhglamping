@@ -84,7 +84,7 @@ class AvailabilityCalendarTest extends TestCase
         $this->assertSame(2, $days['2026-12-30']['glamping']);
     }
 
-    public function test_cancelled_and_non_tracked_types_are_ignored(): void
+    public function test_all_rental_types_including_alat_are_counted(): void
     {
         [$glamping, $aula] = $this->seedUnits();
         $this->reserve($glamping->id, '2026-12-05', '2026-12-06', 'cancelled');
@@ -97,6 +97,9 @@ class AvailabilityCalendarTest extends TestCase
         $days = collect($response->json('days'))->keyBy('date');
         $this->assertSame(2, $days['2026-12-05']['glamping']);
         $this->assertSame(1, $days['2026-12-05']['aula']);
+        // Alat wisata kini ikut kalender publik: stok 3 − 1 reservasi = 2.
+        $this->assertSame(2, $days['2026-12-05']['alat_wisata']);
+        $response->assertJsonPath('totals.alat_wisata', 3);
     }
 
     public function test_same_day_booking_occupies_its_checkin_date(): void

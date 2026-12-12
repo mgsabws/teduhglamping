@@ -101,31 +101,32 @@
     <aside :class="[
                sidebarOpen ? 'translate-x-0' : '-translate-x-full',
                sidebarHidden ? 'lg:-translate-x-full lg:invisible' : 'lg:translate-x-0',
-               collapsed ? 'lg:w-20' : 'lg:w-64',
-               (collapsed && !sidebarOpen) ? 'sidebar-collapsed' : ''
+               (collapsed && !hoverExpand) ? 'lg:w-20' : 'lg:w-64',
+               mini ? 'sidebar-collapsed' : ''
            ]"
-           class="w-72 bg-gradient-to-b from-emerald-950/60 via-[#063729]/50 to-emerald-950/60 backdrop-blur-2xl text-white flex flex-col fixed inset-y-0 left-0 z-40 shadow-2xl shadow-emerald-950/40 border-r border-emerald-400/15 transition-[transform,width,visibility] duration-300 ease-in-out bot-bubble-hover">
-        <div class="h-px bg-gradient-to-r from-transparent via-lime-300/40 to-transparent shrink-0"></div>
-        <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/[0.04] to-transparent"></div>
+           @mouseenter="hoverExpand = true" @mouseleave="hoverExpand = false"
+           class="w-72 bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 backdrop-blur-2xl text-emerald-50 flex flex-col fixed inset-y-0 left-0 z-40 shadow-2xl shadow-emerald-950/40 border-r border-emerald-500/20 transition-[transform,width,visibility] duration-300 ease-in-out bot-bubble-hover">
+        <div class="h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent shrink-0"></div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/[0.08] to-transparent"></div>
 
         {{-- Brand --}}
         <div class="relative h-16 px-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
-            <div class="flex items-center gap-3 min-w-0" :class="(collapsed && !sidebarOpen) ? 'w-full justify-center' : ''">
-                <div class="shrink-0 bg-white/10 backdrop-blur-md ring-1 ring-lime-300/30 rounded-xl p-1 shadow-inner">
+            <div class="flex items-center gap-3 min-w-0" :class="mini ? 'w-full justify-center' : ''">
+                <div class="shrink-0 bg-white/5 backdrop-blur-md ring-1 ring-[#C8A96A]/30 rounded-xl p-1 shadow-inner">
                     <x-bot-mascot size="w-8 h-8" bubble="Halo, {{ $currentUser->name }}! 👋" />
                 </div>
-                <div class="min-w-0 leading-tight" x-show="!collapsed || sidebarOpen" x-cloak>
-                    <p class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-white via-lime-100 to-emerald-100 bg-clip-text text-transparent">SIRESTEDUH</p>
-                    <p class="text-[10px] text-emerald-200/80 leading-snug">BUMDes Wisata Teduh</p>
+                <div class="min-w-0 leading-tight" x-show="!mini" x-cloak>
+                    <p class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-emerald-50 via-white to-emerald-200 bg-clip-text text-transparent">SIRESTEDUH</p>
+                    <p class="text-[10px] text-emerald-300/80 leading-snug">BUMDes Wisata Teduh</p>
                 </div>
             </div>
-            <button type="button" @click="sidebarOpen = false" x-show="sidebarOpen" x-cloak class="lg:hidden p-2 rounded-xl text-emerald-100/80 hover:text-white hover:bg-white/10 shrink-0 transition" aria-label="Tutup menu">
+            <button type="button" @click="sidebarOpen = false" x-show="sidebarOpen" x-cloak class="lg:hidden p-2 rounded-xl text-[#9FB3A8] hover:text-[#F4F0E6] hover:bg-white/5 shrink-0 transition" aria-label="Tutup menu">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
         {{-- Navigation --}}
-        <nav class="flex-1 py-2 overflow-y-auto overscroll-contain overflow-x-hidden" :class="(collapsed && !sidebarOpen) ? 'px-2' : 'px-2'">
+        <nav class="flex-1 py-2 overflow-y-auto overscroll-contain overflow-x-hidden" :class="mini ? 'px-2' : 'px-2'">
             {{-- Grup navigasi ringkas: lipat/buka per grup (komponen admin-nav-group) --}}
             @foreach($menuGroups as $group)
                 <x-admin-nav-group :group-key="$group['key']" :label="$group['label']" :items="$group['items']" />
@@ -136,18 +137,18 @@
         <div class="mt-auto bg-black/25 border-t border-white/10 p-3">
             <button type="button" @click="profileOpen = true"
                     class="w-full flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/5 transition text-left"
-                    :class="(collapsed && !sidebarOpen) ? 'justify-center' : ''" title="Lihat profil">
+                    :class="mini ? 'justify-center' : ''" title="Lihat profil">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-lime-300 to-emerald-400 text-emerald-950 flex items-center justify-center font-extrabold text-sm shrink-0 ring-2 ring-lime-300/40 shadow-lg">{{ strtoupper(substr($currentUser->name, 0, 1)) }}</div>
-                <div class="min-w-0 flex-1" x-show="!collapsed || sidebarOpen" x-cloak>
+                <div class="min-w-0 flex-1" x-show="!mini" x-cloak>
                     <p class="text-sm font-semibold truncate text-white">{{ $currentUser->name }}</p>
                     <p class="text-[10px] text-lime-300/90 font-bold">Super Admin</p>
                 </div>
             </button>
             <div class="mt-2 grid grid-cols-1 gap-2">
                 <a href="{{ url('/') }}" title="Lihat Situs Publik"
-                   :class="(collapsed && !sidebarOpen) ? 'justify-center px-0' : 'justify-center gap-1.5 px-2'"
+                   :class="mini ? 'justify-center px-0' : 'justify-center gap-1.5 px-2'"
                    class="flex items-center text-[11px] font-semibold py-2 rounded-xl bg-white/10 hover:bg-white/15 ring-1 ring-white/10 transition-all duration-200">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.949M15.655 3.855A9 9 0 1112 3c.97 0 1.89.2 2.72.565M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span x-show="!collapsed || sidebarOpen" x-cloak>Situs</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.949M15.655 3.855A9 9 0 1112 3c.97 0 1.89.2 2.72.565M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span x-show="!mini" x-cloak>Situs</span>
                 </a>
             </div>
         </div>
@@ -503,6 +504,10 @@ function adminNotifications() {
         soundOn: localStorage.getItem('admin_sound') !== 'off',
         collapsed: localStorage.getItem('admin_sidebar_collapsed') === '1',
         sidebarHidden: localStorage.getItem('admin_sidebar_hidden') === '1',
+        hoverExpand: false, // mini sidebar: meluas sementara saat mouse masuk (gaya AdminLTE)
+        get mini() {
+            return this.collapsed && !this.sidebarOpen && !this.hoverExpand;
+        },
         // Grup sidebar yang terbuka — default "Sistem" terlipat (ringkas).
         navGroups: { utama: true, manajemen: true, sistem: false },
         toast: { message: '', isError: false },

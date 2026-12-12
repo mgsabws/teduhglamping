@@ -346,6 +346,7 @@ class PaymentSecurityGuardsTest extends TestCase
             ->map(fn (ActivityLog $log): string => json_encode($log->properties))
             ->implode(' ');
 
+        $this->assertStringNotContainsString('Tamu Rahasia PII', $logged);
         $this->assertStringNotContainsString('3201234567890001', $logged);
         $this->assertStringNotContainsString('6281234567890', $logged);
         $this->assertStringNotContainsString('rahasia-pii@example.com', $logged);

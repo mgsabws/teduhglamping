@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\NotifyTelegramNewReservation;
 use App\Jobs\SendBookingConfirmationJob;
 use App\Models\Product;
 use App\Models\Reservation;
@@ -421,9 +420,9 @@ class ReservationController extends Controller
                 'source' => 'online',
             ]);
 
-            // Notify admin via Telegram about new reservation
-            NotifyTelegramNewReservation::dispatch($reservation->id);
-
+            // Notifikasi admin via Telegram HANYA saat bukti pembayaran masuk
+            // (NotifyTelegramVerificationJob) — order baru tidak dikirim agar
+            // channel Telegram tidak penuh. Konfirmasi order tetap via WA.
             // Konfirmasi WhatsApp ke tamu (kode order + langkah pembayaran) —
             // via worker queue agar request pemesanan tidak terseret gateway.
             SendBookingConfirmationJob::dispatch($reservation->id);
@@ -435,11 +434,6 @@ class ReservationController extends Controller
                 [
                     'order_code' => $reservation->order_code,
                     'status' => $reservation->status,
-                    'visitor' => [
-                        'name' => $validated['visitor_name'],
-                        'whatsapp' => $whatsapp,
-                        'email' => $validated['visitor_email'] ?? null,
-                    ],
                     'unit_id' => $reservation->unit_id,
                     'package' => [
                         'id' => $reservation->package_id,

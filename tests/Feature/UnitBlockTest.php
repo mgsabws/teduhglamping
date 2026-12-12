@@ -130,6 +130,28 @@ class UnitBlockTest extends TestCase
         $this->assertSame(1, ActivityLog::where('event', 'unit.unblocked')->count());
     }
 
+    public function test_admin_occupancy_shows_ongoing_range_blocks(): void
+    {
+        $tenda = $this->tenda();
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+        $block = UnitBlock::create([
+            'unit_id' => $tenda->id,
+            'date' => Carbon::now('Asia/Jakarta')->subDay()->toDateString(),
+            'date_to' => Carbon::now('Asia/Jakarta')->addDay()->toDateString(),
+            'reason' => 'Blok multi-day aktif',
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/occupancy?month='.substr($today, 0, 7))
+            ->assertOk();
+
+        $this->assertTrue($response->viewData('blocks')->contains('id', $block->id));
+        $this->assertSame(
+            'Blok multi-day aktif',
+            $response->viewData('blockedDays')[$tenda->id][Carbon::now('Asia/Jakarta')->day] ?? null,
+        );
+    }
+
     public function test_block_validation_rejects_past_date(): void
     {
         $tenda = $this->tenda();

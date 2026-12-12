@@ -187,7 +187,11 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="max-w-[160px] truncate px-4 py-3.5 text-gray-600" x-text="r.unit_name ?? 'Tiket Masuk'"></td>
+                            <td class="max-w-[200px] px-4 py-3.5 text-gray-600">
+                                <p class="truncate" x-text="r.unit_name ?? 'Tiket Masuk'"></p>
+                                <p class="mt-0.5 text-[10px] text-violet-700" x-show="r.addons && r.addons.length"
+                                   x-text="'📦 ' + r.addons.map(a => a.name + ' ×' + a.quantity).join(', ')"></p>
+                            </td>
                             <td class="px-4 py-3.5 text-xs">
                                 <div class="flex items-center gap-1.5 font-semibold text-gray-700">
                                     <x-icon name="activity" x-show="r.payment_method === 'gateway'" x-cloak class="w-3.5 h-3.5" /><x-icon name="bank" x-show="r.payment_method !== 'gateway'" x-cloak class="w-3.5 h-3.5" />
@@ -269,8 +273,10 @@
 
                         <div class="grid grid-cols-2 gap-2 text-sm">
                             <div class="col-span-2 min-w-0">
-                                <p class="text-[10px] font-bold text-gray-400">Unit</p>
+                                <p class="text-[10px] font-bold text-gray-400">Unit / Tiket</p>
                                 <p class="break-words font-medium text-gray-800" x-text="r.unit_name ?? 'Tiket Masuk'"></p>
+                                <p class="mt-0.5 break-words text-[10px] text-violet-700" x-show="r.addons && r.addons.length"
+                                   x-text="'📦 ' + r.addons.map(a => a.name + ' ×' + a.quantity).join(', ')"></p>
                             </div>
                             <div class="min-w-0">
                                 <p class="text-[10px] font-bold text-gray-400">Check-in</p>

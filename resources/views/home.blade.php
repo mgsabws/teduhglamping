@@ -97,6 +97,36 @@
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-gray-50"></div>
     </section>
 
+    {{-- ================= PROMO VOUCHER (publik) ================= --}}
+    {{-- Hanya tampil saat ada voucher aktif, berlaku hari ini (WIB), kuota > 0. --}}
+    @if($promoVoucher)
+        @php
+            $promoShareText = '🎟️ Promo SIRESTEDUH! Kode '.$promoVoucher->code.' — '.$promoVoucher->summaryLabel().'. Kuota terbatas, pakai di halaman checkout reservasi online: '.route('checkout');
+        @endphp
+        <section class="px-4">
+            <div class="mx-auto flex max-w-7xl flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-amber-700">🎟️ Promo tersedia</p>
+                    <p class="mt-1 text-sm text-stone-700">
+                        Kode <span class="font-mono font-bold text-emerald-800">{{ $promoVoucher->code }}</span>
+                        &mdash; {{ $promoVoucher->summaryLabel() }}. Masukkan di halaman checkout reservasi online.
+                    </p>
+                </div>
+                <button type="button" onclick="copySiresPromo()"
+                        class="inline-flex shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-amber-800 transition hover:bg-amber-100 active:scale-95">
+                    Salin teks promo
+                </button>
+            </div>
+        </section>
+        <script>
+            function copySiresPromo() {
+                navigator.clipboard.writeText(@json($promoShareText))
+                    .then(function () { alert('Teks promo disalin — tempel di TikTok/media sosial Anda.'); })
+                    .catch(function () { alert('Gagal menyalin. Kode voucher: ' + @json($promoVoucher->code)); });
+            }
+        </script>
+    @endif
+
     {{-- ================= CERITA & GALERI (CMS) ================= --}}
     @if($latestArticles->isNotEmpty() || $galleryStrip->isNotEmpty())
         <section id="cerita" class="scroll-mt-24 px-4 py-14 sm:py-16">
@@ -432,7 +462,7 @@
                 </span>
                 <h2 class="mb-3 font-display text-3xl font-semibold text-emerald-950 sm:text-4xl">Ketersediaan Bulan Ini</h2>
                 <p class="mx-auto max-w-2xl text-base text-gray-600">
-                    Cek ketersediaan glamping &amp; aula sebelum booking — setiap tanggal menampilkan sisa slot: chip <b class="text-emerald-700">hijau</b> untuk glamping, chip <b class="text-sky-700">biru</b> untuk aula.
+                    Cek ketersediaan semua produk sewa sebelum booking — setiap tanggal menampilkan sisa slot per tipe: <b class="text-emerald-700">hijau</b> glamping, <b class="text-sky-700">biru</b> aula, <b class="text-amber-600">oranye</b> alat wisata.
                 </p>
             </div>
 
@@ -463,24 +493,23 @@
                     <template x-for="day in days" :key="day.date">
                         <div class="flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-lg border p-0.5 transition sm:aspect-square sm:p-1"
                              :class="cellClass(day)"
-                             :title="day.day + ': glamping ' + day.glamping + ' slot · aula ' + day.aula + ' slot'">
+                             :title="dayTitle(day)">
                             {{-- Nomor tanggal diwarnai sesuai status sel; hari ini = chip emerald filled --}}
                             <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold tabular-nums sm:h-8 sm:w-8 sm:text-base"
                                   :class="dayNumberClass(day)"
                                   x-text="day.day"></span>
                             {{-- Hari lampau: tanpa badge (redup klasik) --}}
-                            {{-- Kedua tipe habis --}}
-                            <span x-show="day.date >= todayISO && day.glamping <= 0 && day.aula <= 0"
+                            {{-- Semua tipe habis --}}
+                            <span x-show="day.date >= todayISO && allFull(day)"
                                   class="rounded bg-rose-600 px-1 py-0.5 text-[8px] font-extrabold text-white sm:text-[9px]">PENUH</span>
-                            {{-- Sisa slot per tipe: chip hijau=glamping, biru=aula, rose=tipe itu habis --}}
-                            <span x-show="day.date >= todayISO && (day.glamping > 0 || day.aula > 0)"
-                                  class="flex items-center gap-0.5 sm:gap-1">
-                                <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
-                                      :class="day.glamping > 0 ? 'bg-emerald-600 text-white' : 'bg-rose-200 text-rose-800'"
-                                      x-text="day.glamping"></span>
-                                <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
-                                      :class="day.aula > 0 ? 'bg-sky-600 text-white' : 'bg-rose-200 text-rose-800'"
-                                      x-text="day.aula"></span>
+                            {{-- Sisa slot per tipe (dinamis: tipe baru otomatis tampil) --}}
+                            <span x-show="day.date >= todayISO && anyAvailable(day)"
+                                  class="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1">
+                                <template x-for="type in types" :key="type">
+                                    <span class="rounded px-[3px] py-0.5 text-[9px] font-bold tabular-nums sm:px-1.5 sm:text-xs"
+                                          :class="(day[type] ?? 0) > 0 ? typeClass(type) : 'bg-rose-200 text-rose-800'"
+                                          x-text="day[type] ?? 0"></span>
+                                </template>
                             </span>
                         </div>
                     </template>
@@ -495,11 +524,14 @@
                     <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-amber-300 bg-amber-100"></span> terbatas</span>
                     <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-rose-300 bg-rose-100"></span> penuh</span>
                     <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-3.5 rounded border border-gray-200 bg-gray-100"></span> lampau</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-emerald-600 px-1.5 py-0.5 font-bold tabular-nums text-white">6</span> sisa glamping</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="rounded bg-sky-600 px-1.5 py-0.5 font-bold tabular-nums text-white">1</span> sisa aula</span>
+                    <template x-for="type in types" :key="'legend-'+type">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="rounded px-1.5 py-0.5 font-bold tabular-nums text-white" :class="typeClass(type)" x-text="totals[type] ?? 0"></span>
+                            <span x-text="typeLabel(type)"></span>
+                        </span>
+                    </template>
                     <span class="inline-flex items-center gap-1.5"><span class="rounded bg-rose-200 px-1.5 py-0.5 font-bold tabular-nums text-rose-800">0</span> tipe penuh</span>
                     <span class="inline-flex items-center gap-1.5"><span class="h-4 w-4 rounded-full bg-emerald-600"></span> hari ini</span>
-                    <span class="text-gray-400">Kapasitas: glamping <b x-text="totals.glamping"></b> slot · aula <b x-text="totals.aula"></b> slot</span>
                 </div>
 
                 <div class="mt-5 text-center">
@@ -1339,7 +1371,7 @@ function availabilityCalendar() {
     return {
         month: '',
         days: [],
-        totals: { glamping: 0, aula: 0 },
+        totals: { glamping: 0, aula: 0, alat_wisata: 0 },
         loading: true,
         error: '',
 
@@ -1383,6 +1415,40 @@ function availabilityCalendar() {
             return Array.from({ length: (first.getDay() + 6) % 7 });
         },
 
+        // Tipe diambil dari data server — unit baru otomatis ikut tampil.
+        get types() {
+            return Object.keys(this.totals || {});
+        },
+        typeClass(type) {
+            return ({
+                glamping: 'bg-emerald-600 text-white',
+                aula: 'bg-sky-600 text-white',
+                alat_wisata: 'bg-amber-500 text-white',
+            })[type] || 'bg-violet-600 text-white';
+        },
+        typeLabel(type) {
+            return ({
+                glamping: 'glamping',
+                aula: 'aula',
+                alat_wisata: 'alat wisata',
+            })[type] || String(type).replaceAll('_', ' ');
+        },
+        allFull(day) {
+            const types = this.types;
+            return types.length > 0 && types.every(type => (day[type] ?? 0) <= 0);
+        },
+        anyAvailable(day) {
+            return this.types.some(type => (day[type] ?? 0) > 0);
+        },
+        someFull(day) {
+            return this.types.some(type => (day[type] ?? 0) <= 0);
+        },
+        dayTitle(day) {
+            return day.day + ': ' + this.types
+                .map(type => this.typeLabel(type) + ' ' + (day[type] ?? 0) + ' slot')
+                .join(' · ');
+        },
+
         cellClass(day) {
             // Pewarnaan penuh per status (bukan polosan): hijau tersedia,
             // kuning terbatas, merah penuh, abu lampau. Hari ini mendapat
@@ -1392,16 +1458,16 @@ function availabilityCalendar() {
                 return 'border-gray-200 bg-gray-100';
             }
             let status;
-            if (day.glamping <= 0 && day.aula <= 0) {
+            if (this.allFull(day)) {
                 status = 'border-rose-300 bg-rose-100';
-            } else if (day.glamping <= 0 || day.aula <= 0) {
+            } else if (this.someFull(day)) {
                 status = 'border-amber-300 bg-amber-100';
             } else {
                 status = 'border-emerald-300 bg-emerald-100';
             }
             if (day.date === this.todayISO) {
                 status += ' ring-2 ring-emerald-500';
-            } else if (day.glamping > 0 && day.aula > 0) {
+            } else if (this.anyAvailable(day)) {
                 status += ' hover:border-emerald-500';
             }
             return status;
@@ -1415,10 +1481,10 @@ function availabilityCalendar() {
             if (day.date < this.todayISO) {
                 return 'text-gray-400';
             }
-            if (day.glamping <= 0 && day.aula <= 0) {
+            if (this.allFull(day)) {
                 return 'text-rose-700';
             }
-            if (day.glamping <= 0 || day.aula <= 0) {
+            if (this.someFull(day)) {
                 return 'text-amber-800';
             }
             return 'text-emerald-800';
@@ -1436,7 +1502,7 @@ function availabilityCalendar() {
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                     this.days = data.days || [];
-                    this.totals = data.totals || { glamping: 0, aula: 0 };
+                    this.totals = data.totals || { glamping: 0, aula: 0, alat_wisata: 0 };
                 } else {
                     this.error = data.message || 'Gagal memuat kalender ketersediaan.';
                 }

@@ -11,6 +11,7 @@ use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Unit;
 use App\Models\Visitor;
+use App\Models\Voucher;
 use App\Services\AulaPackageService;
 use App\Services\GlampingPackageService;
 use Illuminate\Http\RedirectResponse;
@@ -106,6 +107,8 @@ class PageController extends Controller
 
         $socialEmbeds = Setting::socialEmbeds();
 
+        $promoVoucher = $this->activePromoVoucher();
+
         return view('home', [
             'unitCount' => Unit::query()->count(),
             'packageCount' => count(GlampingPackageService::all()) + count(AulaPackageService::all()),
@@ -120,6 +123,7 @@ class PageController extends Controller
             'socialLinks' => Setting::socialLinks(),
             'socialEmbeds' => $socialEmbeds,
             'socialTiktokEmbedId' => Setting::tiktokEmbedId($socialEmbeds['tiktok']),
+            'promoVoucher' => $promoVoucher,
             'openingHours' => Setting::openingHours(),
             'latestArticles' => $latestArticles,
             'olderArticles' => $olderArticles,
@@ -133,7 +137,25 @@ class PageController extends Controller
 
     public function checkout(Request $request): View
     {
-        return view('public.checkout', ['orderCode' => $request->input('order_code')]);
+        return view('public.checkout', [
+            'orderCode' => $request->input('order_code'),
+            'promoVoucher' => $this->activePromoVoucher(),
+        ]);
+    }
+
+    /**
+     * Satu aturan voucher yang layak dipromosikan: aktif, berlaku hari ini
+     * (WIB), dan kuota masih ada. Dipakai beranda & checkout agar konsisten.
+     */
+    private function activePromoVoucher(): ?Voucher
+    {
+        $todayJakarta = now('Asia/Jakarta');
+
+        return Voucher::query()
+            ->where('is_active', true)
+            ->orderBy('ends_at')
+            ->get()
+            ->first(fn (Voucher $voucher): bool => $voucher->isValidForDate($todayJakarta) && $voucher->hasQuota());
     }
 
     public function payment(string $orderCode): RedirectResponse

@@ -13,6 +13,16 @@ class AvailabilityService
 {
     public const BLOCKING_STATUSES = ['pending', 'waiting_verification', 'paid', 'confirmed'];
 
+    /**
+     * Status yang sudah TERVERIFIKASI (pembelian lunas) untuk tampilan
+     * okupansi. Beda dari BLOCKING_STATUSES: order pending/menunggu verifikasi
+     * tetap menahan slot kalender, tapi belum boleh dilaporkan sebagai
+     * "terisi/dipesan" karena pembayarannya belum diverifikasi.
+     *
+     * @var list<string>
+     */
+    public const VERIFIED_STATUSES = ['paid', 'confirmed'];
+
     /** @return Collection<int, Unit> */
     public function availableUnits(Carbon $checkIn, Carbon $checkOut, ?string $type = null): Collection
     {
@@ -110,7 +120,7 @@ class AvailabilityService
         $monthEnd = $monthStart->copy()->day($daysInMonth);
 
         $reservations = Reservation::query()
-            ->whereIn('status', self::BLOCKING_STATUSES)
+            ->whereIn('status', self::VERIFIED_STATUSES)
             ->whereNotNull('unit_id')
             // <= : check-in di tanggal terakhir bulan tetap menempati malam
             // terakhir (mis. malam 31 Des harus terhitung terisi). whereDate()
@@ -149,14 +159,31 @@ class AvailabilityService
 
     public function dailyRemainingByType(Carbon $monthStart, int $daysInMonth): array
     {
-        $units = Unit::query()->whereIn('type', ['glamping', 'aula'])->get(['id', 'type', 'stock']);
+        // Semua produk sewa mengikuti kalender publik — tipe baru yang
+        // ditambahkan admin otomatis tampil tanpa mengubah kode di sini.
+        $units = Unit::query()->orderBy('type')->orderBy('id')->get(['id', 'type', 'stock']);
 
-        $stockByType = ['glamping' => 0, 'aula' => 0];
+        $stockByType = [];
         $unitMeta = [];
         foreach ($units as $unit) {
-            $stockByType[$unit->type] += (int) $unit->stock;
-            $unitMeta[$unit->id] = ['type' => $unit->type, 'stock' => (int) $unit->stock];
+            $type = (string) $unit->type;
+            $stockByType[$type] = ($stockByType[$type] ?? 0) + (int) $unit->stock;
+            $unitMeta[$unit->id] = ['type' => $type, 'stock' => (int) $unit->stock];
         }
+
+        // Urutan stabil: glamping, aula, lalu tipe lain sesuai abjad.
+        $ordered = [];
+        foreach (['glamping', 'aula'] as $priority) {
+            if (array_key_exists($priority, $stockByType)) {
+                $ordered[$priority] = $stockByType[$priority];
+            }
+        }
+        foreach ($stockByType as $type => $stock) {
+            if (! array_key_exists($type, $ordered)) {
+                $ordered[$type] = $stock;
+            }
+        }
+        $stockByType = $ordered;
 
         $counts = $this->monthlyUnitOccupancy($monthStart, $daysInMonth);
 
@@ -181,7 +208,7 @@ class AvailabilityService
 
         $days = [];
         for ($day = 1; $day <= $daysInMonth; $day++) {
-            $remainingByType = ['glamping' => 0, 'aula' => 0];
+            $remainingByType = array_fill_keys(array_keys($stockByType), 0);
 
             foreach ($unitMeta as $unitId => $meta) {
                 if (in_array($unitId, $blocksByDay[$day] ?? [], true)) {
@@ -190,12 +217,14 @@ class AvailabilityService
                 $remainingByType[$meta['type']] += $meta['stock'] - min($counts[$unitId][$day] ?? 0, $meta['stock']);
             }
 
-            $days[] = [
+            $dayRow = [
                 'date' => $monthStart->copy()->day($day)->toDateString(),
                 'day' => $day,
-                'glamping' => $remainingByType['glamping'],
-                'aula' => $remainingByType['aula'],
             ];
+            foreach ($remainingByType as $type => $remaining) {
+                $dayRow[$type] = $remaining;
+            }
+            $days[] = $dayRow;
         }
 
         return ['days' => $days, 'totals' => $stockByType];
@@ -293,23 +322,33 @@ class AvailabilityService
 
         $glamping = fn (Reservation $reservation): bool => $reservation->unit !== null && $reservation->unit->type === 'glamping';
 
-        // MERAH: sudah check-in & belum check-out (apa pun tanggalnya — stay
-        // yang telat di-check-out tetap tampil merah "LEWAT WAKTU").
+        // MERAH: SUDAH check-in & belum check-out. Penanda check-in = tiket
+        // ter-scan (is_used), BUKAN status 'checked_in' — alur gate mengubah
+        // paid → confirmed saat scan, sehingga reservasi yang sudah dipakai
+        // tamu sebelumnya tampil "DIPESAN" (salah). Status 'checked_in' tetap
+        // diterima untuk data lama. Apa pun tanggalnya: stay yang telat
+        // di-check-out tetap merah "LEWAT WAKTU".
+        $usedTicket = fn ($query) => $query->where('is_used', true);
         $occupied = Reservation::query()
-            ->with('visitor:id,name')
-            ->where('status', 'checked_in')
+            ->with(['visitor:id,name', 'ticket'])
+            ->where(function ($query) use ($usedTicket): void {
+                $query->where('status', 'checked_in')
+                    ->orWhereHas('ticket', $usedTicket);
+            })
+            ->whereNotIn('status', ['checked_out', 'cancelled'])
             ->orderBy('check_in_date')
             ->orderBy('check_in_time')
             ->get()
             ->filter($glamping)
             ->values();
 
-        // KUNING: dipesan untuk hari/malam ini, belum check-in, dan masa
+        // KUNING: dipesan untuk hari/malam ini, BELUM di-scan, dan masa
         // menginapnya belum berakhir (stay same-day yang jam check-out-nya
         // lewat tidak dihitung — slot kembali bebas).
         $booked = Reservation::query()
-            ->with('visitor:id,name')
+            ->with(['visitor:id,name', 'ticket'])
             ->whereIn('status', ['paid', 'confirmed'])
+            ->whereDoesntHave('ticket', $usedTicket)
             ->whereDate('check_in_date', '<=', $today)
             ->whereDate('check_out_date', '>=', $today)
             ->orderBy('check_in_date')
@@ -346,7 +385,7 @@ class AvailabilityService
                 continue;
             }
 
-            $isOccupied = $reservation->status === 'checked_in';
+            $isOccupied = $reservation->status === 'checked_in' || $reservation->ticket?->is_used === true;
             $checkoutAt = $wallClock($reservation, 'check_out_date', 'check_out_time', '23:59:59');
             $checkinAt = $wallClock($reservation, 'check_in_date', 'check_in_time', '00:00:00');
             $remaining = null;

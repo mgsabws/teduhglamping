@@ -128,6 +128,81 @@ class AdminOccupancyPageTest extends TestCase
         $this->assertArrayNotHasKey($unit->id, $occupancy);
     }
 
+    public function test_new_rental_unit_created_via_admin_appears_in_occupancy_automatically(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->postJson('/api/admin/units', [
+            'name' => 'Alat Baru Otomatis',
+            'type' => 'alat_wisata',
+            'price' => 75000,
+            'capacity' => 2,
+            'stock' => 4,
+        ])->assertStatus(201);
+
+        // Tanpa konfigurasi tambahan: unit baru langsung masuk kalender okupansi.
+        $this->get('/admin/occupancy?month='.now('Asia/Jakarta')->format('Y-m'))
+            ->assertOk()
+            ->assertSee('Alat Baru Otomatis');
+    }
+
+    public function test_all_rental_types_are_listed_in_occupancy(): void
+    {
+        $this->actingAs($this->admin());
+
+        $unit = Unit::create([
+            'name' => 'Alat Wisata Pendakian',
+            'type' => 'alat_wisata',
+            'price' => 150000,
+            'capacity' => 4,
+            'stock' => 3,
+        ]);
+        $visitor = Visitor::create(['name' => 'Tamu Alat', 'whatsapp_number' => '081200000077']);
+
+        Reservation::create([
+            'order_code' => 'SIRES-ALAT1',
+            'visitor_id' => $visitor->id,
+            'unit_id' => $unit->id,
+            'check_in_date' => '2026-12-20',
+            'check_out_date' => '2026-12-21',
+            'total_price' => 150000,
+            'status' => 'paid',
+        ]);
+
+        $response = $this->get('/admin/occupancy?month=2026-12');
+
+        $response->assertOk()->assertSee('Alat Wisata Pendakian');
+        $occupancy = $response->viewData('occupancy');
+        $this->assertSame(1, $occupancy[$unit->id][20] ?? 0);
+        $this->assertSame(0, $occupancy[$unit->id][21] ?? 0);
+    }
+
+    public function test_unverified_orders_are_not_counted_as_occupancy(): void
+    {
+        $this->actingAs($this->admin());
+
+        $unit = $this->unit('Tenda Verifikasi', 1);
+        $visitor = Visitor::create(['name' => 'Tamu Belum Lunas', 'whatsapp_number' => '081200000099']);
+
+        foreach (['pending', 'waiting_verification'] as $i => $status) {
+            Reservation::create([
+                'order_code' => 'SIRES-UNVER-'.$i,
+                'visitor_id' => $visitor->id,
+                'unit_id' => $unit->id,
+                'check_in_date' => '2026-12-15',
+                'check_out_date' => '2026-12-16',
+                'total_price' => 300000,
+                'status' => $status,
+            ]);
+        }
+
+        $response = $this->get('/admin/occupancy?month=2026-12');
+
+        // Order belum terverifikasi TIDAK dilaporkan terisi (meski tetap
+        // menahan slot di kalender ketersediaan).
+        $this->assertArrayNotHasKey($unit->id, $response->viewData('occupancy'));
+    }
+
     public function test_kasir_cannot_access_occupancy_page(): void
     {
         $this->actingAs(User::create([

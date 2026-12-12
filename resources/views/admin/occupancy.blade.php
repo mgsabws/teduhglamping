@@ -40,7 +40,7 @@
             <div>
                 <h2 class="text-sm font-bold text-gray-800">🛏️ Tracker Kamar Glamping — Real-time</h2>
                 <p class="text-[10px] text-gray-400">
-                    <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-rose-500"></span> Masih menginap</span> ·
+                    <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-rose-500"></span> Sedang digunakan</span> ·
                     <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-amber-400"></span> Dipesan hari ini</span> ·
                     <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> Bebas</span>
                     — segarkan otomatis tiap 60 dtk (terakhir {{ $tracker['generated_at'] }} WIB)
@@ -55,7 +55,7 @@
             @foreach($tracker['slots'] as $slot)
                 @php
                     $statusMeta = [
-                        'occupied' => ['dot' => 'bg-rose-500', 'card' => 'border-rose-300 bg-rose-50', 'label' => 'MENGINAP', 'text' => 'text-rose-700'],
+                        'occupied' => ['dot' => 'bg-rose-500', 'card' => 'border-rose-300 bg-rose-50', 'label' => 'SEDANG DIGUNAKAN', 'text' => 'text-rose-700'],
                         'booked' => ['dot' => 'bg-amber-400', 'card' => 'border-amber-300 bg-amber-50', 'label' => 'DIPESAN', 'text' => 'text-amber-700'],
                         'free' => ['dot' => 'bg-emerald-400', 'card' => 'border-emerald-200 bg-emerald-50/60', 'label' => 'BEBAS', 'text' => 'text-emerald-700'],
                     ][$slot['status']];
@@ -91,7 +91,7 @@
             const url = @json(route('admin.occupancy.tracker'));
 
             const meta = {
-                occupied: { dot: 'bg-rose-500', card: 'border-rose-300 bg-rose-50', label: 'MENGINAP', text: 'text-rose-700' },
+                occupied: { dot: 'bg-rose-500', card: 'border-rose-300 bg-rose-50', label: 'SEDANG DIGUNAKAN', text: 'text-rose-700' },
                 booked: { dot: 'bg-amber-400', card: 'border-amber-300 bg-amber-50', label: 'DIPESAN', text: 'text-amber-700' },
                 free: { dot: 'bg-emerald-400', card: 'border-emerald-200 bg-emerald-50/60', label: 'BEBAS', text: 'text-emerald-700' },
             };
@@ -194,7 +194,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $daysInMonth + 1 }}" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada unit tenda/aula.</td>
+                            <td colspan="{{ $daysInMonth + 1 }}" class="px-4 py-10 text-center text-sm text-gray-400">Belum ada unit sewa.</td>
                         </tr>
                     @endforelse
                 </tbody>

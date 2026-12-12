@@ -425,6 +425,26 @@ class CheckInController extends Controller
                     ];
                 }
 
+                // Tanggal scan WAJIB sama dengan tanggal check-in yang dipesan
+                // (hari kalender WIB). Tiket yang dipesan untuk tanggal lain
+                // ditolak — baik dipindai lebih awal maupun setelahnya.
+                // Tiket walk-in (tanpa reservasi) tidak terkena aturan ini.
+                $bookingDate = $reservation->check_in_date?->toDateString();
+                $scanDate = $now->copy()->timezone('Asia/Jakarta')->toDateString();
+                if ($bookingDate !== null && $scanDate !== $bookingDate) {
+                    return [
+                        'ok' => 'wrong_date',
+                        'ticket' => $ticket,
+                        'reservation' => $reservation,
+                        'conflict' => false,
+                        'booking_date' => $bookingDate,
+                        'scan_date' => $scanDate,
+                        'message' => 'Check-in ditolak: reservasi '.$reservation->order_code
+                            .' dipesan untuk tanggal '.$bookingDate
+                            .'. Pemindaian hanya berlaku pada tanggal pemesanan (hari ini: '.$scanDate.').',
+                    ];
+                }
+
                 // Waktu mulai = saat scan; selesai = mulai + durasi paket (sistem). Cegah bentrok jika jam tsb masih terpakai.
                 $actualIn = $now->copy()->timezone('Asia/Jakarta');
                 $actualOut = null;
@@ -585,6 +605,36 @@ class CheckInController extends Controller
                     'check_out_date' => $reservation->check_out_date?->format('Y-m-d'),
                     'check_out_time' => $reservation->check_out_time ? substr($reservation->check_out_time, 0, 5) : null,
                 ] : null,
+            ], 409);
+        }
+
+        if ($result['ok'] === 'wrong_date') {
+            /** @var Ticket $ticket */
+            $ticket = $result['ticket'];
+            /** @var Reservation $reservation */
+            $reservation = $result['reservation'];
+
+            AuditLogger::log(
+                'checkin.rejected',
+                'Check-in ditolak (di luar tanggal pemesanan): '.$reservation->order_code,
+                $reservation,
+                [
+                    'ticket_id' => $ticket->id,
+                    'reservation_id' => $reservation->id,
+                    'order_code' => $reservation->order_code,
+                    'booking_date' => $result['booking_date'],
+                    'scan_date' => $result['scan_date'],
+                    'message' => $result['message'],
+                ],
+                $request,
+                null,
+                $reservation->order_code
+            );
+
+            return response()->json([
+                'success' => false,
+                'status' => 'invalid_date',
+                'message' => $result['message'],
             ], 409);
         }
 

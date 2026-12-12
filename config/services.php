@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Setting;
+
 return [
 
     /*
@@ -43,21 +45,21 @@ return [
     ],
 
     'midtrans' => [
-        'enabled' => env('MIDTRANS_ENABLED', true),
-        'server_key' => env('MIDTRANS_SERVER_KEY'),
-        'client_key' => env('MIDTRANS_CLIENT_KEY'),
-        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+        'enabled' => env('MIDTRANS_ENABLED') !== null ? env('MIDTRANS_ENABLED') : (Setting::get('midtrans_enabled', '1') === '1'),
+        'server_key' => env('MIDTRANS_SERVER_KEY') ?: Setting::get('midtrans_server_key'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY') ?: Setting::get('midtrans_client_key'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION') !== null ? env('MIDTRANS_IS_PRODUCTION') : (Setting::get('midtrans_is_production', '0') === '1'),
         'enabled_payments' => array_filter(array_map('trim', explode(',', (string) env('MIDTRANS_ENABLED_PAYMENTS', 'qris,gopay,shopeepay,other_qris,bca_va,bni_va,bri_va,permata_va')))),
     ],
 
     'fonnte' => [
-        'token' => env('FONNTE_API_TOKEN'),
+        'token' => env('FONNTE_API_TOKEN') ?: Setting::get('fonnte_api_token'),
         'api_url' => env('FONNTE_API_URL', 'https://api.fonnte.com/send'),
     ],
 
     'telegram' => [
-        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
-        'chat_id' => env('TELEGRAM_CHAT_ID'),
+        'bot_token' => env('TELEGRAM_BOT_TOKEN') ?: Setting::get('telegram_bot_token'),
+        'chat_id' => env('TELEGRAM_CHAT_ID') ?: Setting::get('telegram_chat_id'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 

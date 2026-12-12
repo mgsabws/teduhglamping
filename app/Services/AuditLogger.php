@@ -28,6 +28,7 @@ class AuditLogger
         // visitor_email, whatsapp_number, marriage_certificate_number, dsb.
         // Email staf tetap terbaca di subject_label/description audit user.
         'ktp', 'whatsapp', 'marriage', 'email',
+        'visitor_name', 'user_name', 'ktp_name', 'message', 'history', 'session_id',
     ];
 
     /**

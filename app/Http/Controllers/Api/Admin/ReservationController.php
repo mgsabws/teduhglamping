@@ -15,7 +15,7 @@ class ReservationController extends Controller
     public function pending(): JsonResponse
     {
         $reservations = Reservation::query()
-            ->with(['visitor', 'unit', 'payment'])
+            ->with(['visitor', 'unit', 'payment', 'addons.product'])
             ->where('status', 'waiting_verification')
             ->latest()
             ->limit(50)
@@ -29,6 +29,13 @@ class ReservationController extends Controller
                 'visitor_name' => $reservation->visitor?->name,
                 'visitor_whatsapp' => $reservation->visitor?->whatsapp_number,
                 'unit_name' => $reservation->unit?->name,
+                // Semua produk yang dibeli tampil di verifikasi — tidak hanya
+                // tiket/unit (addon ikut ditampilkan di view admin).
+                'addons' => $reservation->addons->map(fn ($addon): array => [
+                    'name' => $addon->product?->name ?? 'Produk',
+                    'quantity' => (int) $addon->quantity,
+                    'price' => (float) $addon->price,
+                ])->values()->all(),
                 'check_in_date' => optional($reservation->check_in_date)->toDateString(),
                 'check_in_time' => $reservation->check_in_time ? substr($reservation->check_in_time, 0, 5) : null,
                 'check_out_date' => optional($reservation->check_out_date)->toDateString(),
