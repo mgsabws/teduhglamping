@@ -157,8 +157,8 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     // Bank payment settings & manual payment QR
     Route::get('/settings/bank', [BankSettingsController::class, 'show'])->name('api.admin.settings.bank.show');
     Route::put('/settings/bank', [BankSettingsController::class, 'update'])->name('api.admin.settings.bank.update');
-    Route::post('/settings/bank-qr', [BankSettingsController::class, 'uploadQr'])->name('api.admin.settings.bank-qr.upload');
-    Route::delete('/settings/bank-qr', [BankSettingsController::class, 'deleteQr'])->name('api.admin.settings.bank-qr.delete');
+    Route::post('/settings/bank/upload-qr', [BankSettingsController::class, 'uploadQr'])->name('api.admin.settings.bank.upload-qr');
+    Route::delete('/settings/bank/delete-qr', [BankSettingsController::class, 'deleteQr'])->name('api.admin.settings.bank.delete-qr');
 
     // Log viewer
     Route::get('/logs', [LogController::class, 'files'])->name('api.admin.logs.files');

@@ -22,17 +22,20 @@ class MaintenanceController extends Controller
     }
 
     /**
-     * Toggle maintenance mode on/off (admin only).
+     * Toggle maintenance mode on/off or update message (admin only).
      */
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'enabled' => ['required', 'boolean'],
+            'enabled' => ['nullable', 'boolean'],
             'message' => ['nullable', 'string', 'max:500'],
         ]);
 
         $before = ['enabled' => Setting::maintenanceEnabled(), 'message' => Setting::maintenanceMessage()];
-        Setting::set('maintenance_mode', $validated['enabled'] ? '1' : '0');
+
+        if (array_key_exists('enabled', $validated)) {
+            Setting::set('maintenance_mode', $validated['enabled'] ? '1' : '0');
+        }
 
         if (array_key_exists('message', $validated)) {
             Setting::set('maintenance_message', $validated['message'] !== '' ? $validated['message'] : null);

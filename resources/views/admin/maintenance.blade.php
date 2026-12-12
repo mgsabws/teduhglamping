@@ -437,7 +437,7 @@ function maintenancePage() {
         async saveHours() {
             this.hoursSaving = true;
             try {
-                const res = await fetch('/api/admin/settings/operating-hours', {
+                const res = await fetch('/api/admin/settings/opening-hours', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                     body: JSON.stringify(this.hours),
@@ -523,7 +523,7 @@ function maintenancePage() {
             }
             this.bankQrUploading = true;
             const form = new FormData();
-            form.append('qr_code', file);
+            form.append('qr', file);
             try {
                 const res = await fetch('/api/admin/settings/bank/upload-qr', {
                     method: 'POST',
@@ -532,7 +532,7 @@ function maintenancePage() {
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    this.bankSettings.manual_payment_qr_url = data.qr_code_url;
+                    this.bankSettings.manual_payment_qr_url = data.url;
                     this.showToast('QR code berhasil diunggah.');
                     event.target.value = '';
                 } else {
@@ -567,7 +567,7 @@ function maintenancePage() {
                 const res = await fetch('/api/admin/settings/qris', { headers: { Accept: 'application/json' } });
                 if (res.ok) {
                     const data = await res.json();
-                    this.qrisUrl = data.qris_url || '';
+                    this.qrisUrl = data.url || '';
                 }
             } catch (e) {
                 console.error('Gagal memuat QRIS:', e);
@@ -583,16 +583,16 @@ function maintenancePage() {
             }
             this.qrisUploading = true;
             const form = new FormData();
-            form.append('qris_image', file);
+            form.append('qris', file);
             try {
-                const res = await fetch('/api/admin/settings/upload-qris', {
+                const res = await fetch('/api/admin/settings/qris', {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                     body: form,
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    this.qrisUrl = data.qris_url;
+                    this.qrisUrl = data.url;
                     this.showToast('QRIS kasir berhasil diunggah.');
                     event.target.value = '';
                 } else {
@@ -607,7 +607,7 @@ function maintenancePage() {
         async removeQris() {
             if (!confirm('Hapus gambar QRIS kasir?')) return;
             try {
-                const res = await fetch('/api/admin/settings/delete-qris', {
+                const res = await fetch('/api/admin/settings/qris', {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                 });
