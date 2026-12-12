@@ -85,7 +85,13 @@ class AutoCheckoutTest extends TestCase
     {
         $reservation = $this->makeReservation('confirmed', now()->subDay()->toDateString(), true);
 
-        Http::fake(['*' => Http::response(['status' => true], 200)]);
+        // Set Fonnte token agar service tidak throw sebelum HTTP call
+        config(['services.fonnte.token' => 'test-token']);
+
+        // Fake Fonnte WhatsApp API call
+        Http::fake([
+            'api.fonnte.com/*' => Http::response(['status' => true], 200),
+        ]);
 
         $this->artisan('reservations:auto-checkout')->assertSuccessful();
 

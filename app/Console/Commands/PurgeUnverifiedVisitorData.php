@@ -29,6 +29,15 @@ class PurgeUnverifiedVisitorData extends Command
 
     public function handle(): int
     {
+        try {
+            // Health check: skip silently jika database tidak tersedia
+            \DB::connection()->getPdo();
+        } catch (\Exception $e) {
+            $this->warn('Database tidak tersedia: '.$e->getMessage());
+
+            return self::SUCCESS;
+        }
+
         $minutes = max(1, (int) $this->option('minutes'));
         $cutoff = now()->subMinutes($minutes);
 

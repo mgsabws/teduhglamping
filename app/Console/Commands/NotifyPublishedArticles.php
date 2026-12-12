@@ -19,6 +19,15 @@ class NotifyPublishedArticles extends Command
 
     public function handle(TelegramBotService $telegram): int
     {
+        try {
+            // Health check: skip silently jika database tidak tersedia
+            \DB::connection()->getPdo();
+        } catch (\Exception $e) {
+            $this->warn('Database tidak tersedia: '.$e->getMessage());
+
+            return self::SUCCESS;
+        }
+
         $today = now('Asia/Jakarta')->toDateString();
 
         $articles = Article::query()

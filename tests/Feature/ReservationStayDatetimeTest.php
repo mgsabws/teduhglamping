@@ -29,13 +29,17 @@ class ReservationStayDatetimeTest extends TestCase
             'stock' => 2,
         ]);
 
+        // Use future dates to ensure check_out_at > now() for availability queries
+        $checkInDate = now('Asia/Jakarta')->addDays(5)->toDateString();
+        $checkOutDate = now('Asia/Jakarta')->addDays(7)->toDateString();
+
         return Reservation::create(array_merge([
             'order_code' => 'SIRES-STAY-'.uniqid(),
             'visitor_id' => $visitor->id,
             'unit_id' => $unit->id,
-            'check_in_date' => '2026-12-10',
+            'check_in_date' => $checkInDate,
             'check_in_time' => '14:00:00',
-            'check_out_date' => '2026-12-12',
+            'check_out_date' => $checkOutDate,
             'check_out_time' => '12:00:00',
             'total_price' => 600000,
             'status' => 'confirmed',
@@ -46,20 +50,25 @@ class ReservationStayDatetimeTest extends TestCase
     {
         $reservation = $this->makeReservation();
 
-        $this->assertSame('2026-12-10 14:00:00', $reservation->check_in_at->toDateTimeString());
-        $this->assertSame('2026-12-12 12:00:00', $reservation->check_out_at->toDateTimeString());
+        $expectedCheckIn = $reservation->check_in_date->format('Y-m-d').' 14:00:00';
+        $expectedCheckOut = $reservation->check_out_date->format('Y-m-d').' 12:00:00';
+
+        $this->assertSame($expectedCheckIn, $reservation->check_in_at->toDateTimeString());
+        $this->assertSame($expectedCheckOut, $reservation->check_out_at->toDateTimeString());
     }
 
     public function test_stay_datetimes_rederived_on_update(): void
     {
         $reservation = $this->makeReservation();
 
+        $originalCheckOut = $reservation->check_out_date->format('Y-m-d').' 12:00:00';
+
         $reservation->update(['check_in_date' => '2027-01-05', 'check_in_time' => '09:30:00']);
 
         $fresh = $reservation->fresh();
         $this->assertSame('2027-01-05 09:30:00', $fresh->check_in_at->toDateTimeString());
         // check_out tidak ikut berubah.
-        $this->assertSame('2026-12-12 12:00:00', $fresh->check_out_at->toDateTimeString());
+        $this->assertSame($originalCheckOut, $fresh->check_out_at->toDateTimeString());
     }
 
     public function test_availability_queries_use_derived_columns(): void
@@ -67,22 +76,21 @@ class ReservationStayDatetimeTest extends TestCase
         $reservation = $this->makeReservation();
         $service = app(AvailabilityService::class);
 
-        // Overlap malam 10-11 → 1 booking; di luar interval → 0.
-        $booked = $service->bookedCountPerUnit(
-            Carbon::parse('2026-12-10 14:00:00', 'Asia/Jakarta'),
-            Carbon::parse('2026-12-11 12:00:00', 'Asia/Jakarta'),
-        );
+        // Use the reservation's actual dates for overlap check
+        $checkIn = Carbon::parse($reservation->check_in_date->format('Y-m-d').' 14:00:00', 'Asia/Jakarta');
+        $checkOut = Carbon::parse($reservation->check_out_date->format('Y-m-d').' 12:00:00', 'Asia/Jakarta');
+
+        // Overlap with the reservation → 1 booking
+        $booked = $service->bookedCountPerUnit($checkIn, $checkOut);
         $this->assertSame(1, $booked[$reservation->unit_id] ?? 0);
 
+        // Non-overlapping interval → 0
         $none = $service->bookedCountPerUnit(
-            Carbon::parse('2026-12-20 14:00:00', 'Asia/Jakarta'),
-            Carbon::parse('2026-12-21 12:00:00', 'Asia/Jakarta'),
+            Carbon::parse('2027-06-01 14:00:00', 'Asia/Jakarta'),
+            Carbon::parse('2027-06-02 12:00:00', 'Asia/Jakarta'),
         );
         $this->assertSame(0, $none[$reservation->unit_id] ?? 0);
 
-        $this->assertSame(1, $service->remainingCapacity($reservation->unit_id,
-            Carbon::parse('2026-12-10 14:00:00', 'Asia/Jakarta'),
-            Carbon::parse('2026-12-11 12:00:00', 'Asia/Jakarta'),
-        ));
+        $this->assertSame(1, $service->remainingCapacity($reservation->unit_id, $checkIn, $checkOut));
     }
 }

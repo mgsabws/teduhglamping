@@ -29,6 +29,15 @@ class SendCheckinReminders extends Command
      */
     public function handle(ETicketWhatsappService $whatsapp): int
     {
+        try {
+            // Health check: skip silently jika database tidak tersedia
+            \DB::connection()->getPdo();
+        } catch (\Exception $e) {
+            $this->warn('Database tidak tersedia: '.$e->getMessage());
+
+            return self::SUCCESS;
+        }
+
         $tomorrow = Carbon::tomorrow('Asia/Jakarta')->toDateString();
 
         $reservations = Reservation::query()

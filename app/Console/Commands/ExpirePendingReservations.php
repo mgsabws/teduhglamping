@@ -31,6 +31,15 @@ class ExpirePendingReservations extends Command
      */
     public function handle(ReservationCancellationService $cancellations, ReservationStatusNotifier $notifier): int
     {
+        try {
+            // Health check: skip silently jika database tidak tersedia
+            \DB::connection()->getPdo();
+        } catch (\Exception $e) {
+            $this->warn('Database tidak tersedia: '.$e->getMessage());
+
+            return self::SUCCESS;
+        }
+
         $hours = max(1, (int) $this->option('hours'));
         $waitingHours = max(1, (int) $this->option('waiting-hours'));
         $pendingCutoff = now()->subHours($hours);
