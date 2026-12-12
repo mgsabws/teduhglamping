@@ -1,241 +1,349 @@
 @extends('layouts.admin')
-@section('page-title', 'Mode Maintenance')
+@section('page-title', 'Pengaturan & Maintenance')
 
 @section('content')
-<div x-data="maintenancePage()" x-init="load()" class="max-w-3xl mx-auto space-y-6">
+<div x-data="maintenancePage()" x-init="load()" class="max-w-6xl mx-auto pb-12">
 
-    {{-- Toast --}}
+    {{-- Toast Notification --}}
     <div x-show="toast.message" x-cloak x-transition
-         :class="toast.isError ? 'bg-red-700' : 'bg-green-700'"
-         class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-[calc(100vw-2rem)] text-white text-sm font-semibold rounded-xl shadow-xl px-5 py-3.5">
-        <span x-text="toast.message"></span>
-    </div>
-
-    {{-- Status banner --}}
-    <div data-scroll-reveal class="card-hover-lift rounded-xl border p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
-         :class="enabled ? 'bg-yellow-50 border-yellow-300' : 'bg-green-50 border-green-200'">
-        <div class="shrink-0">
-            <svg x-show="enabled" x-cloak class="w-12 h-12 sm:w-14 sm:h-14 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <svg x-show="!enabled" x-cloak class="w-12 h-12 sm:w-14 sm:h-14 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        </div>
-        <div>
-            <p class="text-xs font-bold text-gray-500">Status Sistem</p>
-            <p class="text-2xl font-extrabold" :class="enabled ? 'text-yellow-700' : 'text-green-800'" x-text="enabled ? 'SEDANG DALAM PERBAIKAN' : 'SISTEM AKTIF NORMAL'"></p>
-            <p class="text-xs text-gray-500 mt-1" x-show="enabled">Hanya admin yang dapat login & mengakses aplikasi.</p>
+         class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
+        <div :class="toast.isError ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'"
+             class="relative rounded-xl px-4 py-3 border shadow-lg flex items-center justify-between">
+            <span x-text="toast.message" class="text-sm font-semibold"></span>
+            <button @click="toast.message = ''" class="text-xl leading-none opacity-60 hover:opacity-100">×</button>
         </div>
     </div>
 
-    {{-- Toggle --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Aktifkan / Nonaktifkan</h2>
-        <p class="text-xs text-gray-400 mt-1">Saat AKTIF, publik &amp; staf non-admin akan melihat halaman "Sedang dalam Perbaikan". Admin tetap bisa login dan bekerja penuh.</p>
-        <button @click="toggle()" :disabled="saving"
-                :class="enabled ? 'bg-yellow-500 hover:bg-yellow-400 text-yellow-950' : 'bg-yellow-600 hover:bg-yellow-500 text-white'"
-                class="mt-4 w-full sm:w-auto font-extrabold px-8 py-4 rounded-xl transition text-base">
-            <span x-show="!saving" x-text="enabled ? 'Matikan Maintenance (Aktifkan Sistem)' : 'Aktifkan Maintenance'"></span>
-            <span x-show="saving" x-cloak>Menyimpan...</span>
+    {{-- Page Header --}}
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900">Pengaturan & Maintenance</h1>
+        <p class="text-sm text-slate-500 mt-1">Kelola konfigurasi sistem, kredensial gateway, dan mode maintenance aplikasi.</p>
+    </div>
+
+    {{-- Tab Navigation --}}
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0">
+        <button @click="activeTab = 'maintenance'" :class="activeTab === 'maintenance' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'"
+                class="shrink-0 px-4 py-2.5 rounded-lg font-semibold text-sm transition">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg>
+            Maintenance
+        </button>
+        <button @click="activeTab = 'payments'" :class="activeTab === 'payments' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'"
+                class="shrink-0 px-4 py-2.5 rounded-lg font-semibold text-sm transition">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+            Pembayaran
+        </button>
+        <button @click="activeTab = 'notifications'" :class="activeTab === 'notifications' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'"
+                class="shrink-0 px-4 py-2.5 rounded-lg font-semibold text-sm transition">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+            Notifikasi
+        </button>
+        <button @click="activeTab = 'info'" :class="activeTab === 'info' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'"
+                class="shrink-0 px-4 py-2.5 rounded-lg font-semibold text-sm transition">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Info
         </button>
     </div>
 
-    {{-- Message --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Pesan yang Ditampilkan</h2>
-        <p class="text-xs text-gray-400 mt-1">Pesan ini yang tampil di halaman "Sedang dalam Perbaikan".</p>
-        <textarea x-model="message" rows="3" maxlength="500"
-                  class="mt-3 w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-600"></textarea>
-        <div class="flex items-center justify-between gap-3 mt-3">
-            <p class="text-[11px] text-gray-400"><span x-text="message.length"></span>/500 karakter</p>
-            <button @click="saveMessage()" :disabled="saving"
-                    :class="saving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
-                    class="text-sm font-bold text-white rounded-xl px-5 py-2.5 transition">Simpan Pesan</button>
+    {{-- TAB: MAINTENANCE --}}
+    <div x-show="activeTab === 'maintenance'" x-cloak class="space-y-6">
+
+        {{-- Status Banner --}}
+        <div :class="enabled ? 'bg-yellow-50 border-yellow-200' : 'bg-emerald-50 border-emerald-200'"
+             class="rounded-xl border p-5 flex items-start gap-4">
+            <div class="shrink-0 mt-0.5">
+                <svg x-show="enabled" x-cloak class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <svg x-show="!enabled" x-cloak class="w-6 h-6 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            </div>
+            <div class="flex-1">
+                <p class="text-sm text-slate-600 font-medium">Status Sistem</p>
+                <p class="text-xl font-bold mt-1" :class="enabled ? 'text-yellow-700' : 'text-emerald-700'" x-text="enabled ? '🔧 Maintenance Aktif' : '✓ Sistem Normal'"></p>
+                <p class="text-xs text-slate-600 mt-2" x-show="enabled">Hanya admin yang dapat login. Publik & staf akan melihat halaman perbaikan.</p>
+                <p class="text-xs text-slate-600 mt-2" x-show="!enabled">Aplikasi berjalan normal. Publik dapat mengakses semua fitur.</p>
+            </div>
         </div>
+
+        {{-- Toggle Button --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-slate-900">Mode Maintenance</h3>
+                    <p class="text-sm text-slate-600 mt-1">Aktifkan untuk menampilkan halaman perbaikan kepada publik & staf (admin tetap bisa akses).</p>
+                </div>
+                <button @click="toggle()" :disabled="saving"
+                        :class="enabled ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-slate-200 hover:bg-slate-300'"
+                        class="shrink-0 relative inline-flex h-7 w-12 items-center rounded-full transition disabled:opacity-50">
+                    <span :class="enabled ? 'translate-x-6' : 'translate-x-1'" class="inline-block h-5 w-5 transform bg-white rounded-full shadow-lg transition"></span>
+                </button>
+            </div>
+        </div>
+
+        {{-- Message --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">Pesan Maintenance</h3>
+            <p class="text-sm text-slate-600 mt-1">Pesan yang ditampilkan saat maintenance aktif. Biarkan kosong untuk pesan default.</p>
+            <textarea x-model="message" rows="4" maxlength="500" placeholder="Contoh: Sistem sedang dalam perbaikan. Kami akan kembali dalam 2 jam."
+                      class="mt-3 w-full border border-slate-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"></textarea>
+            <div class="flex items-center justify-between gap-3 mt-3">
+                <p class="text-xs text-slate-500"><span x-text="message.length"></span> / 500 karakter</p>
+                <button @click="saveMessage()" :disabled="saving"
+                        :class="saving ? 'bg-slate-300 cursor-wait' : 'bg-emerald-700 hover:bg-emerald-800'"
+                        class="font-semibold text-white px-4 py-2 rounded-lg text-sm transition">
+                    <span x-text="saving ? 'Menyimpan…' : 'Simpan Pesan'"></span>
+                </button>
+            </div>
+        </div>
+
+        {{-- Operating Hours --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">Jam Operasional</h3>
+            <p class="text-sm text-slate-600 mt-1">Tampil di footer & kartu "Jam Operasional" di halaman publik.</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="text-xs font-semibold text-slate-700">Hari Kerja (Senin–Jumat)</label>
+                    <input type="text" x-model="hours.weekday" placeholder="08.00 - 22.00" maxlength="30"
+                           class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-700">Akhir Pekan (Sabtu–Minggu)</label>
+                    <input type="text" x-model="hours.weekend" placeholder="07.00 - 23.00" maxlength="30"
+                           class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+            <button @click="saveHours()" :disabled="hoursSaving"
+                    :class="hoursSaving ? 'bg-slate-300 cursor-wait' : 'bg-emerald-700 hover:bg-emerald-800'"
+                    class="mt-4 font-semibold text-white px-4 py-2 rounded-lg text-sm transition">
+                <span x-text="hoursSaving ? 'Menyimpan…' : 'Simpan Jam Operasional'"></span>
+            </button>
+        </div>
+
     </div>
 
-    {{-- Credentials: Midtrans --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Midtrans Payment Gateway</h2>
-        <p class="text-xs text-gray-400 mt-1">Atur kredensial Midtrans untuk pembayaran online (QRIS, e-wallet, transfer bank).</p>
-        <div class="mt-4 space-y-3">
-            <div class="flex items-center gap-3">
-                <input type="checkbox" x-model="credentials.midtrans.enabled" id="midtrans-enabled"
-                       class="w-5 h-5 cursor-pointer">
-                <label for="midtrans-enabled" class="text-sm font-semibold text-gray-700 cursor-pointer">Aktifkan Midtrans</label>
-            </div>
-            <div x-show="credentials.midtrans.enabled" x-cloak class="space-y-3 pl-8 border-l-2 border-gray-200">
+    {{-- TAB: PAYMENTS --}}
+    <div x-show="activeTab === 'payments'" x-cloak class="space-y-6">
+
+        {{-- Midtrans --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <div class="flex items-start justify-between gap-4">
                 <div>
-                    <label class="text-xs font-semibold text-gray-600">Server Key</label>
-                    <input type="text" x-model="credentials.midtrans.server_key" placeholder="Contoh: SB-Mid-server-xxxxx"
-                           class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+                    <h3 class="font-bold text-slate-900">Midtrans Payment Gateway</h3>
+                    <p class="text-sm text-slate-600 mt-1">Pembayaran online: QRIS, e-wallet, transfer bank instan.</p>
                 </div>
-                <div>
-                    <label class="text-xs font-semibold text-gray-600">Client Key</label>
-                    <input type="text" x-model="credentials.midtrans.client_key" placeholder="Contoh: SB-Mid-client-xxxxx"
-                           class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-                </div>
-                <div class="flex items-center gap-3">
-                    <input type="checkbox" x-model="credentials.midtrans.is_production" id="midtrans-prod"
+                <div class="shrink-0">
+                    <input type="checkbox" x-model="credentials.midtrans.enabled" id="midtrans-toggle"
                            class="w-5 h-5 cursor-pointer">
-                    <label for="midtrans-prod" class="text-sm text-gray-700 cursor-pointer">Mode Production (jangan aktifkan tanpa persiapan)</label>
+                </div>
+            </div>
+            <div x-show="credentials.midtrans.enabled" x-cloak class="mt-4 pt-4 border-t border-slate-200 space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-700">Server Key</label>
+                        <input type="password" x-model="credentials.midtrans.server_key" placeholder="SB-Mid-server-xxxxx"
+                               class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-700">Client Key</label>
+                        <input type="password" x-model="credentials.midtrans.client_key" placeholder="SB-Mid-client-xxxxx"
+                               class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <input type="checkbox" x-model="credentials.midtrans.is_production" id="midtrans-prod" class="w-4 h-4">
+                    <label for="midtrans-prod" class="text-sm text-slate-700 cursor-pointer">Mode Production (hanya jika sudah live)</label>
                 </div>
             </div>
         </div>
-    </div>
 
-    {{-- Credentials: Fonnte WhatsApp --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Fonnte WhatsApp API</h2>
-        <p class="text-xs text-gray-400 mt-1">Token API Fonnte untuk mengirim pesan WhatsApp ke tamu (notifikasi booking, pengingat check-in, dll).</p>
-        <div class="mt-3">
-            <label class="text-xs font-semibold text-gray-600">API Token</label>
-            <input type="text" x-model="credentials.fonnte.token" placeholder="Dapatkan dari dashboard Fonnte"
-                   class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-            <p class="text-[11px] text-gray-500 mt-1">Token ini diperlukan untuk fitur notifikasi WhatsApp. Biarkan kosong jika tidak ingin menggunakan.</p>
+        {{-- Bank Account --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">Transfer Bank Manual</h3>
+            <p class="text-sm text-slate-600 mt-1">Nomor rekening untuk pembayaran manual. Jika kosong, akan tampilkan QR code atau "Hubungi Admin".</p>
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label class="text-xs font-semibold text-slate-700">Nama Bank</label>
+                    <input type="text" x-model="bankSettings.bank_name" placeholder="BCA, Mandiri, BNI, dsb"
+                           class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-700">Nomor Rekening</label>
+                        <input type="text" x-model="bankSettings.account_number" placeholder="1234567890123"
+                               class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-700">Atas Nama</label>
+                        <input type="text" x-model="bankSettings.account_holder" placeholder="BUMDes Wisata Teduh"
+                               class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+            </div>
+            <button @click="saveBankSettings()" :disabled="bankSettingsSaving"
+                    :class="bankSettingsSaving ? 'bg-slate-300 cursor-wait' : 'bg-emerald-700 hover:bg-emerald-800'"
+                    class="mt-4 font-semibold text-white px-4 py-2 rounded-lg text-sm transition">
+                <span x-text="bankSettingsSaving ? 'Menyimpan…' : 'Simpan Data Bank'"></span>
+            </button>
         </div>
-    </div>
 
-    {{-- Credentials: Telegram --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Telegram Bot</h2>
-        <p class="text-xs text-gray-400 mt-1">Atur bot token & chat ID untuk notifikasi Telegram ke owner (laporan harian, error alerts, backup status).</p>
-        <div class="mt-3 space-y-3">
-            <div>
-                <label class="text-xs font-semibold text-gray-600">Bot Token</label>
-                <input type="text" x-model="credentials.telegram.bot_token" placeholder="Dapatkan dari @BotFather di Telegram"
-                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-                <p class="text-[11px] text-gray-500 mt-1">Format: <code class="bg-gray-100 px-1.5 py-0.5 rounded">1234567890:ABCDefGHIjklmnoPQRstUvwxyz</code></p>
-            </div>
-            <div>
-                <label class="text-xs font-semibold text-gray-600">Chat ID Admin</label>
-                <input type="text" x-model="credentials.telegram.chat_id" placeholder="Contoh: -1001234567890 atau 987654321"
-                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-                <p class="text-[11px] text-gray-500 mt-1">ID chat Telegram personal atau group admin untuk menerima notifikasi. Dapatkan dari <code class="bg-gray-100 px-1.5 py-0.5 rounded">@userinfobot</code></p>
-            </div>
-        </div>
-    </div>
-
-    {{-- Save Credentials Button --}}
-    <button @click="saveCredentials()" :disabled="credentialsSaving"
-            :class="credentialsSaving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
-            class="w-full font-bold text-white rounded-xl px-5 py-3 transition text-base">
-        <span x-text="credentialsSaving ? 'Menyimpan Credentials...' : 'Simpan Semua Credentials'"></span>
-    </button>
-
-    {{-- Bank Payment Settings --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Pembayaran Manual (Transfer Bank)</h2>
-        <p class="text-xs text-gray-400 mt-1">Atur nomor rekening bank untuk pembayaran manual tamu. Jika tidak diisi, pembayaran manual akan menampilkan QR code yang sudah disiapkan. Jika kedua-duanya kosong, akan tampilkan "Hubungi Admin".</p>
-        <div class="mt-4 space-y-3">
-            <div>
-                <label class="text-xs font-semibold text-gray-600">Nama Bank</label>
-                <input type="text" x-model="bankSettings.bank_name" placeholder="Contoh: BCA, Mandiri, BNI"
-                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-            </div>
-            <div>
-                <label class="text-xs font-semibold text-gray-600">Nomor Rekening</label>
-                <input type="text" x-model="bankSettings.account_number" placeholder="Contoh: 1234567890123"
-                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-            </div>
-            <div>
-                <label class="text-xs font-semibold text-gray-600">Nama Pemilik Rekening</label>
-                <input type="text" x-model="bankSettings.account_holder" placeholder="Contoh: BUMDes Wisata Teduh"
-                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+        {{-- Payment QR Code --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">QR Code Pembayaran</h3>
+            <p class="text-sm text-slate-600 mt-1">QRIS atau QR bank untuk pembayaran manual. Digunakan jika nomor rekening kosong.</p>
+            <div class="mt-4 flex flex-col sm:flex-row gap-6">
+                <div class="shrink-0">
+                    <div x-show="bankSettings.manual_payment_qr_url" x-cloak
+                         class="w-40 h-40 rounded-lg border border-slate-200 bg-white p-2 flex items-center justify-center">
+                        <img :src="bankSettings.manual_payment_qr_url" alt="QR" class="max-w-full max-h-full">
+                    </div>
+                    <div x-show="!bankSettings.manual_payment_qr_url" x-cloak
+                         class="w-40 h-40 rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 text-center">
+                        Belum ada QR
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" @change="uploadBankQr($event)"
+                           class="block text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-800 file:cursor-pointer file:transition">
+                    <p class="text-xs text-slate-500 mt-2">JPG, PNG, atau WebP • Maks 2 MB</p>
+                    <button type="button" x-show="bankSettings.manual_payment_qr_url" x-cloak @click="removeBankQr()" :disabled="bankQrUploading"
+                            class="mt-3 text-xs font-bold text-red-600 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 transition disabled:opacity-50">
+                        Hapus QR Code
+                    </button>
+                </div>
             </div>
         </div>
-        <button @click="saveBankSettings()" :disabled="bankSettingsSaving"
-                :class="bankSettingsSaving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
-                class="mt-4 w-full font-bold text-white rounded-xl px-5 py-2.5 transition text-sm">
-            <span x-text="bankSettingsSaving ? 'Menyimpan...' : 'Simpan Pengaturan Bank'"></span>
+
+        {{-- POS QRIS --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">QRIS Kasir (Layar Checkout)</h3>
+            <p class="text-sm text-slate-600 mt-1">Gambar QRIS statis untuk POS. Tampil otomatis di layar kasir saat metode QRIS dipilih.</p>
+            <div class="mt-4 flex flex-col sm:flex-row gap-6">
+                <div class="shrink-0">
+                    <div x-show="qrisUrl" x-cloak
+                         class="w-40 h-40 rounded-lg border border-slate-200 bg-white p-2 flex items-center justify-center">
+                        <img :src="qrisUrl" alt="QRIS" class="max-w-full max-h-full">
+                    </div>
+                    <div x-show="!qrisUrl" x-cloak
+                         class="w-40 h-40 rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 text-center">
+                        Belum ada gambar
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" @change="uploadQris($event)"
+                           class="block text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-800 file:cursor-pointer file:transition">
+                    <p class="text-xs text-slate-500 mt-2">JPG, PNG, atau WebP • Maks 2 MB</p>
+                    <button type="button" x-show="qrisUrl" x-cloak @click="removeQris()" :disabled="qrisUploading"
+                            class="mt-3 text-xs font-bold text-red-600 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 transition disabled:opacity-50">
+                        Hapus Gambar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{-- Save Credentials --}}
+        <button @click="saveCredentials()" :disabled="credentialsSaving"
+                :class="credentialsSaving ? 'bg-slate-300 cursor-wait' : 'bg-emerald-700 hover:bg-emerald-800'"
+                class="w-full font-bold text-white px-4 py-3 rounded-lg text-base transition">
+            <span x-text="credentialsSaving ? 'Menyimpan…' : 'Simpan Semua Pengaturan Pembayaran'"></span>
         </button>
+
     </div>
 
-    {{-- Manual Payment QR Code --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">QR Code Pembayaran Manual</h2>
-        <p class="text-xs text-gray-400 mt-1">Unggah QR code QRIS atau QR code bank untuk pembayaran manual. Digunakan jika nomor rekening bank TIDAK diisi. Format: jpg/png/webp, maks 2 MB.</p>
-        <div class="mt-3 flex flex-col sm:flex-row items-start gap-4">
-            <div class="shrink-0">
-                <img x-show="bankSettings.manual_payment_qr_url" x-cloak :src="bankSettings.manual_payment_qr_url" alt="Payment QR"
-                     class="w-32 h-32 object-contain rounded-xl border border-gray-200 bg-white p-1.5">
-                <div x-show="!bankSettings.manual_payment_qr_url" x-cloak
-                     class="w-32 h-32 rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center text-[10px] text-gray-400 text-center px-2">
-                    Belum ada QR code
+    {{-- TAB: NOTIFICATIONS --}}
+    <div x-show="activeTab === 'notifications'" x-cloak class="space-y-6">
+
+        {{-- Fonnte WhatsApp --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">Fonnte WhatsApp API</h3>
+            <p class="text-sm text-slate-600 mt-1">Untuk notifikasi booking, pengingat check-in, dan update pembayaran via WhatsApp.</p>
+            <div class="mt-4">
+                <label class="text-xs font-semibold text-slate-700">API Token</label>
+                <input type="password" x-model="credentials.fonnte.token" placeholder="Dapatkan dari dashboard.fonnte.com"
+                       class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <p class="text-xs text-slate-500 mt-2">Token akan dienkripsi. Biarkan kosong jika tidak ingin menggunakan WhatsApp.</p>
+            </div>
+        </div>
+
+        {{-- Telegram Bot --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-bold text-slate-900">Telegram Bot</h3>
+            <p class="text-sm text-slate-600 mt-1">Untuk laporan harian, error alerts, dan notifikasi penting ke admin.</p>
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label class="text-xs font-semibold text-slate-700">Bot Token</label>
+                    <input type="password" x-model="credentials.telegram.bot_token" placeholder="Format: 1234567890:ABCDefGHIjklmnoPQRstUvwxyz"
+                           class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-xs text-slate-500 mt-1">Dapatkan dari <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">@BotFather</code></p>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-700">Chat ID Admin</label>
+                    <input type="text" x-model="credentials.telegram.chat_id" placeholder="Contoh: -1001234567890 atau 987654321"
+                           class="mt-2 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-xs text-slate-500 mt-1">ID chat personal atau group admin. Dapatkan dari <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">@userinfobot</code></p>
                 </div>
             </div>
-            <div class="flex-1 space-y-2">
-                <input type="file" accept="image/jpeg,image/png,image/webp" @change="uploadBankQr($event)"
-                       class="w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-green-700 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-green-800 file:cursor-pointer file:transition">
-                <button type="button" x-show="bankSettings.manual_payment_qr_url" x-cloak @click="removeBankQr()" :disabled="bankQrUploading"
-                        class="text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50 active:scale-95 transition disabled:opacity-50">
-                    Hapus QR code pembayaran
-                </button>
-                <p x-show="bankQrUploading" x-cloak class="text-[11px] text-gray-500">Mengunggah…</p>
-            </div>
         </div>
-    </div>
 
-    {{-- QRIS Kasir (Digital) --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">QRIS Kasir (Digital)</h2>
-        <p class="text-xs text-gray-400 mt-1">Unggah gambar QRIS statis (jpg/png/webp, maks 2 MB). Gambar otomatis tampil di layar checkout kasir saat metode QRIS dipilih — pelanggan scan langsung dari layar.</p>
-        <div class="mt-3 flex flex-col sm:flex-row items-start gap-4">
-            <div class="shrink-0">
-                <img x-show="qrisUrl" x-cloak :src="qrisUrl" alt="QRIS Kasir"
-                     class="w-32 h-32 object-contain rounded-xl border border-gray-200 bg-white p-1.5">
-                <div x-show="!qrisUrl" x-cloak
-                     class="w-32 h-32 rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center text-[10px] text-gray-400 text-center px-2">
-                    Belum ada gambar QRIS
-                </div>
-            </div>
-            <div class="flex-1 space-y-2">
-                <input type="file" accept="image/jpeg,image/png,image/webp" @change="uploadQris($event)"
-                       class="w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-green-700 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-green-800 file:cursor-pointer file:transition">
-                <button type="button" x-show="qrisUrl" x-cloak @click="removeQris()" :disabled="qrisUploading"
-                        class="text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50 active:scale-95 transition disabled:opacity-50">
-                    Hapus gambar QRIS
-                </button>
-                <p x-show="qrisUploading" x-cloak class="text-[11px] text-gray-500">Mengunggah…</p>
-            </div>
-        </div>
-    </div>
-
-    {{-- Jam Operasional --}}
-    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-        <h2 class="font-bold text-gray-800">Jam Operasional</h2>
-        <p class="text-xs text-gray-400 mt-1">Tampil di footer semua halaman publik &amp; kartu "Jam Operasional" di beranda. Default: 08.00–22.00 (hari kerja) &amp; 07.00–23.00 (akhir pekan).</p>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-            <div>
-                <label class="text-xs font-semibold text-gray-500">Hari Kerja (Senin–Jumat)</label>
-                <input type="text" x-model="hours.weekday" maxlength="30" placeholder="08.00 - 22.00"
-                       class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-            </div>
-            <div>
-                <label class="text-xs font-semibold text-gray-500">Akhir Pekan (Sabtu–Minggu)</label>
-                <input type="text" x-model="hours.weekend" maxlength="30" placeholder="07.00 - 23.00"
-                       class="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-            </div>
-        </div>
-        <button type="button" @click="saveHours()" :disabled="hoursSaving"
-                :class="hoursSaving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
-                class="mt-3 text-sm font-bold text-white rounded-xl px-5 py-2.5 transition">
-            <span x-text="hoursSaving ? 'Menyimpan…' : 'Simpan Jam Operasional'"></span>
+        {{-- Save --}}
+        <button @click="saveCredentials()" :disabled="credentialsSaving"
+                :class="credentialsSaving ? 'bg-slate-300 cursor-wait' : 'bg-emerald-700 hover:bg-emerald-800'"
+                class="w-full font-bold text-white px-4 py-3 rounded-lg text-base transition">
+            <span x-text="credentialsSaving ? 'Menyimpan…' : 'Simpan Kredensial Notifikasi'"></span>
         </button>
+
     </div>
 
-    {{-- Help --}}
-    <div data-scroll-reveal class="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-900">
-        <p class="font-bold">ℹ️ Yang terjadi saat maintenance AKTIF:</p>
-        <ul class="list-disc list-inside mt-2 space-y-1 text-blue-800">
-            <li>Publik (home, checkout, pembayaran) melihat halaman "Sedang dalam Perbaikan"</li>
-            <li>Login: <strong>hanya role admin</strong> yang berhasil masuk; Kasir &amp; Check-in ditolak</li>
-            <li>API publik mengembalikan <code>HTTP 503</code></li>
-            <li>Halaman admin tetap bisa diakses admin dengan normal</li>
-        </ul>
-        <a href="{{ route('home') }}" target="_blank" class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-blue-800 hover:underline inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Pratinjau halaman publik (buka di tab baru)</a>
+    {{-- TAB: INFO --}}
+    <div x-show="activeTab === 'info'" x-cloak class="space-y-6">
+
+        {{-- What Happens --}}
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+            <h3 class="font-bold text-blue-900 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                Saat Maintenance Aktif
+            </h3>
+            <ul class="mt-3 space-y-2 text-sm text-blue-800">
+                <li class="flex gap-2">
+                    <span class="shrink-0">📱</span>
+                    <span><strong>Publik & Staf</strong> → Melihat halaman "Sedang dalam Perbaikan"</span>
+                </li>
+                <li class="flex gap-2">
+                    <span class="shrink-0">🔐</span>
+                    <span><strong>Login</strong> → Hanya admin yang berhasil masuk; kasir & check-in ditolak</span>
+                </li>
+                <li class="flex gap-2">
+                    <span class="shrink-0">⚙️</span>
+                    <span><strong>Admin</strong> → Akses penuh ke semua fitur admin</span>
+                </li>
+                <li class="flex gap-2">
+                    <span class="shrink-0">📡</span>
+                    <span><strong>API Publik</strong> → Mengembalikan HTTP 503 Service Unavailable</span>
+                </li>
+            </ul>
+        </div>
+
+        {{-- Integration Guide --}}
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-6">
+            <h3 class="font-bold text-emerald-900">📚 Panduan Integrasi</h3>
+            <div class="mt-3 space-y-3 text-sm text-emerald-800">
+                <details class="cursor-pointer">
+                    <summary class="font-semibold hover:text-emerald-900">Bagaimana cara mendapatkan token Fonnte?</summary>
+                    <p class="mt-2 text-emerald-700">Kunjungi <a href="https://dashboard.fonnte.com" target="_blank" class="underline">dashboard.fonnte.com</a>, login, buka "Integrations" → "API" dan salin token API Anda.</p>
+                </details>
+                <details class="cursor-pointer">
+                    <summary class="font-semibold hover:text-emerald-900">Bagaimana cara membuat Telegram Bot?</summary>
+                    <p class="mt-2 text-emerald-700">Chat dengan <code class="bg-white px-1.5 py-0.5 rounded">@BotFather</code> di Telegram, ketik <code class="bg-white px-1.5 py-0.5 rounded">/newbot</code>, ikuti instruksi untuk mendapatkan token.</p>
+                </details>
+                <details class="cursor-pointer">
+                    <summary class="font-semibold hover:text-emerald-900">Di mana mencari Midtrans credentials?</summary>
+                    <p class="mt-2 text-emerald-700">Login ke <a href="https://midtrans.com" target="_blank" class="underline">midtrans.com</a>, buka Dashboard → Settings → API Keys untuk mendapatkan Server Key & Client Key.</p>
+                </details>
+            </div>
+        </div>
+
+        {{-- Test Connections --}}
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6">
+            <h3 class="font-bold text-slate-900">🧪 Uji Koneksi</h3>
+            <p class="text-sm text-slate-600 mt-2">Fitur uji koneksi akan tersedia di versi mendatang untuk memvalidasi semua kredensial yang telah disimpan.</p>
+        </div>
+
     </div>
 
 </div>
@@ -243,6 +351,7 @@
 <script>
 function maintenancePage() {
     return {
+        activeTab: 'maintenance',
         enabled: false,
         message: '',
         saving: false,
@@ -281,6 +390,69 @@ function maintenancePage() {
             await this.loadBankSettings();
         },
 
+        showToast(msg, isError = false) {
+            this.toast = { message: msg, isError };
+            setTimeout(() => { this.toast.message = ''; }, 4000);
+        },
+
+        async toggle() {
+            this.saving = true;
+            try {
+                const res = await fetch('/api/admin/maintenance', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    body: JSON.stringify({ enabled: !this.enabled }),
+                });
+                if (res.ok) {
+                    this.enabled = !this.enabled;
+                    this.showToast(this.enabled ? 'Maintenance diaktifkan.' : 'Maintenance dimatikan.');
+                } else {
+                    this.showToast('Gagal mengubah status maintenance.', true);
+                }
+            } catch (e) {
+                this.showToast('Error: ' + e.message, true);
+            }
+            this.saving = false;
+        },
+
+        async saveMessage() {
+            this.saving = true;
+            try {
+                const res = await fetch('/api/admin/maintenance', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    body: JSON.stringify({ message: this.message }),
+                });
+                if (res.ok) {
+                    this.showToast('Pesan maintenance berhasil disimpan.');
+                } else {
+                    this.showToast('Gagal menyimpan pesan.', true);
+                }
+            } catch (e) {
+                this.showToast('Error: ' + e.message, true);
+            }
+            this.saving = false;
+        },
+
+        async saveHours() {
+            this.hoursSaving = true;
+            try {
+                const res = await fetch('/api/admin/settings/operating-hours', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    body: JSON.stringify(this.hours),
+                });
+                if (res.ok) {
+                    this.showToast('Jam operasional berhasil disimpan.');
+                } else {
+                    this.showToast('Gagal menyimpan jam operasional.', true);
+                }
+            } catch (e) {
+                this.showToast('Error: ' + e.message, true);
+            }
+            this.hoursSaving = false;
+        },
+
         async loadCredentials() {
             try {
                 const res = await fetch('/api/admin/settings/credentials', { headers: { Accept: 'application/json' } });
@@ -298,29 +470,25 @@ function maintenancePage() {
             try {
                 const res = await fetch('/api/admin/settings/credentials', {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                     body: JSON.stringify(this.credentials),
                 });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok && data.success) {
-                    this.showToast(data.message || 'Credentials tersimpan.');
+                if (res.ok) {
+                    this.showToast('Kredensial berhasil disimpan.');
                 } else {
-                    const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-                    this.showToast(first ?? data.message ?? 'Gagal menyimpan credentials.', true);
+                    this.showToast('Gagal menyimpan kredensial.', true);
                 }
             } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.credentialsSaving = false;
+                this.showToast('Error: ' + e.message, true);
             }
+            this.credentialsSaving = false;
         },
 
         async loadBankSettings() {
             try {
                 const res = await fetch('/api/admin/settings/bank', { headers: { Accept: 'application/json' } });
                 if (res.ok) {
-                    const data = await res.json();
-                    this.bankSettings = data;
+                    this.bankSettings = await res.json();
                 }
             } catch (e) {
                 console.error('Gagal memuat bank settings:', e);
@@ -332,104 +500,65 @@ function maintenancePage() {
             try {
                 const res = await fetch('/api/admin/settings/bank', {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body: JSON.stringify({
-                        bank_name: this.bankSettings.bank_name,
-                        account_number: this.bankSettings.account_number,
-                        account_holder: this.bankSettings.account_holder,
-                    }),
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    body: JSON.stringify(this.bankSettings),
                 });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok && data.success) {
-                    this.bankSettings = data;
-                    this.showToast(data.message || 'Pengaturan bank tersimpan.');
+                if (res.ok) {
+                    this.showToast('Data bank berhasil disimpan.');
                 } else {
-                    const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-                    this.showToast(first ?? data.message ?? 'Gagal menyimpan pengaturan bank.', true);
+                    this.showToast('Gagal menyimpan data bank.', true);
                 }
             } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.bankSettingsSaving = false;
+                this.showToast('Error: ' + e.message, true);
             }
+            this.bankSettingsSaving = false;
         },
 
         async uploadBankQr(event) {
-            const file = event.target.files?.[0];
+            const file = event.target.files[0];
             if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                this.showToast('Ukuran file tidak boleh lebih dari 2 MB.', true);
+                return;
+            }
             this.bankQrUploading = true;
+            const form = new FormData();
+            form.append('qr_code', file);
             try {
-                const body = new FormData();
-                body.append('qr', file);
-                const res = await fetch('/api/admin/settings/bank-qr', {
+                const res = await fetch('/api/admin/settings/bank/upload-qr', {
                     method: 'POST',
-                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body,
+                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    body: form,
                 });
-                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.bankSettings.manual_payment_qr_url = data.url || '';
-                    this.showToast('QR code pembayaran tersimpan.');
+                    const data = await res.json();
+                    this.bankSettings.manual_payment_qr_url = data.qr_code_url;
+                    this.showToast('QR code berhasil diunggah.');
+                    event.target.value = '';
                 } else {
-                    this.showToast(data.message ?? 'Gagal mengunggah QR code.', true);
+                    this.showToast('Gagal mengunggah QR code.', true);
                 }
             } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.bankQrUploading = false;
-                event.target.value = '';
+                this.showToast('Error: ' + e.message, true);
             }
+            this.bankQrUploading = false;
         },
 
         async removeBankQr() {
-            if (!confirm('Hapus QR code pembayaran manual?')) return;
+            if (!confirm('Hapus QR code pembayaran?')) return;
             try {
-                const res = await fetch('/api/admin/settings/bank-qr', {
+                const res = await fetch('/api/admin/settings/bank/delete-qr', {
                     method: 'DELETE',
-                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                 });
-                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                     this.bankSettings.manual_payment_qr_url = '';
-                    this.showToast('QR code pembayaran dihapus.');
+                    this.showToast('QR code berhasil dihapus.');
                 } else {
-                    this.showToast(data.message ?? 'Gagal menghapus QR code.', true);
+                    this.showToast('Gagal menghapus QR code.', true);
                 }
             } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            }
-        },
-
-        async loadHours() {
-            try {
-                const res = await fetch('/api/admin/settings/opening-hours', { headers: { Accept: 'application/json' } });
-                if (res.ok) {
-                    const data = await res.json();
-                    this.hours = data.opening_hours || this.hours;
-                }
-            } catch (e) {}
-        },
-
-        async saveHours() {
-            this.hoursSaving = true;
-            try {
-                const res = await fetch('/api/admin/settings/opening-hours', {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body: JSON.stringify({ weekday: this.hours.weekday, weekend: this.hours.weekend }),
-                });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok && data.success) {
-                    this.hours = data.opening_hours || this.hours;
-                    this.showToast(data.message || 'Jam operasional tersimpan.');
-                } else {
-                    const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-                    this.showToast(first ?? data.message ?? 'Gagal menyimpan jam operasional.', true);
-                }
-            } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.hoursSaving = false;
+                this.showToast('Error: ' + e.message, true);
             }
         },
 
@@ -438,109 +567,59 @@ function maintenancePage() {
                 const res = await fetch('/api/admin/settings/qris', { headers: { Accept: 'application/json' } });
                 if (res.ok) {
                     const data = await res.json();
-                    this.qrisUrl = data.url || '';
+                    this.qrisUrl = data.qris_url || '';
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.error('Gagal memuat QRIS:', e);
+            }
         },
 
         async uploadQris(event) {
-            const file = event.target.files?.[0];
+            const file = event.target.files[0];
             if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                this.showToast('Ukuran file tidak boleh lebih dari 2 MB.', true);
+                return;
+            }
             this.qrisUploading = true;
+            const form = new FormData();
+            form.append('qris_image', file);
             try {
-                const body = new FormData();
-                body.append('qris', file);
-                const res = await fetch('/api/admin/settings/qris', {
+                const res = await fetch('/api/admin/settings/upload-qris', {
                     method: 'POST',
-                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body,
+                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    body: form,
                 });
-                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.qrisUrl = data.url || '';
-                    this.showToast('QRIS kasir tersimpan — tampil di layar checkout saat metode QRIS dipilih.');
+                    const data = await res.json();
+                    this.qrisUrl = data.qris_url;
+                    this.showToast('QRIS kasir berhasil diunggah.');
+                    event.target.value = '';
                 } else {
-                    this.showToast(data.message ?? 'Gagal mengunggah QRIS.', true);
+                    this.showToast('Gagal mengunggah QRIS.', true);
                 }
             } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.qrisUploading = false;
-                event.target.value = '';
+                this.showToast('Error: ' + e.message, true);
             }
+            this.qrisUploading = false;
         },
 
         async removeQris() {
             if (!confirm('Hapus gambar QRIS kasir?')) return;
             try {
-                const res = await fetch('/api/admin/settings/qris', {
+                const res = await fetch('/api/admin/settings/delete-qris', {
                     method: 'DELETE',
-                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                 });
-                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                     this.qrisUrl = '';
-                    this.showToast('Gambar QRIS dihapus.');
+                    this.showToast('QRIS kasir berhasil dihapus.');
                 } else {
-                    this.showToast(data.message ?? 'Gagal menghapus QRIS.', true);
+                    this.showToast('Gagal menghapus QRIS.', true);
                 }
             } catch (e) {
-                this.showToast('Koneksi gagal.', true);
+                this.showToast('Error: ' + e.message, true);
             }
-        },
-
-        csrfToken() {
-            return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
-        },
-
-        async toggle() {
-            this.saving = true;
-            try {
-                const res = await fetch('/api/admin/maintenance', {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body: JSON.stringify({ enabled: !this.enabled, message: this.message }),
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    this.enabled = data.enabled;
-                    this.message = data.message;
-                    this.showToast(this.enabled ? 'Maintenance AKTIF — hanya admin yang bisa akses.' : 'Maintenance dimatikan — sistem kembali normal.');
-                } else {
-                    this.showToast(data.message ?? 'Gagal mengubah status.', true);
-                }
-            } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.saving = false;
-            }
-        },
-
-        async saveMessage() {
-            this.saving = true;
-            try {
-                const res = await fetch('/api/admin/maintenance', {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
-                    body: JSON.stringify({ enabled: this.enabled, message: this.message }),
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    this.message = data.message;
-                    this.showToast('Pesan maintenance tersimpan.');
-                } else {
-                    this.showToast(data.message ?? 'Gagal menyimpan pesan.', true);
-                }
-            } catch (e) {
-                this.showToast('Koneksi gagal.', true);
-            } finally {
-                this.saving = false;
-            }
-        },
-
-        showToast(message, isError = false) {
-            this.toast = { message, isError };
-            setTimeout(() => { this.toast = { message: '', isError: false }; }, 4000);
         },
     };
 }
