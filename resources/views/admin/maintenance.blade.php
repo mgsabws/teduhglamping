@@ -125,6 +125,59 @@
         <span x-text="credentialsSaving ? 'Menyimpan Credentials...' : 'Simpan Semua Credentials'"></span>
     </button>
 
+    {{-- Bank Payment Settings --}}
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 class="font-bold text-gray-800">Pembayaran Manual (Transfer Bank)</h2>
+        <p class="text-xs text-gray-400 mt-1">Atur nomor rekening bank untuk pembayaran manual tamu. Jika tidak diisi, pembayaran manual akan menampilkan QR code yang sudah disiapkan. Jika kedua-duanya kosong, akan tampilkan "Hubungi Admin".</p>
+        <div class="mt-4 space-y-3">
+            <div>
+                <label class="text-xs font-semibold text-gray-600">Nama Bank</label>
+                <input type="text" x-model="bankSettings.bank_name" placeholder="Contoh: BCA, Mandiri, BNI"
+                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-600">Nomor Rekening</label>
+                <input type="text" x-model="bankSettings.account_number" placeholder="Contoh: 1234567890123"
+                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-600">Nama Pemilik Rekening</label>
+                <input type="text" x-model="bankSettings.account_holder" placeholder="Contoh: BUMDes Wisata Teduh"
+                       class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
+            </div>
+        </div>
+        <button @click="saveBankSettings()" :disabled="bankSettingsSaving"
+                :class="bankSettingsSaving ? 'bg-gray-300 cursor-wait' : 'bg-green-700 hover:bg-green-800'"
+                class="mt-4 w-full font-bold text-white rounded-xl px-5 py-2.5 transition text-sm">
+            <span x-text="bankSettingsSaving ? 'Menyimpan...' : 'Simpan Pengaturan Bank'"></span>
+        </button>
+    </div>
+
+    {{-- Manual Payment QR Code --}}
+    <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 class="font-bold text-gray-800">QR Code Pembayaran Manual</h2>
+        <p class="text-xs text-gray-400 mt-1">Unggah QR code QRIS atau QR code bank untuk pembayaran manual. Digunakan jika nomor rekening bank TIDAK diisi. Format: jpg/png/webp, maks 2 MB.</p>
+        <div class="mt-3 flex flex-col sm:flex-row items-start gap-4">
+            <div class="shrink-0">
+                <img x-show="bankSettings.manual_payment_qr_url" x-cloak :src="bankSettings.manual_payment_qr_url" alt="Payment QR"
+                     class="w-32 h-32 object-contain rounded-xl border border-gray-200 bg-white p-1.5">
+                <div x-show="!bankSettings.manual_payment_qr_url" x-cloak
+                     class="w-32 h-32 rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center text-[10px] text-gray-400 text-center px-2">
+                    Belum ada QR code
+                </div>
+            </div>
+            <div class="flex-1 space-y-2">
+                <input type="file" accept="image/jpeg,image/png,image/webp" @change="uploadBankQr($event)"
+                       class="w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-green-700 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-green-800 file:cursor-pointer file:transition">
+                <button type="button" x-show="bankSettings.manual_payment_qr_url" x-cloak @click="removeBankQr()" :disabled="bankQrUploading"
+                        class="text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50 active:scale-95 transition disabled:opacity-50">
+                    Hapus QR code pembayaran
+                </button>
+                <p x-show="bankQrUploading" x-cloak class="text-[11px] text-gray-500">Mengunggah…</p>
+            </div>
+        </div>
+    </div>
+
     {{-- QRIS Kasir (Digital) --}}
     <div data-scroll-reveal class="card-hover-lift bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 class="font-bold text-gray-800">QRIS Kasir (Digital)</h2>
@@ -203,6 +256,14 @@ function maintenancePage() {
             telegram: { bot_token: '', chat_id: '' },
         },
         credentialsSaving: false,
+        bankSettings: {
+            bank_name: '',
+            account_number: '',
+            account_holder: '',
+            manual_payment_qr_url: '',
+        },
+        bankSettingsSaving: false,
+        bankQrUploading: false,
         toast: { message: '', isError: false },
 
         async load() {
@@ -217,6 +278,7 @@ function maintenancePage() {
             await this.loadQris();
             await this.loadHours();
             await this.loadCredentials();
+            await this.loadBankSettings();
         },
 
         async loadCredentials() {
@@ -250,6 +312,91 @@ function maintenancePage() {
                 this.showToast('Koneksi gagal.', true);
             } finally {
                 this.credentialsSaving = false;
+            }
+        },
+
+        async loadBankSettings() {
+            try {
+                const res = await fetch('/api/admin/settings/bank', { headers: { Accept: 'application/json' } });
+                if (res.ok) {
+                    const data = await res.json();
+                    this.bankSettings = data;
+                }
+            } catch (e) {
+                console.error('Gagal memuat bank settings:', e);
+            }
+        },
+
+        async saveBankSettings() {
+            this.bankSettingsSaving = true;
+            try {
+                const res = await fetch('/api/admin/settings/bank', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body: JSON.stringify({
+                        bank_name: this.bankSettings.bank_name,
+                        account_number: this.bankSettings.account_number,
+                        account_holder: this.bankSettings.account_holder,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    this.bankSettings = data;
+                    this.showToast(data.message || 'Pengaturan bank tersimpan.');
+                } else {
+                    const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                    this.showToast(first ?? data.message ?? 'Gagal menyimpan pengaturan bank.', true);
+                }
+            } catch (e) {
+                this.showToast('Koneksi gagal.', true);
+            } finally {
+                this.bankSettingsSaving = false;
+            }
+        },
+
+        async uploadBankQr(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            this.bankQrUploading = true;
+            try {
+                const body = new FormData();
+                body.append('qr', file);
+                const res = await fetch('/api/admin/settings/bank-qr', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                    body,
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.bankSettings.manual_payment_qr_url = data.url || '';
+                    this.showToast('QR code pembayaran tersimpan.');
+                } else {
+                    this.showToast(data.message ?? 'Gagal mengunggah QR code.', true);
+                }
+            } catch (e) {
+                this.showToast('Koneksi gagal.', true);
+            } finally {
+                this.bankQrUploading = false;
+                event.target.value = '';
+            }
+        },
+
+        async removeBankQr() {
+            if (!confirm('Hapus QR code pembayaran manual?')) return;
+            try {
+                const res = await fetch('/api/admin/settings/bank-qr', {
+                    method: 'DELETE',
+                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.csrfToken() },
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.bankSettings.manual_payment_qr_url = '';
+                    this.showToast('QR code pembayaran dihapus.');
+                } else {
+                    this.showToast(data.message ?? 'Gagal menghapus QR code.', true);
+                }
+            } catch (e) {
+                this.showToast('Koneksi gagal.', true);
             }
         },
 

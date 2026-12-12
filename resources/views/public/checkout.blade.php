@@ -539,7 +539,7 @@
                 </div>
                 @endif
                 
-                {{-- Transfer Bank --}}
+                {{-- Transfer Bank (conditional: bank account / QR / empty) --}}
                 <div class="mb-4 rounded-xl border border-emerald-100 bg-white p-6 shadow-sm">
                     <div class="mb-4 flex items-center gap-3">
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100">
@@ -551,19 +551,44 @@
                         </div>
                     </div>
                     
+                    @php($manualPayment = \App\Models\Setting::manualPaymentDetails())
+                    
                     <div class="space-y-3">
+                        @if($manualPayment['account_number'])
+                        {{-- Case 1: Ada nomor rekening → Tampilkan detail bank --}}
                         <div class="rounded-xl bg-emerald-50/60 p-4">
                             <p class="text-sm text-gray-600">Transfer ke rekening:</p>
-                            <p class="mt-2 font-mono text-lg font-bold text-emerald-950">{{ config('services.payment.account_number', '1234567890') }}</p>
-                            <p class="mt-1 text-sm text-gray-600">a.n. {{ config('services.payment.account_name', 'BUMDes Wisata Teduh') }}</p>
-                            <p class="mt-1 text-sm text-gray-600">{{ config('services.payment.bank', 'BCA') }}</p>
+                            <p class="mt-2 font-mono text-lg font-bold text-emerald-950">{{ $manualPayment['account_number'] }}</p>
+                            <p class="mt-1 text-sm text-gray-600">a.n. {{ $manualPayment['account_holder'] }}</p>
+                            <p class="mt-1 text-sm text-gray-600">{{ $manualPayment['bank_name'] }}</p>
                         </div>
                         
                         <button type="button" 
-                                data-copy="{{ config('services.payment.account_number', '1234567890') }}"
+                                data-copy="{{ $manualPayment['account_number'] }}"
                                 class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-emerald-50/60">
                             <x-icon name="document" class="w-4 h-4 inline-block align-[-3px] mr-0.5" /> Salin Nomor Rekening
                         </button>
+                        
+                        @elseif($manualPayment['qr_url'])
+                        {{-- Case 2: Tidak ada rekening tapi ada QR → Tampilkan QR code --}}
+                        <div class="rounded-xl bg-emerald-50/60 p-4 text-center">
+                            <p class="text-sm text-gray-600 mb-3">Scan QR code untuk pembayaran:</p>
+                            <img src="{{ $manualPayment['qr_url'] }}" alt="QR Code Pembayaran" 
+                                 class="mx-auto w-48 h-48 object-contain rounded-lg border border-emerald-200 bg-white p-2">
+                            <p class="mt-2 text-xs text-gray-500">Scan dengan bank app atau QRIS scanner</p>
+                        </div>
+                        @else
+                        {{-- Case 3: Tidak ada keduanya → Tampilkan instruksi hubungi admin --}}
+                        <div class="rounded-xl bg-amber-50/60 p-4 text-center">
+                            <p class="text-sm text-amber-700 font-medium">
+                                <x-icon name="info" class="w-5 h-5 inline-block align-[-3px] mr-1" />
+                                Pembayaran manual belum tersedia
+                            </p>
+                            <p class="mt-2 text-sm text-amber-800">
+                                Silakan hubungi admin untuk informasi pembayaran.
+                            </p>
+                        </div>
+                        @endif
                     </div>
                 </div>
 

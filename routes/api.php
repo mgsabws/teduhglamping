@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\ActivityController;
 use App\Http\Controllers\Api\Admin\AulaPackageController;
+use App\Http\Controllers\Api\Admin\BankSettingsController;
 use App\Http\Controllers\Api\Admin\CredentialsController;
 use App\Http\Controllers\Api\Admin\ETicketSendController;
 use App\Http\Controllers\Api\Admin\GlampingPackageController;
@@ -152,6 +153,12 @@ Route::middleware(['auth', 'role:admin', 'web'])->prefix('admin')->group(functio
     // Credentials (Midtrans, Fonnte, Telegram)
     Route::get('/settings/credentials', [CredentialsController::class, 'show'])->name('api.admin.settings.credentials.show');
     Route::put('/settings/credentials', [CredentialsController::class, 'update'])->name('api.admin.settings.credentials.update');
+
+    // Bank payment settings & manual payment QR
+    Route::get('/settings/bank', [BankSettingsController::class, 'show'])->name('api.admin.settings.bank.show');
+    Route::put('/settings/bank', [BankSettingsController::class, 'update'])->name('api.admin.settings.bank.update');
+    Route::post('/settings/bank-qr', [BankSettingsController::class, 'uploadQr'])->name('api.admin.settings.bank-qr.upload');
+    Route::delete('/settings/bank-qr', [BankSettingsController::class, 'deleteQr'])->name('api.admin.settings.bank-qr.delete');
 
     // Log viewer
     Route::get('/logs', [LogController::class, 'files'])->name('api.admin.logs.files');

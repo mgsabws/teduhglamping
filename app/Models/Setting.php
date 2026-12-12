@@ -117,4 +117,35 @@ class Setting extends Model
     {
         return static::get('maintenance_message', 'SIRESTEDUH sedang dalam perbaikan. Kami akan segera kembali. Terima kasih atas pengertian Anda.');
     }
+
+    /**
+     * Cek apakah pembayaran manual (bank) sudah dikonfigurasi.
+     */
+    public static function hasBankPayment(): bool
+    {
+        return ! empty(static::get('payment_account_number'));
+    }
+
+    /**
+     * Cek apakah QR code pembayaran manual sudah diunggah.
+     */
+    public static function hasManualQr(): bool
+    {
+        return ! empty(static::get('payment_manual_qr_url'));
+    }
+
+    /**
+     * Ambil detail pembayaran manual untuk ditampilkan di publik.
+     *
+     * @return array{bank_name: string, account_number: string, account_holder: string, qr_url: ?string}
+     */
+    public static function manualPaymentDetails(): array
+    {
+        return [
+            'bank_name' => static::get('payment_bank_name') ?: config('services.payment.bank', 'BCA'),
+            'account_number' => static::get('payment_account_number') ?: config('services.payment.account_number', ''),
+            'account_holder' => static::get('payment_account_holder') ?: config('services.payment.account_name', 'BUMDes Wisata Teduh'),
+            'qr_url' => static::get('payment_manual_qr_url'),
+        ];
+    }
 }

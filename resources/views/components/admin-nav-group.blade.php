@@ -10,7 +10,7 @@
 --}}
 <div class="mb-2 border-t border-white/5 pt-2 first:border-0 first:pt-0">
     <button type="button" @click="toggleNavGroup('{{ $groupKey }}')"
-            class="mb-1 flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300/60 transition hover:text-emerald-200"
+            class="mb-1 flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-200/80 transition hover:text-emerald-100"
             x-show="!mini" x-cloak
             aria-label="Lipat/buka grup {{ $label }}">
         <span>{{ $label }}</span>
@@ -30,9 +30,9 @@
                class="group relative flex items-center py-2 rounded-xl transition-all duration-200 ease-out border-l-2
                       {{ $active
                           ? 'bg-gradient-to-r from-emerald-400/20 to-teal-400/5 border-emerald-400 text-white'
-                          : 'border-transparent text-emerald-200/70 hover:bg-emerald-500/10 hover:text-white hover:translate-x-1' }}">
+                          : 'border-transparent text-emerald-100/90 hover:bg-emerald-500/15 hover:text-white hover:translate-x-1' }}">
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base transition-all duration-200
-                             {{ $active ? 'bg-emerald-400/15 ring-1 ring-emerald-300/25' : 'bg-emerald-500/10 group-hover:bg-emerald-500/20 opacity-70 group-hover:opacity-100' }}">
+                             {{ $active ? 'bg-emerald-400/15 ring-1 ring-emerald-300/25' : 'bg-emerald-500/15 group-hover:bg-emerald-500/25' }}">
                     <x-sidebar-icon :pattern="$item['pattern']"/>
                 </span>
                 <span class="truncate text-[13px] font-medium" x-show="!mini" x-cloak>{{ $item['label'] }}</span>
